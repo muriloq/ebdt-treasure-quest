@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final review of the CoCo audit · EBDT</title>
+<link rel="stylesheet" href="../../../../documentacao.css">
+<link rel="stylesheet" href="../../../../navegacao.css">
+<script src="../../../../tema.js"></script>
+<script src="../../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../../../index.en.html">Home</a>
+<a href="../../../../index.en.html">Documentation</a>
+<a href="../../../../docs/historia/README.en.html">History</a>
+<a href="../../../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="revisão-final-da-auditoria-do-coco">Final revision of the CoCo audit</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#demo-longa-e-desempenho">Long Demo and Performance</a></li>
+<li><a href="#o-que-mudou-desde-a-candidata-original">What has changed since the original candidate</a></li>
+<li><a href="#teclado-em-jogo-normal">Keyboard in normal play</a></li>
+<li><a href="#%C3%A1udio">Audio</a></li>
+<li><a href="#atendimento-aos-itens-do-pdf">Attendance to PDF items</a></li>
+<li><a href="#verifica%C3%A7%C3%B5es-da-m%C3%ADdia-atual">Current media checks</a></li></ul></details>
+
+<p><a href="ebdt-auditoria-final.cas">CAS tape</a> · <a href="ebdt-auditoria-final.dsk">Disk DSK</a> · <a href="salas.csv">Measurements of the 313 screens</a> · <a href="evidencias.json">Test results and hashes</a></p>
+
+<p><a href="../../../../LICENCA.en.html">GPL v3 license of code, sources and credits</a>.</p>
+
+<p>This review covers the 23 items identified in <a href="../../../port/Auditoria%20do%20Em%20Busca%20dos%20Tesouros%20dsk.pdf">PDF by Mauricio Matte</a>. The PDF contains 17 pages and ends in R4. Sections 8 and 9 quoted in the index were out of the material available.</p>
+
+<p>The media code of this page is in the commit <code>f9ad041</code> branch <code>coco/teclado-hardware</code>. It includes audio drawing and cadence optimizations of <code>8eb1e71</code> and the synthesis of PCM and the effects of <code>f9ad041</code>. The original candidate is <code>b94bb64</code>, marked <code>ebdt-auditoria-candidata</code>.</p>
+
+<p>To test on a 64 KiB CoCo, use <code>CLOAD</code> followed by <code>RUN</code> with the tape, or <code>RUN"EBDT"</code> on Disk BASIC with floppy on drive 0. Use arrow keys to move and <strong>Shift</strong>, <strong>Space</strong> or the joystick button to jump. Space and button start the game. The key <strong>S</strong> It changes the state of sound. <strong>D</strong> starts the short demo in the instructions. <strong>I</strong> Returns to instructions during a demo or infinite lives mode.</p>
+
+<h2 id="demo-longa-e-desempenho">Long Demo and Performance</h2>
+
+<p>The four CoCo compilations below and the ZX81 2019 music edition performed the same <strong>12,963 commands</strong> and arrived at the skull. The clock starts at the first command and ends at the first entry in the skull pause. The cover, the opening and the instructions are outside this range. The presentation range measures FPS. The drawing time ends before waiting for the cadence. The first two presentations of each room were excluded from the statistical regime.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Platform</th>
+  <th style="text-align:right;">Disk audited</th>
+  <th style="text-align:right;">Alligator candidate</th>
+  <th style="text-align:right;"><code>b94bb64</code></th>
+  <th style="text-align:right;"><code>f9ad041</code></th>
+  <th style="text-align:right;">Current difference for ZX81</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CoCo NTSC</td>
+  <td style="text-align:right;">1516.537 s</td>
+  <td style="text-align:right;">1537.715 s</td>
+  <td style="text-align:right;">1537.665 s</td>
+  <td style="text-align:right;">1537.681 s</td>
+  <td style="text-align:right;">-0.279 seconds</td>
+</tr>
+<tr>
+  <td>CoCo PAL</td>
+  <td style="text-align:right;">1511,515 s</td>
+  <td style="text-align:right;">1537.589 s</td>
+  <td style="text-align:right;">1537.629 s</td>
+  <td style="text-align:right;">1537.608 s</td>
+  <td style="text-align:right;">-0.352 seconds</td>
+</tr>
+<tr>
+  <td>ZX81 2019 · 50 Hz</td>
+  <td style="text-align:right;">—</td>
+  <td style="text-align:right;">—</td>
+  <td style="text-align:right;">—</td>
+  <td style="text-align:right;">1537,960 s</td>
+  <td style="text-align:right;">0.000 s</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>In the ten critical rooms cited in the PDF, the gain appears in the time available per frame. The cumulative cadence of the demo keeps the total time of the CoCo within a second of the ZX81.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Video</th>
+  <th style="text-align:right;">Average design of the ten reviews (ms)</th>
+  <th style="text-align:right;">Average FPS of the ten reviews</th>
+  <th style="text-align:right;">Classrooms above 100 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>NTSC</td>
+  <td style="text-align:right;">150,8 → 104,6 → 74,7 → <strong>65,4</strong></td>
+  <td style="text-align:right;">6,04 → 8,26 → 8,66 → <strong>8,70</strong></td>
+  <td style="text-align:right;">68 → 40 → 22 → <strong>0</strong></td>
+</tr>
+<tr>
+  <td>PAL</td>
+  <td style="text-align:right;">150,1 → 103,5 → 72,6 → <strong>64,5</strong></td>
+  <td style="text-align:right;">6,04 → 8,17 → 8,65 → <strong>8,69</strong></td>
+  <td style="text-align:right;">63 → 33 → 16 → <strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The arrows follow the order of the total time table. The design average of the ten rooms uses the median of each. The FPS of each room uses the average of the presentation intervals. The count above 100 ms covers the 312 playable rooms. The slowest in the current edition was 199, with <strong>97.9 ms in NTSC</strong> and <strong>95.8 ms in PAL</strong>.</p>
+
+<p>The table compares the original candidate <code>b94bb64</code> to current compilation <code>f9ad041</code> in the ten rooms of the PDF, in the four heaviest after the first revision and on arrival at the skull.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Room</th>
+  <th style="text-align:right;">NTSC, drawing (ms)</th>
+  <th style="text-align:right;">NTSC, FPS</th>
+  <th style="text-align:right;">PAL, drawing (ms)</th>
+  <th style="text-align:right;">PAL, FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">122</td>
+  <td style="text-align:right;">104,8 → 89,0</td>
+  <td style="text-align:right;">8,61 → 8,66</td>
+  <td style="text-align:right;">98,5 → 86,5</td>
+  <td style="text-align:right;">8,60 → 8,66</td>
+</tr>
+<tr>
+  <td style="text-align:right;">177</td>
+  <td style="text-align:right;">58,2 → 55,9</td>
+  <td style="text-align:right;">8,71 → 8,72</td>
+  <td style="text-align:right;">58,3 → 55,9</td>
+  <td style="text-align:right;">8,68 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">176</td>
+  <td style="text-align:right;">58,2 → 55,9</td>
+  <td style="text-align:right;">8,71 → 8,71</td>
+  <td style="text-align:right;">58,3 → 55,9</td>
+  <td style="text-align:right;">8,68 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">175</td>
+  <td style="text-align:right;">58,3 → 56,0</td>
+  <td style="text-align:right;">8,72 → 8,72</td>
+  <td style="text-align:right;">58,3 → 56,0</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">67</td>
+  <td style="text-align:right;">53,3 → 51,6</td>
+  <td style="text-align:right;">8,82 → 8,73</td>
+  <td style="text-align:right;">51,2 → 49,0</td>
+  <td style="text-align:right;">8,87 → 8,72</td>
+</tr>
+<tr>
+  <td style="text-align:right;">126</td>
+  <td style="text-align:right;">83,7 → 76,5</td>
+  <td style="text-align:right;">8,66 → 8,66</td>
+  <td style="text-align:right;">80,5 → 74,1</td>
+  <td style="text-align:right;">8,66 → 8,66</td>
+</tr>
+<tr>
+  <td style="text-align:right;">84</td>
+  <td style="text-align:right;">90,1 → 79,7</td>
+  <td style="text-align:right;">8,67 → 8,67</td>
+  <td style="text-align:right;">83,0 → 79,3</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">182</td>
+  <td style="text-align:right;">75,3 → 57,5</td>
+  <td style="text-align:right;">8,63 → 8,61</td>
+  <td style="text-align:right;">75,2 → 57,5</td>
+  <td style="text-align:right;">8,60 → 8,63</td>
+</tr>
+<tr>
+  <td style="text-align:right;">49</td>
+  <td style="text-align:right;">100,0 → 72,1</td>
+  <td style="text-align:right;">8,42 → 8,86</td>
+  <td style="text-align:right;">94,7 → 71,3</td>
+  <td style="text-align:right;">8,30 → 8,82</td>
+</tr>
+<tr>
+  <td style="text-align:right;">58</td>
+  <td style="text-align:right;">65,2 → 59,6</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+  <td style="text-align:right;">68,1 → 59,5</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">199</td>
+  <td style="text-align:right;">124,2 → 97,9</td>
+  <td style="text-align:right;">7,09 → 8,56</td>
+  <td style="text-align:right;">121,6 → 95,8</td>
+  <td style="text-align:right;">7,18 → 8,38</td>
+</tr>
+<tr>
+  <td style="text-align:right;">110</td>
+  <td style="text-align:right;">119,3 → 94,5</td>
+  <td style="text-align:right;">7,29 → 8,56</td>
+  <td style="text-align:right;">116,0 → 92,9</td>
+  <td style="text-align:right;">7,14 → 8,35</td>
+</tr>
+<tr>
+  <td style="text-align:right;">161</td>
+  <td style="text-align:right;">118,4 → 90,0</td>
+  <td style="text-align:right;">7,21 → 8,73</td>
+  <td style="text-align:right;">115,1 → 87,4</td>
+  <td style="text-align:right;">6,95 → 8,79</td>
+</tr>
+<tr>
+  <td style="text-align:right;">162</td>
+  <td style="text-align:right;">115,0 → 94,9</td>
+  <td style="text-align:right;">7,55 → 8,60</td>
+  <td style="text-align:right;">112,3 → 94,8</td>
+  <td style="text-align:right;">7,55 → 8,43</td>
+</tr>
+<tr>
+  <td style="text-align:right;">313</td>
+  <td style="text-align:right;">191,2 → 164,4</td>
+  <td style="text-align:right;">4,99 → 5,48</td>
+  <td style="text-align:right;">188,0 → 166,2</td>
+  <td style="text-align:right;">5,03 → 5,62</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Screen 122 brings together three spiders, two invaders in the upper strip and a giant rolling stone at the bottom. On screens 175 to 177, the scenery has three spiders and the floor. These four screens benefit from the quick filling that erases the spider&#x27;s previous band. On screen 67, the drawing time fell and the local FPS dropped slightly in both patterns. On screen 313, the drawing measurement is from the arrival to the skull before the pause.</p>
+
+<h2 id="o-que-mudou-desde-a-candidata-original">What has changed since the original candidate</h2>
+
+<ul>
+<li><strong>Jumps and calls.</strong> Eligible calls and absolute jumps have gone from <code>JSR</code> and <code>JMP</code> for <code>BSR</code> and <code>BRA</code> in the presentation, in the chargers and in the engine. In the next round, six conditional deviations went to the short form, two <code>BRA</code> for the following instruction were removed and three tail calls went to jumps.The distances were reviewed as the blocks grew.</li>
+<li><strong>Creatures on the edges.</strong> The generic design processes the tracks of the side clipping in sequence. The split is calculated by sprite and reused on all lines of drawing and restoration, including those of the carapaba. The generator compiles the most frequent line masks with fixed or applied color during drawing.</li>
+<li><strong>Background and filling.</strong> The Kid&#x27;s background started to be copied and restored in groups of four lines with <code>PSHU</code> and <code>PULU</code>. Enemies whose bottom fits in a four byte rectangle by 32 lines use the same restoration routine. Lake and footer record up to six bytes per <code>PSHU</code>. The system stack remains available for interruptions. Ghidra&#x27;s auxiliary assembler now translates the list of registers used by these instructions.</li>
+<li><strong>Skull.</strong> A table converts the cover masks into SG24 cell pairs when the shape changes. The design reuses the pairs in the following lines and preserves the five color phases, orbit, texts and pause upon arrival.</li>
+<li><strong>Reading during music.</strong> In the instructions, the main keyboard scan and analog access to the joystick use protected snippets. The remaining digital reading lets the sound IRQ run. The skull pauses Space query and the button without using DAC to read the axes.</li>
+<li><strong>Summary and effects.</strong> The PCM battery adds the sample directly to the accumulator of the three voices. The effect mix uses a direct gain path for one voice and another for two. The effect IRQ updates the count with a single reading of the counter.</li>
+<li><strong>Charge.</strong> DEFLATE uses a 2 KiB window for the cover and 8 KiB for the sound module, adjusting the compressor&#x27;s memory level. <strong>129 bytes of slack</strong>. The expanded module of the game occupies 15,760 bytes and the sound module, 30,505 bytes. The compilation asks <strong>64 KiB</strong>.</li>
+</ul>
+
+<h2 id="teclado-em-jogo-normal">Keyboard in normal play</h2>
+
+<p>In revision <code>b94bb64</code>, XRoar received keys by the emulated matrix. SZ81 received the equivalent keys by the emulator interface. Each session used one of the seeds 117, 313 and 2600 for 20,000 fields. The sequence includes touches of a field, sustained keys, combinations of direction and jump and ranges without input. The observed deaths are part of the matches. The evidence file includes combinations read in CoCo and the positions covered in ZX81.</p>
+
+<p>The test of the emulated matrix confirmed right and left combined with Shift or Space and the arrow down. A touch of a field on the right and Shift reached the next step of the game. Hadouken and the endless lives worked with keyboard and joystick. The test advanced 88 times with Enter and confirmed the visible fish in sinusoidal motion in Room 89. In the current compilation, the skull test confirmed that Space and the button require a new pressure and clean the codes before returning to instructions.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Editing</th>
+  <th style="text-align:right;">Video fields</th>
+  <th style="text-align:right;">Registered deaths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Previous coco · PAL and NTSC</td>
+  <td style="text-align:right;">120.000</td>
+  <td style="text-align:right;">189</td>
+</tr>
+<tr>
+  <td>CoCo candidate <code>b94bb64</code> · PAL and NTSC</td>
+  <td style="text-align:right;">120.000</td>
+  <td style="text-align:right;">191</td>
+</tr>
+<tr>
+  <td>ZX81 2019</td>
+  <td style="text-align:right;">60.000</td>
+  <td style="text-align:right;">15</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>ZX81 counts are obtained by decrement of the lifeboard. The difference between random matches is expected, as the test varies the input by video field.</p>
+
+<h2 id="áudio">Audio</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Music scene · NTSC</th>
+  <th style="text-align:right;">Duration <code>b94bb64</code> → <code>8eb1e71</code> → <code>f9ad041</code></th>
+  <th style="text-align:right;">Samples/s in the same order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cover</td>
+  <td style="text-align:right;">144,13 → 143,38 → <strong>121,12 s</strong></td>
+  <td style="text-align:right;">5216 → 5216 → 5207</td>
+</tr>
+<tr>
+  <td>Instructions</td>
+  <td style="text-align:right;">121,09 → 121,09 → <strong>121.09 s</strong></td>
+  <td style="text-align:right;">5014 → 5047 → 5050</td>
+</tr>
+<tr>
+  <td>Skull</td>
+  <td style="text-align:right;">121,09 → 121,09 → <strong>121.09 s</strong></td>
+  <td style="text-align:right;">5014 → 5201 → 5207</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The cover plays the same <strong>7,258 fields of sheet music advancement</strong> that in <code>8eb1e71</code>. In the current compilation, the shorter IRQ leaves time to meet the video fields that were previously lost. The output of the cover occurs at the end of the song. The score and the 12 PCM samples of the effects were preserved.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Work measured in NTSC</th>
+  <th style="text-align:right;"><code>8eb1e71</code></th>
+  <th style="text-align:right;"><code>f9ad041</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Body of the IRQ of the music per sample in the instructions</td>
+  <td style="text-align:right;">156.1 μs</td>
+  <td style="text-align:right;">144.2 μs</td>
+</tr>
+<tr>
+  <td>Preparation of effects, accumulated in the demo</td>
+  <td style="text-align:right;">54,0 s</td>
+  <td style="text-align:right;">26.7 s</td>
+</tr>
+<tr>
+  <td>IRQ effects, accumulated in demo</td>
+  <td style="text-align:right;">74.2 s</td>
+  <td style="text-align:right;">62.5 s</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The effects of vine, hop and treasure maintained the same sequence of values in the CAD, with a peak of 60 at 63 levels. The rate measured within the gusts was between 7.85 and 7.92 kHz in the two compilations. <strong>5.70 kHz with irregular intervals</strong> in 6,000 samples. The delivered version maintains the cadence of three lines. The IRQ body still exceeds the approximately 127 μs available for two lines in NTSC.</p>
+
+<p>DAC measurements are digital. Volume, noise and joystick clicks on analog output still need to be evaluated in CoCo 2 NTSC.</p>
+
+<h2 id="atendimento-aos-itens-do-pdf">Attendance to PDF items</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Item</th>
+  <th>Implementation and verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>T1 · Collisions between keys</td>
+  <td>Pulse in a single column at a time. The rest are in high impedance. Shift is read in PA6 and shares the jump function with Space. The combinations passed in the emulator.</td>
+</tr>
+<tr>
+  <td>T2 · Short touches</td>
+  <td>VSYNC memorizes keystrokes pressed between the game steps. The test of a field confirms delivery and single consumption of the event.</td>
+</tr>
+<tr>
+  <td>T3 · Joystick</td>
+  <td>Button handles all high columns. Shafts read by comparator with dead zone and priority for arrows when present.</td>
+</tr>
+<tr>
+  <td>T4 · Settlement and open entry</td>
+  <td>Added short waits in the scan and DAC. The menu requires a centered read before accepting analog movements. In the game, the analog port will be used after the button identifies the door. Electrical confirmation requires the device.</td>
+</tr>
+<tr>
+  <td>T5 · Controls and G key</td>
+  <td>Up-to-date instructions for Shift and <code>LEIAME.TXT</code> includes S, D and I. Quick reading of the button in the opening scenes uses all the high columns before checking the joystick lines.</td>
+</tr>
+<tr>
+  <td>S1 · Animated opening</td>
+  <td>The song plays on the cover, pauses during the animation and restarts in the instructions. The cover of the current compilation comes out after the full score.</td>
+</tr>
+<tr>
+  <td>S2 · Level of effects</td>
+  <td>Four-bit PCM mix with direct gain path for one voice and margin for two. The three reference effects maintain the sequence of values in the DAC.</td>
+</tr>
+<tr>
+  <td>S3 · Joystick and audio</td>
+  <td>DAC and IAP controls are restored after axis reading. ADC shares DAC and silence during this reading. The skull reads the button without triggering ADC. The intensity of the hardware snap is pending.</td>
+</tr>
+<tr>
+  <td>S4 · Key S</td>
+  <td>Instructions footer shows sound status. The test covers sustained key, PCM, music, joystick, cover and skull.</td>
+</tr>
+<tr>
+  <td>S5 · Music IRQ budget</td>
+  <td>The PCM sum uses the voice accumulator. The IRQ costs about 144 μs per sample. The three musical scenes were measured. The two-line test showed irregular intervals.</td>
+</tr>
+<tr>
+  <td>S6 · Keyboard copy</td>
+  <td>On the cover with PCM, the reader waits for a new sample and saves the reading of the PIA. In the instructions, part of the digital reading runs with the enabled music IRQ.</td>
+</tr>
+<tr>
+  <td>D1 · Design of enemies</td>
+  <td>A contiguous path without color, with color and compiled lines. The lateral cut is calculated once per sprite. The restoration of a sprite that fits in the four byte rectangle by 32 lines uses a copy in blocks.</td>
+</tr>
+<tr>
+  <td>D2 · Palette per line</td>
+  <td>Pair and odd pairs of each color band are prepared per creature. Line selection uses height and parity. Spiders and alligators use lines with the final colors when cutout allows.</td>
+</tr>
+<tr>
+  <td>D3 · Fillings</td>
+  <td>Floor width 1 uses four direct writing. Spider wire uses one writing per line. Restoration of the seven-byte strip around the spider uses three words and one byte. Lake and footer use <code>PSHU</code> in groups of up to six bytes.</td>
+</tr>
+<tr>
+  <td>D4 · Wait for audio</td>
+  <td>HSYNC IRQ delivers the samples during the burst and updates your counter with a read. The game continues to draw as the effect plays.</td>
+</tr>
+<tr>
+  <td>D5 · Other hot spots</td>
+  <td>Copy text by words, dislocated sky masks in the accumulator and mask of the room reused in the collision. Scroll of one or two columns in place, with buffer for the stretch that crosses the edge in the other displacements. Kid&#x27;s background in blocks and table of skull masks.</td>
+</tr>
+<tr>
+  <td>D6 · Maintained routines</td>
+  <td>Cleaning with <code>PSHU</code>, compiled Kid sprites, two video pages and detection of PAL and NTSC continue to be used.</td>
+</tr>
+<tr>
+  <td>B1 · Direct page</td>
+  <td>Kid&#x27;s hot position and status, color, parity and counters of enemies have been moved to the page <code>$03</code>. The displacements shared between the modules were preserved.</td>
+</tr>
+<tr>
+  <td>B2 · Leftovers of code</td>
+  <td>The DSK copies the cover directly to the VRAM. The field wait uses the direct input of the engine and the wave height check uses <code>LEAY</code>. Jumps and eligible calls have been shortened and redundant deviations removed. <code>CLR</code> remains as a proposal to reduce size.</td>
+</tr>
+<tr>
+  <td>R1 · Copy in blocks</td>
+  <td>The generator completes the blocks for multiples of eight. The copy routine checks zero size and alignment before writing.</td>
+</tr>
+<tr>
+  <td>R2 · RESET</td>
+  <td>In the intermediate compilation of the relative jumps, the test passed on the cover, in the animated opening, in the instructions, in the game and in the skull. The cover restarted. After the cover, the RESET returned to BASIC. It remains to be repeated in the current compilation.</td>
+</tr>
+<tr>
+  <td>R3 · RAM, names and IAP</td>
+  <td>In the intermediate compilation, the DSK displayed the 64 KiB warning with 16 and 32 KiB emulated. The current disk preserves <code>MOTOR.BIN</code>, <code>DADOS.BIN</code>, <code>CAPA.BIN</code> and <code>JOGO.BIN</code>. The strobe avoids reading the <code>CLR $FF02</code>. The self-modifying code requires RAM. The warning in the current compilation and the vectors in CoCo 3 remain pending testing.</td>
+</tr>
+<tr>
+  <td>R4 · Returns</td>
+  <td><code>f9ad041</code> completed the demo in PAL and NTSC. The graphical comparisons of the last rounds included 8,904 cases of enemies and 512 of carapaba, in addition to the copy of the bottom, the overlapping of sprites, fillings and 60 cases of skull. The previous review covered 1,008 cases of spiders, 28 of alligators of the lake, 256 rotations and 128 sky drawings.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="verificações-da-mídia-atual">Current media checks</h2>
+
+<p>The two files in this folder went through the cover and the animated opening and arrived at the instructions on the 64 KiB XRoar. The DSK was released by Disk BASIC. In another test, the tape played the full sheet music of the cover and advanced at the end of the song. The CSV includes the columns <code>_f9ad041</code> for the first presentation, the median design, the FPS and the number of frames considered in the 313 screens. The results of the load, the replay, the S key and the pause of the skull, together with the hashes of the media and the modules, remain in the <a href="evidencias.json">evidence file</a>.</p>
+
+<p>The cover of the two media was converted without dithering. The credits “MUSICA: PIMENTAL PEDRO ART: BITNAMIC” and the notice “RESET: LARANJA LETRAS” use a source of 3 × 5 points in a band to the left of the scorpion. The XRoar test checked the bitmap displayed and the arrival to the instructions. The comparison of the data confirmed that the code and audio correspond byte to the media measured in the audit.</p>
+
+<p>The effects mixer went through 65,536 pairs on the way by waiting and 66,048 cases on the way by IRQ, including a single voice on each side. The musical synthesis tests covered 1,536 phase combinations and 4,096 PCM mixtures. The data preserve the 6,048 frames of the score and the 504 percussion attacks.</p>
+
+<p>The RESET tests, RAM warning and normal game with random input remain pending in the current compilation. In CoCo 2 physical NTSC, it remains to confirm the combinations of direction and jump, short touches, the joystick button and axes and analog audio. Vector verification in CoCo 3 is open.</p>
+
+<p>Build uses <code>--ritmo-zx81 --sem-mostrador-fps --stack-sprites --audio-4bit --efeitos-irq --scroll-rapido --musica-triangular-pcm</code>. Play commands and emulator configuration are in the <a href="../../../port/profiling/README.en.html">Profiler documentation</a>.</p>
+
+</article></main>
+</body>
+</html>

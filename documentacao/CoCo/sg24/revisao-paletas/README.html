@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paletas das criaturas, cabelo e tesouros · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../index.html">Página inicial</a>
+<a href="../../../index.html">Documentação</a>
+<a href="../../../docs/historia/README.html">História</a>
+<a href="../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="paletas-das-criaturas-cabelo-e-tesouros">Paletas das criaturas, cabelo e tesouros</h1>
+
+<p>O cabelo dos quadros 1 e 3 da morte mede 12 × 2 pixels, como na caminhada.
+Os quadros 2 e 4 continuam sem cabelo; o olho do último quadro conserva a
+correção de uma linha. A Pedra Rolante 1 voltou à cor laranja sólida.</p>
+
+<p>As listras têm uma linha física de altura:</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Criatura</th>
+  <th>Cores alternadas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cobra Pula-Pula</td>
+  <td>Verde e ciano</td>
+</tr>
+<tr>
+  <td>Escorpião</td>
+  <td>Laranja e amarelo</td>
+</tr>
+<tr>
+  <td>Kanibal</td>
+  <td>Vermelho e laranja</td>
+</tr>
+<tr>
+  <td>Jacaré (criatura 8), metade superior</td>
+  <td>Verde e ciano</td>
+</tr>
+<tr>
+  <td>Jacaré (criatura 8), metade inferior</td>
+  <td>Verde e amarelo</td>
+</tr>
+<tr>
+  <td>Invasor</td>
+  <td>Magenta e verde</td>
+</tr>
+<tr>
+  <td>Peixe Rastejante</td>
+  <td>Cinza e vermelho</td>
+</tr>
+<tr>
+  <td>Carapeba sobre água azul</td>
+  <td>Laranja e vermelho</td>
+</tr>
+<tr>
+  <td>Carapeba sobre água ciano</td>
+  <td>Azul e magenta</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Os tesouros 4 e 5 mantêm a largura de 24 pixels e agora cabem numa área
+visível de 24 × 24 pixels, alinhada à base da área de desenho anterior.</p>
+
+<p>As cores das criaturas são aplicadas pelo próprio código 6809, sobre as
+máscaras existentes. Isso evita multiplicar as linhas comprimidas no banco
+de memória. O descritor de cada quadro passou a ter oito bytes; seu tamanho
+é exportado como símbolo para o visualizador. Pacotes anteriores, com sete
+bytes por descritor, continuam aceitos. As rotinas de linhas dos tesouros e
+dos animais compartilham desenhos idênticos com as poses do Kid.</p>
+
+<p>O jogo ocupa 16.246 bytes; o banco de áudio e desenhos ocupa 32.472 bytes.
+A abertura permanece com 639 quadros e 7.139 bytes. O catálogo e a galeria
+continuam standalone, executando somente o binário atual.</p>
+
+<h2 id="conferência">Conferência</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.test_kid_cabelo
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-paletas/gerar_esperado.py
+node CoCo/sg24/revisao-paletas/test-emulador.mjs
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-paletas/gerar_previas.py
+</code></pre></div>
+
+<p>O teste compara os pixels executados com o fonte: cabelo, 53 poses de
+criaturas, sete tesouros e duas variantes do carapeba. Também confere
+contornos, meias células, diagonais, bordas e restauração do fundo contra a
+compilação anterior. PNGs e GIFs neste diretório são capturas da execução.</p>
+
+<p>A revalidação automática da sequência completa fica em
+<code>rota-coco/paridade-118/validacao-paletas</code>; o estado anterior foi preservado
+em <code>estado-anterior.json</code>. Somente depois de aprovar o histórico o supervisor
+publica o pacote do catálogo.</p>
+
+<h2 id="resultado">Resultado</h2>
+
+<p>A sequência original completa passou nos dois sistemas: 312 passagens,
+12.331 comandos, chegada à tela 313. A auditoria está em
+<code>rota-coco/paridade-118/auditoria-paletas.json</code>. O supervisor promoveu o
+<code>port.bin</code>; a fita principal e as prévias também foram atualizadas.
+A fita anterior está preservada em <code>teste_kid-anterior.cas</code>.</p>
+
+</article></main>
+</body>
+</html>

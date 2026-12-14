@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoCo Creatures and Treasures · Execution 6809 · Treasure Quest</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f2e9;
+    --surface: #fffefa;
+    --ink: #202724;
+    --muted: #536158;
+    --border: #cdd4c8;
+    --accent: #24543c;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 system-ui, sans-serif }
+  a { color: var(--accent); text-underline-offset: .16em }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+  header { border-bottom: 1px solid var(--border) }
+  .wrap { max-width: 1280px; margin: auto; padding: 22px clamp(14px, 4vw, 28px) }
+  nav[aria-label="Catálogos"] { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem }
+  [aria-current="page"] { font-weight: 700 }
+  h1 { margin: 14px 0 0; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.12; letter-spacing: -.04em }
+  .intro { margin: 8px 0 0; color: var(--muted) }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px }
+  .jump { display: flex; flex-wrap: wrap; gap: 5px }
+  .jump a, button {
+    display: inline-grid; place-items: center; min-height: 38px; padding: 4px 10px;
+    border: 1px solid var(--border); border-radius: 5px; color: var(--accent);
+    background: var(--surface); font: inherit; text-decoration: none;
+  }
+  button { cursor: pointer }
+  .jump a:hover, button:hover { border-color: var(--accent) }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  article { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 15px; scroll-margin: 12px }
+  article:target { outline: 2px solid var(--accent) }
+  .protagonist { grid-column: 1 / -1 }
+  .directions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  .directions > section > figure { margin-top: 12px }
+  h2 { margin: 0 0 12px; font-size: 1.08rem; line-height: 1.3 }
+  h3 { margin: 0 0 8px; color: var(--muted); font-size: .95rem }
+  .sprite-views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 12px; align-items: start }
+  .treasures { margin-top: 16px; padding: 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px }
+  .treasure-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 12px }
+  .treasure-list figure:target { outline: 2px solid var(--accent); outline-offset: 3px }
+  .treasure-list figure a { min-height: 96px }
+  .treasure-list figcaption { text-align: center }
+  .sky-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 12px }
+  .sky-list figure { scroll-margin: 12px }
+  .sky-list figure:target { outline: 2px solid var(--accent); outline-offset: 3px }
+  .sky-list figure a { min-height: 0 }
+  figure { margin: 0; min-width: 0 }
+  figure a { display: grid; place-items: center; min-height: 144px; background: #efeee8; border-radius: 4px }
+  img { display: block; max-width: 100%; height: auto; image-rendering: pixelated }
+  figcaption { margin-top: 5px; color: var(--muted); font-size: .84rem }
+  .still .sprite-views { grid-template-columns: minmax(0, 1fr) }
+  .still .animation { display: none }
+  [hidden] { display: none !important }
+  @media (max-width: 870px) { .gallery, .directions { grid-template-columns: 1fr } }
+  @media (max-width: 430px) {
+    .sprite-views { grid-template-columns: 1fr }
+    figure a { min-height: 0; padding-block: 8px }
+  }
+</style>
+<style>
+.binary-controls { max-width:1232px; margin:16px auto; padding:0 24px; }
+.binary-controls button { margin:0 8px 8px 0; }
+.binary-controls p { margin:4px 0; }
+.binary-controls pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+canvas[data-sprite] { display:block; max-width:100%; height:auto; image-rendering:pixelated; }
+.sprite-surface { display:grid; place-items:center; min-height:144px; background:#efeee8; border-radius:4px; }
+canvas[data-sprite] { width:auto; zoom:3; }
+.sky-list canvas { zoom:1.5; }
+</style><!-- Início dos recursos do site -->
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<!-- Fim dos recursos do site -->
+</head>
+<body data-site-catalog data-binary="../port.bin">
+<!-- Navegação compartilhada -->
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../../index.en.html">Home</a>
+<a href="../../../index.en.html">Documentation</a>
+<a href="../../../docs/historia/README.en.html">History</a>
+<a href="../../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Criaturas.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<header class="site-content">
+  <div class="wrap">
+    <nav aria-label="Catalogs">
+      <a href="../Catalogo_telas.en.html">Screens</a>
+      <a href="Criaturas.en.html" aria-current="page">Creatures and treasures</a>
+      <a href="../../../docs/Atlas_quadros_ebdt.en.html">Frame Atlas</a>
+      <a href="../../../docs/atlas/Criaturas.en.html">Gallery ZX81</a>
+    </nav>
+    <h1>CoCo Creatures and Treasures · Execution 6809</h1>
+    <p class="intro">Choose a creature to see how it changes pose. The drawings come from the game&#x27;s own files.</p>
+  </div>
+</header><section class="binary-controls" aria-label="CoCo Binary">
+  <button id="binary-open" type="button">Select Binary</button>
+  <button id="binary-reload" type="button">Reload</button>
+  <input id="binary-file" type="file" accept=".bin" hidden>
+  <p id="binary-status" role="status">Select port.bin to run the CoCo charts.</p>
+  <details><summary>Binary identification</summary><pre id="binary-details"></pre></details>
+</section>
+<main class="wrap site-content">
+  <div class="toolbar">
+    <nav class="jump" aria-label="Go to the creature">
+      <a href="#criatura-00" aria-label="Creature 00, Kid K. Sador">00</a>
+      <a href="#criatura-01" aria-label="Creature 01 · Rolling Stone">01</a>
+      <a href="#criatura-02" aria-label="Creature 02 · Giant Rolling Stone">02</a>
+      <a href="#criatura-03" aria-label="Creature 03 · Fire">03</a>
+      <a href="#criatura-04" aria-label="Creature 04 · Jumping Snake">04</a>
+      <a href="#criatura-05" aria-label="Creature 05 · Scorpion Pinel">05</a>
+      <a href="#criatura-06" aria-label="Creature 06 · Alligator Skull fossil">06</a>
+      <a href="#criatura-07" aria-label="Creature 07 · Kanibal K. Beção">07</a>
+      <a href="#criatura-08" aria-label="Creature 08 · Alligator">08</a>
+      <a href="#criatura-09" aria-label="Creature 09 · Space Slayer Invader">09</a>
+      <a href="#criatura-10" aria-label="Creature 10 · Crawling Fish">10</a>
+      <a href="#criatura-11" aria-label="Creature 11 · Mystery Alien">11</a>
+      <a href="#criatura-12" aria-label="Creature 12 · Celluloid">12</a>
+      <a href="#criatura-13" aria-label="Creature 13 · Flying Pine">13</a>
+      <a href="#criatura-14" aria-label="Creature 14 · Mystic Swivel Mask">14</a>
+      <a href="#criatura-15" aria-label="Creature 15 · Venomous tick">15</a>
+      <a href="#jacares-do-lago">Lake alligators</a>
+      <a href="#aranha-gigante">Giant spider</a>
+      <a href="#carapeba">Carapeba fish</a>
+      <a href="#paredes-piscantes">Flashing walls</a>
+      <a href="#tesouros">Treasures</a>
+      <a href="#ceu">Clouds and sky</a>
+    </nav>
+    <button id="toggle-animation" type="button" hidden>Hide Animations</button>
+  </div>
+  <div class="gallery" id="gallery">
+    <article class="protagonist" id="criatura-00" aria-labelledby="criatura-00-titulo">
+      <h2 id="criatura-00-titulo">Creature 00 · Kid K. Sador</h2>
+      <div class="directions">
+        <section aria-labelledby="cara-direita">
+          <h3 id="cara-direita">Turn right</h3>
+          <div class="sprite-views">
+            <figure class="animation">
+              <div class="sprite-surface"><canvas data-sprite="cara-direita" data-animated="true" role="img" aria-label="Protagonist walking right"></canvas></div>
+              <figcaption>Hiking (6809)</figcaption>
+            </figure>
+            <figure>
+              <div class="sprite-surface"><canvas data-sprite="cara-direita" data-animated="false" role="img" aria-label="Three walking frames and the pose on the rope, on the right"></canvas></div>
+              <figcaption>Walk and rope (6809)</figcaption>
+            </figure>
+          </div>
+          <figure>
+            <div class="sprite-surface"><canvas data-sprite="morte-direita" data-animated="false" role="img" aria-label="Four pictures of the Kid&#x27;s death spin facing the right"></canvas></div>
+            <figcaption>Death Spin (6809)</figcaption>
+          </figure>
+        </section>
+        <section aria-labelledby="cara-esquerda">
+          <h3 id="cara-esquerda">Left turn</h3>
+          <div class="sprite-views">
+            <figure class="animation">
+              <div class="sprite-surface"><canvas data-sprite="cara-esquerda" data-animated="true" role="img" aria-label="Protagonist walking left"></canvas></div>
+              <figcaption>Hiking (6809)</figcaption>
+            </figure>
+            <figure>
+              <div class="sprite-surface"><canvas data-sprite="cara-esquerda" data-animated="false" role="img" aria-label="Three walking frames and the pose on the rope on the left"></canvas></div>
+              <figcaption>Walk and rope (6809)</figcaption>
+            </figure>
+          </div>
+          <figure>
+            <div class="sprite-surface"><canvas data-sprite="morte-esquerda" data-animated="false" role="img" aria-label="Four pictures of the Kid&#x27;s death spin turned left"></canvas></div>
+            <figcaption>Death Spin (6809)</figcaption>
+          </figure>
+        </section>
+      </div>
+    </article>
+    <article id="criatura-01" aria-labelledby="criatura-01-titulo">
+      <h2 id="criatura-01-titulo">Creature 01 · Rolling Stone</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-01" data-animated="true" role="img" aria-label="Creature 01 · Rolling Stone, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-01" data-animated="false" role="img" aria-label="Creature 01 · Rolling Stone, frames in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-02" aria-labelledby="criatura-02-titulo">
+      <h2 id="criatura-02-titulo">Creature 02 · Giant Rolling Stone</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-02" data-animated="true" role="img" aria-label="Creature 02 · Giant Rolling Stone, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-02" data-animated="false" role="img" aria-label="Creature 02 · Giant Rolling Stone, frames in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-03" aria-labelledby="criatura-03-titulo">
+      <h2 id="criatura-03-titulo">Creature 03 · Fire</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-03" data-animated="true" role="img" aria-label="Creature 03 · Fire, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-03" data-animated="false" role="img" aria-label="Creature 03 · Fire, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-04" aria-labelledby="criatura-04-titulo">
+      <h2 id="criatura-04-titulo">Creature 04 · Jumping Snake</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-04" data-animated="true" role="img" aria-label="Creature 04 · Jumper Cobra, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-04" data-animated="false" role="img" aria-label="Creature 04 · Jump-Pula Snake, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-05" aria-labelledby="criatura-05-titulo">
+      <h2 id="criatura-05-titulo">Creature 05 · Scorpion Pinel</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-05" data-animated="true" role="img" aria-label="Creature 05 · Scorpion Pinel, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-05" data-animated="false" role="img" aria-label="Creature 05 · Scorpion Pinel, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-06" aria-labelledby="criatura-06-titulo">
+      <h2 id="criatura-06-titulo">Creature 06 · Alligator Skull fossil</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-06" data-animated="true" role="img" aria-label="Creature 06 · Alligator Skull fossil, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-06" data-animated="false" role="img" aria-label="Creature 06 · Alligator Skull fossil, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-07" aria-labelledby="criatura-07-titulo">
+      <h2 id="criatura-07-titulo">Creature 07 · Kanibal K. Beção</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-07" data-animated="true" role="img" aria-label="Creature 07 · Kanibal K. Beção, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-07" data-animated="false" role="img" aria-label="Creature 07 · Kanibal K. Beção, tables in table order"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-08" aria-labelledby="criatura-08-titulo">
+      <h2 id="criatura-08-titulo">Creature 08 · Alligator</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-08" data-animated="true" role="img" aria-label="Creature 08 · Alligator, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-08" data-animated="false" role="img" aria-label="Creature 08 · Alligator, tables in table order"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-09" aria-labelledby="criatura-09-titulo">
+      <h2 id="criatura-09-titulo">Creature 09 · Space Slayer Invader</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-09" data-animated="true" role="img" aria-label="Creature 09 · Space Cachaceiro Invader, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-09" data-animated="false" role="img" aria-label="Creature 09 · Space Cachaceiro Invader, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-10" aria-labelledby="criatura-10-titulo">
+      <h2 id="criatura-10-titulo">Creature 10 · Crawling Fish</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-10" data-animated="true" role="img" aria-label="Creature 10 · Crawling fish, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-10" data-animated="false" role="img" aria-label="Creature 10 · Crawling fish, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-11" aria-labelledby="criatura-11-titulo">
+      <h2 id="criatura-11-titulo">Creature 11 · Mystery Alien</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-11" data-animated="true" role="img" aria-label="Creature 11 · Mysterious Alien, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-11" data-animated="false" role="img" aria-label="Creature 11 · Mysterious alien, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-12" aria-labelledby="criatura-12-titulo">
+      <h2 id="criatura-12-titulo">Creature 12 · Celluloid</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-12" data-animated="true" role="img" aria-label="Creature 12 · Celluloid, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-12" data-animated="false" role="img" aria-label="Creature 12 · Celluloid, frames in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-13" aria-labelledby="criatura-13-titulo">
+      <h2 id="criatura-13-titulo">Creature 13 · Flying Pine</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-13" data-animated="true" role="img" aria-label="Creature 13 · Flying Pine, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-13" data-animated="false" role="img" aria-label="Creature 13 · Flying Pine, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-14" aria-labelledby="criatura-14-titulo">
+      <h2 id="criatura-14-titulo">Creature 14 · Mystic Swivel Mask</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-14" data-animated="true" role="img" aria-label="Creature 14 · Mystic swivel mask, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-14" data-animated="false" role="img" aria-label="Creature 14 · Mystic swivel mask, frames in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-15" aria-labelledby="criatura-15-titulo">
+      <h2 id="criatura-15-titulo">Creature 15 · Venomous tick</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="criatura-15" data-animated="true" role="img" aria-label="Creature 15 · Venomous tick, single frame (6809)"></canvas></div>
+          <figcaption>Single table (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="criatura-15" data-animated="false" role="img" aria-label="Creature 15 · Venomous tick, tables in the order of the table"></canvas></div>
+          <figcaption>Table (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="jacares-do-lago" aria-labelledby="jacares-do-lago-titulo">
+      <h2 id="jacares-do-lago-titulo">Lake alligators</h2>
+      <figure>
+        <div class="sprite-surface"><canvas data-sprite="jacare-do-lago" data-animated="false" role="img" aria-label="Closed and open-mouthed frames of the lake alligators"></canvas></div>
+        <figcaption>Two pictures of the lake routine (6809)</figcaption>
+      </figure>
+    </article>
+    <article id="paredes-piscantes" aria-labelledby="paredes-piscantes-titulo">
+      <h2 id="paredes-piscantes-titulo">Flashing walls</h2>
+      <figure>
+        <div class="sprite-surface"><canvas data-sprite="parede-piscante" data-animated="false" role="img" aria-label="Two visible phases and the phase deleted from a segment"></canvas></div>
+        <figcaption>Phase 1, phase 2 and phase deleted (6809)</figcaption>
+      </figure>
+    </article>
+    <article id="aranha-gigante" aria-labelledby="aranha-gigante-titulo">
+      <h2 id="aranha-gigante-titulo">Giant spider</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="aranha-gigante" data-animated="true" role="img" aria-label="Giant Spider rising and descending by the wire"></canvas></div>
+          <figcaption>Yarn cycle (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="aranha-gigante" data-animated="false" role="img" aria-label="Giant Spider with both mouths"></canvas></div>
+          <figcaption>Two poses (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article class="protagonist" id="carapeba" aria-labelledby="carapeba-titulo">
+      <h2 id="carapeba-titulo">Carapeba fish</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <div class="sprite-surface"><canvas data-sprite="carapeba" data-animated="true" role="img" aria-label="Carapeba crossing the grey and black lakes in two lanes"></canvas></div>
+          <figcaption>Lake dislocation (6809)</figcaption>
+        </figure>
+        <figure>
+          <div class="sprite-surface"><canvas data-sprite="carapeba" data-animated="false" role="img" aria-label="Two drawings of the carapaba, the grey lake and the black lake"></canvas></div>
+          <figcaption>Gray lake and black lake (6809)</figcaption>
+        </figure>
+      </div>
+    </article>
+  </div>
+  <section class="treasures" id="tesouros" aria-labelledby="tesouros-titulo">
+    <h2 id="tesouros-titulo">Treasures</h2>
+    <div class="treasure-list">
+      <figure id="tesouro-01">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-01" data-animated="false" role="img" aria-label="Silver coin"></canvas></div>
+        <figcaption>1 · Silver coin</figcaption>
+      </figure>
+      <figure id="tesouro-02">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-02" data-animated="false" role="img" aria-label="Money bag"></canvas></div>
+        <figcaption>2 · Money bag</figcaption>
+      </figure>
+      <figure id="tesouro-03">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-03" data-animated="false" role="img" aria-label="Jewelry chest"></canvas></div>
+        <figcaption>3 · Jewelry chest</figcaption>
+      </figure>
+      <figure id="tesouro-04">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-04" data-animated="false" role="img" aria-label="Gold coin"></canvas></div>
+        <figcaption>4 · Gold coin</figcaption>
+      </figure>
+      <figure id="tesouro-05">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-05" data-animated="false" role="img" aria-label="Shining medallion"></canvas></div>
+        <figcaption>5 · Medallion of brilliant</figcaption>
+      </figure>
+      <figure id="tesouro-06">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-06" data-animated="false" role="img" aria-label="Valuable cell"></canvas></div>
+        <figcaption>6 · Valuable cell</figcaption>
+      </figure>
+      <figure id="tesouro-07">
+        <div class="sprite-surface"><canvas data-sprite="tesouro-07" data-animated="false" role="img" aria-label="Precious Ark"></canvas></div>
+        <figcaption>7 · Precious Ark</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="treasures" id="ceu" aria-labelledby="ceu-titulo">
+    <h2 id="ceu-titulo">Clouds and sky</h2>
+    <p>The notebook numbers the 32 patterns. The names below are format-based suggestions. Standards run from the current CoCo graphical database. Two color variants. <a href="../../../acervo-opcional.en.html">PDF integral do caderno na edição completa</a></p>
+    <div class="sky-list">
+      <figure id="ceu-00">
+        <div class="sprite-surface"><canvas data-sprite="padrao-00" data-animated="false" role="img" aria-label="Standard 00, Irregular stalactitis, in both color variants"></canvas></div>
+        <figcaption>00 · Irregular stalactitis</figcaption>
+      </figure>
+      <figure id="ceu-01">
+        <div class="sprite-surface"><canvas data-sprite="padrao-01" data-animated="false" role="img" aria-label="Pattern 01, 4-point saw, in the two color variants"></canvas></div>
+        <figcaption>01 · Four-point saw</figcaption>
+      </figure>
+      <figure id="ceu-02">
+        <div class="sprite-surface"><canvas data-sprite="padrao-02" data-animated="false" role="img" aria-label="Standard 02, Zigzag broad, in the two color variants"></canvas></div>
+        <figcaption>02 · Zigzag wide</figcaption>
+      </figure>
+      <figure id="ceu-03">
+        <div class="sprite-surface"><canvas data-sprite="padrao-03" data-animated="false" role="img" aria-label="Pattern 03, Inverted yellows, in both color variants"></canvas></div>
+        <figcaption>03 · Inverted mediums</figcaption>
+      </figure>
+      <figure id="ceu-04">
+        <div class="sprite-surface"><canvas data-sprite="padrao-04" data-animated="false" role="img" aria-label="Pattern 04, Three clouds, in the two color variants"></canvas></div>
+        <figcaption>04 · Three clouds</figcaption>
+      </figure>
+      <figure id="ceu-05">
+        <div class="sprite-surface"><canvas data-sprite="padrao-05" data-animated="false" role="img" aria-label="Pattern 05, Double Volutas, in the two color variants"></canvas></div>
+        <figcaption>05 · Double volutes</figcaption>
+      </figure>
+      <figure id="ceu-06">
+        <div class="sprite-surface"><canvas data-sprite="padrao-06" data-animated="false" role="img" aria-label="Pattern 06, Four alternating clouds in the two color variants"></canvas></div>
+        <figcaption>06 · Four alternating clouds</figcaption>
+      </figure>
+      <figure id="ceu-07">
+        <div class="sprite-surface"><canvas data-sprite="padrao-07" data-animated="false" role="img" aria-label="Standard 07, Stylized anchors, in the two color variants"></canvas></div>
+        <figcaption>07 · Stilized anchors</figcaption>
+      </figure>
+      <figure id="ceu-08">
+        <div class="sprite-surface"><canvas data-sprite="padrao-08" data-animated="false" role="img" aria-label="Pattern 08, Straight pendants, in both color variants"></canvas></div>
+        <figcaption>08 · Straight pendants</figcaption>
+      </figure>
+      <figure id="ceu-09">
+        <div class="sprite-surface"><canvas data-sprite="padrao-09" data-animated="false" role="img" aria-label="Pattern 09, Facades with windows, in the two color variants"></canvas></div>
+        <figcaption>09 · Stabbed with windows</figcaption>
+      </figure>
+      <figure id="ceu-10">
+        <div class="sprite-surface"><canvas data-sprite="padrao-10" data-animated="false" role="img" aria-label="Pattern 10, Hanging Flashlights, in both color variants"></canvas></div>
+        <figcaption>10 · Hanging Flashlights</figcaption>
+      </figure>
+      <figure id="ceu-11">
+        <div class="sprite-surface"><canvas data-sprite="padrao-11" data-animated="false" role="img" aria-label="Pattern 11, Hanging Claws, in the two color variants"></canvas></div>
+        <figcaption>11 · Hanging claws</figcaption>
+      </figure>
+      <figure id="ceu-12">
+        <div class="sprite-surface"><canvas data-sprite="padrao-12" data-animated="false" role="img" aria-label="Pattern 12, Brackets intertwined in the two color variants"></canvas></div>
+        <figcaption>12 · Brackets interlaced</figcaption>
+      </figure>
+      <figure id="ceu-13">
+        <div class="sprite-surface"><canvas data-sprite="padrao-13" data-animated="false" role="img" aria-label="Standard 13, Mirrored Cups, in the two color variants"></canvas></div>
+        <figcaption>13 · Mirrored bowls</figcaption>
+      </figure>
+      <figure id="ceu-14">
+        <div class="sprite-surface"><canvas data-sprite="padrao-14" data-animated="false" role="img" aria-label="Pattern 14, elongated cloud, in both color variants"></canvas></div>
+        <figcaption>14 · Elongated cloud</figcaption>
+      </figure>
+      <figure id="ceu-15">
+        <div class="sprite-surface"><canvas data-sprite="padrao-15" data-animated="false" role="img" aria-label="Pattern 15, Clouds scattered in the two color variants"></canvas></div>
+        <figcaption>15 · Dispersed clouds</figcaption>
+      </figure>
+      <figure id="ceu-16">
+        <div class="sprite-surface"><canvas data-sprite="padrao-16" data-animated="false" role="img" aria-label="Standard 16, Hanging medallions, in both color variants"></canvas></div>
+        <figcaption>16 · Hanging medallions</figcaption>
+      </figure>
+      <figure id="ceu-17">
+        <div class="sprite-surface"><canvas data-sprite="padrao-17" data-animated="false" role="img" aria-label="Pattern 17, Swivel fence, in the two color variants"></canvas></div>
+        <figcaption>17 · Swivel fence</figcaption>
+      </figure>
+      <figure id="ceu-18">
+        <div class="sprite-surface"><canvas data-sprite="padrao-18" data-animated="false" role="img" aria-label="Pattern 18, square spirals, in the two color variants"></canvas></div>
+        <figcaption>18 · Square spirals</figcaption>
+      </figure>
+      <figure id="ceu-19">
+        <div class="sprite-surface"><canvas data-sprite="padrao-19" data-animated="false" role="img" aria-label="Pattern 19, Hanging Losangos, in the two color variants"></canvas></div>
+        <figcaption>19 · Hanging Losangos</figcaption>
+      </figure>
+      <figure id="ceu-20">
+        <div class="sprite-surface"><canvas data-sprite="padrao-20" data-animated="false" role="img" aria-label="Pattern 20, Wall of bricks, in the two color variants"></canvas></div>
+        <figcaption>20 · Wall of bricks</figcaption>
+      </figure>
+      <figure id="ceu-21">
+        <div class="sprite-surface"><canvas data-sprite="padrao-21" data-animated="false" role="img" aria-label="Pattern 21, Hook Grid, in both color variants"></canvas></div>
+        <figcaption>21 · Hook grid</figcaption>
+      </figure>
+      <figure id="ceu-22">
+        <div class="sprite-surface"><canvas data-sprite="padrao-22" data-animated="false" role="img" aria-label="Pattern 22, Chain of rings, in the two color variants"></canvas></div>
+        <figcaption>22 · Chain of rings</figcaption>
+      </figure>
+      <figure id="ceu-23">
+        <div class="sprite-surface"><canvas data-sprite="padrao-23" data-animated="false" role="img" aria-label="Pattern 23, Pointed, in both color variants"></canvas></div>
+        <figcaption>23 · Stitched</figcaption>
+      </figure>
+      <figure id="ceu-24">
+        <div class="sprite-surface"><canvas data-sprite="padrao-24" data-animated="false" role="img" aria-label="Pattern 24, Hanging Stairs, in the two color variants"></canvas></div>
+        <figcaption>24 · Hanging ladders</figcaption>
+      </figure>
+      <figure id="ceu-25">
+        <div class="sprite-surface"><canvas data-sprite="padrao-25" data-animated="false" role="img" aria-label="Pattern 25, Chess Board, in both color variants"></canvas></div>
+        <figcaption>25 · Chessboard</figcaption>
+      </figure>
+      <figure id="ceu-26">
+        <div class="sprite-surface"><canvas data-sprite="padrao-26" data-animated="false" role="img" aria-label="Pattern 26, Labyrinth in steps, in the two color variants"></canvas></div>
+        <figcaption>26 · Labyrinth in steps</figcaption>
+      </figure>
+      <figure id="ceu-27">
+        <div class="sprite-surface"><canvas data-sprite="padrao-27" data-animated="false" role="img" aria-label="Pattern 27, Mirrored Labyrinth, in both color variants"></canvas></div>
+        <figcaption>27 · Mirrored labyrinth</figcaption>
+      </figure>
+      <figure id="ceu-28">
+        <div class="sprite-surface"><canvas data-sprite="padrao-28" data-animated="false" role="img" aria-label="Standard 28, T-Fry, in both color variants"></canvas></div>
+        <figcaption>28 · Cold in T</figcaption>
+      </figure>
+      <figure id="ceu-29">
+        <div class="sprite-surface"><canvas data-sprite="padrao-29" data-animated="false" role="img" aria-label="Standard 29, Horizon of buildings, in the two color variants"></canvas></div>
+        <figcaption>29 · Horizon of buildings</figcaption>
+      </figure>
+      <figure id="ceu-30">
+        <div class="sprite-surface"><canvas data-sprite="padrao-30" data-animated="false" role="img" aria-label="Standard 30, diamond current, in both color variants"></canvas></div>
+        <figcaption>30 · Loam current</figcaption>
+      </figure>
+      <figure id="ceu-31">
+        <div class="sprite-surface"><canvas data-sprite="padrao-31" data-animated="false" role="img" aria-label="Standard 31, Tadeu Signature, in both color variants"></canvas></div>
+        <figcaption>31 · Tadeu Signature</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<script>
+/** MC6809 interpreter for calling the game's drawing routines.
+ * Instruction semantics: Motorola M6809PM (1981), appendix A.
+ * No ROM, audio, interrupt scheduling or cycle-accurate hardware is required here.
+ * Unsupported instructions fail explicitly; execution always has a step budget.
+ */
+class M6809 {
+  memory = new Uint8Array(65536);
+  a = 0; b = 0; x = 0; y = 0; u = 0; s = 0; pc = 0; dp = 0; cc = 0;
+  get d()         { return this.a * 256 + this.b; }
+  set d(v        ) { this.a = (v >> 8) & 255; this.b = v & 255; }
+  read(p        )         { return this.memory[p & 65535]; }
+  word(p        )         { return this.read(p) * 256 + this.read(p + 1); }
+  write(p        , v        ) { this.memory[p & 65535] = v; }
+  putWord(p        , v        ) { this.write(p, v >> 8); this.write(p + 1, v); }
+  byte()         { const v = this.read(this.pc); this.pc = (this.pc + 1) & 65535; return v; }
+  nextWord()         { return this.byte() * 256 + this.byte(); }
+  signed(v        , bits = 8)         { return v & (1 << (bits - 1)) ? v - 2 ** bits : v; }
+  flag(mask        , yes                  ) { this.cc = yes ? this.cc | mask : this.cc & ~mask; }
+  nz(v        , bits = 8)         {
+    v &= bits === 8 ? 255 : 65535;
+    this.flag(8, v & (1 << (bits - 1))); this.flag(4, v === 0); return v;
+  }
+  load(v        , bits = 8)         { this.cc &= ~2; return this.nz(v, bits); }
+  add(a        , b        , carry = 0, bits = 8)         {
+    const r = a + b + carry, sign = 1 << (bits - 1);
+    this.flag(1, r >= 2 ** bits); this.flag(2, ~(a ^ b) & (a ^ r) & sign);
+    if (bits === 8) this.flag(32, (a ^ b ^ r) & 16);
+    return this.nz(r, bits);
+  }
+  sub(a        , b        , carry = 0, bits = 8)         {
+    const r = a - b - carry;
+    this.flag(1, r < 0); this.flag(2, (a ^ b) & (a ^ r) & (1 << (bits - 1)));
+    return this.nz(r, bits);
+  }
+  push(v        , stack            = 's') { this[stack] = (this[stack] - 1) & 65535; this.write(this[stack], v); }
+  pushWord(v        , stack            = 's') { this.push(v, stack); this.push(v >> 8, stack); }
+  pull(stack            = 's')         { const v = this.read(this[stack]); this[stack] = (this[stack] + 1) & 65535; return v; }
+  pullWord(stack            = 's')         { return this.pull(stack) * 256 + this.pull(stack); }
+  indexed()         {
+    const post = this.byte(), reg = (['x', 'y', 'u', 's']         )[(post >> 5) & 3];
+    const base = this[reg];
+    if (!(post & 128)) return (base + this.signed(post & 31, 5)) & 65535;
+    let address        ;
+    switch (post & 15) {
+      case 0: address = base; this[reg] = (base + 1) & 65535; break;
+      case 1: address = base; this[reg] = (base + 2) & 65535; break;
+      case 2: address = this[reg] = (base - 1) & 65535; break;
+      case 3: address = this[reg] = (base - 2) & 65535; break;
+      case 4: address = base; break;
+      case 5: address = base + this.signed(this.b); break;
+      case 6: address = base + this.signed(this.a); break;
+      case 8: address = base + this.signed(this.byte()); break;
+      case 9: address = base + this.signed(this.nextWord(), 16); break;
+      case 11: address = base + this.d; break;
+      case 12: { const delta = this.signed(this.byte()); address = this.pc + delta; break; }
+      case 13: { const delta = this.signed(this.nextWord(), 16); address = this.pc + delta; break; }
+      case 15: if (post !== 0x9f) throw Error('Invalid indexed address'); address = this.nextWord(); break;
+      default: throw Error(`Indexed postbyte $${post.toString(16)}`);
+    }
+    return (post & 16 ? this.word(address) : address) & 65535;
+  }
+  condition(code        )          {
+    const c = !!(this.cc & 1), v = !!(this.cc & 2), z = !!(this.cc & 4), n = !!(this.cc & 8);
+    return [true, false, !(c || z), c || z, !c, c, !z, z, !v, v, !n, n, n === v, n !== v, !z && n === v, z || n !== v][code];
+  }
+  getReg(code        )         {
+    const regs = [this.d, this.x, this.y, this.u, this.s, this.pc, 0xffff, 0xffff, this.a, this.b, this.cc, this.dp];
+    if (![0,1,2,3,4,5,8,9,10,11].includes(code)) throw Error('Invalid register');
+    return regs[code];
+  }
+  setReg(code        , v        ) {
+    switch (code) {
+      case 0: this.d = v; break; case 1: this.x = v & 65535; break; case 2: this.y = v & 65535; break;
+      case 3: this.u = v & 65535; break; case 4: this.s = v & 65535; break; case 5: this.pc = v & 65535; break;
+      case 8: this.a = v & 255; break; case 9: this.b = v & 255; break; case 10: this.cc = v & 255; break;
+      case 11: this.dp = v & 255; break; default: throw Error('Invalid register');
+    }
+  }
+  unary(op        , value        )         {
+    const carry = this.cc & 1;
+    let r = value;
+    switch (op) {
+      case 0: return this.sub(0, value);
+      case 3: this.flag(1, true); return this.load(~value);
+      case 4: this.flag(1, value & 1); r = value >>> 1; this.nz(r); return r;
+      case 6: this.flag(1, value & 1); r = (value >>> 1) | (carry << 7); this.nz(r); return r;
+      case 7: this.flag(1, value & 1); r = (value >>> 1) | (value & 128); this.nz(r); return r;
+      case 8: case 9: {
+        const half = this.cc & 32;
+        const result = this.add(value, value, op === 9 ? carry : 0);
+        this.cc = (this.cc & ~32) | half;
+        return result;
+      }
+      case 10: this.flag(2, value === 128); return this.nz(value - 1);
+      case 12: this.flag(2, value === 127); return this.nz(value + 1);
+      case 13: this.load(value); return value;
+      case 15: this.cc &= ~3; return this.nz(0);
+      default: throw Error(`Unary opcode $${op.toString(16)}`);
+    }
+  }
+  step() {
+    const start = this.pc;
+    let op = this.byte(), page = 0;
+    if (op === 16 || op === 17) { page = op; op = this.byte(); }
+    if (op >= 0x20 && op <= 0x2f) {
+      const offset = page ? this.signed(this.nextWord(), 16) : this.signed(this.byte());
+      if (this.condition(op & 15)) this.pc = (this.pc + offset) & 65535;
+      return;
+    }
+    if (!page && (op < 16 || (op >= 0x40 && op < 0x80))) {
+      const mode = op >> 4, low = op & 15;
+      if (mode === 4 || mode === 5) {
+        const reg = mode === 4 ? 'a' : 'b', v = this.unary(low, this[reg]);
+        if (low !== 13) this[reg] = v;
+      } else {
+        const ea = mode === 0 ? (this.dp << 8) | this.byte() : mode === 6 ? this.indexed() : this.nextWord();
+        if (low === 14) this.pc = ea;
+        else { const v = this.unary(low, this.read(ea)); if (low !== 13) this.write(ea, v); }
+      }
+      return;
+    }
+    if (op >= 0x80) {
+      const low = op & 15, bankB = !!(op & 64), mode = (op >> 4) & 3;
+      if (!page && op === 0x8d) { const offset = this.signed(this.byte()); this.pushWord(this.pc); this.pc = (this.pc + offset) & 65535; return; }
+      const wide = [3,12,14,15].includes(low) || (bankB && low === 13);
+      let ea = 0;
+      if (mode === 0) { ea = this.pc; this.pc = (this.pc + (wide ? 2 : 1)) & 65535; }
+      else ea = mode === 1 ? (this.dp << 8) | this.byte() : mode === 2 ? this.indexed() : this.nextWord();
+      const value = wide ? this.word(ea) : this.read(ea);
+      if (page) {
+        if (page === 16 && low === 3 && !bankB) this.sub(this.d, value, 0, 16);
+        else if (page === 17 && low === 3 && !bankB) this.sub(this.u, value, 0, 16);
+        else if (page === 17 && low === 12 && !bankB) this.sub(this.s, value, 0, 16);
+        else if (page === 16 && low === 12 && !bankB) this.sub(this.y, value, 0, 16);
+        else if (page === 16 && (low === 14 || low === 15)) {
+          const reg = bankB ? 's' : 'y';
+          if (low === 14) this[reg] = this.load(value, 16); else this.putWord(ea, this.load(this[reg], 16));
+        } else throw Error(`Opcode prefix $${page.toString(16)} $${op.toString(16)} at $${start.toString(16)}`);
+        return;
+      }
+      const reg = bankB ? 'b' : 'a', acc = this[reg];
+      switch (low) {
+        case 0: this[reg] = this.sub(acc, value); break;
+        case 1: this.sub(acc, value); break;
+        case 2: this[reg] = this.sub(acc, value, this.cc & 1); break;
+        case 3: this.d = bankB ? this.add(this.d, value, 0, 16) : this.sub(this.d, value, 0, 16); break;
+        case 4: this[reg] = this.load(acc & value); break;
+        case 5: this.load(acc & value); break;
+        case 6: this[reg] = this.load(value); break;
+        case 7: this.write(ea, this.load(acc)); break;
+        case 8: this[reg] = this.load(acc ^ value); break;
+        case 9: this[reg] = this.add(acc, value, this.cc & 1); break;
+        case 10: this[reg] = this.load(acc | value); break;
+        case 11: this[reg] = this.add(acc, value); break;
+        case 12: if (bankB) this.d = this.load(value, 16); else this.sub(this.x, value, 0, 16); break;
+        case 13: if (bankB) this.putWord(ea, this.load(this.d, 16)); else { this.pushWord(this.pc); this.pc = ea; } break;
+        case 14: this[bankB ? 'u' : 'x'] = this.load(value, 16); break;
+        case 15: this.putWord(ea, this.load(this[bankB ? 'u' : 'x'], 16)); break;
+      }
+      return;
+    }
+    if (page) throw Error(`Unsupported prefix at $${start.toString(16)}`);
+    switch (op) {
+      case 0x12: return;
+      case 0x16: { const delta = this.signed(this.nextWord(), 16); this.pc = (this.pc + delta) & 65535; return; }
+      case 0x17: { const delta = this.signed(this.nextWord(), 16); this.pushWord(this.pc); this.pc = (this.pc + delta) & 65535; return; }
+      case 0x19: {
+        const correction = ((this.a & 15) > 9 || (this.cc & 32) ? 6 : 0) +
+          (this.a > 0x99 || (this.cc & 1) || ((this.a & 0xf0) > 0x80 && (this.a & 15) > 9) ? 0x60 : 0);
+        const result = this.a + correction; this.flag(1, (this.cc & 1) || result > 255); this.a = this.nz(result); return;
+      }
+      case 0x1a: this.cc |= this.byte(); return;
+      case 0x1c: this.cc &= this.byte(); return;
+      case 0x1d: this.a = this.b & 128 ? 255 : 0; this.nz(this.d, 16); return;
+      case 0x1e: case 0x1f: {
+        const post = this.byte(), from = post >> 4, to = post & 15;
+        const a = this.getReg(from), b = this.getReg(to);
+        this.setReg(to, from & 8 ? a | 0xff00 : a);
+        if (op === 0x1e) this.setReg(from, to & 8 ? b | 0xff00 : b); return;
+      }
+      case 0x30: case 0x31: case 0x32: case 0x33: {
+        const value = this.indexed(); this[(['x','y','s','u']         )[op - 0x30]] = value;
+        if (op < 0x32) this.flag(4, value === 0); return;
+      }
+      case 0x34: case 0x35: case 0x36: case 0x37: {
+        const mask = this.byte(), stack = op & 2 ? 'u' : 's';
+        const regs = ['cc', 'a', 'b', 'dp', 'x', 'y', stack === 's' ? 'u' : 's', 'pc']         ;
+        if (!(op & 1)) { for (let i = 7; i >= 0; i--) if (mask & (1 << i)) {
+          if (i >= 4) this.pushWord(this[regs[i]], stack); else this.push(this[regs[i]], stack);
+        }} else { for (let i = 0; i < 8; i++) if (mask & (1 << i)) this[regs[i]] = i >= 4 ? this.pullWord(stack) : this.pull(stack); }
+        return;
+      }
+      case 0x39: this.pc = this.pullWord(); return;
+      case 0x3a: this.x = (this.x + this.b) & 65535; return;
+      case 0x3d: { const result = this.a * this.b; this.d = result; this.flag(4, result === 0); this.flag(1, result & 128); return; }
+      default: throw Error(`Unsupported opcode $${op.toString(16)} at $${start.toString(16)}`);
+    }
+  }
+  run(address        , stop = 0x2100, budget = 1000000)         {
+    this.pc = address;
+    for (let step = 0; step < budget; step++) {
+      if (this.pc === 0x2100 || this.pc === stop) return step;
+      this.step();
+    }
+    throw Error(`6809: limite de ${budget} instruções em $${this.pc.toString(16)}`);
+  }
+}
+
+
+
+class CoCo {
+  cpu = new M6809();
+  original            ;
+  header            ;
+           page = 0x2400;
+  constructor(bytes            ) {
+    if (new TextDecoder().decode(bytes.subarray(0, 8)) !== 'EBDT6809') throw Error('Selecione o pacote port.bin do visualizador CoCo.');
+    const size = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(8);
+    if (size > 1000000 || bytes.length !== 12 + size + 65536) throw Error('Pacote CoCo truncado ou inválido.');
+    this.header = JSON.parse(new TextDecoder().decode(bytes.subarray(12, 12 + size)));
+    if (this.header.version !== 1) throw Error('Versão de pacote CoCo não suportada.');
+    this.original = bytes.slice(12 + size);
+    this.reset();
+  }
+  address(name        )         {
+    const value = this.header.symbols[name.toUpperCase()];
+    if (!Number.isInteger(value) || value < 0 || value > 65535) throw Error(`Símbolo ausente ou inválido: ${name}`);
+    return value;
+  }
+  set(name        , value        ) { this.cpu.write(this.address(name), value); }
+  setWord(name        , value        ) { this.cpu.putWord(this.address(name), value); }
+  reset() {
+    this.cpu.memory.set(this.original);
+    this.set('KID_CODIGO', 0); this.set('KID_ENTRADA_TESTE', 0);
+    this.call('EXPANDIR_ONDAS'); this.call('KID_ZX_RELOGIO_INICIAR');
+  }
+  call(name        , a = 0, x = 0, y = 0, u = 0, stop = 0x2100) {
+    const cpu = this.cpu;
+    cpu.s = 0x3ffe; cpu.putWord(cpu.s, 0x2100);
+    cpu.cc = 0x50; cpu.dp = 3; cpu.a = a; cpu.b = 0; cpu.x = x; cpu.y = y; cpu.u = u;
+    try { cpu.run(this.address(name), stop); }
+    catch (error) { throw Error(`${name}: ${(error         ).message}`); }
+  }
+  clear() { this.cpu.memory.fill(0x80, this.page, this.page + 6144); this.setWord('PAGINA_OCULTA', this.page); }
+  crop(x = 0, y = 0, width = 32, height = 192)        {
+    const cells = new Uint8Array(width * height);
+    for (let row = 0; row < height; row++) cells.set(this.cpu.memory.subarray(this.page + (y + row) * 32 + x, this.page + (y + row) * 32 + x + width), row * width);
+    return { width, height, cells };
+  }
+  room(number        )        {
+    if (!Number.isInteger(number) || number < 0 || number > 313) throw Error('Sala inválida');
+    this.reset(); this.clear(); this.call('KID_NOVA_PARTIDA');
+    this.setWord('SALA', number); this.set('PAGINA_VISIVEL', 0);
+    for (const name of ['FASE_SALA','FASE_CAVEIRA','FASE_ELEVADOR']) this.set(name, 0);
+    this.call('KID_RENDERIZAR_QUADRO', 0, this.page, 0, this.page + 6144, number === 1 ? 0x2100 : this.address('KID_SALVAR_SPRITE'));
+    return this.crop();
+  }
+  group(pose        , lines        ) { this.call('KID_PINTAR_GRUPOS_COMPILADOS', 0, this.page, this.address(lines), this.address(pose)); }
+  height(name        )         {
+    let total = 0, p = this.address(name);
+    for (let i = 0; i < 256; i++, p += 2) {
+      const h = this.cpu.read(p); if (!h) return total; total += h;
+    }
+    throw Error(`Lista de grupos inválida: ${name}`);
+  }
+  get enemyStride()         { return this.header.symbols.INIMIGOS_DESCRITOR_TAMANHO ?? 7; }
+  enemyRange(kind        )                   {
+    const p = this.address('INIMIGOS_PRIMEIROS');
+    const first = this.cpu.read(p + kind - 1);
+    const end = kind < 15 ? this.cpu.read(p + kind) : (this.address('INIMIGO_POSE_0') - this.address('INIMIGOS_QUADROS')) / this.enemyStride;
+    return [first, end];
+  }
+  enemy(index        )        {
+    this.clear();
+    this.cpu.memory.set([index,12,12,255,0,0,255,0,0,255,0,0], this.address('INIMIGOS_SLOTS'));
+    this.call('INIMIGOS_DESENHAR', 0, this.page, this.address('KID_CONTAR_CAMPO'));
+    return this.crop(12, 72, 4, 32);
+  }
+  frames(name        , animated = false)          {
+    this.reset(); const out          = [];
+    const add = (x        , y        , w        , h        ) => out.push(this.crop(x,y,w,h));
+    if (/^criatura-\d\d$/.test(name)) {
+      const kind = Number(name.slice(-2)); if (kind < 1 || kind > 15) throw Error('Criatura inválida');
+      const [first, end] = this.enemyRange(kind);
+      if (!animated) { for (let i = first; i < end; i++) out.push(this.enemy(i)); }
+      else {
+        // Advance the original slot/movement state, including reversed poses and loops.
+        this.call('KID_NOVA_PARTIDA'); this.clear();
+        const record = new Uint8Array(10); record[0] = 0x60 | kind;
+        // Same movement family as the first room containing this creature.
+        const rooms = this.address('REGISTRO_PREVIA_ZERO');
+        for (let i = 0; i < 314; i++) {
+          const p = rooms + i * 10, positions = [0,1,8,9];
+          const found = positions.findIndex(offset => (this.cpu.read(p + offset) & 15) === kind);
+          if (found >= 0) { const motion = this.cpu.read(p + 2); record[2] = found < 2 ? motion & 240 : (motion & 15) << 4; break; }
+        }
+        this.cpu.memory.set(record, 0x2200);
+        this.call('INIMIGOS_INVALIDAR'); this.call('INIMIGOS_PREPARAR', 0, 0, 0, 0x2200);
+        const seen = new Set        ();
+        for (let step = 0; step < 512; step++) {
+          const index = this.cpu.read(this.address('INIMIGOS_SLOTS'));
+          const motion = this.cpu.word(this.address('INIMIGOS_MOV_SUPERIOR'));
+          const key = `${index}/${motion}`; if (seen.has(key)) break; seen.add(key);
+          out.push(this.enemy(index)); this.call('INIMIGOS_AVANCAR');
+        }
+      }
+    } else if (/^(cara|morte)-(direita|esquerda)$/.test(name)) {
+      const [type, dir] = name.toUpperCase().split('-');
+      for (let i = 0; i < (animated && type === 'CARA' ? 3 : 4); i++) {
+        this.clear(); this.group(`KID_${type === 'MORTE' ? 'MORTE_' : ''}${dir}_${i}`, type === 'MORTE' ? 'KID_LINHAS_MORTE' : 'KID_LINHAS'); add(0,0,type === 'MORTE' ? 4 : 3,32);
+      }
+    } else if (/^tesouro-0[1-7]$/.test(name)) {
+      this.clear(); this.call('KID_PINTAR_TESOURO', Number(name.slice(-2)), this.page); add(0,0,3,36);
+    } else if (name === 'jacare-do-lago' || (name === 'aranha-gigante' && !animated)) {
+      const spider = name === 'aranha-gigante';
+      const poses = spider ? ['ARANHA_POSE_FECHADA','ARANHA_POSE_ABERTA'] : ['JACARE_LAGO_FECHADO','JACARE_LAGO_ABERTO'];
+      for (const pose of poses) { this.clear(); this.group(pose, spider ? 'LINHAS_ARANHA' : 'LINHAS_JACARES_LAGO_SG24'); add(0,0,spider ? 7 : 5,this.height(poses[0])); }
+    } else if (name === 'aranha-gigante') {
+      const p = this.address('INIMIGOS_ARANHA_CURSO'), steps = this.address('INIMIGOS_ARANHA_CURSO_FIM') - p;
+      const longest = Math.max(...this.cpu.memory.subarray(p,p+steps));
+      this.cpu.memory.set([0,0,0,0,8,0,0,0,0,0],0x2200); this.setWord('REGISTRO',0x2200);
+      for (let i = 0; i < steps * 2; i++) {
+        this.clear(); const phase = Math.floor((i+1)/2) % steps;
+        this.set('INIMIGOS_ARANHA_FASE',phase); this.set('FASE_SALA',phase); this.set('KID_SUBQUADRO',i&1);
+        this.call('ARANHAS'); add(12,0,7,this.height('ARANHA_POSE_FECHADA')+longest);
+      }
+    } else if (name === 'parede-piscante') {
+      this.cpu.memory.set([0,0,0,0,0,0,0,0x40,0,0],0x2200); this.setWord('REGISTRO',0x2200);
+      for (let phase = 0; phase < 3; phase++) { this.clear(); this.set('FASE_SALA', phase*8); this.call('OBSTACULO_PAINEL'); add(10,56,3,48); }
+    } else if (name === 'carapeba') {
+      for (let step = 0; step < (animated ? 32 : 1); step++) {
+        const variants          = [];
+        for (let variant = 0; variant < 2; variant++) {
+          this.clear(); this.cpu.memory.fill(variant ? 0xaf : 0xdf,this.page+128*32,this.page+160*32);
+          this.cpu.memory.set([0,0,0,0x80+variant*0x40,0,0,0,8,0,0],0x2200);
+          this.call('INIMIGOS_CARAPEBA',step,this.page,0,0x2200);
+          variants.push(this.crop(animated ? 0 : 22,128,animated ? 32 : 9,32));
+        }
+        out.push(stack(variants,8));
+      }
+    } else if (/^padrao-\d\d$/.test(name)) {
+      const n = Number(name.slice(-2)); if (n > 31) throw Error('Topo inválido');
+      const variants          = [];
+      for (const a of [n,n+32]) { this.clear(); this.call('DESENHAR_TOPO_SG24',a,this.page); variants.push(this.crop(0,0,32,40)); }
+      out.push(stack(variants,8));
+    } else throw Error(`Grupo desconhecido: ${name}`);
+    if (!out.length) throw Error(`Grupo vazio: ${name}`);
+    return out;
+  }
+}
+function stack(frames         , gap = 0)        {
+  const width = Math.max(...frames.map(f => f.width)), height = frames.reduce((n,f) => n+f.height,0)+gap*(frames.length-1);
+  const cells = new Uint8Array(width*height).fill(0x80); let y = 0;
+  for (const f of frames) { for (let r=0;r<f.height;r++) cells.set(f.cells.subarray(r*f.width,(r+1)*f.width),(y+r)*width); y += f.height+gap; }
+  return {width,height,cells};
+}
+function strip(frames         , gap = 1)        {
+  const width = frames.reduce((n,f) => n+f.width,0)+gap*(frames.length-1), height = Math.max(...frames.map(f=>f.height));
+  const cells = new Uint8Array(width*height).fill(0x80); let x=0;
+  for (const f of frames) { for(let r=0;r<f.height;r++) cells.set(f.cells.subarray(r*f.width,(r+1)*f.width),r*width+x); x+=f.width+gap; }
+  return {width,height,cells};
+}
+
+
+
+let livePort                  ;
+let currentBytes                        ;
+let generation = 0;
+let refreshView                                          ;
+let animationTimer                                            ;
+let fileHandle     ;
+const status = () => document.getElementById('binary-status') ;
+const message = (text        ) => { status().textContent = text; };
+
+function renderFrame(canvas                   , frame       , palette         ) {
+  canvas.width = frame.width * 8; canvas.height = frame.height;
+  const ctx = canvas.getContext('2d') ;
+  const image = ctx.createImageData(canvas.width,canvas.height);
+  for(let i=0;i<frame.cells.length;i++) {
+    const code=frame.cells[i], glyphY=Math.floor(i/frame.width)%palette.textHeight;
+    const graphics=code&128, bits=glyphY<6?[8,4]:[2,1];
+    const dots=graphics?0:(palette.textFont[code&63]?.[glyphY] ?? 0)^(code&64?255:0);
+    for(let x=0;x<8;x++) {
+      const color=graphics?(code&bits[x>>2]?palette.colors[(code>>4)&7]:palette.black):(dots&(128>>x)?palette.textColor:palette.textBackground);
+      image.data.set(color,(i*8+x)*4); image.data[(i*8+x)*4+3]=255;
+    }
+  }
+  ctx.putImageData(image,0,0);
+}
+
+async function acceptBinary(bytes            ) {
+  if(currentBytes && bytes.length===currentBytes.length && bytes.every((v,i)=>v===currentBytes [i])) return;
+  const next=new CoCo(bytes); // Validate before replacing a working selection.
+  livePort=next; currentBytes=bytes; generation++;
+  if(refreshView) await refreshView();
+  const h=next.header.hashes;
+  message(`Binary loaded · Kid ${h['kid.bin'].slice(0,12)} · audio/graphics ${h['musica.bin'].slice(0,12)}`);
+  document.getElementById('binary-details') .textContent=Object.entries(h).map(([name,hash])=>`${name}: ${hash}`).join('\n');
+}
+
+async function readBinary(manual=false) {
+  try {
+    if(fileHandle) { const file=await fileHandle.getFile(); await acceptBinary(new Uint8Array(await file.arrayBuffer())); }
+    else if(location.protocol!=='file:') {
+      const response=await fetch(document.body.dataset.binary ,{cache:'no-store'});
+      if(!response.ok) throw Error(`HTTP ${response.status}`);
+      await acceptBinary(new Uint8Array(await response.arrayBuffer()));
+    } else if(manual) document.getElementById('binary-file') .click();
+  } catch(error) { message(`Could not load the binary: ${(error         ).message}. Select port.bin.`); }
+}
+
+async function initBinary(onRefresh                            ) {
+  refreshView=onRefresh;
+  document.getElementById('binary-file') .addEventListener('change',async(event)=>{
+    const file=(event.target                    ).files?.[0]; if(!file) return;
+    try { await acceptBinary(new Uint8Array(await file.arrayBuffer())); }
+    catch(error) { message((error         ).message); }
+    (event.target                    ).value='';
+  });
+  document.getElementById('binary-open') .addEventListener('click',async()=>{
+    if('showOpenFilePicker' in window) {
+      try { [fileHandle]=await (window       ).showOpenFilePicker({types:[{description:'Binário CoCo',accept:{'application/octet-stream':['.bin']}}]}); await readBinary(); }
+      catch(error) { if((error         ).name!=='AbortError') message((error         ).message); }
+    } else document.getElementById('binary-file') .click();
+  });
+  document.getElementById('binary-reload') .addEventListener('click',()=>readBinary(true));
+  await readBinary();
+  // HTTP and browsers with File System Access reread the same file automatically.
+  // A normal file input cannot retain permission to read a later disk revision.
+  let reading=false;
+  setInterval(async()=>{
+    if(document.hidden || reading || (!fileHandle && location.protocol==='file:')) return;
+    reading=true; try { await readBinary(); } finally { reading=false; }
+  },2000);
+}
+
+function describeRooms(port      , creatureNames                       , treasureNames                       , cloudNames          ) {
+  const rooms=[];
+  const hex=(n       )=>'$'+n.toString(16).toUpperCase().padStart(4,'0');
+  for(let id=0;id<314;id++) {
+    const address=port.address('REGISTRO_PREVIA_ZERO')+id*10;
+    const r=Array.from(port.original.subarray(address,address+10));
+    const [,,movement,lake,overhead,platforms,floor,obstacles]=r;
+    const features                   =[];
+    const add=(key       ,text       )=>features.push([key,text]);
+    const mask=floor&127, color=floor&128?'ciano':'verde';
+    add('chao',mask?`Máscara ${String(mask).padStart(3,'0')} · ${color}`:`Buraco móvel · chão ${color}`);
+    if(!mask) add('buraco-movel','Abre e fecha no centro');
+    if(platforms&192) add('rotacao','Rotação no registro do ZX81');
+    let cloud               =null;
+    if(overhead&192) { cloud=overhead&31; add('nuvens',`Padrão ${String(cloud).padStart(2,'0')} · ${cloudNames[cloud]} · ${overhead&32?'pretas':'cinza'} · fixo no CoCo`); }
+    else if(overhead&24) {
+      const count=(overhead>>3)&3, regions=Array.from({length:count},(_,i)=>overhead&(4>>i)?'baixo':'cima').join(', ');
+      add('aranhas',`${count} · da esquerda para a direita: ${regions}`);
+    } else if([4,5].includes(overhead&31)) add('esmagadoras',`Cinco paredes · ${(overhead&31)===4?'cima':'baixo'}`);
+    else if((overhead&31)===7) add('final','Caveira · Parabéns. Chegastes ao fim do jogo.');
+    if(lake&128) add('lago',`${lake&64?'Azul':'Ciano'} · ${lake&32?'baixo':'cima'}`);
+    if(lake&7) add('tesouro',`${treasureNames[lake&7]} · ${lake&8?'baixo':'cima'}`);
+    if(platforms&32) add('elevador',platforms&16?'Começa embaixo':'Começa em cima');
+    if(platforms&15) add('paredes',['superior esquerda','superior direita','inferior esquerda','inferior direita'].filter((_,i)=>platforms&(8>>i)).join(', '));
+    if(obstacles&3) add('jacares',String(obstacles&3));
+    if(obstacles&4) add('corda','Presente');
+    if(obstacles&8) add('carapeba','Presente');
+    if(obstacles&64) add('piscantes',`${obstacles&16?3:2} · ${obstacles&32?'baixo':'cima'}`);
+    if(obstacles&128) add('buraco-piscante','Faixa central do chão');
+    const creatures=[0,1,8,9].flatMap((offset,i)=>{
+      const kind=r[offset]&15; if(!kind) return [];
+      const first=port.original[port.address('INIMIGOS_PRIMEIROS')+kind-1];
+      const pose=port.cpu.word(port.address('INIMIGOS_QUADROS')+port.enemyStride*first);
+      return [[kind,i>=2?'baixo':'cima',2*(r[offset]>>4)+1,i>=2?movement&15:movement>>4,hex(pose)]];
+    });
+    rooms.push({id,address:hex(address),record:r.map(n=>n.toString(16).toUpperCase().padStart(2,'0')).join(' '),treasure:lake&7,cloud,creatures,features});
+  }
+  return rooms;
+}
+
+async function startGallery(palette         ) {
+  const gallery=document.getElementById('gallery') , toggle=document.getElementById('toggle-animation') ;
+  let enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animations                                                            =[];
+  const setAnimations=()=>{
+    gallery.classList.toggle('still',!enabled); toggle.textContent=enabled?'Hide animations':'Show animations';
+  };
+  setAnimations(); toggle.hidden=false;
+  toggle.addEventListener('click',()=>{enabled=!enabled;setAnimations();});
+  await initBinary(async()=>{
+    const version=generation, port=livePort ; animations.length=0;
+    const cache=new Map                ();
+    for(const canvas of document.querySelectorAll                   ('canvas[data-sprite]')) {
+      if(version!==generation) return;
+      const name=canvas.dataset.sprite , animated=canvas.dataset.animated==='true', key=name+'/'+animated;
+      let frames=cache.get(key);
+      if(!frames) { frames=port.frames(name,animated); cache.set(key,frames); }
+      renderFrame(canvas,animated?frames[0]:strip(frames),palette);
+      if(animated) animations.push({canvas,frames,delay:name==='aranha-gigante'?50:100});
+      // Leave the main thread available between cards when loading a new binary.
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    for(const figure of document.querySelectorAll             ('.sprite-views figure:not(.animation)')) {
+      const canvas=figure.querySelector                   ('canvas[data-sprite^="criatura-"]');
+      if(canvas) figure.querySelector('figcaption') .textContent=`${cache.get(canvas.dataset.sprite+'/false') .length} frames · table order`;
+    }
+  });
+  animationTimer=setInterval(()=>{
+    if(!enabled||document.hidden) return;
+    const now=performance.now();
+    for(const {canvas,frames,delay} of animations) {
+      const rect=canvas.getBoundingClientRect(); if(rect.bottom<0||rect.top>innerHeight) continue;
+      renderFrame(canvas,frames[Math.floor(now/delay)%frames.length],palette);
+    }
+  },50);
+}
+
+
+startGallery({"colors": [[48, 210, 0], [193, 229, 0], [76, 58, 180], [154, 50, 54], [191, 200, 173], [65, 175, 113], [200, 78, 240], [212, 127, 0]], "black": [38, 48, 22], "textBackground": [0, 124, 0], "textFont": {"32": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "33": [0, 0, 0, 8, 8, 8, 8, 8, 0, 8, 0, 0], "36": [0, 0, 0, 8, 30, 32, 28, 2, 60, 8, 0, 0], "44": [0, 0, 0, 0, 0, 48, 48, 16, 32, 0, 0, 0], "1": [0, 0, 0, 8, 20, 34, 34, 62, 34, 34, 0, 0], "2": [0, 0, 0, 60, 18, 18, 28, 18, 18, 60, 0, 0], "3": [0, 0, 0, 28, 34, 32, 32, 32, 34, 28, 0, 0], "4": [0, 0, 0, 60, 18, 18, 18, 18, 18, 60, 0, 0], "5": [0, 0, 0, 62, 32, 32, 60, 32, 32, 62, 0, 0], "6": [0, 0, 0, 62, 32, 32, 60, 32, 32, 32, 0, 0], "7": [0, 0, 0, 30, 32, 32, 38, 34, 34, 30, 0, 0], "8": [0, 0, 0, 34, 34, 34, 62, 34, 34, 34, 0, 0], "9": [0, 0, 0, 28, 8, 8, 8, 8, 8, 28, 0, 0], "10": [0, 0, 0, 2, 2, 2, 2, 34, 34, 28, 0, 0], "12": [0, 0, 0, 32, 32, 32, 32, 32, 32, 62, 0, 0], "13": [0, 0, 0, 34, 54, 42, 42, 34, 34, 34, 0, 0], "14": [0, 0, 0, 34, 50, 42, 38, 34, 34, 34, 0, 0], "15": [0, 0, 0, 62, 34, 34, 34, 34, 34, 62, 0, 0], "16": [0, 0, 0, 60, 34, 34, 60, 32, 32, 32, 0, 0], "17": [0, 0, 0, 28, 34, 34, 34, 42, 36, 26, 0, 0], "18": [0, 0, 0, 60, 34, 34, 60, 40, 36, 34, 0, 0], "19": [0, 0, 0, 28, 34, 16, 8, 4, 34, 28, 0, 0], "20": [0, 0, 0, 62, 8, 8, 8, 8, 8, 8, 0, 0], "21": [0, 0, 0, 34, 34, 34, 34, 34, 34, 28, 0, 0], "22": [0, 0, 0, 34, 34, 34, 20, 20, 8, 8, 0, 0], "48": [0, 0, 0, 24, 36, 36, 36, 36, 36, 24, 0, 0], "49": [0, 0, 0, 8, 24, 8, 8, 8, 8, 28, 0, 0], "50": [0, 0, 0, 28, 34, 2, 28, 32, 32, 62, 0, 0], "51": [0, 0, 0, 28, 34, 2, 12, 2, 34, 28, 0, 0], "52": [0, 0, 0, 4, 12, 20, 62, 4, 4, 4, 0, 0], "53": [0, 0, 0, 62, 32, 60, 2, 2, 34, 28, 0, 0], "54": [0, 0, 0, 28, 32, 32, 60, 34, 34, 28, 0, 0], "55": [0, 0, 0, 62, 2, 4, 8, 16, 32, 32, 0, 0], "56": [0, 0, 0, 28, 34, 34, 28, 34, 34, 28, 0, 0], "57": [0, 0, 0, 28, 34, 34, 30, 2, 2, 28, 0, 0]}, "textHeight": 12, "textColor": [48, 210, 0]}).catch(error => message(error.message));
+</script></body>
+</html>

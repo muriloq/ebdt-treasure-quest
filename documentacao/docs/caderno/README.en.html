@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbook · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="caderno-manuscrito">Handbook</h1>
+
+<p>The 185 pages can be read one by one, with the original image next to the analysis. The notes indicate where what Tadeu drew or wrote appears in the recovered copy of the game.</p>
+
+<p>A <a href="../Caderno_Tadeu_Curinga_completo.en.html">read revised</a> shows the original image of each of the 185 pages beside the analysis. It is also possible <a href="../../acervo-opcional.en.html">PDF integral do caderno na edição completa</a>. <a href="anchors.json">anchors.json</a>, <a href="supplement.json">supply.json</a> and <a href="p169.hex">p169.hex</a> record the snippets used to compare the leaves with the snapshot.</p>
+
+<p>Run <code>python3 docs/caderno/build.py</code> at the root to generate <code>docs/Caderno_Tadeu_Curinga_gerado.md</code>. The script combines the data, the <a href="Caderno_Tadeu_Curinga_paginas_001-005.en.html">working file on the first five sheets</a> and Ghidra listing. The web documentation generator uses <code>pdftocairo</code> (package <code>poppler-utils</code>) to prepare the images in <code>dist/</code>.</p>
+
+</article></main>
+</body>
+</html>

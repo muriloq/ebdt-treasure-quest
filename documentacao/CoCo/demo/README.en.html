@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SG24 Gallery for CoCo 1/2 · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../../docs/historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="galeria-sg24-para-coco-12">SG24 Gallery for CoCo 1/2</h1>
+
+<p><a href="galeria.cas"><strong>Download gallery.cas</strong></a> · <a href="galeria_compilada.cas"><strong>Gallery with compiled sprites</strong></a> · <a href="galeria_topos.cas"><strong>Direct gallery with 32 tops</strong></a> · <a href="galeria_topos_scroll.cas"><strong>Direct Scroll of sprites and tops</strong></a></p>
+
+<p>On XRoar, select a Color Computer 1 or 2 with at least 32 KiB of RAM and Color BASIC ROMs configured. Mount the tape through the interface or run from the project root. <a href="https://www.6809.org.uk/xroar/doc/xroar.shtml">XRoar Handbook</a></p>
+
+<div class="codehilite"><pre><span></span><code>xroar -machine cocous -ram <span class="m">32</span> -load-tape CoCo/demo/galeria.cas
+</code></pre></div>
+
+<p>On BASIC, load and run the tape.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="vg">CLOADM</span>
+<span class="vg">EXEC</span>
+</code></pre></div>
+
+<ul>
+<li>The front page shows the Kid (<code>00</code>), the 15 numbered types and the seven treasures (<code>$1</code> ed <code>$7</code>). Treasures are fixed, as in the gallery.</li>
+<li><strong>→</strong> or <strong>Space</strong> It advances to the page with Giant Spider, Carapaba in the two lakes, alligators of the lake, blinking wall, walk from the Kid to the left, pose on the rope and death spins. <strong>←</strong> back to the previous page. The two pages form a cycle.</li>
+<li>Use the emulator reset to exit. The program takes control of the screen, stack and keyboard reading.</li>
+</ul>
+
+<p>On the first page, the creatures and treasures are in columns separated by an empty cell; there is a margin of a cell on the sides of the set. Arrows navigate between the two pages without interrupting the animation. The compiled tape shows the same drawings with 6809 routines generated for the heavier moving sections.</p>
+
+<p>A <a href="galeria_topos.cas">direct gallery with the tops</a> adds 32 pages, one by default. Each page shows the two color variants of the chosen top, centered vertically with free space above and below. <strong>→</strong> or <strong>Space</strong> progresses and <strong>←</strong> back; navigation runs through the two sprite pages and the 32 tops in cycle. Sprites and patterns are drawn on the hidden video page and presented in VSYNC, without the temporary scroll test composition area. The tape occupies 11,306 bytes loaded into <code>$4000</code> And it fits in a 32-kiB CoCo.</p>
+
+<p>The tape <a href="galeria_topos_scroll.cas">gallery<em>tops</em>scroll.cas</a> applies a circular displacement of a cell (8 pixels) to the right to the pages of the sprites and the tops. On the pages of the sprites, advances the frames at each step of the scroll: Kid and creatures on the first page; spider and carapes on the second. The ready frame is copied to the backbuffer in six slices and presented in the VSYNC. The tops also remain navigable through the arrows. This variant uses the composition area <code>$6800–$7FFF</code> to avoid traces of the previous image.</p>
+
+<p>Tops are not compiled drawing routines. 6809 uses a generic renderer and shared tables of masks, palettes and digits. The 1,920 bytes of the tables are stored without RLE at the end of the tape and copied to <code>$1C00–$237F</code> before use. The RLE was removed because the previous decoder advanced two positions in each literal byte, and could skip the destination limit and continue copying indefinitely. This explains the freezing when preparing the gallery of the tops.</p>
+
+<p>The numbers follow the legends of <a href="../sg24/criaturas/Criaturas.en.html">gallery SG24</a>. The generator mounts the frames with the same color routines, eyes and native cyphers used by the gallery. The numbered creatures, the Kid, the spider and the carap use the sequences of the game already extracted for the gallery.</p>
+
+<p>On the second page, the spider gains three intermediate positions between the original steps. The height of the green body changes in up to two physical lines per frame. The beige wire accompanies the movement and descends between the legs until it touches the body. The demo presents a spider frame with each two VSYNC pulses and updates the other animations of this page every four steps of the spider.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Animation</th>
+  <th style="text-align:right;">Pulses per step</th>
+  <th style="text-align:right;">Nominal FPS at 60 Hz</th>
+  <th style="text-align:right;">Nominal FPS at 50 Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Page 1</td>
+  <td style="text-align:right;">7</td>
+  <td style="text-align:right;">8,6</td>
+  <td style="text-align:right;">7,1</td>
+</tr>
+<tr>
+  <td>Spider on page 2</td>
+  <td style="text-align:right;">2</td>
+  <td style="text-align:right;">30</td>
+  <td style="text-align:right;">25</td>
+</tr>
+<tr>
+  <td>Other animations on page 2</td>
+  <td style="text-align:right;">8</td>
+  <td style="text-align:right;">7,5</td>
+  <td style="text-align:right;">6,25</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="variante-com-aranha-compilada">Variant with compiled spider</h2>
+
+<p>A <a href="galeria_compilada.cas">gallery_compiled.cas</a> The spider advances a physical line by VSYNC in the moving passages. The amplitude, the rate of ascent and descent, the pauses, the green body and the beige wire accompany the original version of the demo.</p>
+
+<p>The generator turns the spider&#x27;s two poses into instructions 6809. Each line uses <code>PSHU</code> to record six bytes at once and <code>STD</code> for the remaining two. The carapaba updates only the ten columns affected by the displacement. The update of the fish and the other sprites occupy different fields. The other animations maintain the cadences of the table. <a href="galeria_compilada.asm.en.html">Assembly entry</a> · <a href="aranha_compilada.inc">Variation routines</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Cassette</th>
+  <th style="text-align:right;">Spider at 60 Hz</th>
+  <th style="text-align:right;">Spider at 50 Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Gallery with generic routine</td>
+  <td style="text-align:right;">30 fps</td>
+  <td style="text-align:right;">25 fps</td>
+</tr>
+<tr>
+  <td>Compiled Routine Gallery</td>
+  <td style="text-align:right;">60 fps</td>
+  <td style="text-align:right;">50 fps</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>These are estimates of VSYNC update. In 408 presentations per variant, the CPU emulated in Ghidra reproduced the expected video bytes. On the second page, the highest drawing cost between presentations was about 29.2 thousand cycles in the generic version and 13.1 thousand in the compiled version. A NTSC field has about 14.9 thousand cycles in CoCo 1/2. Video pulses have been simulated. <a href="https://colorcomputerarchive.com/repo/Documents/Datasheets/MC6809-MC6809E%20Reference%20Card%20%28Motorola%29.pdf">Motorola Cycle Table</a></p>
+
+<h2 id="teste-de-scroll">Scroll test</h2>
+
+<p>A <a href="galeria_scroll.cas">tape gallery_scroll.cas</a> moving the whole scene of the two pages to the right in steps of a column of 8 pixels. What goes out on the right comes in the left. At each step, the sequences of the animated sprites advance a picture, including the vertical trajectory of the spider. The treasures, labels and the two water strips with carapes accompany the displacement. The carapeba uses the reference pose in this demo.</p>
+
+<p>The scene is composed of <code>$6800–$7FFF</code>. The program copies each line to the hidden buffer in two parts to maintain circular displacement. The copy is divided into six groups of 32 lines, and the screen changes as soon as the new frame is complete and the next VSYNC arrives. <strong>Space</strong> page change and reset the offset. <a href="galeria_scroll.asm.en.html">Assembly entry</a> · <a href="scroll.inc">Scroll routine</a></p>
+
+<p>A <a href="galeria_scroll_compilada.cas">tape gallery<em>scroll</em>compiled.cas</a> performs the same test with 6809 routines generated for the 71 distinct poses of the animated sprites and the two poses of the spider. Routines carry the immediate SG24 bytes and share unfolded writing sequences. The version runs with 32 KiB and uses the same circular copy to move the complete scene. <a href="galeria_scroll_compilada.asm.en.html">Assembly entry</a></p>
+
+<p>On the tape compiled, after the two pages of sprites, <strong>Space</strong> it runs 16 more pages with the 32 sky patterns. Each page shows two numbered patterns, with the two color variants in scroll to the right. After patterns 30 and 31, Space returns to the first page. The program reallocates the masks and palettes of the tops to <code>$1C00–$237F</code> before using the composition area. Direct tape <code>galeria_topos.cas</code> shows a pattern per page and does not use this temporary area. <a href="topos.inc">Top routine</a> · <a href="../sg24/criaturas/Criaturas.en.html#ceu">Gallery Clouds and sky</a></p>
+
+<p>In the simulated VSYNC NTSC test, the step took eight fields on the first page of the generic scroll and seven on the second. In the compiled version, it took seven fields on both pages, about 8.6 steps per second.</p>
+
+<h2 id="fonte-e-regeneração">Source and regeneration</h2>
+
+<p>Code 6809 uses two SG24 pages of 6,144 bytes in <code>$0400</code> and <code>$2400</code>. The program draws the animated elements in the hidden buffer and keeps the labels and treasures in both buffers. On the two pages of the gallery, after the drawing, the program discards any pending vertical synchronism pulse and waits for a new one before changing the address displayed in the SAM. This also applies when changing page with Space. The frames are converted into bytes SG24 during the generation, organized by repeated and shared lines when identical. For the carapaba, each line of water is duplicated so that the circular displacement is a contiguous reading of 32 bytes. <a href="galeria.asm.en.html">Assembly</a> · <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Color%20Computer%201%20Service%20Manual%20%2826-3001%20%26%2026-3002%29%20%28Tandy%29.pdf">Tandy&#x27;s technical manual</a></p>
+
+<p>To regenerate the tape, install LWTOOLS and run at the root of the repository. <a href="https://www.lwtools.ca/">LWTOOLS</a></p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.demo.gerar_demo
+python3 -m CoCo.demo.gerar_demo --compiled
+python3 -m CoCo.demo.gerar_demo --scroll
+python3 -m CoCo.demo.gerar_demo --scroll-compiled
+python3 -m CoCo.demo.gerar_demo --topos
+python3 -m CoCo.demo.gerar_demo --topos-scroll
+</code></pre></div>
+
+<p>The tape loads the program in <code>$4000</code> and informs the same address to <code>EXEC</code>. Generator uses <code>golden/ebdt.p</code> and creates the frame table during assembly.</p>
+
+</article></main>
+</body>
+</html>

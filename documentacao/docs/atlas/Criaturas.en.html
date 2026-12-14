@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatures and treasures · Treasure Quest</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f2e9;
+    --surface: #fffefa;
+    --ink: #202724;
+    --muted: #536158;
+    --border: #cdd4c8;
+    --accent: #24543c;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 system-ui, sans-serif }
+  a { color: var(--accent); text-underline-offset: .16em }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+  header { border-bottom: 1px solid var(--border) }
+  .wrap { max-width: 1280px; margin: auto; padding: 22px clamp(14px, 4vw, 28px) }
+  nav[aria-label="Catálogos"] { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem }
+  [aria-current="page"] { font-weight: 700 }
+  h1 { margin: 14px 0 0; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.12; letter-spacing: -.04em }
+  .intro { margin: 8px 0 0; color: var(--muted) }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px }
+  .jump { display: flex; flex-wrap: wrap; gap: 5px }
+  .jump a, button {
+    display: inline-grid; place-items: center; min-height: 38px; padding: 4px 10px;
+    border: 1px solid var(--border); border-radius: 5px; color: var(--accent);
+    background: var(--surface); font: inherit; text-decoration: none;
+  }
+  button { cursor: pointer }
+  .jump a:hover, button:hover { border-color: var(--accent) }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  article { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 15px; scroll-margin: 12px }
+  article:target { outline: 2px solid var(--accent) }
+  .protagonist { grid-column: 1 / -1 }
+  .directions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  .directions > section > figure { margin-top: 12px }
+  h2 { margin: 0 0 12px; font-size: 1.08rem; line-height: 1.3 }
+  h3 { margin: 0 0 8px; color: var(--muted); font-size: .95rem }
+  .sprite-views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 12px; align-items: start }
+  .treasures { margin-top: 16px; padding: 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px }
+  .treasure-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 12px }
+  .treasure-list figure:target { outline: 2px solid var(--accent); outline-offset: 3px }
+  .treasure-list figure a { min-height: 96px }
+  .treasure-list figcaption { text-align: center }
+  .sky-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 12px }
+  .sky-list figure { scroll-margin: 12px }
+  .sky-list figure:target { outline: 2px solid var(--accent); outline-offset: 3px }
+  .sky-list figure a { min-height: 0 }
+  figure { margin: 0; min-width: 0 }
+  figure a { display: grid; place-items: center; min-height: 144px; background: #efeee8; border-radius: 4px }
+  img { display: block; max-width: 100%; height: auto; image-rendering: pixelated }
+  figcaption { margin-top: 5px; color: var(--muted); font-size: .84rem }
+  .still .sprite-views { grid-template-columns: minmax(0, 1fr) }
+  .still .animation { display: none }
+  [hidden] { display: none !important }
+  @media (max-width: 870px) { .gallery, .directions { grid-template-columns: 1fr } }
+  @media (max-width: 430px) {
+    .sprite-views { grid-template-columns: 1fr }
+    figure a { min-height: 0; padding-block: 8px }
+  }
+
+  canvas[data-sprite]{display:block;max-width:100%;height:auto;image-rendering:pixelated;margin-inline:auto}
+</style>
+<!-- Início dos recursos do site -->
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<!-- Fim dos recursos do site -->
+</head>
+<body data-site-catalog>
+<!-- Navegação compartilhada -->
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Criaturas.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<header class="site-content">
+  <div class="wrap">
+    <nav aria-label="Catalogs">
+      <a href="../catalogo/Catalogo_telas.en.html">Screens</a>
+      <a href="Criaturas.en.html" aria-current="page">Creatures and treasures</a>
+      <a href="../Atlas_quadros_ebdt.en.html">Frame Atlas</a>
+      <a href="../../CoCo/sg24/criaturas/Criaturas.en.html">CoCo SG24 Gallery</a>
+    </nav>
+    <h1>Creatures and treasures</h1>
+    <p class="intro">Choose a creature to see how it changes pose. The drawings come from the game&#x27;s own files.</p>
+  </div>
+</header>
+<main class="wrap site-content">
+  <div class="toolbar">
+    <nav class="jump" aria-label="Go to the creature">
+      <a href="#criatura-00" aria-label="Creature 00, Kid K. Sador">00</a>
+      <a href="#criatura-01" aria-label="Creature 01 · Rolling Stone">01</a>
+      <a href="#criatura-02" aria-label="Creature 02 · Giant Rolling Stone">02</a>
+      <a href="#criatura-03" aria-label="Creature 03 · Fire">03</a>
+      <a href="#criatura-04" aria-label="Creature 04 · Jumping Snake">04</a>
+      <a href="#criatura-05" aria-label="Creature 05 · Scorpion Pinel">05</a>
+      <a href="#criatura-06" aria-label="Creature 06 · Alligator Skull fossil">06</a>
+      <a href="#criatura-07" aria-label="Creature 07 · Kanibal K. Beção">07</a>
+      <a href="#criatura-08" aria-label="Creature 08 · Alligator">08</a>
+      <a href="#criatura-09" aria-label="Creature 09 · Space Slayer Invader">09</a>
+      <a href="#criatura-10" aria-label="Creature 10 · Crawling Fish">10</a>
+      <a href="#criatura-11" aria-label="Creature 11 · Mystery Alien">11</a>
+      <a href="#criatura-12" aria-label="Creature 12 · Celluloid">12</a>
+      <a href="#criatura-13" aria-label="Creature 13 · Flying Pine">13</a>
+      <a href="#criatura-14" aria-label="Creature 14 · Mystic Swivel Mask">14</a>
+      <a href="#criatura-15" aria-label="Creature 15 · Venomous tick">15</a>
+      <a href="#jacares-do-lago">Lake alligators</a>
+      <a href="#aranha-gigante">Giant spider</a>
+      <a href="#carapeba">Carapeba fish</a>
+      <a href="#paredes-piscantes">Flashing walls</a>
+      <a href="#tesouros">Treasures</a>
+      <a href="#ceu">Clouds and sky</a>
+    </nav>
+    <button id="toggle-animation" type="button" hidden>Hide Animations</button>
+  </div>
+  <div class="gallery" id="gallery">
+    <article class="protagonist" id="criatura-00" aria-labelledby="criatura-00-titulo">
+      <h2 id="criatura-00-titulo">Creature 00 · Kid K. Sador</h2>
+      <div class="directions">
+        <section aria-labelledby="cara-direita">
+          <h3 id="cara-direita">Turn right</h3>
+          <div class="sprite-views">
+            <figure class="animation">
+              <canvas data-sprite="cara-direita.gif" role="img" aria-label="Protagonist walking right"></canvas>
+              <figcaption>Hiking</figcaption>
+            </figure>
+            <figure>
+              <canvas data-sprite="cara-direita.png" role="img" aria-label="Three walking frames and the pose on the rope, on the right"></canvas>
+              <figcaption>Walk and rope</figcaption>
+            </figure>
+          </div>
+          <figure>
+            <canvas data-sprite="morte-direita.png" role="img" aria-label="Four pictures of the Kid&#x27;s death spin facing the right"></canvas>
+            <figcaption>Deadly turn.</figcaption>
+          </figure>
+        </section>
+        <section aria-labelledby="cara-esquerda">
+          <h3 id="cara-esquerda">Left turn</h3>
+          <div class="sprite-views">
+            <figure class="animation">
+              <canvas data-sprite="cara-esquerda.gif" role="img" aria-label="Protagonist walking left"></canvas>
+              <figcaption>Hiking</figcaption>
+            </figure>
+            <figure>
+              <canvas data-sprite="cara-esquerda.png" role="img" aria-label="Three walking frames and the pose on the rope on the left"></canvas>
+              <figcaption>Walk and rope</figcaption>
+            </figure>
+          </div>
+          <figure>
+            <canvas data-sprite="morte-esquerda.png" role="img" aria-label="Four pictures of the Kid&#x27;s death spin turned left"></canvas>
+            <figcaption>Deadly turn.</figcaption>
+          </figure>
+        </section>
+      </div>
+    </article>
+    <article id="criatura-01" aria-labelledby="criatura-01-titulo">
+      <h2 id="criatura-01-titulo">Creature 01 · Rolling Stone</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-01.gif" role="img" aria-label="Creature 01 · Rolling Stone, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-01.png" role="img" aria-label="Creature 01 · Rolling Stone, frames in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-02" aria-labelledby="criatura-02-titulo">
+      <h2 id="criatura-02-titulo">Creature 02 · Giant Rolling Stone</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-02.gif" role="img" aria-label="Creature 02 · Giant Rolling Stone, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-02.png" role="img" aria-label="Creature 02 · Giant Rolling Stone, frames in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-03" aria-labelledby="criatura-03-titulo">
+      <h2 id="criatura-03-titulo">Creature 03 · Fire</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-03.gif" role="img" aria-label="Creature 03 · Fire, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-03.png" role="img" aria-label="Creature 03 · Fire, tables in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-04" aria-labelledby="criatura-04-titulo">
+      <h2 id="criatura-04-titulo">Creature 04 · Jumping Snake</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-04.gif" role="img" aria-label="Creature 04 · Jumping Snake, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-04.png" role="img" aria-label="Creature 04 · Jump-Pula Snake, tables in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-05" aria-labelledby="criatura-05-titulo">
+      <h2 id="criatura-05-titulo">Creature 05 · Scorpion Pinel</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-05.gif" role="img" aria-label="Creature 05 · Scorpion Pinel, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-05.png" role="img" aria-label="Creature 05 · Scorpion Pinel, tables in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-06" aria-labelledby="criatura-06-titulo">
+      <h2 id="criatura-06-titulo">Creature 06 · Alligator Skull fossil</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-06.gif" role="img" aria-label="Creature 06 · Alligator Skull fossil, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-06.png" role="img" aria-label="Creature 06 · Alligator Skull fossil, tables in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-07" aria-labelledby="criatura-07-titulo">
+      <h2 id="criatura-07-titulo">Creature 07 · Kanibal K. Beção</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-07.gif" role="img" aria-label="Creature 07 · Kanibal K. Bection, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-07.png" role="img" aria-label="Creature 07 · Kanibal K. Beção, tables in table order"></canvas>
+          <figcaption>6 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-08" aria-labelledby="criatura-08-titulo">
+      <h2 id="criatura-08-titulo">Creature 08 · Alligator</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-08.gif" role="img" aria-label="Creature 08 · Alligator, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-08.png" role="img" aria-label="Creature 08 · Alligator, tables in table order"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-09" aria-labelledby="criatura-09-titulo">
+      <h2 id="criatura-09-titulo">Creature 09 · Space Slayer Invader</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-09.gif" role="img" aria-label="Creature 09 · Space Cachaceiro Invader, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-09.png" role="img" aria-label="Creature 09 · Space Cachaceiro Invader, tables in the order of the table"></canvas>
+          <figcaption>2 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-10" aria-labelledby="criatura-10-titulo">
+      <h2 id="criatura-10-titulo">Creature 10 · Crawling Fish</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-10.gif" role="img" aria-label="Creature 10 · Crawling fish, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-10.png" role="img" aria-label="Creature 10 · Crawling fish, tables in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-11" aria-labelledby="criatura-11-titulo">
+      <h2 id="criatura-11-titulo">Creature 11 · Mystery Alien</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-11.gif" role="img" aria-label="Creature 11 · Mysterious alien, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-11.png" role="img" aria-label="Creature 11 · Mysterious alien, tables in the order of the table"></canvas>
+          <figcaption>2 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-12" aria-labelledby="criatura-12-titulo">
+      <h2 id="criatura-12-titulo">Creature 12 · Celluloid</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-12.gif" role="img" aria-label="Creature 12 · Celluloid, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-12.png" role="img" aria-label="Creature 12 · Celluloid, frames in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-13" aria-labelledby="criatura-13-titulo">
+      <h2 id="criatura-13-titulo">Creature 13 · Flying Pine</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-13.gif" role="img" aria-label="Creature 13 · Flying Pine, single frame"></canvas>
+          <figcaption>Single table</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-13.png" role="img" aria-label="Creature 13 · Flying Pine, tables in the order of the table"></canvas>
+          <figcaption>Table</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-14" aria-labelledby="criatura-14-titulo">
+      <h2 id="criatura-14-titulo">Creature 14 · Mystic Swivel Mask</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-14.gif" role="img" aria-label="Creature 14 · Mystic swivel mask, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-14.png" role="img" aria-label="Creature 14 · Mystic swivel mask, frames in the order of the table"></canvas>
+          <figcaption>4 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="criatura-15" aria-labelledby="criatura-15-titulo">
+      <h2 id="criatura-15-titulo">Creature 15 · Venomous tick</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="criatura-15.gif" role="img" aria-label="Creature 15 · Poisonous tick, cycle"></canvas>
+          <figcaption>Cycle</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="criatura-15.png" role="img" aria-label="Creature 15 · Venomous tick, tables in the order of the table"></canvas>
+          <figcaption>2 frames</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article id="jacares-do-lago" aria-labelledby="jacares-do-lago-titulo">
+      <h2 id="jacares-do-lago-titulo">Lake alligators</h2>
+      <figure>
+        <canvas data-sprite="jacare-do-lago.png" role="img" aria-label="Closed and open-mouthed frames of the lake alligators"></canvas>
+        <figcaption>Two pictures of the lake routine</figcaption>
+      </figure>
+    </article>
+    <article id="paredes-piscantes" aria-labelledby="paredes-piscantes-titulo">
+      <h2 id="paredes-piscantes-titulo">Flashing walls</h2>
+      <figure>
+        <canvas data-sprite="parede-piscante.png" role="img" aria-label="Two visible phases and the phase deleted from a segment"></canvas>
+        <figcaption>Phase 1, phase 2 and phase deleted</figcaption>
+      </figure>
+    </article>
+    <article id="aranha-gigante" aria-labelledby="aranha-gigante-titulo">
+      <h2 id="aranha-gigante-titulo">Giant spider</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="aranha-gigante.gif" role="img" aria-label="Giant Spider rising and descending by the wire"></canvas>
+          <figcaption>Cycle in yarn</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="aranha-gigante.png" role="img" aria-label="Giant Spider with both mouths"></canvas>
+          <figcaption>Two poses</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article class="protagonist" id="carapeba" aria-labelledby="carapeba-titulo">
+      <h2 id="carapeba-titulo">Carapeba fish</h2>
+      <div class="sprite-views">
+        <figure class="animation">
+          <canvas data-sprite="carapeba.gif" role="img" aria-label="Carapeba crossing the grey and black lakes in two lanes"></canvas>
+          <figcaption>Offset in the Lake</figcaption>
+        </figure>
+        <figure>
+          <canvas data-sprite="carapeba.png" role="img" aria-label="Two drawings of the carapaba, the grey lake and the black lake"></canvas>
+          <figcaption>Gray lake and black lake</figcaption>
+        </figure>
+      </div>
+    </article>
+  </div>
+  <section class="treasures" id="tesouros" aria-labelledby="tesouros-titulo">
+    <h2 id="tesouros-titulo">Treasures</h2>
+    <div class="treasure-list">
+      <figure id="tesouro-01">
+        <canvas data-sprite="tesouro-01.png" role="img" aria-label="Silver coin"></canvas>
+        <figcaption>1 · Silver coin</figcaption>
+      </figure>
+      <figure id="tesouro-02">
+        <canvas data-sprite="tesouro-02.png" role="img" aria-label="Money bag"></canvas>
+        <figcaption>2 · Money bag</figcaption>
+      </figure>
+      <figure id="tesouro-03">
+        <canvas data-sprite="tesouro-03.png" role="img" aria-label="Jewelry chest"></canvas>
+        <figcaption>3 · Jewelry chest</figcaption>
+      </figure>
+      <figure id="tesouro-04">
+        <canvas data-sprite="tesouro-04.png" role="img" aria-label="Gold coin"></canvas>
+        <figcaption>4 · Gold coin</figcaption>
+      </figure>
+      <figure id="tesouro-05">
+        <canvas data-sprite="tesouro-05.png" role="img" aria-label="Shining medallion"></canvas>
+        <figcaption>5 · Medallion of brilliant</figcaption>
+      </figure>
+      <figure id="tesouro-06">
+        <canvas data-sprite="tesouro-06.png" role="img" aria-label="Valuable cell"></canvas>
+        <figcaption>6 · Valuable cell</figcaption>
+      </figure>
+      <figure id="tesouro-07">
+        <canvas data-sprite="tesouro-07.png" role="img" aria-label="Precious Ark"></canvas>
+        <figcaption>7 · Precious Ark</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="treasures" id="ceu" aria-labelledby="ceu-titulo">
+    <h2 id="ceu-titulo">Clouds and sky</h2>
+    <p>The notebook numbers the 32 patterns. The names below are suggestions based on the format. The top frame corresponds to the gray variant of the ZX81, and the bottom to the black one. <a href="../../acervo-opcional.en.html">PDF integral do caderno na edição completa</a></p>
+    <div class="sky-list">
+      <figure id="ceu-00">
+        <canvas data-sprite="ceu/padrao-00.png" role="img" aria-label="Standard 00, Irregular stalactitis, in both color variants"></canvas>
+        <figcaption>00 · Irregular stalactitis</figcaption>
+      </figure>
+      <figure id="ceu-01">
+        <canvas data-sprite="ceu/padrao-01.png" role="img" aria-label="Pattern 01, 4-point saw, in the two color variants"></canvas>
+        <figcaption>01 · Four-point saw</figcaption>
+      </figure>
+      <figure id="ceu-02">
+        <canvas data-sprite="ceu/padrao-02.png" role="img" aria-label="Standard 02, Zigzag broad, in the two color variants"></canvas>
+        <figcaption>02 · Zigzag wide</figcaption>
+      </figure>
+      <figure id="ceu-03">
+        <canvas data-sprite="ceu/padrao-03.png" role="img" aria-label="Pattern 03, Inverted yellows, in both color variants"></canvas>
+        <figcaption>03 · Inverted mediums</figcaption>
+      </figure>
+      <figure id="ceu-04">
+        <canvas data-sprite="ceu/padrao-04.png" role="img" aria-label="Pattern 04, Three clouds, in the two color variants"></canvas>
+        <figcaption>04 · Three clouds</figcaption>
+      </figure>
+      <figure id="ceu-05">
+        <canvas data-sprite="ceu/padrao-05.png" role="img" aria-label="Pattern 05, Double Volutas, in the two color variants"></canvas>
+        <figcaption>05 · Double volutes</figcaption>
+      </figure>
+      <figure id="ceu-06">
+        <canvas data-sprite="ceu/padrao-06.png" role="img" aria-label="Pattern 06, Four alternating clouds in the two color variants"></canvas>
+        <figcaption>06 · Four alternating clouds</figcaption>
+      </figure>
+      <figure id="ceu-07">
+        <canvas data-sprite="ceu/padrao-07.png" role="img" aria-label="Standard 07, Stylized anchors, in the two color variants"></canvas>
+        <figcaption>07 · Stilized anchors</figcaption>
+      </figure>
+      <figure id="ceu-08">
+        <canvas data-sprite="ceu/padrao-08.png" role="img" aria-label="Pattern 08, Straight pendants, in both color variants"></canvas>
+        <figcaption>08 · Straight pendants</figcaption>
+      </figure>
+      <figure id="ceu-09">
+        <canvas data-sprite="ceu/padrao-09.png" role="img" aria-label="Pattern 09, Facades with windows, in the two color variants"></canvas>
+        <figcaption>09 · Stabbed with windows</figcaption>
+      </figure>
+      <figure id="ceu-10">
+        <canvas data-sprite="ceu/padrao-10.png" role="img" aria-label="Pattern 10, Hanging Flashlights, in both color variants"></canvas>
+        <figcaption>10 · Hanging Flashlights</figcaption>
+      </figure>
+      <figure id="ceu-11">
+        <canvas data-sprite="ceu/padrao-11.png" role="img" aria-label="Pattern 11, Hanging Claws, in the two color variants"></canvas>
+        <figcaption>11 · Hanging claws</figcaption>
+      </figure>
+      <figure id="ceu-12">
+        <canvas data-sprite="ceu/padrao-12.png" role="img" aria-label="Pattern 12, Brackets intertwined in the two color variants"></canvas>
+        <figcaption>12 · Brackets interlaced</figcaption>
+      </figure>
+      <figure id="ceu-13">
+        <canvas data-sprite="ceu/padrao-13.png" role="img" aria-label="Standard 13, Mirrored Cups, in the two color variants"></canvas>
+        <figcaption>13 · Mirrored bowls</figcaption>
+      </figure>
+      <figure id="ceu-14">
+        <canvas data-sprite="ceu/padrao-14.png" role="img" aria-label="Pattern 14, elongated cloud, in both color variants"></canvas>
+        <figcaption>14 · Elongated cloud</figcaption>
+      </figure>
+      <figure id="ceu-15">
+        <canvas data-sprite="ceu/padrao-15.png" role="img" aria-label="Pattern 15, Clouds scattered in the two color variants"></canvas>
+        <figcaption>15 · Dispersed clouds</figcaption>
+      </figure>
+      <figure id="ceu-16">
+        <canvas data-sprite="ceu/padrao-16.png" role="img" aria-label="Standard 16, Hanging medallions, in both color variants"></canvas>
+        <figcaption>16 · Hanging medallions</figcaption>
+      </figure>
+      <figure id="ceu-17">
+        <canvas data-sprite="ceu/padrao-17.png" role="img" aria-label="Pattern 17, Swivel fence, in the two color variants"></canvas>
+        <figcaption>17 · Swivel fence</figcaption>
+      </figure>
+      <figure id="ceu-18">
+        <canvas data-sprite="ceu/padrao-18.png" role="img" aria-label="Pattern 18, square spirals, in the two color variants"></canvas>
+        <figcaption>18 · Square spirals</figcaption>
+      </figure>
+      <figure id="ceu-19">
+        <canvas data-sprite="ceu/padrao-19.png" role="img" aria-label="Pattern 19, Hanging Losangos, in the two color variants"></canvas>
+        <figcaption>19 · Hanging Losangos</figcaption>
+      </figure>
+      <figure id="ceu-20">
+        <canvas data-sprite="ceu/padrao-20.png" role="img" aria-label="Pattern 20, Wall of bricks, in the two color variants"></canvas>
+        <figcaption>20 · Wall of bricks</figcaption>
+      </figure>
+      <figure id="ceu-21">
+        <canvas data-sprite="ceu/padrao-21.png" role="img" aria-label="Pattern 21, Hook Grid, in both color variants"></canvas>
+        <figcaption>21 · Hook grid</figcaption>
+      </figure>
+      <figure id="ceu-22">
+        <canvas data-sprite="ceu/padrao-22.png" role="img" aria-label="Pattern 22, Chain of rings, in the two color variants"></canvas>
+        <figcaption>22 · Chain of rings</figcaption>
+      </figure>
+      <figure id="ceu-23">
+        <canvas data-sprite="ceu/padrao-23.png" role="img" aria-label="Pattern 23, Pointed, in both color variants"></canvas>
+        <figcaption>23 · Stitched</figcaption>
+      </figure>
+      <figure id="ceu-24">
+        <canvas data-sprite="ceu/padrao-24.png" role="img" aria-label="Pattern 24, Hanging Stairs, in the two color variants"></canvas>
+        <figcaption>24 · Hanging ladders</figcaption>
+      </figure>
+      <figure id="ceu-25">
+        <canvas data-sprite="ceu/padrao-25.png" role="img" aria-label="Pattern 25, Chess Board, in both color variants"></canvas>
+        <figcaption>25 · Chessboard</figcaption>
+      </figure>
+      <figure id="ceu-26">
+        <canvas data-sprite="ceu/padrao-26.png" role="img" aria-label="Pattern 26, Labyrinth in steps, in the two color variants"></canvas>
+        <figcaption>26 · Labyrinth in steps</figcaption>
+      </figure>
+      <figure id="ceu-27">
+        <canvas data-sprite="ceu/padrao-27.png" role="img" aria-label="Pattern 27, Mirrored Labyrinth, in both color variants"></canvas>
+        <figcaption>27 · Mirrored labyrinth</figcaption>
+      </figure>
+      <figure id="ceu-28">
+        <canvas data-sprite="ceu/padrao-28.png" role="img" aria-label="Standard 28, T-Fry, in both color variants"></canvas>
+        <figcaption>28 · Cold in T</figcaption>
+      </figure>
+      <figure id="ceu-29">
+        <canvas data-sprite="ceu/padrao-29.png" role="img" aria-label="Standard 29, Horizon of buildings, in the two color variants"></canvas>
+        <figcaption>29 · Horizon of buildings</figcaption>
+      </figure>
+      <figure id="ceu-30">
+        <canvas data-sprite="ceu/padrao-30.png" role="img" aria-label="Standard 30, diamond current, in both color variants"></canvas>
+        <figcaption>30 · Loam current</figcaption>
+      </figure>
+      <figure id="ceu-31">
+        <canvas data-sprite="ceu/padrao-31.png" role="img" aria-label="Standard 31, Tadeu Signature, in both color variants"></canvas>
+        <figcaption>31 · Tadeu Signature</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+<script>
+  const gallery = document.getElementById("gallery");
+  const toggle = document.getElementById("toggle-animation");
+  function setAnimations(enabled) {
+    gallery.classList.toggle("still", !enabled);
+    toggle.textContent = enabled ? "Ocultar animações" : "Mostrar animações";
+  }
+  setAnimations(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => setAnimations(gallery.classList.contains("still")));
+</script>
+
+<p id="sprite-status" class="wrap" role="status" hidden></p>
+<link rel="prefetch" href="../../golden/ebdt.p" id="source-snapshot">
+<script type="application/json" id="sprite-data">{"base":16393,"frames":{"criatura-01.png":{"frames":[24575,24587,24599,24611]},"criatura-02.png":{"frames":[24626,24645,24664,24683]},"criatura-03.png":{"frames":[24705,24720,24735,24750]},"criatura-04.png":{"frames":[24768,24779,24792,24803]},"criatura-05.png":{"frames":[24817,24836,24857,24876]},"criatura-06.png":{"frames":[24898,24910,24922,24934]},"criatura-07.png":{"frames":[24949,24964,24979,24996,25011,25026]},"criatura-08.png":{"frames":[25044,25063,25084,25103]},"criatura-09.png":{"frames":[25125,25140]},"criatura-10.png":{"frames":[25158,25177,25198,25217]},"criatura-11.png":{"frames":[25239,25251]},"criatura-12.png":{"frames":[25266,25278,25290,25302]},"criatura-13.png":{"frames":[25317]},"criatura-14.png":{"frames":[25339,25351,25363,25375]},"criatura-15.png":{"frames":[25390,25402]},"criatura-01.gif":{"frames":[24575,24587,24599,24611]},"criatura-02.gif":{"frames":[24626,24645,24664,24683]},"criatura-03.gif":{"frames":[24705,24720,24735,24750]},"criatura-04.gif":{"frames":[24779,24768,24779,24768,24779,24768,24779,24768,24779,24768,24779,24768,24779,24768,24779,24768,24803,24792,24803,24792,24803,24792,24803,24792,24803,24792,24803,24792,24803,24792,24803,24792]},"criatura-05.gif":{"frames":[24836,24817,24836,24817,24836,24817,24836,24817,24836,24817,24836,24817,24836,24817,24836,24817,24876,24857,24876,24857,24876,24857,24876,24857,24876,24857,24876,24857,24876,24857,24876,24857]},"criatura-06.gif":{"frames":[24898,24910,24922,24934]},"criatura-07.gif":{"frames":[24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24949,24964,24979,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996,25011,25026,24996]},"criatura-08.gif":{"frames":[25063,25044,25063,25044,25063,25044,25063,25044,25063,25044,25063,25044,25063,25044,25063,25044,25103,25084,25103,25084,25103,25084,25103,25084,25103,25084,25103,25084,25103,25084,25103,25084]},"criatura-09.gif":{"frames":[25125,25140]},"criatura-10.gif":{"frames":[25158,25217,25198,25217,25198,25217,25198,25217,25198,25217,25198,25217,25198,25217,25198,25217,25198,25177,25158,25177,25158,25177,25158,25177,25158,25177,25158,25177,25158,25177,25158,25177]},"criatura-11.gif":{"frames":[25239,25251]},"criatura-12.gif":{"frames":[25266,25278,25290,25302]},"criatura-13.gif":{"frames":[25317]},"criatura-14.gif":{"frames":[25339,25351,25363,25375]},"criatura-15.gif":{"frames":[25390,25402]},"cara-direita.gif":{"walk":19859,"frames":[19865,19871,19877]},"cara-direita.png":{"walk":19859,"frames":[19865,19871,19877],"rope":19883},"morte-direita.png":{"frames":[19980,19998,20016,20034]},"cara-esquerda.gif":{"walk":19895,"frames":[19901,19907,19913]},"cara-esquerda.png":{"walk":19895,"frames":[19901,19907,19913],"rope":19919},"morte-esquerda.png":{"frames":[20053,20071,20089,20107]},"tesouro-01.png":{"frames":[25770]},"tesouro-02.png":{"frames":[25782]},"tesouro-03.png":{"frames":[25794]},"tesouro-04.png":{"frames":[25806]},"tesouro-05.png":{"frames":[25818]},"tesouro-06.png":{"frames":[25830]},"tesouro-07.png":{"frames":[25842]},"ceu/padrao-00.png":{"sky":26251},"ceu/padrao-01.png":{"sky":26291},"ceu/padrao-02.png":{"sky":26331},"ceu/padrao-03.png":{"sky":26371},"ceu/padrao-04.png":{"sky":26411},"ceu/padrao-05.png":{"sky":26451},"ceu/padrao-06.png":{"sky":26491},"ceu/padrao-07.png":{"sky":26531},"ceu/padrao-08.png":{"sky":26571},"ceu/padrao-09.png":{"sky":26611},"ceu/padrao-10.png":{"sky":26651},"ceu/padrao-11.png":{"sky":26691},"ceu/padrao-12.png":{"sky":26731},"ceu/padrao-13.png":{"sky":26771},"ceu/padrao-14.png":{"sky":26811},"ceu/padrao-15.png":{"sky":26851},"ceu/padrao-16.png":{"sky":26891},"ceu/padrao-17.png":{"sky":26931},"ceu/padrao-18.png":{"sky":26971},"ceu/padrao-19.png":{"sky":27011},"ceu/padrao-20.png":{"sky":27051},"ceu/padrao-21.png":{"sky":27091},"ceu/padrao-22.png":{"sky":27131},"ceu/padrao-23.png":{"sky":27171},"ceu/padrao-24.png":{"sky":27211},"ceu/padrao-25.png":{"sky":27251},"ceu/padrao-26.png":{"sky":27291},"ceu/padrao-27.png":{"sky":27331},"ceu/padrao-28.png":{"sky":27371},"ceu/padrao-29.png":{"sky":27411},"ceu/padrao-30.png":{"sky":27451},"ceu/padrao-31.png":{"sky":27491},"jacare-do-lago.png":{"frames":[22558,22580]},"parede-piscante.png":{"frames":[23327,23335,23344]},"aranha-gigante.png":{"frames":[24322,24338],"spider":24354},"aranha-gigante.gif":{"frames":[24322,24338],"spider":24354,"wire":24398},"carapeba.png":{"frames":[22980,23018]},"carapeba.gif":{"frames":[22980,23018],"swim":true}},"glyphs":{"0":[0,0,0,0,0,0,0,0],"1":[240,240,240,240,0,0,0,0],"2":[15,15,15,15,0,0,0,0],"3":[255,255,255,255,0,0,0,0],"4":[0,0,0,0,240,240,240,240],"5":[240,240,240,240,240,240,240,240],"6":[15,15,15,15,240,240,240,240],"7":[255,255,255,255,240,240,240,240],"8":[170,85,170,85,170,85,170,85],"9":[0,0,0,0,170,85,170,85],"10":[170,85,170,85,0,0,0,0],"11":[0,36,36,0,0,0,0,0],"13":[0,8,62,40,62,10,62,8],"20":[0,0,0,62,0,62,0,0],"21":[0,0,8,8,62,8,8,0],"23":[0,0,20,8,62,8,20,0],"27":[0,0,0,0,0,24,24,0]}}</script>
+<script src="render_sprites.js"></script>
+</body>
+</html>

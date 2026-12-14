@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBDT2026 — ZX81 com 16 KiB · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README2026.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="ebdt2026--zx81-com-16-kib">EBDT2026 — ZX81 com 16 KiB</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#usar">Usar</a></li>
+<li><a href="#modelo-de-compress%C3%A3o">Modelo de compressão</a></li>
+<li><a href="#intro-e-deflate-em-fast">Intro e DEFLATE em FAST</a></li>
+<li><a href="#gerar-e-validar">Gerar e validar</a></li>
+<li><a href="#teste-pela-rom-e-teclado-reais">Teste pela ROM e teclado reais</a></li></ul></details>
+
+<p>Esta edição põe a partida de 313 salas na mesma quantidade de memória usada pelo jogo original. Conserva a abertura e roda sem música. Veja adiante como os comandos foram compactados para caber.</p>
+
+<p><a href="../../LICENCA.html">Licença GPL v3 do código do jogo, créditos e downloads gratuitos</a>.</p>
+
+<p><a href="build2026.py">Gerador da edição 2026</a> · <a href="../../CoCo/port/replay_313.json">Rota usada na demo</a>.</p>
+
+<p><code>ebdt2026.p</code> parte do jogo original sem áudio. Mantém a apresentação, as
+instruções, os gráficos, todas as salas e os 697 comandos da demonstração
+antiga. Acrescenta a demo completa com os 12.963 comandos da rota definitiva.</p>
+
+<p>O arquivo tem <strong>16.247 bytes</strong>, carregados em <code>$4009–$7F7F</code>. O limite físico
+continua sendo <code>$8000</code>, com RAMTOP padrão. Não requer a expansão de 32 KiB.
+<code>$7F80–$7FFF</code> serve de espaço temporário ao BASIC ao avaliar <code>RAND USR</code>.
+Os dados permanentes dessa área são instalados depois da intro, em FAST.
+A pilha começa em <code>$7FFE</code>; o último dado permanente termina em <code>$7FBF</code>,
+reservando 62 bytes entre os dados e o início da pilha.</p>
+
+<h2 id="usar">Usar</h2>
+
+<p>Configure o emulador como ZX81 com 16 KiB e carregue
+<a href="../../ebdt2026.p">ebdt2026.p</a> ou remonte a <a href="../../ebdt2026.tzx">fita TZX</a>
+desde o início. Durante a intro, <strong>Espaço</strong>, <strong>I</strong>, <strong>D</strong> ou <code>0</code> pulam para as
+instruções depois da soltura da tecla. Nas instruções, digite <strong>7, 8, 6, 5, 7, 8, 6, 5,
+Espaço</strong>, soltando cada tecla. <code>0</code> também confirma. A pontuação passa a mostrar
+<strong>MURILOQ</strong>. <code>I</code> retorna às instruções e Espaço inicia uma partida manual.
+Diagonais não contam como direções do código. Interfaces que emulem essas
+teclas também funcionam; esta variante não acrescenta o driver ZXpand de 2019.
+As direções não iniciam uma partida enquanto você entra com o código.
+Espaço sem o código completo inicia o jogo manual. O código também funciona
+durante a partida.
+O código aceita essas teclas com ou sem SHIFT, incluindo as combinações de
+cursor do ZX81 e SHIFT mantido entre direções. Espaço também confirma com a
+última direção ainda pressionada. O teste confere <strong>MURILOQ nas duas páginas</strong>
+depois da confirmação, além de verificar o modo selecionado.</p>
+
+<p>Na caveira final, a imagem permanece parada até um novo acionamento de
+Espaço ou <code>0</code>/botão emulado. O acionamento mantido na chegada é ignorado.
+Depois da confirmação e da soltura, o jogo limpa a demo e o código parcial e
+volta às instruções. Essa rotina substitui a espera/animação original no mesmo
+endereço, sem aumentar o consumo de RAM.</p>
+
+<h2 id="modelo-de-compressão">Modelo de compressão</h2>
+
+<p>Foi implementada a alternativa <strong>estática de ordem 1</strong> do
+<a href="../../docs/Compactacao_da_demo.html">estudo de compressão</a>, com codificação
+entrópica <strong>rANS de 16 bits</strong>. Cada comando usa o comando anterior como contexto.
+O modelo é fixo: não aloca os milhares de contextos do PPM adaptativo de ordem 8.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Conteúdo</th>
+  <th style="text-align:right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Fluxo da demo completa</td>
+  <td style="text-align:right;">1.117</td>
+</tr>
+<tr>
+  <td>Modelo compartilhado, sete contextos e seis limites por contexto</td>
+  <td style="text-align:right;">42</td>
+</tr>
+<tr>
+  <td>Fluxo dos 697 comandos da demo antiga</td>
+  <td style="text-align:right;">48</td>
+</tr>
+<tr>
+  <td>Leitor rANS, normalização, leitura dos fragmentos e estado</td>
+  <td style="text-align:right;">182</td>
+</tr>
+<tr>
+  <td>Código de ativação dos dois códigos e controle da demo</td>
+  <td style="text-align:right;">329</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Os tamanhos dos fluxos são recalculados em <code>build2026/build.json</code> a cada
+revisão da rota. A correção das paredes esmagadoras ocupa 108 bytes, incluindo o ajuste de direção dos saltos,
+na área liberada pela intro. O teste de colisões inclui o ciclo completo
+de morte e retorno ao jogo, além de passagens abertas e natação.</p>
+
+<p>A reprodução decodifica um comando por vez, diretamente para BC. Não existe
+um buffer com os 12.963 comandos, nem com os 2.227 bytes da representação RLE.
+O fluxo é distribuído em nove fragmentos nas áreas livres. A tabela de
+probabilidades é compartilhada pelas duas demonstrações. Transições
+ausentes das duas sequências recebem frequência zero; o último símbolo
+mantém frequência positiva para que os limites caibam em um byte.</p>
+
+<p>Depois do último comando gravado, a demo antiga reinicia sua sequência. Não
+continua lendo os bytes de gráficos que vêm depois das triplas no snapshot
+original. Todos os comandos e durações do trecho gravado são preservados.</p>
+
+<h2 id="intro-e-deflate-em-fast">Intro e DEFLATE em FAST</h2>
+
+<p>Durante a intro, os dados de criaturas, máscaras de cenário e salas ficam em
+três blocos DEFLATE fixos. A apresentação não usa esses dados. Isso cria espaço
+temporário para guardar o instalador e as rotinas que entrarão no lugar do
+código da intro depois que ela terminar.</p>
+
+<p>Ao terminar a intro:</p>
+
+<ol>
+<li>O bootstrap em <code>$403C</code> chama FAST e copia o inflater para a área da intro.</li>
+<li>Instala as rotinas e os fragmentos permanentes nas áreas livres.</li>
+<li>Restaura exatamente os três blocos de dados. Para evitar sobreposição com
+a saída, usa temporariamente a página de vídeo normal para a entrada do
+bloco de criaturas. Os outros dois blocos têm margens de 8 e 32 bytes. O gerador verifica
+as leituras e escritas de cada símbolo DEFLATE; os dois fluxos atuais
+exigem apenas um byte para proteger a entrada ainda não lida.</li>
+<li>Reconstitui os espaços e os 25 terminadores da página de vídeo, restaura IX
+e chama SLOW antes de mostrar as instruções originais.</li>
+</ol>
+
+<p>O inflater ocupa memória que depois vira a segunda página de vídeo. As rotinas
+compartilhadas em <code>$43EB–$4409</code>, <code>$450A–$4529</code> e <code>$48D4–$492E</code>, bem como o
+texto das instruções, permanecem disponíveis. As 16 máscaras de chão que não
+são referenciadas por nenhuma sala cedem parte de sua área aos dados novos.
+Nenhum sprite ou registro de sala usado pelo jogo é eliminado.</p>
+
+<p>O leitor temporário de atalhos fica na folga do bloco reservado ao carregador,
+em <code>$6FC3–$7011</code>, enquanto os dados das salas ainda estão compactados. Ele é
+reclamado na restauração desses dados. A espera da intro consulta o teclado
+entre grupos de 256 iterações, mantendo a cadência próxima da original.</p>
+
+<p>O driver também fica temporariamente em DEFLATE para abrir espaço para
+essa cópia tardia dos últimos 64 bytes. O arquivo termina no E_LINE <code>$7F80</code>,
+embora os dados instalados depois cheguem a <code>$7FBF</code>. Isso evita o erro <code>4/2</code>
+na linha BASIC que chama USR, mantendo RAMTOP <code>$8000</code>.</p>
+
+<p>O REM da linha 0 passa a incluir a antiga linha SAVE do cabeçalho. A linha 2,
+<code>RAND USR 16514</code>, mantém a entrada original. O carregador não aumenta RAMTOP.</p>
+
+<h2 id="gerar-e-validar">Gerar e validar</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/build2026.py
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/test.py --edition <span class="m">2026</span>
+</code></pre></div>
+
+<p>Os resultados ficam em <code>zx81/replay313/build2026/</code>. O build também gera uma fita
+TZX de um bloco, para <code>LOAD ""</code>, sem carregador de expansão de RAM.</p>
+
+<p>O teste executa o Z80: intro original, DEFLATE em FAST, comparação dos dados
+restaurados, retorno a SLOW, código de ativação, interrupções e os comandos das
+duas demos. O replay completo segue a lógica real de colisões e transições,
+comparando cada comando com a rota salva até a sala 313. Registra a menor
+posição da pilha e verifica que a execução não escreveu acima de <code>$7FFF</code>.</p>
+
+<p>A emulação de teste simula as chamadas de fronteira de ROM FAST, SLOW e CLS,
+acelerando esperas ocupadas. Não emula a ULA ou o carregamento analógico da
+fita; a conferência de imagem e cadência em EightyOne ou hardware continua
+sendo uma etapa separada.</p>
+
+<h2 id="teste-pela-rom-e-teclado-reais">Teste pela ROM e teclado reais</h2>
+
+<p>Além do teste Z80, <code>test_manual_rom.mjs</code> usa o core SZ81 completo, incluindo
+ROM, vídeo, interrupções e teclado. A configuração de 2026 é16KiB, RAMTOP8000,
+M1NOT desligado. O teste carrega o.p pelo BASIC, pula a intro, inicia manualmente,
+anda e pula e exige que as nove vidas sejam preservadas.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">SZ81_TEST_SPEED</span><span class="o">=</span><span class="m">20</span> node zx81/replay313/test_manual_rom.mjs zx81/replay313/build2026/ebdt2026.p
+</code></pre></div>
+
+<p><code>SZ81_CORE</code> pode apontar para o <code>standalone.html</code> de uma compilação local do
+sz81-web. O padrão é <code>/home/muriloq/sz81-web/dist/standalone.html</code>. O relatório
+registra os hashes do core e do programa efetivamente executados.</p>
+
+<p><strong>I</strong> também retorna da partida manual às instruções; solte I e pressione
+Espaço para começar outra partida. O jogo continua cabendo em 16 KiB.</p>
+
+<p>O código de vidas infinitas é o mesmo do CoCo: <strong>7, 7, 6, 6, 5, 8, 5, 8,
+Espaço</strong> (ou <code>0</code>), soltando cada tecla. Funciona nas instruções e durante a
+partida; <strong>I</strong> desativa o modo e retorna às instruções. Os pontos continuam
+funcionando e o contador permanece em 9 após morrer. O código da demo 313
+não mudou. A versão continua exigindo somente 16 KiB.</p>
+
+<p>Na revisão Konami, os controles/movimento de <code>$4B70–$4D5A</code> também ficam
+em DEFLATE durante a intro. Esse bloco já contém as correções de salto e
+os bytes da demo que reutilizam seus trechos sem execução. A margem de
+oito bytes até <code>$4D62</code> é guardada fora desse destino e restaurada depois da
+expansão. O teste verifica o bloco e a margem byte a byte antes de SLOW.
+O espaço da calculadora <code>$405D–$407A</code> e o cabeçalho <code>$407D–$4081</code> só recebem
+dados permanentes depois de entrar em USR; <code>$407B/$407C</code> continuam livres
+para os contadores originais. A pilha e a reserva de 62 bytes não mudaram.</p>
+
+</article></main>
+</body>
+</html>

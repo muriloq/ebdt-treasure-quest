@@ -1,0 +1,210 @@
+4082|Entrada de RAND USR 16514. A apresentação executa uma única vez (págs. 153 e 163).
+4085|Tempo inicial da apresentação (pág. 163).
+408E|HL aponta para o arquivo de vídeo normal.
+4098|Desenha o contorno cinza do quadrado que está se abrindo (pág. 153).
+409B|Uma linha de vídeo: 32 caracteres mais o terminador.
+40A7|Desenha o contorno preto antes de ampliar o quadrado.
+40AF|Caractere semigráfico cinza para o contorno.
+40B3|Caractere de quadrado preto.
+40DB|Já alcançou a quebra de linha ZX81?
+40F4|Traço preto da lista, com 22 linhas.
+40FA|Traço cinza da lista, com 24 linhas.
+410D|Entrada de espera com duração em A. HL é preservado.
+4117|Tempo antes de imprimir as cortinas (pág. 163).
+4121|Largura da faixa: 30 caracteres (págs. 98, 156 e 163).
+415B|Espera depois de imprimir as cortinas (pág. 163).
+4193|C9 na tabela é um terminador lido como dado (págs. 100, 158 e 163).
+492F|Entrada da tela de instruções (págs. 3 e 117).
+495C|D_FILE contém o ponteiro da página exibida (pág. 76).
+4960|O byte alto $40 identifica a segunda página nesse fluxo.
+4962|Se a segunda página já está selecionada, pula sua preparação.
+4964|UM guarda o endereço da página normal.
+4967|Reutiliza como página de vídeo a RAM ocupada pelo início da apresentação.
+496A|DOIS guarda o endereço da segunda página.
+496D|Passo de 33 bytes entre linhas.
+4970|Um $76 inicial mais 24 terminadores de linha.
+4972|Escreve o terminador de linha do ZX81.
+497A|Limpa as 22 linhas de jogo na segunda página.
+497D|Prepara as duas últimas linhas, reservadas ao rodapé.
+4980|Contador externo de espera na tela de instruções.
+4982|Contador intermediário de espera.
+4984|Contador interno de espera.
+4986|Consulta o primeiro byte de LAST_K.
+4989|FF indica que nenhuma tecla foi detectada nesse teste.
+498B|Uma tecla inicia o jogo real.
+4995|Tempo esgotado sem tecla: começa a demonstração.
+49C9|Dados do rodapé, com pontuação e vidas (págs. 76–77).
+49CD|Converte o byte armazenado para o caractere de vídeo.
+49D7|A limpeza normal preserva as duas linhas do rodapé.
+49FA|THREE recebe zero para o jogo normal (págs. 78–79).
+49FD|THREE recebe FF para o modo de demonstração.
+4A09|Posição inicial do personagem na segunda página.
+4A1D|Base dos comandos gravados da demonstração.
+4A29|ELDT é o endereço fixo da tela 001 (págs. 80 e 142).
+4A2C|O ponteiro mutável da tela atual fica em 49F8/49F9.
+4A36|Posição inicial da corda na página de vídeo (págs. 20–21).
+4A40|Ponteiro da animação da corda, já depois do marcador inicial.
+4A68|Varre os registros a partir da tela 001 (pág. 81).
+4A6F|Byte 4, bit 4: limpa a marca de tesouro coletado.
+4A73|Lê o byte 5 para identificar a tela da caveira.
+4A82|Ignora o bit de cor antes de comparar o caso especial.
+4A84|O marcador 07 encerra a varredura dos registros.
+4AA7|Desenha as nuvens na segunda página (pág. 82).
+4AAA|Desenha o padrão fixo do chão e dos buracos.
+4AAD|Desenha o buraco que abre e fecha.
+4AB0|Desenha o lago.
+4AB3|Desenha a carapeba.
+4AC2|Desenha os jacarés na segunda página.
+4AC5|Desenha as paredes comuns na segunda página.
+4ACE|Desenha o tesouro ainda disponível.
+4AD1|Desenha as criaturas nos quatro slots do registro.
+4AD4|Trata a tela final da caveira.
+4B02|Primeira rotina do ciclo na tela normal (págs. 83–85).
+4B32|Testa se o personagem morreu antes de ler o próximo comando (pág. 2).
+4B35|THREE distingue jogo normal de demonstração (pág. 3).
+4B3A|No jogo normal, lê o teclado diretamente.
+4B3C|Na demonstração, ainda verifica se o jogador teclou.
+4B47|A combinação testada acima corresponde à tecla I: mostra instruções.
+4B4C|Outra tecla interrompe a demonstração e inicia jogo real.
+4B4F|DEMONSTRA aponta para a tripla atual: C, B e repetições (pág. 78).
+4B52|FOUR controla a repetição do comando gravado.
+4B56|Enquanto restarem repetições, reutiliza os mesmos bytes C e B.
+4B5B|Passa para o próximo comando de três bytes.
+4B5E|Primeiro byte: substitui C da leitura de LAST_K.
+4B60|Segundo byte: substitui B da leitura de LAST_K.
+4B62|Terceiro byte: contador de repetição do comando.
+4B70|No jogo normal, os dois bytes de LAST_K vão para BC.
+4B76|TWO é o estado do personagem (págs. 4 e 78).
+4B7B|Estado 1: continua a trajetória do pulo.
+4B80|Estado 2: personagem pendurado na corda.
+4B85|Estado 3: personagem descendo da corda.
+4B90|Tecla 5: anda para a esquerda.
+4B99|Teclas 0 e 5: pula para a esquerda.
+4B9D|Sem uma combinação reconhecida, segue para o teste sem movimento.
+4BA2|Tecla 8: anda para a direita.
+4BA6|Teclas 0 e 8: pula para a direita.
+4BAA|Tecla 0: pula para cima.
+4BAF|Limpa a bandeira de bloqueio do pulo.
+4BB2|Apaga a imagem anterior do personagem.
+4BB5|Avança uma coluna para a direita.
+4BBD|Apaga a imagem anterior do personagem.
+4BC0|Recua uma coluna para a esquerda.
+4BC3|Guarda a direção em ONE (pág. 78).
+4BC9|Cada quadro das pernas ocupa seis bytes (pág. 1).
+4BCB|Depois do terceiro quadro, volta ao primeiro.
+4BDC|Testa quebra de linha e redesenha o personagem (pág. 5).
+4BE9|Seleciona a tabela do pulo para a direita.
+4BF8|Seleciona a tabela do pulo para a esquerda.
+4C03|Seleciona a tabela do pulo para cima (pág. 6).
+4C06|Guarda o ponteiro da trajetória selecionada.
+4C0B|TWO = 1: pulo em andamento.
+4C0E|Marca a bandeira de bloqueio ao iniciar o pulo.
+4C11|Entrada «Pulo geral»: apaga a imagem anterior (pág. 6).
+4C15|Posiciona HL no próximo par da trajetória.
+4C1A|Primeiro byte do par: deslocamento a aplicar à posição do personagem.
+4C1C|O caderno anota o limiar 100 decimal para formar o deslocamento.
+4C20|Para E >= 100, usa FF no byte alto do deslocamento.
+4C23|Segundo byte do par: quadro a desenhar.
+4C28|C9 indica o fim da trajetória (págs. 1 e 6).
+4C2D|Ao alcançar o marcador, TWO volta ao estado normal.
+4C30|Salva o ponteiro atualizado da trajetória.
+4C34|Aplica à posição de vídeo o deslocamento lido da tabela.
+4C37|Entrada do estado pendurado na corda (pág. 7).
+4C54|Seleciona o estado de descida da corda.
+4C7B|Entrada do estado de descida; apaga o personagem.
+4C85|Volta ao estado normal de movimento.
+4C92|Início do teste de quebra de linha e redesenho (pág. 5).
+4D71|Passagem de tela: carrega o ponteiro do registro atual (págs. 1-A e 142).
+4D74|Cada registro de tela tem 10 bytes.
+4D78|Calcula inicialmente o endereço do registro anterior.
+4D7D|Neste ramo, dois ADD desfazem o recuo e avançam um registro.
+4D7F|Grava o endereço do novo registro.
+4D82|Redesenha a segunda página com o novo registro.
+4EAC|RESERVA: destino do buffer de caracteres (pág. 11).
+4EAF|C conta quatro linhas.
+4EB1|B conta três caracteres por linha.
+4EC3|LD (4FA8),HL vai gravar 20 10: JR NZ para o ramo de morte (pág. 12).
+4EC8|Grava 06 00 no ponto de alteração para apagar o personagem.
+4ECD|Grava dois NOPs no ponto de alteração para imprimir o personagem.
+4ED0|Altera os dois bytes executados em $4FA8 conforme o modo.
+4ED3|Recupera a posição de vídeo do personagem.
+4EDD|Seleciona os caracteres do personagem na corda, voltado à direita (pág. 1).
+4EE7|Seleciona os caracteres do personagem na corda, voltado à esquerda.
+4EEC|Personagem em pé, voltado à direita.
+4EF6|Personagem em pé, voltado à esquerda.
+4FFF|Primeiro quadro dos caracteres de morte para a direita (págs. 1–2).
+5004|Primeiro quadro dos caracteres de morte para a esquerda.
+5012|48 é o marcador de repetição dos quadros de morte.
+5016|Recua 72 bytes, quatro quadros de 18 bytes.
+5122|A rotina grava 20 1A em 5150 para testar tesouro (pág. 17).
+5128|Grava 06 00, ou LD B,0, no modo de apagar.
+512E|Grava 00 00, dois NOPs, no modo de imprimir.
+5135|Seleciona a operação de 5150 escrevendo seus dois bytes em RAM.
+513C|Primeiro byte de um quadro: largura.
+513F|Segundo byte de um quadro: altura.
+5145|Um byte transparente é ignorado no laço de desenho.
+5271|Corda na segunda página: parte de DOIS (pág. 21).
+527E|Corda na tela normal: testa o byte 8, bit 2.
+53C0|BC começa no primeiro byte do registro de tela (págs. 27–28).
+53D5|Avança para o segundo slot da região superior.
+53E7|Desloca a origem para a região inferior.
+5415|O byte 3 fornece os dois seletores de movimento (págs. 1-A e 29).
+5425|Nibble baixo: tipo de criatura, de 0 a 15 (págs. 1-A e 133).
+5429|Tipo zero deixa o slot vazio.
+542A|Base da tabela de caracteres das criaturas (pág. 89).
+5433|C8 separa os tipos na tabela de criaturas.
+543C|Nibble alto: posição horizontal da criatura.
+544A|Cada posição horizontal corresponde a duas colunas.
+5450|Quatro rotações trazem o movimento das criaturas superiores ao nibble baixo.
+5458|O nibble baixo seleciona o movimento das criaturas inferiores.
+545D|Base da tabela de movimentos (págs. 91–92).
+5465|C9 é o delimitador do movimento na tabela.
+558C|Byte 4: lago e tesouro (págs. 1-A, 34 e 48-A).
+558D|Bit 7 limpo: não há lago.
+5596|Bit 5 limpo coloca o lago em cima; ligado, embaixo.
+559E|Bit 6 escolhe lago cinza ou preto.
+55A0|Caractere do lago cinza.
+55A4|Caractere do lago preto.
+565A|Byte 4, bit 4: tesouro já coletado (pág. 48-A).
+565F|Isola o tipo de tesouro nos bits 2–0.
+5663|Tipo zero: sem tesouro.
+5667|Base dos caracteres do primeiro tesouro (pág. 38).
+5681|Byte 4, bit 3: tesouro em cima se zero, embaixo se um.
+569E|Testa se o personagem alcançou o tesouro.
+56B4|Marca o tesouro como coletado no registro da tela.
+575D|Byte 6: rotação do chão, elevador e paredes comuns (págs. 41 e 142-A).
+575E|Bit 5 limpo: não há elevador.
+5862|Os bits 1–0 do byte 8 dão a quantidade de jacarés (págs. 46 e 142-A).
+5870|Seleciona o caso de três jacarés.
+5967|A cor é lida no bit 7 do byte 7 (pág. 142-A).
+596F|Bit 7 do byte 6 seleciona a rotação do chão para a esquerda.
+5AAB|Byte 5: nuvens, aranhas e casos especiais (págs. 48-A e 55).
+5AB0|Sem bits 6 e 7, sai do desenho de nuvens.
+5AB4|Remove cor e modo para obter o índice do padrão nos bits 4–0.
+5ABE|Cada padrão de nuvens ocupa 40 bytes (pág. 60).
+5AE8|Bit 5 limpo: nuvens cinza; ligado: nuvens pretas (págs. 55 e 61).
+5B58|Byte 8, bit 6: habilita as paredes piscantes (págs. 62 e 152).
+5B60|Bit 4 limpo dá duas paredes; ligado dá três.
+5B69|Bit 5 limpo coloca as paredes em cima; ligado, embaixo.
+5BDE|Ignora a cor ao comparar os casos 04 e 05 (pág. 64).
+5BE2|Caso 04: paredes esmagadoras em cima.
+5BE6|Caso 05: paredes esmagadoras embaixo.
+5BED|Usa o bit 5 do byte original para escolher a cor, sem alterá-lo.
+5CAE|Byte 8, bit 7: habilita o buraco piscante (pág. 152).
+5CCC|WAIT 1 regula a fase apagada (pág. 128).
+5DEE|Descarta o bit de cor na comparação pela tela final (pág. 70).
+5DF0|Byte 5 igual a 07, após a máscara: tela da caveira.
+5DFA|Dados da cabeça da caveira.
+5E04|Reposiciona o personagem na cena final.
+5E87|Byte 7: máscara de chão e buracos (págs. 73 e 142-A).
+5E88|Retira a cor para extrair o índice da máscara.
+5E8C|Índice zero fica a cargo da rotina do buraco que abre e fecha.
+5E8D|Base das 127 máscaras, em 27531 decimal.
+5E93|Avança quatro bytes por padrão de chão.
+5EA3|Volta a usar o byte 7 completo: bit 7 escolhe cinza ou preto.
+5EB0|Cada bit da máscara decide se o caractere de chão é escrito.
+5F83|Lê o byte 5 do registro para testar aranhas (págs. 48-A e 53).
+5F84|Qualquer bit de modo de nuvens ativo exclui as aranhas.
+5F8A|Bits 4–3 codificam de zero a três aranhas.
+5FB2|Bit de posição: zero em cima, um embaixo.
+6500|Entrada «Tempo 2», chamada na apresentação e no jogo.

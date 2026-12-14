@@ -1,0 +1,2798 @@
+{
+  "criaturas": {
+    "aranha-gigante.gif": [
+      {
+        "quadro": 0,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_000",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 1,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_001",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 2,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_000",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 3,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_003",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 4,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_004",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 5,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_005",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 6,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_006",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 7,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_007",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 8,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_008",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 9,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_007",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 10,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_008",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 11,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_007",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 12,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_008",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 13,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_007",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 14,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_006",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 15,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_005",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 16,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_004",
+        "largura_bytes": 7,
+        "altura": 104
+      },
+      {
+        "quadro": 17,
+        "banco": "aranha_gigante_b01.inc",
+        "rotina": "sprite_aranha_gigante_003",
+        "largura_bytes": 7,
+        "altura": 104
+      }
+    ],
+    "cara-direita.gif": [
+      {
+        "quadro": 0,
+        "banco": "cara_direita_b01.inc",
+        "rotina": "sprite_cara_direita_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "cara_direita_b01.inc",
+        "rotina": "sprite_cara_direita_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "cara_direita_b01.inc",
+        "rotina": "sprite_cara_direita_002",
+        "largura_bytes": 3,
+        "altura": 32
+      }
+    ],
+    "cara-esquerda.gif": [
+      {
+        "quadro": 0,
+        "banco": "cara_esquerda_b01.inc",
+        "rotina": "sprite_cara_esquerda_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "cara_esquerda_b01.inc",
+        "rotina": "sprite_cara_esquerda_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "cara_esquerda_b01.inc",
+        "rotina": "sprite_cara_esquerda_002",
+        "largura_bytes": 3,
+        "altura": 32
+      }
+    ],
+    "carapeba.gif": [
+      {
+        "quadro": 0,
+        "banco": "carapeba_b01.inc",
+        "rotina": "sprite_carapeba_000",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 1,
+        "banco": "carapeba_b01.inc",
+        "rotina": "sprite_carapeba_001",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 2,
+        "banco": "carapeba_b02.inc",
+        "rotina": "sprite_carapeba_002",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 3,
+        "banco": "carapeba_b02.inc",
+        "rotina": "sprite_carapeba_003",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 4,
+        "banco": "carapeba_b03.inc",
+        "rotina": "sprite_carapeba_004",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 5,
+        "banco": "carapeba_b03.inc",
+        "rotina": "sprite_carapeba_005",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 6,
+        "banco": "carapeba_b04.inc",
+        "rotina": "sprite_carapeba_006",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 7,
+        "banco": "carapeba_b04.inc",
+        "rotina": "sprite_carapeba_007",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 8,
+        "banco": "carapeba_b05.inc",
+        "rotina": "sprite_carapeba_008",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 9,
+        "banco": "carapeba_b05.inc",
+        "rotina": "sprite_carapeba_009",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 10,
+        "banco": "carapeba_b06.inc",
+        "rotina": "sprite_carapeba_010",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 11,
+        "banco": "carapeba_b06.inc",
+        "rotina": "sprite_carapeba_011",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 12,
+        "banco": "carapeba_b07.inc",
+        "rotina": "sprite_carapeba_012",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 13,
+        "banco": "carapeba_b07.inc",
+        "rotina": "sprite_carapeba_013",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 14,
+        "banco": "carapeba_b08.inc",
+        "rotina": "sprite_carapeba_014",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 15,
+        "banco": "carapeba_b08.inc",
+        "rotina": "sprite_carapeba_015",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 16,
+        "banco": "carapeba_b09.inc",
+        "rotina": "sprite_carapeba_016",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 17,
+        "banco": "carapeba_b09.inc",
+        "rotina": "sprite_carapeba_017",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 18,
+        "banco": "carapeba_b10.inc",
+        "rotina": "sprite_carapeba_018",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 19,
+        "banco": "carapeba_b10.inc",
+        "rotina": "sprite_carapeba_019",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 20,
+        "banco": "carapeba_b11.inc",
+        "rotina": "sprite_carapeba_020",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 21,
+        "banco": "carapeba_b11.inc",
+        "rotina": "sprite_carapeba_021",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 22,
+        "banco": "carapeba_b12.inc",
+        "rotina": "sprite_carapeba_022",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 23,
+        "banco": "carapeba_b12.inc",
+        "rotina": "sprite_carapeba_023",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 24,
+        "banco": "carapeba_b13.inc",
+        "rotina": "sprite_carapeba_024",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 25,
+        "banco": "carapeba_b13.inc",
+        "rotina": "sprite_carapeba_025",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 26,
+        "banco": "carapeba_b14.inc",
+        "rotina": "sprite_carapeba_026",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 27,
+        "banco": "carapeba_b14.inc",
+        "rotina": "sprite_carapeba_027",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 28,
+        "banco": "carapeba_b15.inc",
+        "rotina": "sprite_carapeba_028",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 29,
+        "banco": "carapeba_b15.inc",
+        "rotina": "sprite_carapeba_029",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 30,
+        "banco": "carapeba_b16.inc",
+        "rotina": "sprite_carapeba_030",
+        "largura_bytes": 32,
+        "altura": 72
+      },
+      {
+        "quadro": 31,
+        "banco": "carapeba_b16.inc",
+        "rotina": "sprite_carapeba_031",
+        "largura_bytes": 32,
+        "altura": 72
+      }
+    ],
+    "criatura-01.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_01_b01.inc",
+        "rotina": "sprite_criatura_01_000",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_01_b01.inc",
+        "rotina": "sprite_criatura_01_001",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_01_b01.inc",
+        "rotina": "sprite_criatura_01_002",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_01_b01.inc",
+        "rotina": "sprite_criatura_01_003",
+        "largura_bytes": 3,
+        "altura": 24
+      }
+    ],
+    "criatura-02.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_02_b01.inc",
+        "rotina": "sprite_criatura_02_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_02_b01.inc",
+        "rotina": "sprite_criatura_02_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_02_b01.inc",
+        "rotina": "sprite_criatura_02_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_02_b01.inc",
+        "rotina": "sprite_criatura_02_003",
+        "largura_bytes": 4,
+        "altura": 32
+      }
+    ],
+    "criatura-03.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_03_b01.inc",
+        "rotina": "sprite_criatura_03_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_03_b01.inc",
+        "rotina": "sprite_criatura_03_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_03_b01.inc",
+        "rotina": "sprite_criatura_03_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_03_b01.inc",
+        "rotina": "sprite_criatura_03_003",
+        "largura_bytes": 3,
+        "altura": 32
+      }
+    ],
+    "criatura-04.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 4,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 5,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 6,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 7,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 8,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 9,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 10,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 11,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 12,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 13,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 14,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_000",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 15,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_001",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 16,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 17,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 18,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 19,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 20,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 21,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 22,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 23,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 24,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 25,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 26,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 27,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 28,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 29,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 30,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_016",
+        "largura_bytes": 2,
+        "altura": 32
+      },
+      {
+        "quadro": 31,
+        "banco": "criatura_04_b01.inc",
+        "rotina": "sprite_criatura_04_017",
+        "largura_bytes": 2,
+        "altura": 32
+      }
+    ],
+    "criatura-05.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 4,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 5,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 6,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 7,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 8,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 9,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 10,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 11,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 12,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 13,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 14,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 15,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 16,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 17,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 18,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 19,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 20,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 21,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 22,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 23,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 24,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 25,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 26,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 27,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 28,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 29,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 30,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 31,
+        "banco": "criatura_05_b01.inc",
+        "rotina": "sprite_criatura_05_017",
+        "largura_bytes": 4,
+        "altura": 32
+      }
+    ],
+    "criatura-06.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_06_b01.inc",
+        "rotina": "sprite_criatura_06_000",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_06_b01.inc",
+        "rotina": "sprite_criatura_06_001",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_06_b01.inc",
+        "rotina": "sprite_criatura_06_002",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_06_b01.inc",
+        "rotina": "sprite_criatura_06_003",
+        "largura_bytes": 3,
+        "altura": 24
+      }
+    ],
+    "criatura-07.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 4,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 5,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 6,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 7,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 8,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 9,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 10,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 11,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 12,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 13,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 14,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 15,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 16,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 17,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 18,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 19,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 20,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 21,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 22,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 23,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 24,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 25,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 26,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 27,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 28,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 29,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 30,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 31,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 32,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 33,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 34,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 35,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 36,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 37,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 38,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 39,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 40,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 41,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 42,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 43,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 44,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 45,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 46,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 47,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 48,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 49,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 50,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 51,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 52,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 53,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 54,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 55,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 56,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 57,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 58,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 59,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 60,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 61,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 62,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 63,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 64,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 65,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 66,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 67,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 68,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 69,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 70,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 71,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 72,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 73,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 74,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 75,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 76,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 77,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_002",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 78,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 79,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_001",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 80,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 81,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 82,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 83,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 84,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 85,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 86,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 87,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 88,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 89,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 90,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 91,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 92,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 93,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_018",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 94,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_016",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 95,
+        "banco": "criatura_07_b01.inc",
+        "rotina": "sprite_criatura_07_017",
+        "largura_bytes": 3,
+        "altura": 32
+      }
+    ],
+    "criatura-08.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 4,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 5,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 6,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 7,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 8,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 9,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 10,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 11,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 12,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 13,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 14,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 15,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 16,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 17,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 18,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 19,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 20,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 21,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 22,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 23,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 24,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 25,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 26,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 27,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 28,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 29,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 30,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_016",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 31,
+        "banco": "criatura_08_b01.inc",
+        "rotina": "sprite_criatura_08_017",
+        "largura_bytes": 4,
+        "altura": 32
+      }
+    ],
+    "criatura-09.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_09_b01.inc",
+        "rotina": "sprite_criatura_09_000",
+        "largura_bytes": 3,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_09_b01.inc",
+        "rotina": "sprite_criatura_09_001",
+        "largura_bytes": 3,
+        "altura": 32
+      }
+    ],
+    "criatura-10.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 4,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 5,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 6,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 7,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 8,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 9,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 10,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 11,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 12,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 13,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 14,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 15,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_001",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 16,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_002",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 17,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 18,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 19,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 20,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 21,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 22,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 23,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 24,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 25,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 26,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 27,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 28,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 29,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 30,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_000",
+        "largura_bytes": 4,
+        "altura": 32
+      },
+      {
+        "quadro": 31,
+        "banco": "criatura_10_b01.inc",
+        "rotina": "sprite_criatura_10_017",
+        "largura_bytes": 4,
+        "altura": 32
+      }
+    ],
+    "criatura-11.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_11_b01.inc",
+        "rotina": "sprite_criatura_11_000",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_11_b01.inc",
+        "rotina": "sprite_criatura_11_001",
+        "largura_bytes": 3,
+        "altura": 24
+      }
+    ],
+    "criatura-12.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_12_b01.inc",
+        "rotina": "sprite_criatura_12_000",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_12_b01.inc",
+        "rotina": "sprite_criatura_12_001",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_12_b01.inc",
+        "rotina": "sprite_criatura_12_002",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_12_b01.inc",
+        "rotina": "sprite_criatura_12_003",
+        "largura_bytes": 3,
+        "altura": 24
+      }
+    ],
+    "criatura-13.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_13_b01.inc",
+        "rotina": "sprite_criatura_13_000",
+        "largura_bytes": 4,
+        "altura": 32
+      }
+    ],
+    "criatura-14.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_14_b01.inc",
+        "rotina": "sprite_criatura_14_000",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_14_b01.inc",
+        "rotina": "sprite_criatura_14_001",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 2,
+        "banco": "criatura_14_b01.inc",
+        "rotina": "sprite_criatura_14_002",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 3,
+        "banco": "criatura_14_b01.inc",
+        "rotina": "sprite_criatura_14_003",
+        "largura_bytes": 3,
+        "altura": 24
+      }
+    ],
+    "criatura-15.gif": [
+      {
+        "quadro": 0,
+        "banco": "criatura_15_b01.inc",
+        "rotina": "sprite_criatura_15_000",
+        "largura_bytes": 3,
+        "altura": 24
+      },
+      {
+        "quadro": 1,
+        "banco": "criatura_15_b01.inc",
+        "rotina": "sprite_criatura_15_001",
+        "largura_bytes": 3,
+        "altura": 24
+      }
+    ]
+  },
+  "tesouros": {
+    "tesouro-01.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_01_b01.inc",
+        "rotina": "sprite_tesouro_01_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ],
+    "tesouro-02.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_02_b01.inc",
+        "rotina": "sprite_tesouro_02_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ],
+    "tesouro-03.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_03_b01.inc",
+        "rotina": "sprite_tesouro_03_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ],
+    "tesouro-04.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_04_b01.inc",
+        "rotina": "sprite_tesouro_04_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ],
+    "tesouro-05.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_05_b01.inc",
+        "rotina": "sprite_tesouro_05_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ],
+    "tesouro-06.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_06_b01.inc",
+        "rotina": "sprite_tesouro_06_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ],
+    "tesouro-07.png": [
+      {
+        "quadro": 0,
+        "banco": "tesouro_07_b01.inc",
+        "rotina": "sprite_tesouro_07_000",
+        "largura_bytes": 3,
+        "altura": 36
+      }
+    ]
+  },
+  "topos": {
+    "padrao-00.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_00_b01.inc",
+        "rotina": "sprite_padrao_00_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_00_b01.inc",
+        "rotina": "sprite_padrao_00_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-01.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_01_b01.inc",
+        "rotina": "sprite_padrao_01_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_01_b01.inc",
+        "rotina": "sprite_padrao_01_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-02.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_02_b01.inc",
+        "rotina": "sprite_padrao_02_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_02_b01.inc",
+        "rotina": "sprite_padrao_02_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-03.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_03_b01.inc",
+        "rotina": "sprite_padrao_03_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_03_b01.inc",
+        "rotina": "sprite_padrao_03_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-04.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_04_b01.inc",
+        "rotina": "sprite_padrao_04_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_04_b01.inc",
+        "rotina": "sprite_padrao_04_000",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-05.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_05_b01.inc",
+        "rotina": "sprite_padrao_05_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_05_b01.inc",
+        "rotina": "sprite_padrao_05_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-06.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_06_b01.inc",
+        "rotina": "sprite_padrao_06_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_06_b01.inc",
+        "rotina": "sprite_padrao_06_000",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-07.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_07_b01.inc",
+        "rotina": "sprite_padrao_07_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_07_b01.inc",
+        "rotina": "sprite_padrao_07_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-08.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_08_b01.inc",
+        "rotina": "sprite_padrao_08_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_08_b01.inc",
+        "rotina": "sprite_padrao_08_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-09.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_09_b01.inc",
+        "rotina": "sprite_padrao_09_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_09_b01.inc",
+        "rotina": "sprite_padrao_09_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-10.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_10_b01.inc",
+        "rotina": "sprite_padrao_10_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_10_b01.inc",
+        "rotina": "sprite_padrao_10_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-11.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_11_b01.inc",
+        "rotina": "sprite_padrao_11_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_11_b01.inc",
+        "rotina": "sprite_padrao_11_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-12.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_12_b01.inc",
+        "rotina": "sprite_padrao_12_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_12_b01.inc",
+        "rotina": "sprite_padrao_12_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-13.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_13_b01.inc",
+        "rotina": "sprite_padrao_13_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_13_b01.inc",
+        "rotina": "sprite_padrao_13_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-14.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_14_b01.inc",
+        "rotina": "sprite_padrao_14_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_14_b01.inc",
+        "rotina": "sprite_padrao_14_000",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-15.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_15_b01.inc",
+        "rotina": "sprite_padrao_15_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_15_b01.inc",
+        "rotina": "sprite_padrao_15_000",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-16.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_16_b01.inc",
+        "rotina": "sprite_padrao_16_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_16_b01.inc",
+        "rotina": "sprite_padrao_16_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-17.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_17_b01.inc",
+        "rotina": "sprite_padrao_17_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_17_b01.inc",
+        "rotina": "sprite_padrao_17_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-18.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_18_b01.inc",
+        "rotina": "sprite_padrao_18_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_18_b01.inc",
+        "rotina": "sprite_padrao_18_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-19.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_19_b01.inc",
+        "rotina": "sprite_padrao_19_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_19_b01.inc",
+        "rotina": "sprite_padrao_19_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-20.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_20_b01.inc",
+        "rotina": "sprite_padrao_20_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_20_b01.inc",
+        "rotina": "sprite_padrao_20_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-21.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_21_b01.inc",
+        "rotina": "sprite_padrao_21_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_21_b01.inc",
+        "rotina": "sprite_padrao_21_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-22.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_22_b01.inc",
+        "rotina": "sprite_padrao_22_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_22_b01.inc",
+        "rotina": "sprite_padrao_22_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-23.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_23_b01.inc",
+        "rotina": "sprite_padrao_23_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_23_b01.inc",
+        "rotina": "sprite_padrao_23_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-24.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_24_b01.inc",
+        "rotina": "sprite_padrao_24_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_24_b01.inc",
+        "rotina": "sprite_padrao_24_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-25.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_25_b01.inc",
+        "rotina": "sprite_padrao_25_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_25_b01.inc",
+        "rotina": "sprite_padrao_25_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-26.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_26_b01.inc",
+        "rotina": "sprite_padrao_26_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_26_b01.inc",
+        "rotina": "sprite_padrao_26_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-27.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_27_b01.inc",
+        "rotina": "sprite_padrao_27_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_27_b01.inc",
+        "rotina": "sprite_padrao_27_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-28.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_28_b01.inc",
+        "rotina": "sprite_padrao_28_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_28_b01.inc",
+        "rotina": "sprite_padrao_28_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-29.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_29_b01.inc",
+        "rotina": "sprite_padrao_29_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_29_b01.inc",
+        "rotina": "sprite_padrao_29_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-30.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_30_b01.inc",
+        "rotina": "sprite_padrao_30_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_30_b01.inc",
+        "rotina": "sprite_padrao_30_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ],
+    "padrao-31.png": [
+      {
+        "quadro": 0,
+        "banco": "padrao_31_b01.inc",
+        "rotina": "sprite_padrao_31_000",
+        "largura_bytes": 32,
+        "altura": 40
+      },
+      {
+        "quadro": 1,
+        "banco": "padrao_31_b01.inc",
+        "rotina": "sprite_padrao_31_001",
+        "largura_bytes": 32,
+        "altura": 40
+      }
+    ]
+  }
+}

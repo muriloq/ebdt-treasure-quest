@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Quest, original and 2019 version · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Comparacao_ebdt2019.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="em-busca-dos-tesouros-original-e-versão-de-2019">Treasure Quest, original and 2019 version</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#entrada-e-ramtop">Input and RAMTOP</a></li>
+<li><a href="#dados-preservados">Data preserved</a></li>
+<li><a href="#m%C3%BAsica-e-efeitos-ay">Music and effects AY</a></li>
+<li><a href="#outras-diferen%C3%A7as">Other differences</a></li>
+<li><a href="#reproduzir-a-listagem-anotada">Play annotated list</a></li></ul></details>
+
+<p>The game returned in 2019 with music and sound effects. Open the two editions to hear the difference. The tables below show where these changes entered the program.</p>
+
+<p>The 2019 version preserves the data of the screens and characters, adds music and effects to PSG AY and changes the initialization, pauses of the presentation and reading of controls. The code and data were reorganized with different displacements. <a href="../golden/ebdt.p">original snapshot</a> and <a href="../golden/ebdt2019.p">2019 snapshot</a>, checked against file inside ZIP. A <a href="../golden/ebdt_disassembly.en.html">original listing</a> and <a href="../golden/ebdt2019_disassembly.en.html">2019 annotated list</a> They use the same base, <code>$4009</code>. The analysis is static.</p>
+
+<p><a href="../disasm/ebdt2019_reconstruido.asm.en.html">Assembled Source 2019</a> · <a href="../reassembled/ebdt2019_reconstruido.p">Reconstructed Snapshot</a> · <a href="catalogo/Catalogo_telas.en.html#2019/tela-001">Catalog of 2019 screens</a> · <a href="atlas/Criaturas.en.html">Gallery of creatures of the two editions</a></p>
+
+<h2 id="entrada-e-ramtop">Input and RAMTOP</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th></th>
+  <th style="text-align:right;">Original</th>
+  <th style="text-align:right;">2019</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Size of <code>.p</code></td>
+  <td style="text-align:right;">15.818 bytes</td>
+  <td style="text-align:right;">22.918 bytes</td>
+</tr>
+<tr>
+  <td>Last byte saved in RAM</td>
+  <td style="text-align:right;"><code>$7DD2</code></td>
+  <td style="text-align:right;"><code>$998E</code></td>
+</tr>
+<tr>
+  <td><code>D_FILE</code> file</td>
+  <td style="text-align:right;"><code>$7AB9</code></td>
+  <td style="text-align:right;"><code>$74EE</code></td>
+</tr>
+<tr>
+  <td>Input BASIC Line</td>
+  <td style="text-align:right;"><code>2 RAND USR 16514</code> ed <code>$7AA7</code></td>
+  <td style="text-align:right;"><code>20 RAND USR 23050</code> ed <code>$9883</code></td>
+</tr>
+<tr>
+  <td>Input of BASIC into machine code</td>
+  <td style="text-align:right;"><code>$4082</code></td>
+  <td style="text-align:right;"><code>$5A0A</code></td>
+</tr>
+<tr>
+  <td>Input of presentation</td>
+  <td style="text-align:right;"><code>$4082</code></td>
+  <td style="text-align:right;"><code>$4082</code>, after preparation in <code>$5A0A</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>File has grown <strong>7.100 bytes</strong>. With 16 KiB contiguous from <code>$4000</code>, The last physical byte would be <code>$7FFF</code>. In the 2019 version, the chart of the creatures crosses that limit, and the tables of movements and screens are above it.</p>
+
+<h3 id="fita-com-ajuste-automático">Tape with automatic adjustment</h3>
+
+<p>Configure EightyOne as ZX81 with <strong>32 KiB RAM</strong>, mount a <a href="../reassembled/ebdt2019_ramtop_auto.tzx">tape with charger</a> in Tape Manager and rewind to the beginning. <code>LOAD ""</code> once and start playback if necessary. Let the tape rotate during the pause between the blocks.</p>
+
+<p>The first block, <code>CARREGADOR</code>, executes the <a href="../disasm/ebdt2019_carregador_fita.asm.en.html">BASIC/Z80 charger</a>. It raises the RAMTOP to <code>$A000</code> when necessary, move the active stack and run the <code>LOAD ""</code> The second block, <code>EBDT2019</code>, contains the same programme as <code>.p</code> Reconstructed.</p>
+
+<p>To generate this tape from the project root, mount the loader with the SjASMPlus and pass the <code>.p</code> produced to the generator.</p>
+
+<div class="codehilite"><pre><span></span><code>sjasmplus disasm/ebdt2019_carregador_fita.asm
+python3 docs/gerar_fita_zx81.py reassembled/ebdt2019_reconstruido.p <span class="se">\</span>
+    reassembled/ebdt2019_ramtop_auto.tzx --name EBDT2019 <span class="se">\</span>
+    --loader ebdt2019_carregador_fita.p
+</code></pre></div>
+
+<h3 id="fita-de-um-bloco-e-ajuste-manual">Tape of a block and manual adjustment</h3>
+
+<p>To load with the tape of a block or open the <code>.p</code> directly, configure <strong>32 KiB RAM</strong> and adjust the BASIC limit before loading.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kr">POKE</span><span class="w"> </span><span class="il">16388</span><span class="p">,</span><span class="il">0</span>
+<span class="kr">POKE</span><span class="w"> </span><span class="il">16389</span><span class="p">,</span><span class="il">160</span>
+<span class="vg">NEW</span>
+</code></pre></div>
+
+<p><code>RAMTOP</code> is a 16-bit system variable in <code>$4004–$4005</code> (16388–16389). <code>POKE</code> define <code>RAMTOP=$A000</code>. O <code>NEW</code> restarts the BASIC organization and places the stack below that limit. This leaves 24 KiB in the range of <code>$4000</code> ed <code>$9FFF</code>, with 1,649 bytes between <code>E_LINE=$998F</code> and the exclusive limit <code>$A000</code>. RAMTOP bytes are before <code>$4009</code>, therefore the adjustment is made on the machine that will load the game. <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ZX81%20Basic%20Programming.pdf#page=170">Manual Sinclair ZX81 BASIC Programming, Chapter 26</a></p>
+
+<p>After <code>NEW</code>, mount the tape in a ZX81 emulator that reads TZX blocks <code>$19</code>. Run <code>LOAD ""</code> and start playing the tape if the emulator does not start it automatically. The name recorded on the tape is <code>EBDT2019</code>, without extension, then <code>LOAD "EBDT2019"</code> also selects the program. <a href="../reassembled/ebdt2019_reconstruido.tzx">2019 TZX Tape</a> · <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ZX81%20Basic%20Programming.pdf#page=112">Manual of the ZX81, Chapter 16</a></p>
+
+<p>To open the <code>.p</code> by the emulator file system, use the load mechanism of this emulator after adjusting the RAMTOP. In interfaces with <code>LOAD</code> of files, select the name that the file has on the disk, for example <code>LOAD "EBDT2019.P"</code>.</p>
+
+<p>The generator uses TZX 1.20 to record the tape pulses of the ZX81. The conventional TAP format of the ZX Spectrum uses the Spectrum charger times. To rebuild the tape from the <code>.p</code>, run the command below from the project root. <a href="https://www.worldofspectrum.net/TZXformat.html">TZX specification, generalized data block</a></p>
+
+<div class="codehilite"><pre><span></span><code>python3 docs/gerar_fita_zx81.py reassembled/ebdt2019_reconstruido.p <span class="se">\</span>
+    reassembled/ebdt2019_reconstruido.tzx --name EBDT2019
+</code></pre></div>
+
+<h2 id="dados-preservados">Data preserved</h2>
+
+<p>All the intervals below, including the limits, were compared byte to byte.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Content</th>
+  <th>Original</th>
+  <th>2019</th>
+  <th style="text-align:right;">Offset</th>
+  <th style="text-align:right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Footer, including <code>PONTOS</code>, <code>TELA</code> and <code>VIDAS</code></td>
+  <td><code>$4997–$49B6</code></td>
+  <td><code>$7AA6–$7AC5</code></td>
+  <td style="text-align:right;"><code>+$310F</code></td>
+  <td style="text-align:right;">32</td>
+</tr>
+<tr>
+  <td>Walk, rope, jump trajectory and death of the protagonist</td>
+  <td><code>$4D93–$4E9D</code></td>
+  <td><code>$7AC7–$7BD1</code></td>
+  <td style="text-align:right;"><code>+$2D34</code></td>
+  <td style="text-align:right;">267</td>
+</tr>
+<tr>
+  <td><a href="Guia_grafico_ZX81.en.html#peixe-carapeba">Carapeba, graphisms for the two lakes</a></td>
+  <td><code>$59C4–$5A0F</code></td>
+  <td><code>$7D79–$7DC4</code></td>
+  <td style="text-align:right;"><code>+$23B5</code></td>
+  <td style="text-align:right;">76</td>
+</tr>
+<tr>
+  <td>Giant Spider, mouths, body and trajectory on the wire</td>
+  <td><code>$5F02–$5F60</code></td>
+  <td><code>$7EF2–$7F50</code></td>
+  <td style="text-align:right;"><code>+$1FF0</code></td>
+  <td style="text-align:right;">95</td>
+</tr>
+<tr>
+  <td>Graphs of the 15 creatures</td>
+  <td><code>$5FFF–$6348</code></td>
+  <td><code>$7F53–$829C</code></td>
+  <td style="text-align:right;"><code>+$1F54</code></td>
+  <td style="text-align:right;">842</td>
+</tr>
+<tr>
+  <td>16 moving sequences</td>
+  <td><code>$6349–$6482</code></td>
+  <td><code>$829D–$83D6</code></td>
+  <td style="text-align:right;"><code>+$1F54</code></td>
+  <td style="text-align:right;">314</td>
+</tr>
+<tr>
+  <td>Seven Treasure Charts</td>
+  <td><code>$64AA–$64FD</code></td>
+  <td><code>$83DF–$8432</code></td>
+  <td style="text-align:right;"><code>+$1F35</code></td>
+  <td style="text-align:right;">84</td>
+</tr>
+<tr>
+  <td>Block that includes demo commands, 127 floor masks and 314 screen records</td>
+  <td><code>$65AA–$79D1</code></td>
+  <td><code>$845A–$9881</code></td>
+  <td style="text-align:right;"><code>+$1EB0</code></td>
+  <td style="text-align:right;">5.160</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Inside the last block, the masks are in <code>$6B8B → $8A3B</code>. The record of screen 000 is in <code>$6D88 → $8C38</code>, the screen 001 in <code>$6D92 → $8C42</code> and the final screen 313 in <code>$79C2 → $9872</code>. O <a href="Caderno_Tadeu_Curinga_mapa_ebdt2019.en.html">map of the notebook for 2019</a> describes the fields.</p>
+
+<p>Type 01 is the Rolling Stone, type 02 is the Giant Rolling Stone and type 15 is the Poisonous Carrapich in both editions. The Giant Spider is selected by the byte 5 of the screen and drawn by a routine of its own, in <code>$5F67</code> in the original and <code>$5865</code> in 2019. <a href="Atlas_quadros_ebdt.en.html#criaturas">Atlas with 15 types</a> · <a href="atlas/Criaturas.en.html#aranha-gigante">Spider poses and animation</a></p>
+
+<p>The code also changes address by snippet. The transition to the game goes from <code>$495C</code> for <code>$46BE</code> (<code>−$029E</code>). Selection of the type of creature goes from <code>$5424</code> for <code>$4F50</code> (<code>−$04D4</code>). The floor drawing entrance goes from <code>$5E7E</code> for <code>$57DD</code> (<code>−$06A1</code>). An alignment of the two play excerpts by mnemonic and operating, neutralizing four-digit jump/call destinations and literals, aligned 3,170 of the 3,262 instructions found in the original. Of these, 2,530 had the same bytes. The alignment measures structural similarity and the table above confirms equality byte to byte of the data.</p>
+
+<h2 id="música-e-efeitos-ay">Music and effects AY</h2>
+
+<p>Line 20 calls <code>$5A0A</code>- This routine triggers <code>SLOW</code> in ROM (<code>$0F2B</code>), changes the destination in IX used by the video routine, bootes the player and only then jumps to the presentation in <code>$4082</code>. New video code is in <code>$6490–$653A</code>. The audio call in <code>$64D6</code> has it operating in RAM (<code>$64D7</code>). The game changes its fate according to the stage. <a href="https://retroisle.com/sinclair/zx81/Technical/Firmware/ZX81-ROMdisassembly.php">List of ROM ZX81</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Mode</th>
+  <th>Selection</th>
+  <th>Routine per frame</th>
+  <th>Data</th>
+  <th>Low Ay doors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Music</td>
+  <td><code>$5A4C</code></td>
+  <td><code>$5B85 → $6065</code>, Submission in <code>$6169</code></td>
+  <td>Module ProTracker 3.7 in <code>$653B</code>, with working area in <code>$620F–$648F</code></td>
+  <td><code>$DF</code> select, <code>$1F</code> write</td>
+</tr>
+<tr>
+  <td>Effects</td>
+  <td><code>$5A39</code></td>
+  <td><code>$5AB0</code>, individual shooting in <code>$5B46</code></td>
+  <td>Bank with 12 effects on <code>$6F83</code></td>
+  <td><code>$CF</code> select, <code>$0F</code> write</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The two pairs of ports correspond to the ZON-X interface compatible with ZXpand. The call per frame chooses one of the two players. The song plays on the presentation, at the end of the game, and on the final screen. The entry in play or demo changes to the effects. The player header contains <code>VTII PT3 PLAYER R.7</code>. The line <code>16000 REM</code> ed <code>$9895</code> credited the 2019 version to Kelly Abrantes Murta, the song to Pedro Pimenta, the effects player to Charlie Robson and the music player to Andy Rea. <a href="https://github.com/charlierobson/ZXpand-Vitamins/wiki/ZXpand---Online-Manual#sound-hardware">ZXpand manual, sound hardware</a></p>
+
+<p>The effects directory starts at <code>$6F84</code>. Each word contains a offset relative to the address of the high byte itself. These are the results of reading the directory and the calls in the game:</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">ID</th>
+  <th>Name on the bank</th>
+  <th>Data</th>
+  <th>Calls to <code>$5B46</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>passo</code></td>
+  <td><code>$6F9C</code></td>
+  <td><code>$48F9</code>, <code>$4909</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>pegacorda</code></td>
+  <td><code>$6FAE</code></td>
+  <td><code>$4E74</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>descecorda</code></td>
+  <td><code>$701F</code></td>
+  <td><code>$49AD</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>pulo</code></td>
+  <td><code>$706D</code></td>
+  <td><code>$4957</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">5</td>
+  <td><code>tesouro</code></td>
+  <td><code>$70C0</code></td>
+  <td><code>$51AC</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">6</td>
+  <td><code>caindo</code></td>
+  <td><code>$7140</code></td>
+  <td><code>$4BA7</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">7</td>
+  <td><code>morreu</code></td>
+  <td><code>$71D1</code></td>
+  <td><code>$4C35</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">8</td>
+  <td><code>teletype</code></td>
+  <td><code>$7304</code></td>
+  <td><code>$5908</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">9</td>
+  <td><code>elevador</code></td>
+  <td><code>$731D</code></td>
+  <td><code>$4B7A</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">10</td>
+  <td><code>abreburaco</code></td>
+  <td><code>$73AD</code></td>
+  <td><code>$53DB</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">11</td>
+  <td><code>fechaburaco</code></td>
+  <td><code>$743E</code></td>
+  <td><code>$53FB</code></td>
+</tr>
+<tr>
+  <td style="text-align:right;">12</td>
+  <td><code>paredepiscante</code></td>
+  <td><code>$74D0</code></td>
+  <td><code>$560C</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="trilha-em-midi">MIDI Track</h3>
+
+<p>Pedro Pimenta&#x27;s music was transcribed from the ProTracker 3.7 module in <code>$653B</code> of <code>golden/ebdt2019.p</code>. Conversion follows 6.048 player frames at 50 Hz, equivalent to <strong>2 min 01 s</strong>. The file has three melodic tracks, one per channel from the AY, and a General MIDI percussion track that brings the chip&#x27;s noise closer. The timbre varies with the synthesizer used in the playback. <a href="../music/Em_Busca_dos_Tesouros_2019.mid">MIDI File</a></p>
+
+<p>To listen, drag the file <code>Em_Busca_dos_Tesouros_2019.mid</code> to the player page and click <strong>Play</strong>. The site informs that it reads and plays the file locally in the browser. <a href="https://neuralanalog.com/play-midi-file-online">Player MIDI online from Neural Analog</a></p>
+
+<p>The Ghdra script <a href="../music/DumpPt3Ay.java">DumpPt3Ay.java</a> records the 14 bytes of the AY of each frame in <a href="../music/ay.txt">ay.txt</a>. To regenerate and check the MIDI with this capture, run from the project root.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 music/to_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
+python3 music/verify_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
+</code></pre></div>
+
+<h2 id="outras-diferenças">Other differences</h2>
+
+<ul>
+<li><strong>Join by joystick.</strong> In 2019, <code>$59FC</code> sends <code>$A0</code> ed <code>$E007</code>, Wait and read back through the same door. <code>$59A6</code> translates joystick for keyboard combinations and records <code>LAST_K</code> ed <code>$4025</code>. At the corresponding point, the original in <code>$4B70</code> Just read it. <code>LAST_K</code>. <a href="https://www.rwapsoftware.co.uk/DOC/ZXpand%20Manual.pdf">ZXpand manual, joystick read command</a></li>
+<li><strong>Opening and times.</strong> The video file saved in the original is a blank screen. The 2019 one contains a 793 byte image with the logo and date inside the line <code>0 REM</code>. Opening includes key tests to advance and change the durations of various animations. At the demo entry, the original waits three counters in <code>$4980–$4993</code>. in 2019, <code>$46E2–$4709</code> waits for an input or bit 7 of the PT3 state. The game end and the final screen also use this state. Death changes the number of blinks from 15 to 4 and drawing calls of animation from 11 to 7, with the same frame data.</li>
+<li><strong>Unlimited way of life.</strong> The test in <code>$46E5–$46EC</code> requires <code>A=$BF</code> and <code>H=$FA</code>. The following excerpt replaces the last glyph of the footer with an inverted asterisk and writes <code>18 01</code> on calls in <code>$4C8A</code> and <code>$4C92</code>- That one. <code>JR +1</code> skips the remaining byte of each original instruction and avoids decrementing lives on both video pages. The combination of keys that produces these values is confirmed in the emulator.</li>
+</ul>
+
+<h2 id="reproduzir-a-listagem-anotada">Play annotated list</h2>
+
+<p>At the root of the project, with Ghidra 12.2 and JDK 25:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">ghidra_dir</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/ghidra_12.2_PUBLIC&quot;</span>
+<span class="s2">&quot;</span><span class="nv">$ghidra_dir</span><span class="s2">/support/analyzeHeadless&quot;</span> <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ghidra_projects&quot;</span> ebdt2019 <span class="se">\</span>
+    -process ebdt2019.p -noanalysis -scriptPath <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden&quot;</span> <span class="se">\</span>
+    -postScript AnnotateEbdt2019.java <span class="se">\</span>
+    -postScript AnnotateEbdt.java <span class="se">\</span>
+    -postScript DisassembleZX81.java <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt2019_disassembly.txt&quot;</span>
+</code></pre></div>
+
+<p>The <a href="../golden/AnnotateEbdt2019.java">2019 script</a> recovers bootstrap BASIC and routines called via IX and the modified destination in RAM. <a href="../golden/AnnotateEbdt.java">notebook script</a> uses the addresses of each version to reuse names, comments, types and references. The 2019 listing combines the findings of the comparison with the original notes. For example, the routine <code>IMPRIME_CARACTERES</code> It&#x27;s over <code>$512D</code> for <code>$4D48</code>, and <code>CARA</code> of <code>$49EA</code> for <code>$473D</code>. The project&#x27;s 22,918 bytes of RAM were checked against snapshot after annotation.</p>
+
+</article></main>
+</body>
+</html>

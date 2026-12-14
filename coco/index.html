@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Em Busca dos Tesouros · CoCo</title>
+<script>
+const url = new URL('xroar-wasm.html', location.href);
+url.searchParams.set('-machine', 'cocous');
+url.searchParams.set('-ram', '64');
+url.searchParams.set('-machine-cart', 'rsdos');
+url.searchParams.set('disk0', 'ebdt.dsk');
+url.searchParams.set('basic', 'RUN"EBDT"\\r');
+location.replace(url.href);
+</script>
+<!-- Início dos recursos do site -->
+<link rel="stylesheet" href="../documentacao/navegacao.css">
+<script src="../documentacao/tema.js"></script>
+<!-- Fim dos recursos do site -->
+</head>
+<body>
+<!-- Navegação compartilhada -->
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html">Página inicial</a>
+<a href="../documentacao/index.html">Documentação</a>
+<a href="../documentacao/docs/historia/README.html">História</a>
+<a href="../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="index.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header></body>
+</html>

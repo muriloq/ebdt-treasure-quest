@@ -1,0 +1,22 @@
+Licença de Em Busca dos Tesouros
+
+Jogo original para ZX81 de Tadeu Curinga da Silva.
+Porte para Tandy Color Computer de Murilo Saraiva de Queiroz.
+
+O código original do jogo e o código do porte CoCo são disponibilizados
+sob a GNU General Public License versão 3 (GPL-3.0-only). O texto
+integral da licença está no arquivo GPL-3.0-only.txt.
+
+O binário do jogo e o código-fonte correspondente estão disponíveis
+gratuitamente. Os pacotes de código-fonte estão na pasta fontes/ de cada
+distribuição do site e junto aos ZIPs do site na pasta distribuicao/.
+
+A Bitnamic/Teknamic recebe aviso prévio e tem preferência
+nas novas edições físicas oficiais. Se houver uma edição comercial,
+o binário dessa edição e seu código-fonte correspondente continuarão
+disponíveis gratuitamente sob a mesma licença.
+
+Música, arte e outros materiais de terceiros mantêm seus termos
+próprios. Dentro de cada ZIP, abra documentacao/LICENCA.html para
+consultar os créditos, os downloads e o escopo da licença. O arquivo
+LICENCAS.md também documenta os emuladores, o firmware e o acervo.

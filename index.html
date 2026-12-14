@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Em Busca dos Tesouros</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/css/fontes.css">
+  <link rel="stylesheet" href="assets/css/site-ebdt.css">
+  <link rel="stylesheet" href="assets/css/vidbg.css">
+  <link rel="stylesheet" href="assets/css/swiper.min.css">
+  <link rel="stylesheet" href="assets/css/glightbox.min.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
+  <link rel="stylesheet" href="assets/css/acervo.css">
+
+
+<!-- Início dos recursos do site -->
+<link rel="stylesheet" href="documentacao/navegacao.css">
+<script src="documentacao/tema.js"></script>
+<!-- Fim dos recursos do site -->
+</head>
+<body class="editorial">
+  <!-- Navegação compartilhada -->
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Página inicial</a>
+<a href="documentacao/index.html">Documentação</a>
+<a href="documentacao/docs/historia/README.html">História</a>
+<a href="emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="index.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+  <div class="vue site-content">
+  <div class="fundo-video">
+    <img class="gif" alt="" src="assets/img/ebdt.gif">
+  </div>  
+<div id="bg-branco1">
+<div class="wrap">
+    <div class="divisor div-titulo1"></div>
+    <div class="center-box">
+      <h1 class="texto-titulo">O que um videogame criado por um adolescente no Brasil de 1985 ensina sobre paixão, amizade e resiliência</h1>
+      
+    </div>
+    <div class="divisor div-titulo2"></div>
+    <div class="novidades">
+      <p class="rotulo-editorial">Atualização do acervo</p>
+      <p>Tadeu Curinga criou <i>Em Busca dos Tesouros</i> aos 15 anos. Kelly Murta digitou o jogo à mão e guardou uma cópia em fita. Murilo Queiroz levou anos para conseguir jogar. Décadas depois, a aventura pode ser jogada no navegador, e o caderno e as cartas ajudam a contar como ela voltou.</p>
+      <p id="tadeu-curinga">Tadeu Curinga faleceu em 2025, mas seu legado segue vivo entre os admiradores e as admiradoras de <i>Em Busca dos Tesouros</i>.</p>
+      <p>Com a autorização da família de Tadeu, o código do jogo está aberto sob a GNU GPL v3. <a href="documentacao/LICENCA.html">Baixe gratuitamente o jogo e o código-fonte</a>.</p>
+      <nav class="acervo-destaques" aria-label="Por onde começar">
+        <a href="emuladores/">Jogar no navegador</a>
+        <a href="documentacao/docs/Demo_313.html#gravações-completas">Assistir à aventura em 313 telas</a>
+        <a href="#o-comeco">Ler a história</a>
+      </nav>
+    </div>
+    <section class="novidades" aria-labelledby="novidades-titulo">
+      <p class="rotulo-editorial">Atualização do acervo</p>
+      <h2 id="novidades-titulo">Novidades</h2>
+      <p>Tadeu voltou a falar sobre a criação do jogo no documentário <a href="https://www.bitnamic.com.br/produto/loading-nossos-primeiros-jogos-de-computador/"><i>Loading… Nossos Primeiros Jogos de Computador</i></a>. Além de <i>Loading</i>, a Bitnamic lançou um <a href="https://www.bitnamic.com.br/produto/especial-ebdt/">documentário dedicado a <i>Em Busca dos Tesouros</i></a>, com a entrevista completa de Murilo Queiroz e Tadeu Curinga e outra em que Fernando “Bruce” Salvio conta como fez a <a href="https://www.bitnamic.com.br/produto/em-busca-dos-tesouros-2600/">versão para Atari 2600</a>, lançada em 2024.</p>
+      <figure class="video-frame">
+        <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/VCzDnkoNCC8" title="Especial de Em Busca dos Tesouros da Bitnamic" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+      <p>Quarenta anos depois do lançamento, <i>Em Busca dos Tesouros</i> virou capa da <a href="https://retrosistemas.com.br/#edicoes"><i>Retro Sistemas</i> nº 2</a>. Marcus Garrett conta na revista como Tadeu criou o jogo e como a fita guardada por Kelly ajudou a recuperá-lo. O site da revista indica a <a href="https://www.bitnamic.com.br/produto/revista-retro-sistemas-no-02/">página de compra da edição nº 2</a>.</p>
+      <p>Quando esta reportagem foi publicada, Murilo tentava ensinar um computador a jogar <i>Em Busca dos Tesouros</i>. Ele conseguiu encontrar um caminho até a última sala. Na <a href="documentacao/docs/Demo_313.html#gravações-completas">gravação das 313 telas</a>, dá para acompanhar o Kid do começo da aventura até a caveira final, tanto no ZX81 quanto na <a href="#versao-coco">versão em cores para o CoCo</a>. A documentação explica <a href="documentacao/docs/Arquitetura_e_busca.html#busca-da-sequência-longa-beam-search-com-backtracking">como o programa experimentou caminhos e voltou atrás</a> quando uma passagem não dava certo.</p>
+      <p>Murilo também divide um gosto com Ernest Cline, autor de <i>Ready Player One</i>, <i>Ready Player Two</i> e <i>Armada</i>. Os dois são fãs de <i>Airwolf</i>, conhecida no Brasil como <i lang="pt-BR" translate="no">Águia de Fogo</i>. A série virou poema nas mãos de Cline e faz parte da lembrança que Murilo conta em <a href="documentacao/docs/historia/16kb.html"><i>16 KB de Alegria</i></a>.</p>
+      <article id="review-internacional-2019" aria-labelledby="review-internacional-titulo">
+        <h3 id="review-internacional-titulo">Review internacional em vídeo de <i>Em Busca dos Tesouros</i>!</h3>
+        <p><time datetime="2019-12-18">18 de dezembro de 2019</time></p>
+        <p>Em uma resenha em inglês, Villordsutch apresenta a reedição da Bitnamic para ZX81 com 16 ou 32 KiB e relembra a origem brasileira do jogo, lançado em 1986.</p>
+        <p><a href="https://www.youtube.com/watch?v=5cxh5gr0jx4">Assistir no YouTube</a></p>
+        <figure class="video-frame">
+          <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/5cxh5gr0jx4" title="Resenha de Em Busca dos Tesouros por Villordsutch" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </figure>
+      </article>
+    </section>
+    <section class="novidades" id="versao-coco" aria-labelledby="versao-coco-titulo">
+      <p class="rotulo-editorial">Atualização do acervo</p>
+      <h2 id="versao-coco-titulo">Do CP-400 da infância ao jogo em cores</h2>
+      <p>Murilo tinha 11 anos quando teve seu segundo computador, o Prológica CP-400 Color. Era a versão brasileira mais conhecida do Tandy Color Computer, apelidado de CoCo. Décadas depois, com ajuda de inteligência artificial, Murilo voltou a essa família de computadores para recriar <i>Em Busca dos Tesouros</i>.</p>
+      <figure class="foto-acervo">
+        <img src="assets/img/cp400-color.png" width="1238" height="578" loading="lazy" decoding="async" alt="CP-400 Color cinza com teclas coloridas, visto de cima sobre uma mesa de madeira">
+        <figcaption>Prológica CP-400 Color.</figcaption>
+      </figure>
+      <p>O CoCo tinha um processador diferente e podia mostrar mais cores. Para levar o jogo de uma máquina à outra, foi preciso reescrever suas regras para o 6809 do CoCo, a partir do programa que Tadeu havia feito para o Z80 do ZX81. A mesma sequência de comandos leva o Kid até a sala 313 nas duas versões. Nos vídeos, você pode ver onde o salto, o tempo de espera e a direção continuam fazendo a mesma diferença.</p>
+      <p><a href="coco/">Jogar no CoCo</a> · <a href="documentacao/CoCo/sg24/jogo-triangular-pcm/README.html#o-jogo-em-hardware-real">Assistir ao jogo num CoCo real</a> · <a href="documentacao/docs/Demo_313.html#gravações-completas">Comparar as duas gravações</a> · <a href="documentacao/docs/Arquitetura_e_busca.html">Como a versão em cores foi feita</a> · <a href="https://pt.wikipedia.org/wiki/CP400">Ler sobre o CP-400 na Wikipédia</a></p>
+      <h3 id="creditos-coco">Créditos da versão CoCo</h3>
+      <ul aria-labelledby="creditos-coco">
+        <li><strong>Autor e design original</strong> — Tadeu Curinga da Silva</li>
+        <li><strong>Versão Tandy Color Computer</strong> — Murilo Saraiva de Queiroz</li>
+        <li><strong>Música</strong> — Pedro Pimenta</li>
+        <li><strong>Arte de abertura</strong> — Bitnamic</li>
+        <li><strong>Wobblemode da abertura</strong> — Simon Jonassen &amp; John Christopher</li>
+      </ul>
+      <p><a href="documentacao/CoCo/abertura/wobblemode-writeup-v7.pdf">Artigo sobre Wobblemode (PDF)</a></p>
+    </section>
+    <nav class="acervo-destaques" aria-label="Destaques do acervo">
+      <a href="documentacao/docs/Do_caderno_ao_jogo.html">Do caderno ao jogo</a>
+      <a href="documentacao/disasm/ebdt_reconstruido.asm.html">Assembly Z80 anotado</a>
+      <a href="emuladores/#catalogs-title">Catálogos do ZX81 e do CoCo</a>
+      <a href="documentacao/docs/historia/micro-sistemas-62.html">Micro Sistemas, 1986</a>
+    </nav>
+  <div class="texto1">
+  <h2 id="o-comeco">O COMEÇO</h2>
+  <p>Tadeu Curinga criou <i>Em Busca dos Tesouros</i> aos 15 anos. O jogo foi lançado em novembro de 1986, pela revista <i>Micro Sistemas</i>. Disponibilizado num período
+    em que o Brasil limitava a entrada de produtos tecnológicos estrangeiros por 
+    meio da chamada Política Nacional de Informática (chamada de Reserva de Mercado), 
+    o jogo surpreendeu uma geração com pouco acesso ao que o mundo produzia em 
+    termos de  hardware e software. Os gráficos avançados, a quantidade de telas e 
+    o nível de dificuldade entraram pro imaginário de quem estava acostumado a 
+    produtos arcaicos para máquinas com limitações consideráveis - cópias do que 
+    era produzido lá fora. 
+  </p>
+  </div>
+
+  <div class="row grid-2">
+    <div class="col">
+        <div class="image1">
+        <a href="assets/img/quarto.jpg" class="glightbox">
+          <img alt="Réplica de um quarto dos anos 1980 na Brasil Game Show de 2019" src="assets/img/quarto-sm.jpg" />
+        </a>
+        <div class="legenda1">Réplica de quarto da década de 1980 montada na Brasil Game Show 2019 pela <a target="_blank" href="https://www.vgdb.com.br/">Video Game Data Base</a></div>
+        </div>
+    </div>
+    <div class="col">
+      <div class="texto2">
+        <p>O game que fascinou uma geração foi completamente programado no 
+        quarto de Tadeu, na época estudante do hoje Instituto Federal do Rio 
+        Grande do Norte. Com o tempo, o avanço da tecnologia e entrada de novas 
+        máquinas e jogos no Brasil, EBdT acabou se perdendo e o jovem se afastou
+        completamente do mundo da programação. Sua criação, no entanto, não 
+        foi esquecida por muitos entusiastas dos microcomputadores e videogames 
+        e a busca pelo jogo e pelo autor mobilizou algumas dessas pessoas, entre 
+        elas o cientista da computação Murilo Saraiva de Queiroz e os 
+        colecionadores, Kelly A. Murta e Marcus Vinicius Garrett Chiado. 
+
+        </p>
+      </div>
+    </div>
+    <div class="grid-both"></div>
+  </div>
+</div>
+</div><!-- #bg-branco -->
+<div id="bg-preto1">
+  <div class="box">
+    <div class="texto3">
+    <p>Nascido na cidade de São Francisco (Norte de Minas Gerais), Murilo era 
+    dono de um TK85 na década de 1980. O computador doméstico era fabricado 
+    pela brasileira Microdigital, que copiou o ZX-81 (computador de baixíssimo 
+    custo projetado pelo lendário inventor britânico Sir Clive Sinclair). Para 
+    o auto-proclamado “geek em formação”, EBdT representava uma revolução: um 
+    jogo de qualidade muito superior a qualquer um existente para o seu humilde 
+    micro. Mas a empolgação ficou no imaginário. O jogo era vendido pelo correio 
+    pela revista Micro Sistemas, e em fita cassete custava  Cz$ 120, o equivalente a 
+    cerca de R$ 40 hoje em dia, e a listagem impressa para digitação custava Cz$ 50, 
+    cerca de R$ 18. 
+    </p>
+    </div>
+    <div class="fixed-image1">
+        <a href="assets/img/revista1.png" class="glightbox">
+        <img class="w100" alt="Capa da Micro Sistemas nº 62 com um joystick em destaque" src="assets/img/revista1-sm.png" />
+        </a>
+    </div>
+    <div class="fixed-image2">
+        <a href="assets/img/revista2.png" class="glightbox">
+        <img class="w100" alt="Página da Micro Sistemas que apresenta Em Busca dos Tesouros" src="assets/img/revista2-sm.png" />
+        </a>
+    </div>
+  </div>
+</div>
+<div id="bg-branco2">
+  <div class="wrap">
+    <div class="texto-destaque1">
+      “Do alto dos meus nove anos, <br>
+      conseguir uma cópia era basicamente impossível: <br>
+      eu nunca ia conseguir convencer ninguém a enviar um <br>
+      vale-postal de sei lá, 5 dólares, em troca de algo tão <br>
+      abstrato quanto um "programa de computador".” 
+    </div>
+    <div class="divisor div40 div-abusca"></div>
+    <div class="grande"><h2>A BUSCA</h2></div> 
+    <div class="row grid-2">
+        <div class="col">
+            <div class="texto4">
+                <p>A frase acima está no artigo <i>16 KB de Alegria</i>, 
+                publicado originalmente em 2002, no portal Plano-B (do 
+                extinto GRUDE UFMG). No texto, Murilo narra a 
+                primeira vez em que jogou Em Busca dos Tesouros, 
+                quinze anos depois do lançamento do jogo. A 
+                obsessão para encontrar o título começou com uma 
+                visita ao Museu de Ciências de Londres, em que Murilo 
+                viu de perto alguns dos <a target="_blank" href="https://collection.sciencemuseumgroup.org.uk/objects/co62579/sinclair-zx-81-microcomputer-1981-1985">computadores projetados por 
+                Sinclair</a>. 
+                </p>
+            </div>
+            <div class="mobile">
+                <div class="box-image">
+                  <div class="fixed-image3">
+                      <a href="assets/img/sinclair_zx81.jpg" class="glightbox">
+                      <img alt="Microcomputador Sinclair ZX81" src="assets/img/sinclair_zx81-sm.jpg" />
+                      </a>
+                  </div>
+                  <div class="fixed-image4">
+                      <a href="assets/img/propaganda_tk85.jpg" class="glightbox">
+                      <img alt="Anúncio do Microdigital TK85" src="assets/img/propaganda_tk85-sm.jpg" /></a>
+                  </div>
+                  <div class="legenda2">Sinclair ZX 81 e propaganda do TK85.</div>
+                </div>
+            </div>
+            <div class="texto-destaque2">
+                “Sei lá porque me lembrei dele; talvez porque tenha sido
+                 o primeiro jogo de computador que tenha me impressionado.
+            </div>
+        </div>
+        <div class="col">
+          <div class="box-image">
+            <div class="fixed-image3">
+                <a href="assets/img/sinclair_zx81.jpg" class="glightbox">
+                <img alt="Microcomputador Sinclair ZX81" src="assets/img/sinclair_zx81-sm.jpg" />
+                </a>
+            </div>
+            <div class="fixed-image4">
+                <a href="assets/img/propaganda_tk85.jpg" class="glightbox">
+                <img alt="Anúncio do Microdigital TK85" src="assets/img/propaganda_tk85-sm.jpg" /></a>
+            </div>
+            <div class="legenda2">Sinclair ZX 81 e propaganda do TK85.</div>
+          </div>
+        </div>
+        <div class="grid-both"></div>
+    </div>
+    <div class="texto5">
+      <p>Voltei a Paris, onde morava, obcecado pelo software. Escrevi 
+      para Deus-e-todo-mundo, perguntando se alguém tinha uma cópia 
+      [...]Quando finalmente admiti que a busca seria infrutífera, 
+      surpreendentemente, ao som da trilha sonora de Águia de Fogo, 
+      recebi um e-mail de Kelly A. Murta contendo o link para o jogo. Confesso que 
+      fiquei ansioso, suando frio (talvez fosse culpa da quantidade 
+      absurda de cerveja consumida horas antes). Não podia imaginar 
+      que, quinze anos depois, eu ia (finalmente) poder jogar o <i>Em 
+      Busca dos Tesouros</i>.”</p>
+      <p class="nota-de-acervo" id="16kb-airwolf"><span class="rotulo-editorial">Nota do acervo.</span> Em <a href="documentacao/docs/historia/16kb.html"><i>16 KB de Alegria</i></a>, você pode assistir ao curta baseado no poema de Ernest Cline e ouvir <a id="tema-aguia-de-fogo" href="documentacao/docs/historia/16kb.html#tema-aguia-de-fogo">a música de abertura de <i>Águia de Fogo</i></a>.</p>
+      <p>
+       O colecionador Kelly A. Murta tinha 16 anos e um TK82C em 1986, 
+       quando também se apaixonou à primeira vista pelo EBdT nas 
+       páginas da revista Micro Sistemas. Mas, ele teve um pouco 
+       mais de sorte que Murilo: seu pai liberou o sonhado cheque de 
+       Cz$50,00 (cinquenta Cruzados) para ele encomendar a lista 
+       impressa de digitação do jogo! O adolescente pacientemente 
+       digitou todo o jogo a partir da lista, gravou em cassete 
+       e colocou seu TK82C para rodar:</p>
+      
+    </div>
+
+    <div class="texto-destaque3">
+      “A recompensa que tive ao rodar o jogo pela primeira vez foi indescritível. 
+      Confirmou totalmente todas as minhas expectativas e inflou minha admiração 
+      pelo jovem criador daquele fantástico jogo.”
+    </div>
+  </div>
+</div>
+<div id="linha-do-tempo">
+      <div class="title">
+        <h2>
+          <span id="linha">
+          Linha<span id="underline"> </span> 
+          </span>
+          <span id="do-tempo">
+          do Tempo<span id="ponto" >:</span>
+          </span>  
+        </h2>
+      </div>
+          <div class="swiper-container">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide z13">
+                <div class="gray">
+                  <div class="pixel">>> 1985</div>
+                </div>
+                <div class="card card1">
+                  <div class="title-card">
+                    Aos nove anos de idade, <br>
+                    Murilo ganha um TK85*
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm1.svg">
+                  </div>
+                  <div class="texto-card">
+                    *um computador nacional limitadissimo, clone do britânico 
+                    Sinclair ZX81 (lançado anos antes no Reino Unido como uma 
+                    porta de entrada de baixissimo custo ao mundo da computação) 
+                    e se apaixona por programação.
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide z12">
+                <div class="gray">
+                    <div class="pixel">>> 1986</div>
+                </div>
+                <div class="card card2">
+                <div class="title-card">
+                  Murilo descobre o <br>
+                  "Em Busca dos Tesouros"
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm2.svg">
+                </div>
+                <div class="texto-card">
+                  Folheando a revista Micro Sistemas (a primeira do Brasil 
+                  dedicada aos microcomputadores), Murilo descobre o "Em 
+                  Busca dos Tesouros", um jogo desenvolvido no Brasil por 
+                  um adolescente de Natal-RN, Tadeu Curinga. A descrição 
+                  e as imagens sugeriam que o jogo era muito mais elaborado 
+                  que qualquer um conhecido na época (inclusive no Reino 
+                  Unido), dadas as anormes restrições do computador usado.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z11">
+                <div class="gray">
+                    <div class="pixel">>> 2002</div>
+                  </div>
+                <div class="card card3">
+                <div class="title-card">
+                  Murilo relembra do TK85 e do jogo "Em Busca dos Tesouros"
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm3.svg">
+                </div>
+                <div class="texto-card">
+                  Formado em ciência da computação e morando em Paris, Murilo
+                  visita o Museu de Ciências de Londres, durante uma viagem 
+                  a Ingraterra e relembra do TK85 e do jogo "Em Busca dos 
+                  Tesouros", que nos anos 80 ele nunca havia conseguido 
+                  comprar, e sai à procura do jogo.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z10">
+                <div class="gray">
+                    <div class="pixel">>>2002</div>
+                  </div>
+                <div class="card card4">
+                  <div class="title-card">
+                    Murilo encontra o jogo recuperado
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm4.svg">
+                  </div>
+                  <div class="texto-card">
+                    Semandas depois, com a ajuda de outros entusiastas, ele 
+                    encontra o jogo, recuperado por Kelly A. Murta, que 
+                    havia digitado o jogo na epóca e gravado em uma fita 
+                    cassete.
+                  </div>
+                </div>
+              </div>  
+              <div class="swiper-slide z9">
+                <div class="gray">
+                    <div class="pixel"></div>
+                  </div>
+                <div class="card card5">
+                <div class="title-card">
+                  Murilo modifica o jogo
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm5.svg">
+                    <div class="dot"></div>
+                </div>
+                <div class="texto-card">
+                  Murilo finalimente comprova que o jogo era 
+                  tão divertido quanto imaginava quando criança!
+                  Mas "Em Busca dos Tesouros" é tão dificil que Murilo 
+                  precisa trapacear modificando o jogo para que ele 
+                  tenha vidas infinitas e assim conseguir terminá-lo.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z8">
+                <div class="gray">
+                  <div class="pixel w460">>> Entre 2003 e Abril de 2006</div>
+                </div>
+                <div class="card">
+                <div class="title-card">
+                  Murilo e um grupo de fãs procuram o autor do jogo
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm6.svg">
+                </div>
+                <div class="texto-card">
+                  Muriulo e um grupo de fãs tentam, em vão, encontrar 
+                  o autor do jogo, entrando em contato com a antiga 
+                  equipe da revista Micro Sistemas e com a Escola 
+                  Técnica onde Tadeu estudou, sem sucesso.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z7">
+                  <div class="gray">
+                      <div class="pixel"></div>
+                    </div>
+                  <div class="card">
+                  <div class="title-card">
+                    Murilo consegue a Caixa Postal do autor do jogo
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm7.svg">
+                  </div>
+                  <div class="texto-card">
+                    Após encontrar uma página da geneologia da família 
+                    de Tadeu Curinga da Silva, Murilo entra em contado 
+                    com a mãe do autor do jogo, que lhe passa uma caixa 
+                    postal no Rio de Janeiro. Murilo escreve a Tadeu uma 
+                    primeira carta, falando sobre a paixão pelo jogo e 
+                    a busca pelo autor.
+                  </div>
+              </div>
+              </div>
+              <div class="swiper-slide z6">
+                  <div class="gray">
+                      <div class="pixel">>> Maio de 2006</div>
+                    </div>
+                  <div class="card ">
+                  <div class="title-card">
+                    Tadeu Curinga envia uma primeira resposta
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm8.svg">
+                  </div>
+                  <div class="texto-card">
+                  No texto, Tadeu se diz surpreso e agradecido pelo interesse 
+                  e promete buscar material sobre o jogo. Curinga narra também 
+                  um pouco do processo de criação. Ele menciona a possibilidade 
+                  de que ainda exista um caderno com o código fonte do jogo 
+                  manuscrito.
+                  </div>
+              </div>
+              </div>
+              <div class="swiper-slide z5">
+                <div class="gray">
+                    <div class="pixel"></div>
+                  </div>
+                <div class="card card8">
+                <div class="title-card">
+                  Tadeu envia uma carta a Murilo contando que 
+                  encontrou o caderno
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm9.svg">
+                </div>
+                <div class="texto-card">
+                  Tadeu envia uma carta a Murilo contando que encontrou o caderno 
+                  com o codigo fonte do jogo, que envia junto com o texto. Ele 
+                  autoriza a divulgação do código e do caderno, com a condição 
+                  de que nada seja alterado e de que o material seja devidamente 
+                  preservado. Na carta, com 25 páginas, o autor escreve detalhes 
+                  sobre o código fonte e o processo de criação do jogo.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z4">
+                <div class="gray">
+                    <div class="pixel">>> Setembro de 2012</div>
+                  </div>
+                <div class="card">
+                <div class="title-card">
+                  Tadeu, Murilo e Kelly se encontram pessolamente
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm10.svg">
+                </div>
+                <div class="texto-card">
+                  Tadeu, Murilo e Kelly se encontram pessoalmente 
+                  num encontro de colecionadores de videogames e 
+                  computadores antigos em Belo Horizonte. Nem 
+                  mesmo Tadeu consegue terminar o jogo no hardware 
+                  original!
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z3">
+                  <div class="gray">
+                      <div class="pixel">>> 2019</div>
+                    </div>
+                  <div class="card">
+                  <div class="title-card">
+                  Murilo, Tadeu e Kelly se encontram 
+                  para gravação de documentário
+                  <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm11.svg">
+                  </div>
+                  <div class="texto-card">
+                  Murilo, Tadeu e Kelly se encontram novamente dessa
+                  vez para a gravação do documentário "LOADING... 
+                  Nossos Primeiro Jogos de Computador", no qual o 
+                  EBdT tem uma posição de destaque. 
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide z2">
+                  <div class="gray">
+                      <div class="pixel"></div>
+                    </div>
+                  <div class="card">
+                  <div class="title-card">
+                    Garrett, Kelly e Tadeu trabalham num EBdT para colecionadores
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm12.svg">
+                  </div>
+                  <div class="texto-card">
+                  Garrett, Kelly e Tadeu trabalham numa versão para colecionadores do 
+                  "Em busca dos Tesouros", com aprimoramentos no jogo, a ser 
+                  lançado no Brasil e na Europa em fita cassete com manual 
+                  e embalagem de luxo  
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide z1">
+                  <div class="gray">
+                      <div class="pixel"></div>
+                    </div>
+                  <div class="card card13">
+                  <div class="title-card">
+                    O desafio de terminar o jogo
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm13.svg">
+                  </div>
+                  <div class="texto-card">
+			  Na época da reportagem, só Tadeu havia terminado o jogo sem trapacear. Murilo pesquisava aprendizado por reforço. Mais tarde, ele encontrou uma rota completa que pode ser vista na <a href="documentacao/docs/Demo_313.html">demo das 313 telas</a>.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Add Pagination -->
+            <div class="swiper-pagination"></div>
+          </div>
+        </div>
+ 
+<div id="bg-branco3">
+  
+    <div class="wrap">
+        <div class="row grid-2">
+            <div class="col">
+                <div class="texto4">
+                    <p>Como bom colecionador, Kelly guardou a fita por anos, 
+                      ainda que o entusiasmo pelos jogos de TK tenha dado 
+                      lugar a outras prioridades com o passar do tempo. 
+                      Mas, no início dos anos 2000, ele tropeçou em um 
+                      emulador de ZX81 enquanto navegava pela internet 
+                      e a nostalgia tomou conta. Desenterrou as fitas 
+                      K-7s antigas, entre elas o EBdT, e não parou por 
+                      aí: logo estava revirando a internet atrás de 
+                      informações e mais programas para rodar no emulador.
+                    </p>
+                </div>
+                
+            </div>
+            <div class="col">
+                <div class="texto-destaque4">
+                    “A intenção era apenas a de poder jogá-los no emulador, 
+                    ainda não tinha consciência de que esse sentimento de 
+                    nostalgia que eu estava vivenciando também estava 
+                    aflorando em outras pessoas pelo Brasil afora.”
+                </div>
+            </div>
+            <div class="grid-both"></div>
+        </div>
+        
+        
+    </div>
+  </div>
+<div id="bg-preto3">
+    <div class="wrap">
+    <div class="texto5">
+        <p>Kelly encontrou diversos anúncios de pessoas que, como ele, 
+          procuravam programas e jogos de ZX81 e começou a trocar mensagens 
+          com elas. Alguém lembrou do EBdT, e como tinha curiosidade em 
+          conhecer o jogo. “Quando eu respondi que o tinha foi um frenesi só.” 
+          Ainda não se sabia, mas nem mesmo Tadeu, que criou o jogo, tinha uma 
+          cópia em K-7 de EBdT nos anos 2000. Kelly tinha ressuscitado o EBdT. 
+          Criou-se um grupo de emails, e ele compartilhou o código do jogo e 
+          o emulador com os novos amigos.
+        </p>
+    </div>
+  </div>
+</div>
+<div id="bg-branco4">
+    <div class="wrap">
+    <div class="texto6">
+        <p>E foi assim que, após semanas de busca, Murilo e Garrett, o primeiro 
+        em Minas, e o segundo em São Paulo,  receberam um email do grupo com 
+        uma cópia de <i>Em Busca dos Tesouros</i> e meios de rodá-lo em um computador 
+        moderno, via emulação. </p>
+
+        <p>“A sensação foi uma das mais estranhas que eu poderia imaginar. Não 
+        era saudade ou nostalgia, pois afinal de contas era a primeira vez 
+        que via o jogo funcionando. Também não era mera curiosidade 
+        arqueológica. 
+        </p>
+    </div>
+    <div class="divisor div90 div90-2"></div>
+    <div class="center-box">
+        <div class="image-left">
+            <a href="assets/img/murilo.png" class="glightbox">
+              <img alt="Murilo Queiroz" src="assets/img/murilo-sm.jpg" /></a>
+          </div>
+      <div class="texto-destaque5">
+        <p>“Era como se eu <br>recuperasse alguma<br> coisa, como se <br>eu 
+        fosse novamente<br> um moleque de nove <br> anos descobrindo <br>o que se 
+        podia fazer com <br>um computador.”</p>
+        <div class="legenda3">Murilo</div>
+      </div>
+      
+    </div>
+    <div class="divisor div40"></div>
+    <div class="texto7">
+        <p>A emoção de jogar EBdT tantos anos depois de sua criação não terminou 
+          ao fechar o emulador - nem para Garrett, nem para Murilo. Conscientes 
+          ou não da importância histórica da jornada que estavam iniciando, os 
+          dois viriam a ser parte importante numa busca, que durou anos, 
+          atrás do genial criador do EBdT.
+        </p>
+    </div>
+  </div>
+</div>
+<div id="bg-preto4">
+    <div class="wrap">
+      <div class="grid-3">
+        <div class="col"><a href="assets/img/trio_1.gif"><img alt="Tela de instruções do jogo com os comandos e os valores dos tesouros" src="assets/img/trio_1.gif" /></a></div>
+        <div class="col"><a href="assets/img/trio_2.gif"><img alt="Kid salta acima da água junto a um cipó" src="assets/img/trio_2.gif" /></a></div>
+        <div class="col"><a href="assets/img/trio_3.gif"><img alt="Kid se aproxima de uma aranha suspensa sobre a plataforma" src="assets/img/trio_3.gif" /></a></div>
+        <div class="grid-both"></div>
+      </div>
+    </div>
+</div>
+<div id="bg-branco5">
+  <div class="wrap">
+    <div class="texto8">
+        <i>Em Busca dos Tesouros</i> foi encontrado, mas se sabia muito pouco 
+        sobre o jogo e o interesse em encontrar o autor levou Murilo a 
+        uma pesquisa que só terminou em 2006. Depois de algumas 
+        reviravoltas, ele encontrou uma página com a genealogia de 
+        um patriarca distante da família de Tadeu Curinga, e após 
+        um telefonema para sua mãe conseguiu enviar uma carta para o autor.
+    </div>
+    <div class="caixa-preta">
+      <div class="linha-branca">
+         
+                  <div class="texto9">
+                      “O motivo dessa mensagem é bem simples, e acredito 
+                      que você irá achar também bastante curioso: desde 
+                      criança, em 1986, sou fascinado pelo seu fantástico 
+                      jogo,  Em Busca dos Tesouros, com o qual tomei 
+                      contato através da revista Micro Sistemas mas que 
+                      apenas pude efetivamente conhecer em 2003 - após 
+                      muito esforço, consegui encontrar uma fita K-7 
+                      contendo o mesmo, que foi devidamente restaurado. 
+                      Sou colecionador de videogames e microcomputadores 
+                      antigos e fiquei impressionado com a qualidade do 
+                      seu trabalho - especialmente levando-se em 
+                      consideração a época em que foi desenvolvido.”
+                  </div>
+             
+            
+      </div>
+      <div class="grande"><h2>O PEDIDO</h2></div> 
+      <div class="texto10">
+          A resposta chegou um mês depois, em <a href="documentacao/docs/historia/tadeu-maio-2006.html#carta-manuscrita">uma carta de Tadeu</a>
+          carregada de lembranças sobre a construção do jogo
+      </div>
+     
+            <div class="texto11">
+                “A sua carta reacendeu uma chama em mim 
+                que há muito tempo estava apagada. Ela 
+                foi capaz de despertar sentimentos adormecidos 
+                de um passado distante [...] Em Busca dos 
+                Tesouros faz parte de um momento<br> mágico 
+                em minha vida.”
+            </div>  
+         
+      <div class="texto-destaque6">
+      “Que saudade fodida.<br> 
+      De lá pra cá muita coisa aconteceu, <br>
+      naturalmente. A vida foi me levando <br> 
+      por caminhos totalmente 
+      diferentes daqueles<br> relacionados aos computadores, e eu fui 
+      cada <br> vez mais me distanciando da programação<br> de jogos, o 
+      que me deixou muita saudade.<br> Os anos foram passando (e 
+      rápidos), eu fui<br> crescendo, as coisas foram acontecendo,<br> 
+      e o EBdT foi ficando para trás.”<br>
+      </div>
+    </div>
+    <div class="texto12">
+    Na carta, além da narrativa emocionada sobre as lembranças do 
+    processo de construção de EBdT, Tadeu contava que boa parte do 
+    material relacionado à construção do jogo se perdeu, mas mencionava 
+    a possibilidade de existência do <a href="documentacao/docs/Caderno_Tadeu_Curinga_completo.html">caderno original com o código 
+    fonte</a> escrito a lápis. Em setembro de 2006,  ele encontrou o 
+    caderno e o enviou para Murilo. Junto com a peça preciosa,  seguia 
+    <a href="documentacao/docs/historia/tadeu-setembro-2006.html#carta-manuscrita">uma carta manuscrita de 25 páginas</a>! A narrativa passeia entre
+    relatos técnicos e oníricos sobre as inspirações para o jogo. 
+    Tadeu explicava em detalhes o código fonte, o processo de criação 
+    e o funcionamento de EBdT. Além disso, autorizava a divulgação 
+    do código e do caderno com três condições: que nada fosse 
+    modificado, que o material fosse devidamente preservado e a 
+    terceira, uma  demanda peculiar: 
+    </div>
+    <div class="row grid-2">
+        <div class="col">
+          <div class="texto13">
+          “Eu gostaria de lhe pedir um 3o. favor, só que esse é com 
+          relação ao jogo: eu gostaria que você soltasse o PEIXE RASTEJANTE, 
+          que está preso na tela 089, embaixo, entre as duas paredes. Ele já 
+          está preso há mais de 20 anos, querendo sair, sem poder. Rasteja 
+          para um lado, esbarra na parede, aí rasteja para o outro lado, 
+          aí esbarra na outra parede, e assim por diante, tentando 
+          desesperadamente sair daquela prisão, sem poder [...]  Acho que 
+          já ficou preso por tempo suficiente, já basta de tanta punição. 
+          Agora que você já sabe como é que as telas são feitas, será fácil 
+          soltá-lo, basta retirá-lo de lá. Ficarei bastante aliviado, acho 
+          que só assim o sentimento de culpa se dissipará.”
+          </div>  
+        </div>
+        <div class="col">
+          <div class="image-peixe">
+              <a href="assets/img/peixe_rastejante.jpg"  class="glightbox peixe">
+                <img alt="Peixe Rastejante na tela do jogo" src="assets/img/peixe_rastejante.jpg" /></a>
+                <a href="assets/img/carta.jpeg" class="pedaco_carta glightbox">
+                  <img alt="Trecho manuscrito da carta de Tadeu sobre o Peixe Rastejante" src="assets/img/pedaco_carta.png" /></a>
+          </div> 
+        </div>
+        <div class="grid-both"></div>
+    </div>
+    <div class="texto14">
+	    O personagem havia sido preso na tela pelo programador após um sonho. Antes de Murilo ter a oportunidade de fazer a modificação,
+	    um outro fã, Gustavo del Dago, da Argentina, realizou o feito.
+      <figure class="video-frame">
+        <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/qUDdE0hFPtE" title="Disfrutando en los mares da Terra T. Nebrosa" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+
+    </div>
+  </div>
+</div>
+  <div id="bg-preto5">
+    <div class="wrap">
+      <div class="image-amigos">
+      <a href="assets/img/amigos.jpg" class="glightbox">
+        <img alt="Encontro dos amigos retratados na reportagem" src="assets/img/amigos-sm.jpg" /></a>
+      <div class="fixed-legenda1">
+          <div class="c1">
+              <div class="dot"></div>
+              <div class="line1"></div>
+              <div class="line2"></div>
+              <div class="line3"></div>
+              <div class="line4"></div>
+            </div>
+     <strong> Tadeu Curinga</strong>, que na época das cartas era oficial da Marinha 
+      Mercante, hoje é empresário e vive no Rio de Janeiro.
+      </div>
+      <div class="fixed-legenda2">
+          <div class="c2">
+              <div class="dot"></div>
+              <div class="line1"></div>
+              <div class="line2"></div>
+              <div class="line3"></div>
+              
+            </div>
+      <strong> Murilo </strong> encontrou uma rota que chega à última sala. <a href="documentacao/docs/Demo_313.html">Veja a demo das 313 telas</a>.
+	  
+      </div> 
+      <div class="fixed-legenda3">
+        <div class="c3">
+          <div class="dot"></div>
+          <div class=" line1"></div>
+          <div class=" line2"></div>
+          <div class=" line3"></div>
+          <div class=" line4"></div>
+        </div>
+      <strong>Kelly</strong> é engenheiro de telecomunicações, vive atualmente 
+      em Belo Horizonte. Eventualmente ainda arruma um tempinho 
+      para se desestressar com seus ZX81 e TK82C, os quais 
+      conserva com grande carinho e participa do processo 
+      de relançamento do EBdT.
+      </div>
+      <div class="legenda-mobile">
+          <strong>Kelly</strong> (esquerda) é engenheiro de telecomunicações, vive atualmente 
+          em Belo Horizonte. Eventualmente ainda arruma um tempinho 
+          para se desestressar com seus ZX81 e TK82C, os quais 
+          conserva com grande carinho e participa do processo 
+          de relançamento do EBdT.<br><br>
+          <strong> Tadeu Curinga</strong> (meio), que na época das cartas era oficial da Marinha 
+      Mercante, hoje é empresário e vive no Rio de Janeiro. <br><br>
+      <strong> Murilo</strong> (direita) encontrou uma rota até a última sala. <a href="documentacao/docs/Demo_313.html">Veja a demo das 313 telas</a>.
+      
+      </div>   
+      </div>
+    </div>
+  </div>
+  <div id="bg-branco6">
+    <div class="wrap">
+      <div class="texto15">
+          Garrett é documentarista e colecionador. Acaba de conseguir 
+          relançar, no Brasil e na Europa, (começando por Portugal) o 
+          Em Busca dos Tesouros em uma edição vintage de luxo em fita 
+          cassete, com vários aprimoramentos incluindo efeitos sonoros, 
+          versão em inglês compatível com computadores britânicos e 
+          outras surpresas. As modificações técnicas foram feitas por 
+          Kelly, com base no caderno com o código-fonte original. 
+          A nova trilha sonora foi composta pelo português Pedro Pimenta.
+      </div>
+      <br><br>
+      <div class="box-image2">
+        <div class="fixed-image5">
+        <a href="assets/img/jogo1.jpg" class="glightbox">
+          <img alt="Computador e fita do jogo em uma montagem de divulgação do relançamento" src="assets/img/jogo1-sm.jpg" /></a>
+          <div class="legenda5"></div>  
+        </div>
+        
+        <div class="fixed-image6">
+        <a href="assets/img/jogo2.png" class="glightbox">
+          <img alt="Arte do relançamento de Em Busca dos Tesouros" src="assets/img/jogo2-sm.png" /></a>
+        </div>  
+        </div>
+      <figure class="video-frame">
+        <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/6NZGi9vBxEw" title="Propaganda de TV de Em Busca dos Tesouros 2019" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+
+      <br>
+      
+        <div class="texto14">
+          <p class="creditos">A história continua nos documentos da época. Você pode ler <a href="documentacao/docs/historia/README.html#crônica-e-correspondência">as cartas entre Murilo e Tadeu</a>, folhear a <a href="documentacao/docs/historia/micro-sistemas-62.html"><i>Micro Sistemas</i></a> e abrir <a href="documentacao/docs/caderno/README.html">o caderno em que Tadeu planejou o jogo</a>.</p>
+          
+          <p class="creditos"><b>Créditos:</b><br>
+          Projeto desenvolvido por <b>Murilo Queiroz</b> <a href="https://x.com/muriloq">@muriloq</a> (<a href="mailto:muriloq@gmail.com ">muriloq@gmail.com</a>)<br/>
+	  <b>Design:</b> Jessica Albuquerque (<a target="_blank" href="mailto:jessicapuppe@gmail.com">Jessicapuppe@gmail.com</a>)<br /> 
+          <b>Reportagem original:</b> Nara Lacerda (<a target="_blank" href="mailto:naralacerda@gmail.com">naralacerda@gmail.com</a>)<br />
+          <b>Front-end:</b> Diego Leismann (diegoleismann@gmail.com) </p>
+
+      </div>
+    </div>
+  </div>
+  </div>    
+</body>
+<script type="text/javascript" src="assets/js/vue.min.js"></script>
+<script type="text/javascript" src="assets/js/vidbg.js"></script>
+<script type="text/javascript" src="assets/js/swiper.min.js"></script>
+<script type="text/javascript" src="assets/js/glightbox.min.js"></script>
+<script type="text/javascript" src="assets/js/site-ebdt.js"></script>
+</html>

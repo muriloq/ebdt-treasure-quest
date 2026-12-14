@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alligators, spider, coin and medallion · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../../index.en.html">Home</a>
+<a href="../../../index.en.html">Documentation</a>
+<a href="../../../docs/historia/README.en.html">History</a>
+<a href="../../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="jacarés-aranha-moeda-e-medalhão">Alligators, spider, coin and medallion</h1>
+
+<p>In the alligator creature, pictures 2 and 4 begin to use green/yellow only from line 20, four lines below the division of frames 1 and 3. Above it, the alternation remains green/cyan. The alligator of the lake uses the same palette: division in line 16 with the mouth closed and in line 20 with the mouth open.</p>
+
+<p>The Invader was checked on all frames and in motion: its foreground uses only magenta and green. The giant spider alternates green and yellow in the body and paws; the wire retains its color.</p>
+
+<p>The Gold Coin is an exact copy of the Silver Coin, replacing the gray with yellow. The Brilliant Medallion again has four arms in X, with an enlarged center for a single S cut out of 16 × 10 pixels. Toggle gray and yellow with physical line and occupies 24 × 24 pixels visible.</p>
+
+<h2 id="execução-e-memória">Execution and memory</h2>
+
+<p>The viewers continue to generate the pixels by executing the code 6809. Group design recollects the alligators of the lake and the spider in the backbuffer, replacing temporary markers written only in the body pixels. This preserves the background scenario, including when it has the same colors. Markers do not appear in the final image. The green masks of the numbered creatures are shared before the palettes are applied, saving RAM.</p>
+
+<p>The game occupies 16,376 bytes and the high seat occupies 32,336 bytes. The opening has 639 frames and 7,139 bytes. Previous compilations have been preserved.</p>
+
+<h2 id="conferência">Conference</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.test_kid_cabelo
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-jacares-tesouros/gerar_esperado.py
+node CoCo/sg24/revisao-jacares-tesouros/test-emulador.mjs
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-jacares-tesouros/gerar_previas.py
+</code></pre></div>
+
+<p>The tests compare the pixels performed with the source, including the 53 poses of creatures, Kid, swim, seven treasures, alligators of the lake, spider and carap. They also confer half cells, diagonals, borders, restoration of the background and absence of change in the scenario under the animals, with five different backgrounds. The 314 screens and all animations were executed with the candidate binary. Previous PNG/GIF were exported from this execution.</p>
+
+<p>Automatic revalidation is in
+<code>rota-coco/paridade-118/validacao-jacares-tesouros</code>; the previous state is preserved in <code>estado-anterior.json</code>. The supervisor publishes the package only after approving the saved sequence again on both systems.</p>
+
+<h2 id="resultado">Result</h2>
+
+<p>The complete saved sequence passed in both systems: 312 passes, 12,331 commands and arrival on screen 313. The audit is in
+<code>rota-coco/paridade-118/auditoria-jacares-tesouros.json</code>. The supervisor published the <code>port.bin</code>; the main tape and the previews have also been updated. <code>teste_kid-anterior.cas</code>.</p>
+
+</article></main>
+</body>
+</html>

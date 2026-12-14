@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/SegHaxx/sz81",
+  "revision": "8af7369968146db9e56e436e7640a8c2061c8fdf",
+  "default_program": {
+    "name": "ebdt2019-demo313.p",
+    "bytes": 32441,
+    "sha256": "82b3eb5344369ee98fe9de5a30d8c329b88f80ce769b7522098b4a27dd127ccb"
+  },
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.1 (ac0578743420bcbe9a4f77d0b6599c25f8d43702)"
+}

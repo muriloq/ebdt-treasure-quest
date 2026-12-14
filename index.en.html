@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <title>Treasure Quest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/css/fontes.css">
+  <link rel="stylesheet" href="assets/css/site-ebdt.css">
+  <link rel="stylesheet" href="assets/css/vidbg.css">
+  <link rel="stylesheet" href="assets/css/swiper.min.css">
+  <link rel="stylesheet" href="assets/css/glightbox.min.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
+  <link rel="stylesheet" href="assets/css/acervo.css">
+
+
+<!-- Início dos recursos do site -->
+<link rel="stylesheet" href="documentacao/navegacao.css">
+<script src="documentacao/tema.js"></script>
+<!-- Fim dos recursos do site -->
+</head>
+<body class="editorial">
+  <!-- Navegação compartilhada -->
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="index.en.html">Home</a>
+<a href="documentacao/index.en.html">Documentation</a>
+<a href="documentacao/docs/historia/README.en.html">History</a>
+<a href="emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="index.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+  <div class="vue site-content">
+  <div class="fundo-video">
+    <img class="gif" alt="" src="assets/img/ebdt.gif">
+  </div>  
+<div id="bg-branco1">
+<div class="wrap">
+    <div class="divisor div-titulo1"></div>
+    <div class="center-box">
+      <h1 class="texto-titulo">What a video game created by a teenager in Brazil in 1985 teaches us about passion, friendship, and resilience</h1>
+      
+    </div>
+    <div class="divisor div-titulo2"></div>
+    <div class="novidades">
+      <p class="rotulo-editorial">Archive update</p>
+      <p>Tadeu Curinga created <i>Treasure Quest</i> at 15. Kelly Murta typed in the game by hand and kept a copy on cassette. Murilo Queiroz waited years to play it. Decades later, you can play it in your browser and read the notebook and letters that tell the story of how it came back.</p>
+      <p id="tadeu-curinga">Tadeu Curinga died in 2025, but his legacy lives on among the fans of <i>Treasure Quest</i>.</p>
+      <p>With the permission of Tadeu’s family, the game’s source code is available under the GNU GPL v3. <a href="documentacao/LICENCA.en.html">Download the game and its source code for free</a>.</p>
+      <nav class="acervo-destaques" aria-label="Where to start">
+        <a href="emuladores/index.en.html">Play in your browser</a>
+        <a href="documentacao/docs/Demo_313.en.html#gravações-completas">Watch the 313-room playthrough</a>
+        <a href="#o-comeco">Read the story</a>
+      </nav>
+    </div>
+    <section class="novidades" aria-labelledby="novidades-titulo">
+      <p class="rotulo-editorial">Archive update</p>
+      <h2 id="novidades-titulo">What’s new</h2>
+      <p>Tadeu talks about making the game in the documentary <a href="https://www.bitnamic.com.br/produto/loading-nossos-primeiros-jogos-de-computador/"><i>Loading… Our First Computer Games</i></a>. Alongside <i>Loading</i>, Bitnamic released a <a href="https://www.bitnamic.com.br/produto/especial-ebdt/">documentary dedicated to <i>Treasure Quest</i></a>, featuring the full interview with Murilo Queiroz and Tadeu Curinga, plus an interview in which Fernando “Bruce” Salvio explains how he made the <a href="https://www.bitnamic.com.br/produto/em-busca-dos-tesouros-2600/">Atari 2600 version</a>, released in 2024.</p>
+      <figure class="video-frame">
+        <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/VCzDnkoNCC8" title="Bitnamic Treasure Quest Special" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+      <p>Forty years after its release, <i>Treasure Quest</i> made the cover of <a href="https://retrosistemas.com.br/#edicoes"><i>Retro Sistemas</i> issue 2</a>. In the magazine, Marcus Garrett tells how Tadeu made the game and how the tape Kelly kept helped bring it back. The magazine’s website has a <a href="https://www.bitnamic.com.br/produto/revista-retro-sistemas-no-02/">link to buy issue 2</a>.</p>
+      <p>When this article first appeared, Murilo was trying to teach a computer to play <i>Treasure Quest</i>. He found a route to the final room. In the <a href="documentacao/docs/Demo_313.en.html#gravações-completas">recording of the 313-room run</a>, you can follow Kid from the first room to the skull at the end, on the ZX81 and in the <a href="#versao-coco">color edition for the CoCo</a>. The documentation shows <a href="documentacao/docs/Arquitetura_e_busca.en.html#busca-da-sequência-longa-beam-search-com-backtracking">how the program tried different routes and backtracked</a> when it hit a dead end.</p>
+      <p>Murilo also shares an interest with Ernest Cline, author of <i>Ready Player One</i>, <i>Ready Player Two</i> and <i>Armada</i>. Both are fans of <i>Airwolf</i>, known in Brazil as <i lang="pt-BR" translate="no">Águia de Fogo</i>. Cline wrote a poem about the show. It also turns up in Murilo’s <a href="documentacao/docs/historia/16kb.en.html"><i>16 KB of Joy</i></a>.</p>
+      <article id="review-internacional-2019" aria-labelledby="review-internacional-titulo">
+        <h3 id="review-internacional-titulo">International video review of <i>Treasure Quest</i>!</h3>
+        <p><time datetime="2019-12-18">Wed, Dec 18, 2019</time></p>
+        <p>In this English-language review, Villordsutch introduces Bitnamic’s reissue for 16 or 32 KiB ZX81 systems and revisits the game’s Brazilian origins and 1986 release.</p>
+        <p><a href="https://www.youtube.com/watch?v=5cxh5gr0jx4">Watch on YouTube</a></p>
+        <figure class="video-frame">
+          <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/5cxh5gr0jx4" title="Villordsutch reviews Treasure Quest" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </figure>
+      </article>
+    </section>
+    <section class="novidades" id="versao-coco" aria-labelledby="versao-coco-titulo">
+      <p class="rotulo-editorial">Archive update</p>
+      <h2 id="versao-coco-titulo">From Murilo’s childhood CP-400 to a game in color</h2>
+      <p>Murilo was 11 when he got his second computer, a Prológica CP-400 Color. It was Brazil’s best-known clone of the Tandy Color Computer, or CoCo. Decades later, with help from artificial intelligence, Murilo returned to that family of machines to recreate <i>Treasure Quest</i>.</p>
+      <figure class="foto-acervo">
+        <img src="assets/img/cp400-color.png" width="1238" height="578" loading="lazy" decoding="async" alt="CP-400 Color gray with colored keys, seen from above on a wooden table">
+        <figcaption>Prológica CP-400 Color.</figcaption>
+      </figure>
+      <p>The CoCo had a different processor and could display more colors. Murilo rewrote Tadeu’s Z80 program for the CoCo’s 6809. The same sequence of inputs takes Kid all the way to room 313 on both machines. In the recordings, you can watch him make the same jumps, wait at the same obstacles, and take the same turns.</p>
+      <p><a href="coco/index.en.html">Play on CoCo</a> · <a href="documentacao/CoCo/sg24/jogo-triangular-pcm/README.en.html#o-jogo-em-hardware-real">Watch the game on real CoCo hardware</a> · <a href="documentacao/docs/Demo_313.en.html#gravações-completas">Compare the two recordings</a> · <a href="documentacao/docs/Arquitetura_e_busca.en.html">How the color port was made</a> · <a href="https://pt.wikipedia.org/wiki/CP400">Read about CP-400 on Wikipedia</a></p>
+      <h3 id="creditos-coco">CoCo edition credits</h3>
+      <ul aria-labelledby="creditos-coco">
+        <li><strong>Original author and game design</strong> — Tadeu Curinga da Silva</li>
+        <li><strong>Tandy Color Computer version</strong> — Murilo Saraiva de Queiroz</li>
+        <li><strong>Music</strong> — Pedro Pimenta</li>
+        <li><strong>Cover artwork</strong> — Bitnamic</li>
+        <li><strong>Cover Wobblemode</strong> — Simon Jonassen &amp; John Christopher</li>
+      </ul>
+      <p><a href="documentacao/CoCo/abertura/wobblemode-writeup-v7.pdf">Wobblemode paper (PDF)</a></p>
+    </section>
+    <nav class="acervo-destaques" aria-label="Archive highlights">
+      <a href="documentacao/docs/Do_caderno_ao_jogo.en.html">From the notebook to the game</a>
+      <a href="documentacao/disasm/ebdt_reconstruido.asm.en.html">Annotated Z80 assembly</a>
+      <a href="emuladores/index.en.html#catalogs-title">ZX81 and CoCo catalogs</a>
+      <a href="documentacao/docs/historia/micro-sistemas-62.en.html">Micro Sistemas, 1986</a>
+    </nav>
+  <div class="texto1">
+  <h2 id="o-comeco">THE BEGINNING</h2>
+  <p>Tadeu Curinga created <i>Treasure Quest</i> at 15. The game came out in November 1986 through the magazine <i>Micro Sistemas</i>. At the time, Brazil’s National Informatics Policy restricted imports of foreign technology. Players had little access to the computers and software being made elsewhere. The game’s detailed graphics, sprawling map, and difficulty stayed with a generation used to simpler games on locally made clones. 
+  </p>
+  </div>
+
+  <div class="row grid-2">
+    <div class="col">
+        <div class="image1">
+        <a href="assets/img/quarto.jpg" class="glightbox">
+          <img alt="Replica of a quarter of the 1980s in Brazil Game Show 2019" src="assets/img/quarto-sm.jpg" />
+        </a>
+        <div class="legenda1">A recreation of a 1980s bedroom at the 2019 Brasil Game Show, put together by the <a target="_blank" href="https://www.vgdb.com.br/">Video Game Data Base</a></div>
+        </div>
+    </div>
+    <div class="col">
+      <div class="texto2">
+        <p>Tadeu wrote the whole game in his bedroom while studying at what is now the Federal Institute of Rio Grande do Norte. As new computers and games arrived in Brazil, the game slipped out of sight and Tadeu left programming behind. Some players and collectors remembered it. Among those who set out to find the game and its author were computer scientist Murilo Saraiva de Queiroz and collectors Kelly A. Murta and Marcus Vinicius Garrett Chiado. 
+
+        </p>
+      </div>
+    </div>
+    <div class="grid-both"></div>
+  </div>
+</div>
+</div><!-- #bg-branco -->
+<div id="bg-preto1">
+  <div class="box">
+    <div class="texto3">
+    <p>Murilo grew up in São Francisco, in northern Minas Gerais. In the 1980s he had a TK85, a home computer made by the Brazilian company Microdigital. It was based on the ZX81, the inexpensive computer designed by British inventor Sir Clive Sinclair. To the self-described budding geek, Treasure Quest sounded like nothing he’d ever seen on his little computer. He could only imagine playing it. Micro Sistemas sold the game by mail. The cassette cost Cz$120, about R$40 at the time of this reporting. A printed listing you could type in yourself cost Cz$50, about R$18. 
+    </p>
+    </div>
+    <div class="fixed-image1">
+        <a href="assets/img/revista1.png" class="glightbox">
+        <img class="w100" alt="Micro Sistemas cover #62 with a featured joystick" src="assets/img/revista1-sm.png" />
+        </a>
+    </div>
+    <div class="fixed-image2">
+        <a href="assets/img/revista2.png" class="glightbox">
+        <img class="w100" alt="Micro Sistemas tab featuring Treasure Quest" src="assets/img/revista2-sm.png" />
+        </a>
+    </div>
+  </div>
+</div>
+<div id="bg-branco2">
+  <div class="wrap">
+    <div class="texto-destaque1">
+      “At the grand old age of nine, <br>
+      getting a copy was pretty much impossible. <br>
+      I was never going to talk anyone into sending a <br>
+      money order for, I don’t know, five dollars, for something as <br>
+      abstract as a ‘computer program.’” 
+    </div>
+    <div class="divisor div40 div-abusca"></div>
+    <div class="grande"><h2>THE SEARCH</h2></div> 
+    <div class="row grid-2">
+        <div class="col">
+            <div class="texto4">
+                <p>That passage comes from <i>16 KB of Joy</i>, first published in 2002 on Plano-B, a site run by GRUDE at the Federal University of Minas Gerais. Murilo remembers playing Treasure Quest for the first time, fifteen years after its release. The search began on a trip to London’s Science Museum, where he saw some of the <a target="_blank" href="https://collection.sciencemuseumgroup.org.uk/objects/co62579/sinclair-zx-81-microcomputer-1981-1985">computers Sinclair designed</a>. 
+                </p>
+            </div>
+            <div class="mobile">
+                <div class="box-image">
+                  <div class="fixed-image3">
+                      <a href="assets/img/sinclair_zx81.jpg" class="glightbox">
+                      <img alt="Sinclair ZX81 Microcomputer" src="assets/img/sinclair_zx81-sm.jpg" />
+                      </a>
+                  </div>
+                  <div class="fixed-image4">
+                      <a href="assets/img/propaganda_tk85.jpg" class="glightbox">
+                      <img alt="TK85 Microdigital Announcement" src="assets/img/propaganda_tk85-sm.jpg" /></a>
+                  </div>
+                  <div class="legenda2">A Sinclair ZX81 and an advertisement for the TK85.</div>
+                </div>
+            </div>
+            <div class="texto-destaque2">
+                “I don’t know why it came back to me. Maybe it was the first computer game that had ever impressed me.
+            </div>
+        </div>
+        <div class="col">
+          <div class="box-image">
+            <div class="fixed-image3">
+                <a href="assets/img/sinclair_zx81.jpg" class="glightbox">
+                <img alt="Sinclair ZX81 Microcomputer" src="assets/img/sinclair_zx81-sm.jpg" />
+                </a>
+            </div>
+            <div class="fixed-image4">
+                <a href="assets/img/propaganda_tk85.jpg" class="glightbox">
+                <img alt="TK85 Microdigital Announcement" src="assets/img/propaganda_tk85-sm.jpg" /></a>
+            </div>
+            <div class="legenda2">A Sinclair ZX81 and an advertisement for the TK85.</div>
+          </div>
+        </div>
+        <div class="grid-both"></div>
+    </div>
+    <div class="texto5">
+      <p>I went back to Paris, where I was living, obsessed with finding it. I wrote to everyone under the sun to ask if they had a copy. […] Just when I’d decided the search was hopeless, I was listening to the Airwolf soundtrack when an email arrived from Kelly A. Murta with a link to the game. I broke out in a cold sweat (maybe it was all the beer I’d had earlier). I couldn’t believe that, fifteen years later, I was finally going to play <i>Treasure Quest</i>.”</p>
+      <p class="nota-de-acervo" id="16kb-airwolf"><span class="rotulo-editorial">Archive note.</span> In <a href="documentacao/docs/historia/16kb.en.html"><i>16 KB of Joy</i></a>, you can watch the short film based on Ernest Cline’s poem and hear <a id="tema-aguia-de-fogo" href="documentacao/docs/historia/16kb.en.html#tema-aguia-de-fogo">the opening theme from <i>Airwolf</i></a>.</p>
+      <p>
+       Kelly A. Murta was 16 and had a TK82C in 1986, when the game caught his eye in the pages of Micro Sistemas. He had a little more luck than Murilo. His father agreed to write a check for fifty cruzados so he could order the printed listing. Kelly patiently typed in the whole game, saved it to cassette, and got it running on his TK82C:</p>
+      
+    </div>
+
+    <div class="texto-destaque3">
+      “The reward I had when playing the game for the first time was indescribable. It totally confirmed all my expectations and inflated my admiration for the young creator of that fantastic game.”
+    </div>
+  </div>
+</div>
+<div id="linha-do-tempo">
+      <div class="title">
+        <h2>
+          <span id="linha">
+          Time<span id="underline"> </span> 
+          </span>
+          <span id="do-tempo">
+          line<span id="ponto" >:</span>
+          </span>  
+        </h2>
+      </div>
+          <div class="swiper-container">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide z13">
+                <div class="gray">
+                  <div class="pixel">>> 1985</div>
+                </div>
+                <div class="card card1">
+                  <div class="title-card">
+                    At the age of nine, <br>
+                    Murilo wins a TK85*
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm1.svg">
+                  </div>
+                  <div class="texto-card">
+                    * a national computer limitsdissimo, clone of British Sinclair ZX81 (released years earlier in the UK as a low cost gateway to the world of computing) and falls in love with programming.
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide z12">
+                <div class="gray">
+                    <div class="pixel">>> 1986</div>
+                </div>
+                <div class="card card2">
+                <div class="title-card">
+                  Murilo discovers the <br>
+                  &quot;Treasure Quest&quot;
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm2.svg">
+                </div>
+                <div class="texto-card">
+                  Through the magazine Micro Sistemas (the first in Brazil dedicated to microcomputers), Murilo discovers the &quot;Treasure Quest&quot;, a game developed in Brazil by a teenager from Natal-RN, Tadeu Curinga. The description and images suggested that the game was much more elaborate than anyone known at the time (including in the UK), given the anormes restrictions of the computer used.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z11">
+                <div class="gray">
+                    <div class="pixel">>> 2002</div>
+                  </div>
+                <div class="card card3">
+                <div class="title-card">
+                  Murilo recalls TK85 and the game &quot;Treasure Quest&quot;
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm3.svg">
+                </div>
+                <div class="texto-card">
+                  Graduated in computer science and living in Paris, Murilo visits the London Science Museum during a trip to Ingraterra and recalls the TK85 and the game &quot;Treasure Quest&quot;, which in the 1980s he had never been able to buy, and goes out looking for the game.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z10">
+                <div class="gray">
+                    <div class="pixel">>>2002</div>
+                  </div>
+                <div class="card card4">
+                  <div class="title-card">
+                    Murilo finds the recovered game
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm4.svg">
+                  </div>
+                  <div class="texto-card">
+                    Later, with the help of other enthusiasts, he finds the game, recovered by Kelly A. Murta, who had typed the game into the epoca and recorded on a cassette tape.
+                  </div>
+                </div>
+              </div>  
+              <div class="swiper-slide z9">
+                <div class="gray">
+                    <div class="pixel"></div>
+                  </div>
+                <div class="card card5">
+                <div class="title-card">
+                  Murilo modifies the game
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm5.svg">
+                    <div class="dot"></div>
+                </div>
+                <div class="texto-card">
+                  Murilo finally proves that the game was as much fun as he imagined as a child! But &quot;Treasure Quest&quot; is so hard that Murilo needs to cheat by changing the game so that he has endless lives and so he can finish it.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z8">
+                <div class="gray">
+                  <div class="pixel w460">&gt;&gt; Between 2003 and April 2006</div>
+                </div>
+                <div class="card">
+                <div class="title-card">
+                  Murilo and a group of fans are looking for the author of the game
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm6.svg">
+                </div>
+                <div class="texto-card">
+                  Muriulo and a group of fans try, in vain, to find the author of the game, contacting the former team of Micro Sistemas magazine and the Technical School where Tadeu studied, unsuccessfully.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z7">
+                  <div class="gray">
+                      <div class="pixel"></div>
+                    </div>
+                  <div class="card">
+                  <div class="title-card">
+                    Murilo gets the game author&#x27;s Mailbox
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm7.svg">
+                  </div>
+                  <div class="texto-card">
+                    After finding a page of the geneology of the family of Tadeu Curinga da Silva, Murilo comes into contact with the mother of the author of the game, who passes him a mailbox in Rio de Janeiro. Murilo writes to Tadeu a first letter, talking about the passion for the game and the search for the author.
+                  </div>
+              </div>
+              </div>
+              <div class="swiper-slide z6">
+                  <div class="gray">
+                      <div class="pixel">&gt;&gt; May 2006</div>
+                    </div>
+                  <div class="card ">
+                  <div class="title-card">
+                    Tadeu Curinga sends a first answer
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm8.svg">
+                  </div>
+                  <div class="texto-card">
+                  In the text, Tadeu is said to be surprised and grateful for the interest and promises to seek material about the game. Curinga also narrates a little of the creation process. He mentions the possibility that there is still a notebook with the source code of the manuscript game.
+                  </div>
+              </div>
+              </div>
+              <div class="swiper-slide z5">
+                <div class="gray">
+                    <div class="pixel"></div>
+                  </div>
+                <div class="card card8">
+                <div class="title-card">
+                  Tadeu sends a letter to Murilo telling him he found the notebook.
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm9.svg">
+                </div>
+                <div class="texto-card">
+                  Tadeu sends a letter to Murilo telling that he found the notebook with the code source of the game, which he sends along with the text. He authorizes the disclosure of the code and notebook, on condition that nothing is changed and that the material is properly preserved. In the letter, with 25 pages, the author writes details about the source code and the process of creating the game.
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z4">
+                <div class="gray">
+                    <div class="pixel">&gt;&gt; September 2012</div>
+                  </div>
+                <div class="card">
+                <div class="title-card">
+                  Tadeu, Murilo and Kelly meet horribly
+                  <div class="dot"></div>
+                </div>
+                <div class="image-card">
+                    <img class="img" alt="" src="assets/img/tm10.svg">
+                </div>
+                <div class="texto-card">
+                  Tadeu, Murilo and Kelly meet personally at a gathering of video game collectors and old computers in Belo Horizonte. Not even Tadeu can finish the game on the original hardware!
+                </div>
+              </div>
+              </div>
+              <div class="swiper-slide z3">
+                  <div class="gray">
+                      <div class="pixel">>> 2019</div>
+                    </div>
+                  <div class="card">
+                  <div class="title-card">
+                  Murilo, Tadeu and Kelly meet for documentary recording
+                  <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm11.svg">
+                  </div>
+                  <div class="texto-card">
+                  Murilo, Tadeu and Kelly meet again this time for the recording of the documentary &quot;LOADING... Our First Computer Games&quot;, in which EBdT has a prominent position. 
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide z2">
+                  <div class="gray">
+                      <div class="pixel"></div>
+                    </div>
+                  <div class="card">
+                  <div class="title-card">
+                    Garrett, Kelly and Tadeu work at an EBdT for collectors
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm12.svg">
+                  </div>
+                  <div class="texto-card">
+                  Garrett, Kelly and Tadeu work in a collection version of &quot;Treasure Quest&quot;, with improvements in the game, to be released in Brazil and Europe on cassette tape with manual and luxury packaging  
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide z1">
+                  <div class="gray">
+                      <div class="pixel"></div>
+                    </div>
+                  <div class="card card13">
+                  <div class="title-card">
+                    The Challenge of Ending the Game
+                    <div class="dot"></div>
+                  </div>
+                  <div class="image-card">
+                      <img class="img" alt="" src="assets/img/tm13.svg">
+                  </div>
+                  <div class="texto-card">
+			  At the time of the report, only Tadeu had finished the game without cheating. Murilo was researching learning by reinforcement. Later, he found a complete route that can be seen in the <a href="documentacao/docs/Demo_313.en.html">313-room demo</a>.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Add Pagination -->
+            <div class="swiper-pagination"></div>
+          </div>
+        </div>
+ 
+<div id="bg-branco3">
+  
+    <div class="wrap">
+        <div class="row grid-2">
+            <div class="col">
+                <div class="texto4">
+                    <p>Kelly kept the tape for years, even as his enthusiasm for TK games gave way to other interests. In the early 2000s, he stumbled across a ZX81 emulator online. Out came the old cassettes, including Treasure Quest. Soon he was scouring the internet for anything he could find out about the old machines and anything else he could run on the emulator.
+                    </p>
+                </div>
+                
+            </div>
+            <div class="col">
+                <div class="texto-destaque4">
+                    “The intention was only to be able to throw them in the emulator, I was still not aware that this feeling of nostalgia that I was experiencing was also emerging in other people throughout Brazil.”
+                </div>
+            </div>
+            <div class="grid-both"></div>
+        </div>
+        
+        
+    </div>
+  </div>
+<div id="bg-preto3">
+    <div class="wrap">
+    <div class="texto5">
+        <p>Kelly found posts from other people looking for ZX81 programs and games and began writing to them. Someone remembered Treasure Quest and said they’d always wanted to see it. “When I said I had it, everyone went wild.” At the time, no one knew that even Tadeu no longer had a copy on cassette. Kelly had brought the game back. The group started a mailing list, where he shared the game and the emulator with his new friends.
+        </p>
+    </div>
+  </div>
+</div>
+<div id="bg-branco4">
+    <div class="wrap">
+    <div class="texto6">
+        <p>After weeks of searching, Murilo in Minas Gerais and Garrett in São Paulo opened an email from the group with a copy of <i>Treasure Quest</i> and an emulator to run it on a modern computer. </p>
+
+        <p>“It was one of the strangest feelings I could imagine. I was seeing the game run for the first time. There was something more to it than curiosity about an old program. 
+        </p>
+    </div>
+    <div class="divisor div90 div90-2"></div>
+    <div class="center-box">
+        <div class="image-left">
+            <a href="assets/img/murilo.png" class="glightbox">
+              <img alt="Murilo Queiroz" src="assets/img/murilo-sm.jpg" /></a>
+          </div>
+      <div class="texto-destaque5">
+        <p>“It was as if I <br>were getting something<br> back, as if <br>I were once again<br> a nine-year-old kid <br> finding out <br>what you could do with <br>a computer.”</p>
+        <div class="legenda3">Murilo</div>
+      </div>
+      
+    </div>
+    <div class="divisor div40"></div>
+    <div class="texto7">
+        <p>The thrill of playing Treasure Quest years after its creation stayed with Garrett and Murilo long after they closed the emulator. The two were just beginning a search that would last years, this time for the teenager who had made the game.
+        </p>
+    </div>
+  </div>
+</div>
+<div id="bg-preto4">
+    <div class="wrap">
+      <div class="grid-3">
+        <div class="col"><a href="assets/img/trio_1.gif"><img alt="Game instruction screen with the commands and values of the treasures" src="assets/img/trio_1.gif" /></a></div>
+        <div class="col"><a href="assets/img/trio_2.gif"><img alt="Kid jumps above the water next to a vine" src="assets/img/trio_2.gif" /></a></div>
+        <div class="col"><a href="assets/img/trio_3.gif"><img alt="Kid approaches a spider suspended on the platform" src="assets/img/trio_3.gif" /></a></div>
+        <div class="grid-both"></div>
+      </div>
+    </div>
+</div>
+<div id="bg-branco5">
+  <div class="wrap">
+    <div class="texto8">
+        <i>Treasure Quest</i> it was found, but if he knew very little about the game and the interest in finding the author led Murilo to a research that ended only in 2006. After a few turns, he found a page with the genealogy of a distant patriarch of the family of Tadeu Curinga, and after a phone call to his mother managed to send a letter to the author.
+    </div>
+    <div class="caixa-preta">
+      <div class="linha-branca">
+         
+                  <div class="texto9">
+                      “The reason for this message is very simple, and I believe you will also find it quite curious: since I was a child, in 1986, I was fascinated by your fantastic game, Treasure Quest, with which I made contact through Micro Sistemas magazine but which I could only effectively know in 2003 – after much effort, I was able to find a K-7 tape containing the same, which was properly restored. I am a collector of old video games and microcomputers and was impressed by the quality of your work – especially taking into account the time it was developed.”
+                  </div>
+             
+            
+      </div>
+      <div class="grande"><h2>THE REQUEST</h2></div> 
+      <div class="texto10">
+          The answer came a month later, in <a href="documentacao/docs/historia/tadeu-maio-2006.en.html#carta-manuscrita">a letter from Tadeu</a>
+          loaded with memories about the game construction
+      </div>
+     
+            <div class="texto11">
+                “Her letter rekindled a flame in me that long ago was erased. She was able to awaken dormant feelings from a distant past [...] Treasure Quest is part of a moment<br> magic in my life.”
+            </div>  
+         
+      <div class="texto-destaque6">
+      &quot;What a fucked-up miss.<br> 
+      From there to here a lot has happened, <br>
+      Of course, life was taking me. <br> 
+      by paths totally different from those<br> related to computers, and I went every <br> more and more distancing me from the programming<br> of games, which I missed very much.<br> The years went by (and fast), I went<br> Growing up, things were happening,<br> 
+      and the EBdT was falling behind.”<br>
+      </div>
+    </div>
+    <div class="texto12">
+    In the letter, in addition to the emotional narrative about the memories of the construction process of EBdT, Tadeu said that much of the material related to the construction of the game was lost, but mentioned the possibility of existence of <a href="documentacao/docs/Caderno_Tadeu_Curinga_completo.en.html">original notebook with source code</a> In September 2006, he found the notebook and sent it to Murilo. 
+    <a href="documentacao/docs/historia/tadeu-setembro-2006.en.html#carta-manuscrita">a 25-page handwritten letter</a>The narrative walks between technical and dream stories about the inspirations for the game. Tadeu explained in detail the source code, the process of creation and the functioning of EBdT. In addition, he authorized the disclosure of the code and the notebook with three conditions: that nothing be modified, that the material be properly preserved and the third, a peculiar demand: 
+    </div>
+    <div class="row grid-2">
+        <div class="col">
+          <div class="texto13">
+          “I would like to ask you for a third favor, only that this is about the game: I would like you to release the RASTEJANT FISH, which is stuck on screen 089, below, between the two walls. He has been trapped for more than 20 years, wanting to leave, without power. He crawls to one side, bumps into the wall, then crawls to the other side, then runs into the other wall, and so on, desperately trying to get out of that prison, without power [...] I think he’s been trapped long enough, enough of punishment. Now that you know how the screens are made, it will be easy to release him, just remove him from there. I’ll be quite relieved, I think only then the feeling of guilt will dissipate.”
+          </div>  
+        </div>
+        <div class="col">
+          <div class="image-peixe">
+              <a href="assets/img/peixe_rastejante.jpg"  class="glightbox peixe">
+                <img alt="Fish Crawling on the game screen" src="assets/img/peixe_rastejante.jpg" /></a>
+                <a href="assets/img/carta.jpeg" class="pedaco_carta glightbox">
+                  <img alt="Excerpt manuscript from Tadeu&#x27;s letter on the Crawling Fish" src="assets/img/pedaco_carta.png" /></a>
+          </div> 
+        </div>
+        <div class="grid-both"></div>
+    </div>
+    <div class="texto14">
+	    The character had been trapped on the screen by the programmer after a dream. Before Murilo had the opportunity to make the modification, another fan, Gustavo del Dago, from Argentina, performed the feat.
+      <figure class="video-frame">
+        <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/qUDdE0hFPtE" title="Enjoying in the seas of Earth T. Nebrosa" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+
+    </div>
+  </div>
+</div>
+  <div id="bg-preto5">
+    <div class="wrap">
+      <div class="image-amigos">
+      <a href="assets/img/amigos.jpg" class="glightbox">
+        <img alt="Meeting of friends portrayed in the report" src="assets/img/amigos-sm.jpg" /></a>
+      <div class="fixed-legenda1">
+          <div class="c1">
+              <div class="dot"></div>
+              <div class="line1"></div>
+              <div class="line2"></div>
+              <div class="line3"></div>
+              <div class="line4"></div>
+            </div>
+     <strong> Tadeu Curinga</strong>, who at the time of the letters was an officer of the Merchant Navy, today is an entrepreneur and lives in Rio de Janeiro.
+      </div>
+      <div class="fixed-legenda2">
+          <div class="c2">
+              <div class="dot"></div>
+              <div class="line1"></div>
+              <div class="line2"></div>
+              <div class="line3"></div>
+              
+            </div>
+      <strong> Murilo </strong> He found a route to the last room. <a href="documentacao/docs/Demo_313.en.html">Watch the 313-room demo</a>.
+	  
+      </div> 
+      <div class="fixed-legenda3">
+        <div class="c3">
+          <div class="dot"></div>
+          <div class=" line1"></div>
+          <div class=" line2"></div>
+          <div class=" line3"></div>
+          <div class=" line4"></div>
+        </div>
+      <strong>Kelly.</strong> he is a telecommunications engineer, currently living in Belo Horizonte. Eventually he still arranges a little time to be stressed with his ZX81 and TK82C, which conserves with great affection and participates in the process of relaunching EBdT.
+      </div>
+      <div class="legenda-mobile">
+          <strong>Kelly.</strong> (left) is a telecommunications engineer, currently living in Belo Horizonte. Eventually he still arranges a little time to get unstressed with his ZX81 and TK82C, which conserves with great affection and participates in the process of relaunching EBdT.<br><br>
+          <strong> Tadeu Curinga</strong> (half), who at the time of the letters was an officer of the Merchant Navy, is now an entrepreneur and lives in Rio de Janeiro. <br><br>
+      <strong> Murilo</strong> (right) found a route to the last room. <a href="documentacao/docs/Demo_313.en.html">Watch the 313-room demo</a>.
+      
+      </div>   
+      </div>
+    </div>
+  </div>
+  <div id="bg-branco6">
+    <div class="wrap">
+      <div class="texto15">
+          Garrett is a documentaryist and collector. He has just been able to relaunch, in Brazil and Europe, (beginning by Portugal) Treasure Quest in a vintage edition of luxury cassette tape, with several improvements including sound effects, English version compatible with British computers and other surprises. The technical modifications were made by Kelly, based on the notebook with the original source code. The new soundtrack was composed by Portuguese Pedro Pimenta.
+      </div>
+      <br><br>
+      <div class="box-image2">
+        <div class="fixed-image5">
+        <a href="assets/img/jogo1.jpg" class="glightbox">
+          <img alt="Computer and tape of the game in a relaunch disclosure assembly" src="assets/img/jogo1-sm.jpg" /></a>
+          <div class="legenda5"></div>  
+        </div>
+        
+        <div class="fixed-image6">
+        <a href="assets/img/jogo2.png" class="glightbox">
+          <img alt="Art of the Relaunch of Treasure Quest" src="assets/img/jogo2-sm.png" /></a>
+        </div>  
+        </div>
+      <figure class="video-frame">
+        <iframe class="video-youtube" src="https://www.youtube-nocookie.com/embed/6NZGi9vBxEw" title="Treasure Quest TV Advertisement 2019" width="640" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </figure>
+
+      <br>
+      
+        <div class="texto14">
+          <p class="creditos">The story continues in the original documents. You can read <a href="documentacao/docs/historia/README.en.html#crônica-e-correspondência">the letters between Murilo and Tadeu</a>, flip through <a href="documentacao/docs/historia/micro-sistemas-62.en.html"><i>Micro Sistemas</i></a> and open <a href="documentacao/docs/caderno/README.en.html">the notebook in which Tadeu planned the game</a>.</p>
+          
+          <p class="creditos"><b>Credits:</b><br>
+          Project developed by <b>Murilo Queiroz</b> <a href="https://x.com/muriloq">@muriloq</a> (<a href="mailto:muriloq@gmail.com ">muriloq@gmail.com</a>)<br/>
+	  <b>Design:</b> Jessica Albuquerque (<a target="_blank" href="mailto:jessicapuppe@gmail.com">Jessicapuppe@gmail.com</a>)<br /> 
+          <b>Original reporting:</b> Nara Lacerda (<a target="_blank" href="mailto:naralacerda@gmail.com">naralacerda@gmail.com</a>)<br />
+          <b>Front-end:</b> Diego Leismann (diegoleismann@gmail.com) </p>
+
+      </div>
+    </div>
+  </div>
+  </div>    
+</body>
+<script type="text/javascript" src="assets/js/vue.min.js"></script>
+<script type="text/javascript" src="assets/js/vidbg.js"></script>
+<script type="text/javascript" src="assets/js/swiper.min.js"></script>
+<script type="text/javascript" src="assets/js/glightbox.min.js"></script>
+<script type="text/javascript" src="assets/js/site-ebdt.js"></script>
+</html>

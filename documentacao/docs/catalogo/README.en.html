@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog of screens and creatures · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="catálogo-de-telas-e-criaturas">Catalog of screens and creatures</h1>
+
+<p>Choose the original version or edition of 2019. Each entry opens a room and identifies its elements. To follow the order in which the Kid passes through the rooms, <a href="../Demo_313.en.html#gravações-completas">Watch the full start</a>.</p>
+
+<p>Open it. <a href="Catalogo_telas.en.html">Catalogo_telas.html</a> in the browser and select <strong>Original</strong> or <strong>2019</strong>. The page brings together the 314 screens, their previews and addresses of the screens and sprites of each edition.</p>
+
+<p>A <a href="../../CoCo/sg24/Catalogo_telas.en.html">CoCo SG24 edition</a> Runs 6809 in TypeScript in the browser and draws the screens from the current binary. <a href="../../CoCo/sg24/criaturas/Criaturas.en.html">gallery of creatures</a> uses the same emulator. HTMLs work directly from disk by selecting <code>CoCo/sg24/port.bin</code>.</p>
+
+<p>The menu <strong>Creatures and treasures</strong> opens the <a href="../atlas/Criaturas.en.html">gallery of pictures and animations</a>. Filters and table use the names of the 15 numbered creatures and the seven treasures in both editions. Click on the name of the creature or treasure in the table to open its frames. Links to the treasures and to the creatures treated by their own routines are among the elements of the scene.</p>
+
+<p>On cloud screens, click the pattern between the set elements to open your card on <a href="../atlas/Criaturas.en.html#ceu">cloud gallery and sky</a>. Names of 32 patterns are suggestions based on format.</p>
+
+<p><a href="gerar_catalogo_telas.py">generate<em>catalog</em>screens.py</a> read the <a href="../../golden/README.en.html">Reference snapshots</a>, reuses the reading of frames of the <a href="../gerar_atlas.py">Atlas generator</a> and incorporates to the HTML model <code>catalogo_telas_template.html</code> metadata for filters and sprites addresses. The browser loads the file <code>.p</code> the chosen edition and <a href="render_zx81.js">composes the screen in a canvas</a> from snapshot bytes. Serve HTTP catalog. <a href="verify-catalog.cjs">verify-catalog.cjs</a> checks the editing exchange, navigation, addresses and filters.</p>
+
+<p>To regenerate and test the catalog, run from the project root.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m docs.catalogo.gerar_catalogo_telas
+node docs/catalogo/verify-catalog.cjs
+</code></pre></div>
+
+<p>To update the CoCo viewers binary, follow <a href="../../CoCo/sg24/README.en.html#atualizar-o-binário">port instructions on SG24</a>.</p>
+
+</article></main>
+</body>
+</html>

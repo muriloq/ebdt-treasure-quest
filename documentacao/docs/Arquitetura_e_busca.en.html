@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture, CoCo port and demo search · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Arquitetura_e_busca.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="arquitetura-porte-coco-e-busca-da-demo">Game architecture, the CoCo port, and the search</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#duas-plataformas-e-suas-aberturas">The openings on both platforms</a></li>
+<li><a href="#coco-e-modo-sg24">CoCo and SG24 mode</a></li>
+<li><a href="#m%C3%BAsica-sem-chip-de-som">Making music without a sound chip</a></li>
+<li><a href="#busca-da-sequ%C3%AAncia-longa-beam-search-com-backtracking">Finding the long demo with beam search and backtracking</a></li>
+<li><a href="#fontes-paralelos">Comparing the source code</a></li></ul></details>
+
+<h2 id="duas-plataformas-e-suas-aberturas">The openings on both platforms</h2>
+
+<p>The ZX81 starts on the BITNAMIC screen. The CoCo opens with a high-resolution illustration in PMODE 4. Both then show the animated curtains and the words “E micro sistemas apresentam…” (“And Micro Sistemas presents…”). The instructions show each treasure and how much it’s worth. In the original short demo, Kid dies around room 20. One code starts the <a href="Demo_313.en.html">313-room demo</a>, and another unlocks infinite lives and lets you advance to the next room with <strong>Enter</strong>.</p>
+
+<h2 id="coco-e-modo-sg24">CoCo and SG24 mode</h2>
+
+<p>Watch the waves and the vine. For each frame, the game looks up how to draw them in tables it prepared in advance. That saves calculations while the scene is moving. SG24 builds the picture out of rows of dots, with colors that can change from one line to the next.</p>
+
+<p>The 6809 port follows the ZX81’s Z80 code for room data, movement, collisions, and animation. In SG24, the SAM fetches 32 bytes per scanline. The VDG uses two mask bits per byte on the active line, giving a grid of 64 × 192 logical pixels, each four dots wide and one line high. Two adjacent pixels share the color selected by their byte. The game draws on a hidden page and switches pages at vertical sync (VSYNC).</p>
+
+<p><a href="../CoCo/modos_graficos/README.en.html">The scorpion and the CoCo’s secret graphics modes</a> compares the original ZX81 sprite with its appearance in CoCo 1 and 2 modes, from text to PMODE 4. Each CoCo example runs assembly code and displays the result it writes to video memory.</p>
+
+<p>Lookup tables save repeated calculations and decoding during play. The waves use precalculated phases and shapes. The vine uses positions and poses taken from tables (<code>kid_corda_zx_pontas</code>, <code>kid_corda_zx_curva</code> and <code>kid_corda_poses</code>). The renderer caches the scenery and restores only the portions of the back buffer that have changed.</p>
+
+<h2 id="música-sem-chip-de-som">Making music without a sound chip</h2>
+
+<p>On the CoCo, the processor makes the notes and the beat itself. Updating the audio more often leaves fewer cycles for other work. The <a href="../music/README.en.html">music page</a> includes the score and describes the instruments and playback routines.</p>
+
+<p>The CoCo 1 and 2 lack a dedicated synthesizer like the AY-3-8910 used with the ZX81. A software interrupt timed to horizontal sync (HSYNC) advances three voices and sends samples to the digital-to-analog converter (DAC) on the PIA. That work costs processor cycles and limits how often each sample can be updated. The game also sends sampled sound effects to the same DAC.</p>
+
+<p>The build can select square or triangle waves and choose noise or PCM for percussion. The release uses triangle waves and PCM, approximating the sound of the AY. In the ZX81 soundtrack, channel A uses a square wave with a triangular envelope, and channels B and C use square waves. PCM provides control over the percussion sounds in exchange for memory and interrupt time.</p>
+
+<h2 id="busca-da-sequência-longa-beam-search-com-backtracking">Finding the long demo with beam search and backtracking</h2>
+
+<p>The program tries several actions and keeps a few promising ways into each room. Kid’s position or the timing of a passing enemy can change what happens in the next room. When it reaches a dead end, the program returns to an earlier entrance and tries another way in. Keeping the most promising options is beam search. Going back to try an alternative is backtracking.</p>
+
+<p>The search runs the 6809 game engine in Ghidra to look for a safe passage between rooms. An entry state records the room, Kid’s position, the vine, where enemies and moving obstacles are in their cycles, counters, and a serialized key for other relevant values. The search simulates possible inputs, merges equivalent states, and ranks outcomes by arrival conditions, safety, and progress. Each depth keeps a limited, varied set of candidates.</p>
+
+<p>The <a href="../../Deep%20Learning%20para%20o%20Atari%202600%20-%20jogos80-15.pdf">Murilo’s article on reinforcement learning for the Atari 2600</a> describes an earlier stage of the research. The route on this site came from the search described here.</p>
+
+<p>When the beam runs out of candidates, the algorithm goes back to an earlier room entry, marks the failed choice, and expands the beam again. That lets it try a different position or timing without repeating the failed branch. The final inputs were replayed on both the ZX81 and the CoCo. The published data is the finished solution.</p>
+
+<h3 id="ppm-de-ordem-1-para-armazenar-comandos">Storing inputs with order-1 PPM</h3>
+
+<p>The demo stores the inputs Kid will replay. Order-1 PPM uses the previous input to predict which one is likely to follow. The game decodes each input when it needs it. The CoCo uses an adaptive model. The <a href="Compactacao_da_demo.en.html#implementação-em-16-kib-ebdt2026">16 KiB ZX81 edition</a> uses a static order-1 model. DEFLATE is used separately to load game data.</p>
+
+<p>PPM (Prediction by Partial Matching) estimates the next symbol using the previous context. In this implementation, order 1 means that each of the seven possible controls has a frequency line for each previous control; there is also an initial context. If the symbol has not yet appeared in that context, the encoder emits escape and represents the symbol with uniform distribution of three bits (order model −1). Counts start at zero and are updated after each symbol; when reaching 128, they are reduced by half rounding upwards. Cumulative frequencies are converted to limits from 0 to 256, reserving positive frequency for escape. A 16-bit rANS encodes events in reverse order; the flow stores the amount of commands and the initial state of the rANS. The decoder updates the same adaptive model while playing. Thus, the game stores the compressed route, not a search tree.</p>
+
+<p>A <a href="../CoCo/port/replay_313.json">final sequence</a> is stored as JSON, with a room number and a list of inputs for each entry in <code>salas</code>. Each byte is a control mask applied to the corresponding step. The input states belong to the search and involve fields such as position, rope, enemies and timers, as described above. The published sequence records the accepted commands.</p>
+
+<h2 id="fontes-paralelos">Comparing the source code</h2>
+
+<p>Pick something Kid does, such as moving or grabbing the vine. The two listings follow roughly the same order. The table gives you names to look for when a routine has a counterpart on both machines.</p>
+
+<p>The CoCo’s main assembly source includes modules for initialization, input, gameplay, movement, scenery, collision, drawing, animation, and data. The order follows the ZX81 source. Routines that do the same job use similar labels where possible. The table connects equivalent features while keeping machine-specific names visible.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ZX81/Z80</th>
+  <th>CoCo/6809</th>
+  <th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>input/keyboard routine</td>
+  <td><code>kid_menu_evento</code>, <code>ENTRADAS</code></td>
+  <td>Reading and dispatching of controls</td>
+</tr>
+<tr>
+  <td>Kid&#x27;s movement</td>
+  <td><code>MOVIMENTO</code>, <code>kid_movimento</code></td>
+  <td>Updating position and actions</td>
+</tr>
+<tr>
+  <td>drawing room</td>
+  <td><code>DESENHAR_TELA</code>, <code>cenario_desenhar</code></td>
+  <td>Composition of the scenario</td>
+</tr>
+<tr>
+  <td>rope and waves</td>
+  <td><code>corda</code>, <code>kid_corda_zx_*</code>, <code>kid_*_ondas</code></td>
+  <td>Synchronized animation</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The table uses symbols from the final build.</p>
+
+</article></main>
+</body>
+</html>

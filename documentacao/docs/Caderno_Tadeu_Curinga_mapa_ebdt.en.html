@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Quest — Matching with the original snapshot · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Caderno_Tadeu_Curinga_mapa_ebdt.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="em-busca-dos-tesouros--correspondência-com-o-snapshot-original">Treasure Quest — Matching the Original Snapshot</h1>
+
+<p>Ghidra 12.2 generated the <a href="../golden/ebdt_disassembly.en.html">Z80 listing</a> from <a href="../golden/ebdt.p">ebdt.p</a>, on the basis of <code>0x4009</code> and entry <code>0x4082</code>. The listing contains 3,262 instructions discovered from this entry.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Reference of the notebook</th>
+  <th><code>ebdt.p</code></th>
+  <th><code>ebdt2019.p</code> (with music)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Page 76, transition after presentation</td>
+  <td>18780 (<code>0x495C</code>), the 59 bytes of transcribed instructions coincide</td>
+  <td>18110 (<code>0x46BE</code>), with changes in the wait by the keyboard</td>
+</tr>
+<tr>
+  <td>Page 76, footer data</td>
+  <td>18839 (<code>0x4997</code>), the nine bytes annotated coincide</td>
+  <td>31398 (<code>0x7AA6</code>)</td>
+</tr>
+<tr>
+  <td><a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-057--folha-53">Sheet 53, Giant Spider</a></td>
+  <td>Mouths and body in Antioquia <code>$5F02–$5F4D</code>, yarn from <code>$5F4E</code></td>
+  <td>Mouths and body in Antioquia <code>$7EF2–$7F3D</code>, yarn from <code>$7F3E</code></td>
+</tr>
+<tr>
+  <td><a href="Atlas_quadros_ebdt.en.html#criaturas">Sheets 89–91, graphs of creatures</a></td>
+  <td><code>$5FFF–$6348</code></td>
+  <td><code>$7F53–$829C</code></td>
+</tr>
+<tr>
+  <td>Page 142a, floor shapes and holes</td>
+  <td>27531 (<code>0x6B8B</code>)</td>
+  <td>35387 (<code>0x8A3B</code>)</td>
+</tr>
+<tr>
+  <td>Page 1-A, screen 000</td>
+  <td>28040 (<code>0x6D88</code>)</td>
+  <td>35896 (<code>0x8C38</code>)</td>
+</tr>
+<tr>
+  <td>Page 1-A, screen 001</td>
+  <td>28050 (<code>0x6D92</code>)</td>
+  <td>35906 (<code>0x8C42</code>)</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Na <a href="76.png">page 76</a>, the sequence begins with <code>LD HL,(0x400C)</code> and includes pointers <code>UM</code> ed <code>0x49F4</code> and <code>DOIS</code> ed <code>0x49F6</code>, calls to clean and mount the second page and wait with counters in D, C and B. <code>0x4986</code>, code reads <code>(0x4025)</code>. The key leads to <code>0x49FA</code> And the end of the wait leads to <code>0x49FD</code>. The footer routine loads your table in <code>0x49C9</code>.</p>
+
+<p>In <code>0x4A29–0x4A2C</code>, the original initializes the current screen pointer in <code>(0x49F8)</code> with <code>0x6D92</code>. In <code>0x4D71–0x4D7F</code>, The screen change goes ten bytes. <code>0x5E7E</code> uses byte 7 of the record and loads the floor table in <code>0x5E8D</code>.</p>
+
+<p>I compared the blocks of the two versions byte to byte. The 127 forms of floor (508 bytes), the 314 records of ten bytes from the screen 000 to the skull marker and the 32 bytes of footer are identical. The floor blocks and screens are dislocated on <code>0x1EB0</code> in the 2019 version. By the numbering of the notebook, the marker of the skull is the record 313, in <code>0x79C2</code> in the original and <code>0x9872</code> in the music version. fields of each record are described in the <a href="Caderno_Tadeu_Curinga_mapa_ebdt2019.en.html">map of 2019</a>.</p>
+
+</article></main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBDT web emulators · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="../docs/historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="emuladores-web-do-ebdt">EBDT web emulators</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#coco">CoCo</a></li>
+<li><a href="#zx81">ZX81</a></li>
+<li><a href="#distribui%C3%A7%C3%A3o">Distribution</a></li>
+<li><a href="#documenta%C3%A7%C3%A3o-no-site">Documentation on the site</a></li></ul></details>
+
+<p>To play, <a href="../../emuladores/index.en.html">open the emulators page</a> and choose a host. The instructions below explain how to run the site from the downloaded files.</p>
+
+<p>In <code>dist/</code>, the homepage is the report of Treasure Quest. In
+<code>dist/emuladores/</code>, emulation starts when choosing the game and platform. Emulators display the game in 1024×768 when there is space and reduce the image proportionally in smaller windows. The button <strong>Back</strong> returns to the selection.</p>
+
+<p>In CoCo and ZX81 of <strong>Treasure Quest</strong>, connect the joystick or gamepad and click on the game screen. Use the digital directional or left analog to move and a front button to confirm, start or jump. If the browser does not detect the control yet, press the main button with the page in focus.</p>
+
+<p>A <a href="https://www.embuscadostesouros.com.br/">original editorial page</a> was integrated from HTML and published resources. <code>web-emulators/editorial/</code>. Section <strong>References</strong> is the entrance to the
+<a href="../docs/historia/README.en.html">historical collection</a>, maintained as source of documentation.</p>
+
+<p>The selector offers license texts and source packages. The firmware information is in <a href="LICENCAS.en.html">dist/LICENCAS.md</a>.</p>
+
+<p><a href="../LICENCA.en.html">GPL v3 license of Treasure Quest code and free downloads</a>.</p>
+
+<h2 id="coco">CoCo</h2>
+
+<p>The <a href="../../coco/index.en.html">website emulator</a> Use a 64 KiB Tandy CoCo NTSC, select the cartridge <strong>RS-DOS</strong>, mount the floppy disk on drive 0 and run <code>RUN"EBDT"</code>. <strong>Reset</strong> Repeat the charge by the floppy disk.</p>
+
+<p>The website edition uses the Wobblemode cover and shows the credits on the third instruction page. <a href="../CoCo/abertura/wobblemode-writeup-v7.pdf">Wobblemode paper (PDF)</a></p>
+
+<p><a href="../../coco/ebdt.dsk">Download diskette (.dsk)</a> · <a href="../../coco/ebdt-triangular-pcm.cas">Download tape (cas)</a> · <a href="../../fontes/ebdt-coco-fontes.en.zip">Download the CoCo source package</a></p>
+
+<h3 id="carregar-o-disquete-no-xroar">Load floppy disk on XRoar</h3>
+
+<p>Select <strong>Tandy CoCo (NTSC)</strong> with 64 KiB. <strong>Hardware → Cartridge</strong>, choice <strong>RS-DOS</strong> and execute <strong>Hardware → Hard Reset</strong>. A ROM Disk BASIC 1.1 (<code>disk11.rom</code>) must be in the XRoar ROM path. Open <strong>File → Floppy/hard disks</strong> (<strong>Ctrl+D</strong>) and mount <code>ebdt.dsk</code> on the first drive, which Disk BASIC calls <strong>drive 0</strong>. On screen. <strong>DISK EXTENDED COLOR BASIC</strong>, type <code>RUN"EBDT"</code> and press <strong>Enter</strong>. The command. <code>DIR</code> lists the disk files.</p>
+
+<div class="codehilite"><pre><span></span><code>xroar -m cocous -ram <span class="m">64</span> -machine-cart rsdos -load-fd0 ebdt.dsk
+</code></pre></div>
+
+<p>Option <strong>Run</strong> XRoar for a DSK image tries to run <code>DOS</code>. This floppy uses Disk BASIC file system and starts with <code>RUN"EBDT"</code>. <a href="https://www.6809.org.uk/xroar/doc/xroar.shtml">XRoar Handbook</a></p>
+
+<p>To use CAS, start a 64 KiB CoCo without the disk cartridge, mount the tape and type <code>CLOAD</code> And then <code>RUN</code>.</p>
+
+<h3 id="gerar-o-dsk-a-partir-da-fita">Generate DSK from the tape</h3>
+
+<p>The disk builder preserves the game, audio, and cover data. The launcher loads those files in Disk BASIC before handing memory over to the game. To reproduce the published tape and disk, extract the source package and run the script from that directory. The script uses <code>carregar_som.bin</code> from the same cassette build.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/caminho/ghidra_12.2_PUBLIC ./montar-coco.sh
+</code></pre></div>
+
+<p>Files <code>xroar.js</code>, <code>xroar.wasm</code>, <code>xroar-wasm.html</code>, <code>software.js</code> and BASIC ROMs were obtained from the official distribution of <a href="https://www.6809.org.uk/xroar/online/">XRoar Online</a>. The XRoar emulator is GPL; see <a href="https://www.6809.org.uk/git/xroar.git">official repository</a> and <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL license</a>. The tape contains the game with triangular waves and PCM percussion.</p>
+
+<h2 id="zx81">ZX81</h2>
+
+<p>The dedicated static build stays on the project <code>/home/muriloq/sz81-web/dist/</code>. The version published in <code>dist/zx81/</code> initializes the WASM emulator and loads <code>ebdt2019-demo313.p</code> when opening the page. Configuration: ZX81, 32 KiB and ZON X.</p>
+
+<p>Page ZX81 can be opened as standalone build (<code>standalone.html</code>) or published with all the archives of <code>dist/</code>.</p>
+
+<p><a href="../../fontes/ebdt-zx81-fontes.en.zip">Download the ZX81 source package</a></p>
+
+<h2 id="distribuição">Distribution</h2>
+
+<p>Use <code>python3 web-emulators/empacotar.py distribuicao</code> to generate full and lightweight ZIPs from temporary directories. Each ZIP includes the server, corresponding font packages and a SHA-256 manifesto. Light edition keeps games, catalogs, instructions and scanned pages. Both editions incorporate the YouTube player when the recording has an ID in
+<code>preservacao/ebdt/videos/metadata.json</code> or in the field <code>youtube_id</code> correspondent in <code>preservacao/ebdt/videos/demo313.json</code>. The full edition also includes local video files and full PDFs. The link <strong>Play local copy</strong>
+below the player opens the MP4 recording.</p>
+
+<p>Use the included server or other HTTP server that responds to requests
+<code>Range</code> media. This allows you to search for an MP4 snippet without transferring the entire file first.</p>
+
+<h3 id="defenda-se">Defenda-se</h3>
+
+<p><code>dist/defenda-se/</code> load <a href="../zx81/defenda-se/README.en.html">Defenda-se</a> in a ZX81 with 16 KiB. The page uses the same WASM core of <code>dist/zx81/</code>. The documentation generator copies the page and snapshot for the distribution.</p>
+
+<h2 id="documentação-no-site">Documentation on the site</h2>
+
+<p>Use o seletor <strong>PT-BR / EN-US</strong> ao lado do tema para abrir a mesma página
+em outro idioma. As duas edições usam os mesmos jogos e recursos de mídia.
+O gerador publica os textos em inglês a partir de
+<a href="en-US.json"><code>en-US.json</code></a>. Imagens digitalizadas e listagens de código são
+exibidas no formato em que foram preservadas.</p>
+
+<p>Pages use the Markdown files from the repository and are served on
+<a href="../index.en.html"><code>dist/documentacao/</code></a>. To regenerate catalogs and pages after editing fonts, use Python with <code>markdown2</code>:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m docs.catalogo.gerar_catalogo_telas
+python3 web-emulators/gerar_documentacao.py
+</code></pre></div>
+
+<p>Catalog ZX81 reads snapshot <code>.p</code> to compose the selected room. CoCo catalog uses <code>port.bin</code>. Game links open the emulators with the distribution binaries themselves.</p>
+
+</article></main>
+</body>
+</html>

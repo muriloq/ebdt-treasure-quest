@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fontes Z80 · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="../docs/historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="fontes-z80">Fontes Z80</h1>
+
+<p>O código original de Tadeu Curinga da Silva está sob a GNU GPL v3. A edição de 2019 reúne também contribuições e áudio com créditos próprios. <a href="../LICENCA.html">Licença e escopo por edição</a>.</p>
+
+<p>A fita guarda o jogo como números que o computador entende. A desassemblagem traduz esses números em instruções que você pode ler. Na cópia anotada, os comentários ligam trechos do programa ao caderno e mostram como os blocos dos desenhos se encaixam. Os números originais continuam ao lado das instruções.</p>
+
+<ul>
+<li><a href="ebdt_reconstruido.asm.html">Original</a> — fonte anotado com as referências ao caderno de Tadeu Curinga.</li>
+<li><a href="ebdt2019_reconstruido.asm.html">Edição 2019</a> — fonte anotado com a inicialização de áudio, o módulo PT3 e os efeitos.</li>
+<li><a href="ebdt2019_carregador_fita.asm.html">Carregador de fita</a> — programa BASIC/Z80 que ajusta o RAMTOP antes da carga de 2019.</li>
+</ul>
+
+<p>Os links abrem a leitura numerada no site, com um botão para baixar o arquivo ASM original. Os dois fontes identificam os 15 tipos de criatura e trazem as duas poses da Aranha Gigante em Unicode junto aos bytes das bocas e do corpo. O leitor usa <a href="../fonts/NotoSansSymbols2-OFL.txt">Noto Sans Symbols 2 sob licença OFL</a> para os blocos semigráficos. <a href="../docs/Atlas_quadros_ebdt.html#aranha-gigante">Atlas da aranha</a> · <a href="../docs/testes/README.html">Teste dos desenhos</a></p>
+
+<p>Consulte as <a href="../README.html#montar-e-conferir">instruções para montar e comparar os binários</a>. Os <a href="historico/README.html">fontes intermediários</a> documentam as etapas da reconstrução. A <a href="testes/README.html">verificação do carregador</a> roda no Ghidra.</p>
+
+</article></main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body and legs colors, locket S and clouds · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../../index.en.html">Home</a>
+<a href="../../../index.en.html">Documentation</a>
+<a href="../../../docs/historia/README.en.html">History</a>
+<a href="../../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="cores-do-corpo-e-das-pernas-s-do-medalhão-e-nuvens">Body and legs colors, locket S and clouds</h1>
+
+<p>The Kanibal K. Beção alternates orange and red only on the 16 lines of the body; the legs remain red. The Invader has purple body (magent of the SG24 palette) and alternating legs in purple/green. The Crawling Fish has returned to uniform gray. The divisions follow the beginning of the legs in the original glyphs.</p>
+
+<p>The S of the Brilliant Medallion has gone from 16 × 10 to 8 × 10 pixels, equal to the S of the Money Bag. Its center cut coincides exactly with that of the bag, and the X format and the gray/yellow alternation have been maintained.</p>
+
+<p>The variants of the four types of clouds are now blue and cyan:</p>
+
+<ul>
+<li>04: Three clouds;</li>
+<li>06: Four alternating clouds;</li>
+<li>14: Elongated cloud;</li>
+<li>15: Clouds scattered.</li>
+</ul>
+
+<p>The other 28 sky patterns keep their palettes.
+<code>CoCo/port/gerar_topos_sg24.py</code> updates the color table from
+<code>CoCo/ceu_sg24.py</code>, preserving all the custom masks of the bank.</p>
+
+<h2 id="conferência">Conference</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.test_kid_cabelo
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_topos_sg24
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-corpos-nuvens/gerar_esperado.py
+node CoCo/sg24/revisao-corpos-nuvens/test-emulador.mjs
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-corpos-nuvens/gerar_previas.py
+</code></pre></div>
+
+<p>The pixels performed by 6809 are compared with the source. The conference includes the 53 poses of creatures, the two variants of the 32 sky patterns, seven treasures and the other animations. It also tests movement, half cells, borders, restoration of the background and preservation of unsolicited drawings. The 314 scenarios and all animations were executed with the new binary. The PNGs and GIFs of this directory were exported from this execution.</p>
+
+<p>The game occupies 16,328 bytes and the high seat, 32,368 bytes. The opening saves 639 frames and 7,139 bytes. The viewers remain standalone, using only the current binary to draw.</p>
+
+<p>Automatic revalidation is in
+<code>rota-coco/paridade-118/validacao-corpos-nuvens</code>, with the previous state preserved in <code>estado-anterior.json</code>. The package promotion only occurs after the script approves the full sequence again on both systems.</p>
+
+<h2 id="resultado">Result</h2>
+
+<p>The full saved sequence passed on ZX81 and CoCo: 312 tickets, 12,331 commands and arrival on screen 313. The audit is in
+<code>rota-coco/paridade-118/auditoria-corpos-nuvens.json</code>. The supervisor published the <code>port.bin</code>; the main tape and the previews have also been updated. <code>teste_kid-anterior.cas</code>.</p>
+
+</article></main>
+</body>
+</html>

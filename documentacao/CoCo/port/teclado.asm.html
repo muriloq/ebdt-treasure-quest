@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonte teclado.asm · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="teclado.asm.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1>Fonte teclado.asm</h1><p><a download href="teclado.asm">Baixar ASM</a></p><pre class="listing assembly-listing" tabindex="0"><code><span class="line" id="L1"><a href="#L1" aria-label="Linha 1">1</a><span class="source-line"><span class="asm-comment">; Entrada de jogo para o teclado do CoCo 1/2.</span></span></span>
+<span class="line" id="L2"><a href="#L2" aria-label="Linha 2">2</a><span class="source-line"><span class="asm-comment">; Chame uma vez por quadro com X apontando para um byte de estado</span></span></span>
+<span class="line" id="L3"><a href="#L3" aria-label="Linha 3">3</a><span class="source-line"><span class="asm-comment">; (zerado no início) e B com a coluna a restaurar, normalmente $7F.</span></span></span>
+<span class="line" id="L4"><a href="#L4" aria-label="Linha 4">4</a><span class="source-line"><span class="asm-comment">; Retorna A = teclas mantidas, B = teclas recém pressionadas.</span></span></span>
+<span class="line" id="L5"><a href="#L5" aria-label="Linha 5">5</a><span class="source-line"><span class="asm-comment">; Usa a PIA do teclado inicializada pelo Color BASIC.</span></span></span>
+<span class="line" id="L6"><a href="#L6" aria-label="Linha 6">6</a><span class="source-line"></span></span>
+<span class="line" id="L7"><a href="#L7" aria-label="Linha 7">7</a><span class="source-line">TECLA_ESPACO   equ 1</span></span>
+<span class="line" id="L8"><a href="#L8" aria-label="Linha 8">8</a><span class="source-line">TECLA_ESQUERDA equ 2</span></span>
+<span class="line" id="L9"><a href="#L9" aria-label="Linha 9">9</a><span class="source-line">TECLA_DIREITA  equ 4</span></span>
+<span class="line" id="L10"><a href="#L10" aria-label="Linha 10">10</a><span class="source-line">TECLA_BAIXO    equ 8</span></span>
+<span class="line" id="L11"><a href="#L11" aria-label="Linha 11">11</a><span class="source-line">TECLADO_LINHAS equ $FF00</span></span>
+<span class="line" id="L12"><a href="#L12" aria-label="Linha 12">12</a><span class="source-line">TECLADO_COLUNAS equ $FF02</span></span>
+<span class="line" id="L13"><a href="#L13" aria-label="Linha 13">13</a><span class="source-line"></span></span>
+<span class="line" id="L14"><a href="#L14" aria-label="Linha 14">14</a><span class="source-line">ler_controles:</span></span>
+<span class="line" id="L15"><a href="#L15" aria-label="Linha 15">15</a><span class="source-line">              pshs cc,b</span></span>
+<span class="line" id="L16"><a href="#L16" aria-label="Linha 16">16</a><span class="source-line">              orcc #$50</span></span>
+<span class="line" id="L17"><a href="#L17" aria-label="Linha 17">17</a><span class="source-line">              clra</span></span>
+<span class="line" id="L18"><a href="#L18" aria-label="Linha 18">18</a><span class="source-line">              ldb #$7F</span></span>
+<span class="line" id="L19"><a href="#L19" aria-label="Linha 19">19</a><span class="source-line">              stb TECLADO_COLUNAS</span></span>
+<span class="line" id="L20"><a href="#L20" aria-label="Linha 20">20</a><span class="source-line">              ldb TECLADO_LINHAS</span></span>
+<span class="line" id="L21"><a href="#L21" aria-label="Linha 21">21</a><span class="source-line">              bitb #$08</span></span>
+<span class="line" id="L22"><a href="#L22" aria-label="Linha 22">22</a><span class="source-line">              bne ler_esquerda</span></span>
+<span class="line" id="L23"><a href="#L23" aria-label="Linha 23">23</a><span class="source-line">              ora #TECLA_ESPACO</span></span>
+<span class="line" id="L24"><a href="#L24" aria-label="Linha 24">24</a><span class="source-line">ler_esquerda:</span></span>
+<span class="line" id="L25"><a href="#L25" aria-label="Linha 25">25</a><span class="source-line">              ldb #$DF</span></span>
+<span class="line" id="L26"><a href="#L26" aria-label="Linha 26">26</a><span class="source-line">              stb TECLADO_COLUNAS</span></span>
+<span class="line" id="L27"><a href="#L27" aria-label="Linha 27">27</a><span class="source-line">              ldb TECLADO_LINHAS</span></span>
+<span class="line" id="L28"><a href="#L28" aria-label="Linha 28">28</a><span class="source-line">              bitb #$08</span></span>
+<span class="line" id="L29"><a href="#L29" aria-label="Linha 29">29</a><span class="source-line">              bne ler_direita</span></span>
+<span class="line" id="L30"><a href="#L30" aria-label="Linha 30">30</a><span class="source-line">              ora #TECLA_ESQUERDA</span></span>
+<span class="line" id="L31"><a href="#L31" aria-label="Linha 31">31</a><span class="source-line">ler_direita:</span></span>
+<span class="line" id="L32"><a href="#L32" aria-label="Linha 32">32</a><span class="source-line">              ldb #$BF</span></span>
+<span class="line" id="L33"><a href="#L33" aria-label="Linha 33">33</a><span class="source-line">              stb TECLADO_COLUNAS</span></span>
+<span class="line" id="L34"><a href="#L34" aria-label="Linha 34">34</a><span class="source-line">              ldb TECLADO_LINHAS</span></span>
+<span class="line" id="L35"><a href="#L35" aria-label="Linha 35">35</a><span class="source-line">              bitb #$08</span></span>
+<span class="line" id="L36"><a href="#L36" aria-label="Linha 36">36</a><span class="source-line">              bne ler_baixo</span></span>
+<span class="line" id="L37"><a href="#L37" aria-label="Linha 37">37</a><span class="source-line">              ora #TECLA_DIREITA</span></span>
+<span class="line" id="L38"><a href="#L38" aria-label="Linha 38">38</a><span class="source-line">ler_baixo:</span></span>
+<span class="line" id="L39"><a href="#L39" aria-label="Linha 39">39</a><span class="source-line">              ldb #$EF</span></span>
+<span class="line" id="L40"><a href="#L40" aria-label="Linha 40">40</a><span class="source-line">              stb TECLADO_COLUNAS</span></span>
+<span class="line" id="L41"><a href="#L41" aria-label="Linha 41">41</a><span class="source-line">              ldb TECLADO_LINHAS</span></span>
+<span class="line" id="L42"><a href="#L42" aria-label="Linha 42">42</a><span class="source-line">              bitb #$08</span></span>
+<span class="line" id="L43"><a href="#L43" aria-label="Linha 43">43</a><span class="source-line">              bne guardar_controles</span></span>
+<span class="line" id="L44"><a href="#L44" aria-label="Linha 44">44</a><span class="source-line">              ora #TECLA_BAIXO</span></span>
+<span class="line" id="L45"><a href="#L45" aria-label="Linha 45">45</a><span class="source-line">guardar_controles:</span></span>
+<span class="line" id="L46"><a href="#L46" aria-label="Linha 46">46</a><span class="source-line">              puls b</span></span>
+<span class="line" id="L47"><a href="#L47" aria-label="Linha 47">47</a><span class="source-line">              stb TECLADO_COLUNAS</span></span>
+<span class="line" id="L48"><a href="#L48" aria-label="Linha 48">48</a><span class="source-line">              puls cc</span></span>
+<span class="line" id="L49"><a href="#L49" aria-label="Linha 49">49</a><span class="source-line">              tfr a,b</span></span>
+<span class="line" id="L50"><a href="#L50" aria-label="Linha 50">50</a><span class="source-line">              eorb ,x</span></span>
+<span class="line" id="L51"><a href="#L51" aria-label="Linha 51">51</a><span class="source-line">              sta ,x</span></span>
+<span class="line" id="L52"><a href="#L52" aria-label="Linha 52">52</a><span class="source-line">              andb ,x</span></span>
+<span class="line" id="L53"><a href="#L53" aria-label="Linha 53">53</a><span class="source-line">              rts</span></span></code></pre>
+</article></main>
+</body>
+</html>

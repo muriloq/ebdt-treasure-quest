@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualizadores CoCo com execução 6809 · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="visualizadores-coco-com-execução-6809">Visualizadores CoCo com execução 6809</h1>
+
+<p>Abra <a href="../sg24/Catalogo_telas.html">Telas</a> ou
+<a href="../sg24/criaturas/Criaturas.html">Criaturas e tesouros</a>. Cada HTML contém o
+emulador TypeScript compilado e toda a interface. Não carrega bibliotecas,
+imagens, ROMs, snapshots ZX81, serviços ou código de um CDN. A única entrada
+externa é <a href="../sg24/port.bin">port.bin</a>, um pacote com os bytes dos dois módulos
+6809 e os símbolos da mesma compilação. Os símbolos permitem mudar os endereços
+das rotinas sem regenerar as páginas.</p>
+
+<p>Diretamente do disco (<code>file://</code>), clique em <strong>Selecionar binário</strong> e escolha
+<code>CoCo/sg24/port.bin</code>. Nos navegadores com File System Access, o arquivo selecionado
+é relido a cada dois segundos. Nos demais, <strong>Recarregar</strong> permite selecioná-lo
+novamente. Por HTTP, as páginas carregam <code>port.bin</code> automaticamente e verificam
+alterações a cada dois segundos, sem cache. Os hashes dos módulos e símbolos
+ficam em <strong>Identificação do binário</strong>.</p>
+
+<h2 id="binário-usado">Binário usado</h2>
+
+<p>O pacote inicial usa exatamente <code>rota-coco/paridade-118/modulos</code>, conferido com
+<code>rota-coco/paridade-118/validacao-piso-inferior-151/progresso.json</code>:</p>
+
+<ul>
+<li><code>kid.bin</code>: <code>0f75f90add089a1a0d18d48ad19a251a7a94d5e000f92f953cfd44a8ff5222fd</code></li>
+<li><code>musica.bin</code>: <code>1f9d8fa40ad904de5d47f56e91cb4487e31bce74510f733d2cd2d618fd74169a</code></li>
+</ul>
+
+<p>O empacotamento copia esses bytes, sem remontagem ou captura de imagens.
+Para acompanhar as próximas compilações da validação cruzada, na raiz:</p>
+
+<div class="codehilite"><pre><span></span><code>.venv/bin/python -m CoCo.visualizador.empacotar <span class="se">\</span>
+  --modulos rota-coco/paridade-118/modulos <span class="se">\</span>
+  --validacao rota-coco/paridade-118/validacao-piso-inferior-151/progresso.json <span class="se">\</span>
+  --watch
+</code></pre></div>
+
+<p>O pacote é substituído atomicamente quando os quatro hashes coincidem com a
+validação. Sem <code>--validacao</code>, é possível acompanhar outro diretório exportado por
+<code>gerar_teste_kid --modulos</code>. Omita <code>--watch</code> para empacotar uma única vez.
+Não é necessário reconstruir o HTML quando mudam gráficos, código ou símbolos.</p>
+
+<h2 id="desenvolvimento">Desenvolvimento</h2>
+
+<p>Node 24+ e o Python do projeto geram os HTMLs, sem instalar pacotes npm:</p>
+
+<div class="codehilite"><pre><span></span><code>node CoCo/visualizador/build.mjs
+node --test CoCo/visualizador/test.mjs
+<span class="c1"># Opcional: Chromium já instalado, CHROME_BIN se necessário</span>
+node CoCo/visualizador/test-browser.mjs
+</code></pre></div>
+
+<p><code>m6809.ts</code> implementa registradores, flags, pilhas e instruções da CPU usadas
+pelos desenhistas. As instruções seguem o <a href="https://www.maddes.net/m6809pm/appendix_a.htm">manual Motorola M6809PM, apêndice A</a>.
+<code>coco.ts</code> chama as rotinas do próprio jogo para gerar a memória de vídeo SG24.
+<code>browser.ts</code> converte essa memória em pixels e atualiza as páginas. O catálogo
+recalcula registros, filtros e endereços a partir de cada novo binário. As
+animações numeradas executam também o avanço dos slots e movimentos do jogo;
+o ciclo usa a primeira sala que contém cada criatura.</p>
+
+<p>Este é um emulador funcional para as rotinas gráficas, sem temporização de
+hardware, ROM BASIC, som ou emulação completa de PIA/SAM. Não roda a fita inteira.
+Instruções não implementadas e rotinas que excedem o limite de passos geram um
+erro visível, com rotina e endereço, em vez de travar o navegador.</p>
+
+<p>Os geradores antigos <code>CoCo.gerar_catalogo_sg24</code> e
+<code>CoCo.gerar_criaturas_sg24</code> continuam disponíveis para exportar PNGs/GIFs de
+capturas históricas. Eles sobrescrevem as páginas com a versão histórica;
+execute <code>build.mjs</code> depois para restaurar os visualizadores executáveis.</p>
+
+</article></main>
+</body>
+</html>

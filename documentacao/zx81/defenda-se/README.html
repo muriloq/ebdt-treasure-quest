@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defenda-se · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="defenda-se">Defenda-se</h1>
+
+<p>Tadeu Curinga da Silva publicou <em>Defenda-se</em> na <a href="../../docs/historia/micro-sistemas-62.html#defenda-se">Micro Sistemas nº 40, de janeiro de 1985</a>. As páginas 32–34 trazem as instruções, o monitor hexadecimal em BASIC e os bytes do programa Z80. O jogo requer 16 KiB de RAM.</p>
+
+<p><a href="../../docs/historia/micro-sistemas-62.html#páginas-de-defenda-se">Folhear a revista</a> · <a href="../../acervo-opcional.html">PDF da Micro Sistemas nº 40 na edição completa</a></p>
+
+<p><a href="../../../defenda-se/index.html">Jogar no ZX81 web</a> · <a href="defenda-se.asm.html">Ler o assembly anotado</a> · <a href="defenda-se.p">Baixar o jogo em formato .p</a></p>
+
+<h2 id="pilotagem">Pilotagem</h2>
+
+<p>A nave percorre montanhas, cavernas, túneis e edifícios em busca de um tesouro. Na tela de opções, a revista indica <strong>J</strong> para joystick ou <strong>T</strong> para teclado. Com o teclado, <strong>1</strong> sobe e <strong>0</strong> desce. A distância aparece em quilômetros no rodapé. Uma colisão desconta uma das cinco chances iniciais e recua parte do percurso. Ao fim da partida, pressione uma tecla para jogar novamente.</p>
+
+<p>O programa altera o aspecto do percurso quando ele recomeça após o tesouro. O autor também documentou dois ajustes em BASIC. <code>POKE 16657,15</code> restaura a espera padrão e <code>POKE 16965,156+X</code> configura o número inicial de naves de 1 a 9.</p>
+
+<h2 id="as-duas-listagens">As duas listagens</h2>
+
+<p>Quem digitava o jogo da revista conferia cada linha com um número de controle. Se a soma saísse diferente da impressa, valia conferir o que tinha sido digitado. A documentação põe essas somas ao lado dos números do programa e permite comparar o resultado com a cópia preservada por Kelly.</p>
+
+<p>A <a href="monitor.html">Listagem 1 transcrita</a> é um mini monitor hexadecimal. Nos modos <strong>D</strong> e <strong>C</strong>, o leitor informa os limites do bloco. No modo <strong>D</strong>, digita até oito bytes por linha e fornece a soma de conferência impressa (checksum). A rotina grava os bytes com <code>POKE</code> e pede que o leitor repita a linha se a soma divergir. No modo <strong>C</strong>, o monitor percorre o bloco com <code>PEEK</code>, converte os nibbles com <code>CHR$</code> e imprime o hexadecimal e a soma. As linhas 1–6 da transcrição indicam o comprimento reservado em cada <code>REM</code>.</p>
+
+<p>A revista manda preparar primeiro as seis linhas <code>REM</code>, com as quantidades exatas de caracteres. Antes de digitar o monitor e carregar os bytes, <code>PRINT PEEK 16396+256*PEEK 16397</code> deve mostrar 19030, a posição do início do arquivo de vídeo nessa etapa. A revista recomenda salvar a cada dois blocos e, ao concluir a digitação, acrescentar estas duas linhas e executar <code>RUN 10</code>.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nl">10</span><span class="w"> </span><span class="vg">SAVE</span><span class="w"> </span><span class="s2">&quot;DEFENDA-SE&quot;</span>
+<span class="nl">20</span><span class="w"> </span><span class="vg">RAND</span><span class="w"> </span><span class="vg">USR</span><span class="w"> </span><span class="il">18723</span>
+</code></pre></div>
+
+<p>A <a href="listagem-2.tsv">Listagem 2 em TSV</a> segue a ordem da revista e registra página, bloco, endereço em decimal, bytes em hexadecimal e checksum decimal. Os 313 checksums foram lidos das páginas, inclusive os das linhas curtas. Os bytes partiram do binário preservado por Kelly Abrantes Murta, conferido contra essas somas. As três linhas divergentes foram relidas em hexadecimal no scan. A soma ajuda a identificar alterações de valor e pode coincidir mesmo quando dois bytes trocam de posição.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Bloco</th>
+  <th style="text-align:right;">Primeiro endereço</th>
+  <th style="text-align:right;">Último endereço</th>
+  <th style="text-align:right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td style="text-align:right;">16514</td>
+  <td style="text-align:right;">16981</td>
+  <td style="text-align:right;">468</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td style="text-align:right;">16988</td>
+  <td style="text-align:right;">17193</td>
+  <td style="text-align:right;">206</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td style="text-align:right;">17200</td>
+  <td style="text-align:right;">17681</td>
+  <td style="text-align:right;">482</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td style="text-align:right;">17688</td>
+  <td style="text-align:right;">18167</td>
+  <td style="text-align:right;">480</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td style="text-align:right;">18174</td>
+  <td style="text-align:right;">18668</td>
+  <td style="text-align:right;">495</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td style="text-align:right;">18675</td>
+  <td style="text-align:right;">19028</td>
+  <td style="text-align:right;">354</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="reconstrução-e-desmontagem">Reconstrução e desmontagem</h2>
+
+<p>O <a href="defenda-se-kelly.p">arquivo de Kelly</a> preserva os bytes de <code>defendse.p</code>, publicado no <a href="https://zx81.eu5.org/msprog.htm">acervo ZX81 Never Die</a>. O jogo web usa o <a href="defenda-se.p">snapshot conferido com a revista</a>, que aplica ao arquivo de Kelly as três diferenças encontradas durante a conferência.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Linha no scan</th>
+  <th>Revista</th>
+  <th>Arquivo de Kelly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">16962</td>
+  <td>O byte em 16965 é <code>A1</code> e o painel começa com cinco naves. Soma 1178.</td>
+  <td>O byte é <code>A2</code> e o painel começa com seis naves. Soma 1179.</td>
+</tr>
+<tr>
+  <td style="text-align:right;">18174</td>
+  <td>Oito bytes <code>00</code>, área de trabalho inicial. Soma 0.</td>
+  <td><code>BB 4A 32 4D 02 79 4D 31</code>. Soma 637.</td>
+</tr>
+<tr>
+  <td style="text-align:right;">18182</td>
+  <td>Oito bytes <code>00</code>, continuação da área de trabalho. Soma 0.</td>
+  <td><code>43 19 45 81 4D 03 AD FF</code>. Soma 798.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>O Ghidra importou o <code>.p</code> como binário Z80 a partir de <code>$4009</code> e seguiu o fluxo a partir de <code>$4923</code>, endereço decimal 18723. A <a href="defenda-se.asm.html">listagem desmontada</a> inclui o próprio snapshot. Os comentários identificam a abertura, o controle pelo teclado, o avanço dos perfis de teto e piso, o teste de colisão e os destinos dos marcadores de tesouro e fim de percurso. Os trechos de dados preservam os bytes, com texto e semigráficos em Unicode onde aparecem mensagens e elementos visuais. A linha 20 já está marcada para execução automática no snapshot.</p>
+
+<p>Para remontar e verificar os seis blocos, compare com o arquivo servido pelo site.</p>
+
+<div class="codehilite"><pre><span></span><code>sjasmplus --raw<span class="o">=</span>/tmp/defenda-se.p zx81/defenda-se/defenda-se.asm
+python3 zx81/defenda-se/conferir.py /tmp/defenda-se.p
+cmp /tmp/defenda-se.p zx81/defenda-se/defenda-se.p
+</code></pre></div>
+
+</article></main>
+</body>
+</html>

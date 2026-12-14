@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphical opening of CoCo · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../../docs/historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="abertura-gráfica-do-coco">Graphical opening of CoCo</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#fontes-e-resultados-preservados">Preserved sources and results</a></li>
+<li><a href="#galeria-de-vers%C3%B5es">Version Gallery</a></li>
+<li><a href="#reprodu%C3%A7%C3%A3o">Reproduction</a></li>
+<li><a href="#capa-wobblemode">Wobblemode cover</a></li></ul></details>
+
+<p>Open the illustration in the original size. Then proceed by clipping, sky editing and white borders and the black and white version. In the last step, alternating dot patterns gain colors when they pass the video signal. On the screen used in the game, the alien appears in blue.</p>
+
+<p>This is the initial screen of the CoCo, in PMODE 4 and with 256 × 192 pixels. The edition of the ZX81 has its own BITNAMIC screen. After the initial screen, the two versions feature the animated sequence “And Micro Systems present...”.</p>
+
+<h2 id="fontes-e-resultados-preservados">Preserved sources and results</h2>
+
+<ul>
+<li><code>../../docs/ebdt-256x192.png</code>: Original image in high resolution, kept in large size.</li>
+<li><code>../../docs/ebdt-256x192-cropped.png</code>: cut of 256 × 192 preserved.</li>
+<li><code>../../docs/ebdt-256x192-cropped-white-sky-borders.png</code>: edited image for white sky and white edges.</li>
+<li><code>ebdt-256x192-cropped-white-sky-borders.png</code>: Edition with white sky and white edges, converter input.</li>
+<li><a href="img2pmode4_blocks.py">img2pmode4_blocks.py</a>: converter source code that chooses PMODE 4 patterns and estimates composite color artifacts.</li>
+<li><code>ebdt-white-borders.raw</code>: bitmap PMODE 4 final of this edition, 6,144 bytes.</li>
+</ul>
+
+<p>The full game uses <a href="ebdt-alien-azul.raw"><code>ebdt-alien-azul.raw</code></a>, converted without dithering from <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">RGB edition with green vines</a>. The bitmap of white borders is preserved as a variant for reproduction and comparison. The large reference image is <code>docs/ebdt-256x192.png</code>.</p>
+
+<h2 id="galeria-de-versões">Version Gallery</h2>
+
+<h3 id="arte-original">Original Art</h3>
+
+<p><a href="../../docs/ebdt-256x192.png"><img src="../../docs/ebdt-256x192.png" alt="Original art in high resolution" /></a></p>
+
+<p>The reference image is 1200 × 896 pixels. Click on it to open the file in the original size.</p>
+
+<h3 id="recorte-e-edição">Cut and edit</h3>
+
+<div class="art-gallery">
+<figure><a href="../../docs/ebdt-256x192-cropped.png"><img src="../../docs/ebdt-256x192-cropped.png" alt="Cut of the original art" loading="lazy"></a><figcaption>Cut of 256 × 192</figcaption></figure>
+<figure><a href="ebdt-256x192-cropped-white-sky-borders.png"><img src="ebdt-256x192-cropped-white-sky-borders.png" alt="Edited art with sky and white edges" loading="lazy"></a><figcaption>Edition with sky and white edges</figcaption></figure>
+</div>
+
+<h3 id="conversão-da-edição-de-bordas-brancas">White Edge Edit Conversion</h3>
+
+<div class="art-gallery">
+<figure><a href="ebdt-white-borders_mono.png"><img src="ebdt-white-borders_mono.png" alt="Black and white white border editing bitmap" loading="lazy"></a><figcaption>Bitmap PMODE 4 monochrome</figcaption></figure>
+<figure><a href="ebdt-white-borders_artifact.png"><img src="ebdt-white-borders_artifact.png" alt="Compound color simulation of white edge editing" loading="lazy"></a><figcaption>Previa with composite color artifacts</figcaption></figure>
+</div>
+
+<p><a id="versão-usada-no-jogo"></a></p>
+
+<h3 id="capa-em-pmode-4">PMODE 4 cover</h3>
+
+<div class="art-gallery">
+<figure><a href="ebdt-alien-azul_mono.png"><img src="ebdt-alien-azul_mono.png" alt="Bitmap PMODE 4 monochrome of the final version" loading="lazy"></a><figcaption>Final bitmap in black and white</figcaption></figure>
+<figure><a href="ebdt-alien-azul_artifact.png"><img src="ebdt-alien-azul_artifact.png" alt="Opening without dithering, with blue alien, credits and RESET warning" loading="lazy"></a><figcaption>Final previa in colors, without dithering</figcaption></figure>
+</div>
+
+<p>The converter uses <code>--swap --dither 0</code> and choose the nearest color for each horizontal pair of pixels, without mixing per block or diffusion of error. <a href="gerar_alien_azul.py">Blue alien generator</a> exchange the orange pairs with the blue ones in the figure above the pedestal. The credits and the RESET warning use the 3 × 5 point font in a left lane that preserves the scorpion in the lower right corner.</p>
+
+<p><a href="ebdt-alien-azul.raw">PMODE 4 cover bitmap</a> · <a href="ebdt-white-borders.raw">White border bitmap</a>.</p>
+
+<h2 id="reprodução">Reproduction</h2>
+
+<p>With Pillow and NumPy installed, run <a href="gerar-pmode4.sh"><code>./gerar-pmode4.sh</code></a> to generate the bitmap of 6,144 bytes and the two previews of the opening used in the game. To reproduce the variant of white borders, run:</p>
+
+<div class="codehilite"><pre><span></span><code>python img2pmode4_blocks.py ebdt-256x192-cropped-white-sky-borders.png -o coco
+</code></pre></div>
+
+<p>The converter also produces previews of the patterns, luminance and the estimated mixture for this variant.</p>
+
+<h2 id="capa-wobblemode">Wobblemode cover</h2>
+
+<p><a href="../../../coco/index.en.html">Play on CoCo</a> · <a href="ebdt-wobblemode.dsk">Game disk image (.dsk)</a> · <a href="ebdt-wobblemode.cas">Game cassette image (.cas)</a> · <a href="ebdt-wobblemode.png">Preview of the blended fields</a> · <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.bmp">BMP input</a></p>
+
+<p>Use a 64 KiB CoCo. For the disk image, select the RS-DOS cartridge in XRoar, insert the image into the first drive, and type <code>RUN"EBDT"</code>. For the cassette image, type <code>CLOAD</code> followed by <code>RUN</code>.</p>
+
+<p>Option <code>--capa wobblemode</code> uses revision <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">with green vines</a>, first converted to a 24-bit RGB BMP. It uses the technique by Simon Jonassen and John Christopher, described in the <a href="wobblemode-writeup-v7.pdf">Wobblemode paper</a>. The two fields read the same 6,144-byte buffer with a one-line offset. The converter uses MC6847 glyphs and SG4 blocks to approximate the image colors and reduce brightness differences between fields.</p>
+
+<p>The file <code>mc6847-font.bin</code> contains the glyph table <code>font_6847</code> from <a href="https://www.6809.org.uk/xroar/">XRoar</a>. <code>ebdt-wobblemode.png</code> shows the linear-light average of the two fields calculated by the converter. Some glyphs differ on the MC6847T1. The appearance on a monitor depends on display persistence and how the fields are presented.</p>
+
+<p>The cover plays the port&#x27;s original soundtrack and keeps the Space, joystick button, and sound controls. The silent animated intro begins when the music ends or the player skips ahead. The score restarts on the instruction screens. The third page shows the CoCo edition credits.</p>
+
+<p>To rebuild the edition from the repository root, use Python with NumPy and Pillow to convert the image and the port&#x27;s assembler to generate the media images.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 - <span class="s">&lt;&lt;&#39;PY&#39;</span>
+<span class="s">from pathlib import Path</span>
+<span class="s">from PIL import Image</span>
+
+<span class="s">png = Path(&quot;CoCo/abertura/revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png&quot;)</span>
+<span class="s">with Image.open(png) as source:</span>
+<span class="s">    source.convert(&quot;RGB&quot;).save(png.with_suffix(&quot;.bmp&quot;))</span>
+<span class="s">PY</span>
+python3 -m CoCo.abertura.gerar_wobblemode
+<span class="nv">asm</span><span class="o">=</span>CoCo/port/ferramentas/ghidra/lwasm-ghidra
+python3 -m CoCo.port.gerar_teste_kid --capa wobblemode --ritmo-zx81 <span class="se">\</span>
+    --sem-mostrador-fps --stack-sprites --audio-4bit --efeitos-irq <span class="se">\</span>
+    --scroll-rapido --musica-triangular-pcm --lwasm <span class="s2">&quot;</span><span class="nv">$asm</span><span class="s2">&quot;</span> <span class="se">\</span>
+    --modulos /tmp/ebdt-wobble-modulos --output CoCo/abertura/ebdt-wobblemode.cas
+python3 -m CoCo.port.gerar_disco_ebdt CoCo/abertura/ebdt-wobblemode.cas <span class="se">\</span>
+    /tmp/ebdt-wobble-modulos/carregar_som.bin CoCo/abertura/ebdt-wobblemode.dsk <span class="se">\</span>
+    --lwasm <span class="s2">&quot;</span><span class="nv">$asm</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+</article></main>
+</body>
+</html>

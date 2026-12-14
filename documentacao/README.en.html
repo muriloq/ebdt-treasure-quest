@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Quest for Sinclair ZX81 · EBDT</title>
+<link rel="stylesheet" href="documentacao.css">
+<link rel="stylesheet" href="navegacao.css">
+<script src="tema.js"></script>
+<script src="leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../index.en.html">Home</a>
+<a href="index.en.html">Documentation</a>
+<a href="docs/historia/README.en.html">History</a>
+<a href="../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="em-busca-dos-tesouros-para-sinclair-zx81">Treasure Quest for Sinclair ZX81</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#pastas-do-projeto">Project Folders</a></li>
+<li><a href="#ouvir-a-trilha-de-2019">Listen to the 2019 trail</a></li>
+<li><a href="#montar-e-conferir">Mount and check</a></li>
+<li><a href="#regenerar-o-atlas">Regenerate atlas</a></li>
+<li><a href="#regenerar-o-cat%C3%A1logo-de-telas">Regenerate screen catalog</a></li>
+<li><a href="#atualizar-a-listagem-do-ghidra">Update Ghidra listing</a></li>
+<li><a href="#verifica%C3%A7%C3%B5es-e-hist%C3%B3rico">Checks and history</a></li></ul></details>
+
+<blockquote>
+  <p>Repository with the reconstruction of the ZX81, the port CoCo/6809 and historical documentation. See <a href="docs/Arquitetura_e_busca.en.html">architecture, search of demo and audio CoCo</a>.</p>
+</blockquote>
+
+<p>Browser Launchers: <a href="web-emulators/README.en.html">CoCo on XRoar Online and ZX81 on sz81-web</a>.</p>
+
+<p>The original code of Tadeu Curinga da Silva and the port CoCo of Murilo Saraiva de Queiroz are available under the <strong>GNU GPL v3</strong> (<code>GPL-3.0-only</code>). <a href="LICENCA.en.html">license page and downloads</a> brings together the license text, credits, the source of each edition and the agreement for physical releases.</p>
+
+<p>Annotated reconstruction of the game of Tadeu Curinga from the original snapshot <code>golden/ebdt.p</code>, the manuscript notebook and the Z80 disassembly in Ghidra. The snapshot loads from <code>$4009</code> and the execution of the machine code begins at <code>$4082</code> (16514). The 2019 version with music is in <code>golden/ebdt2019.p</code>.</p>
+
+<ul>
+<li>Original version · <a href="disasm/ebdt_reconstruido.asm.en.html">Annotated font</a> · <a href="reassembled/ebdt_reconstruido.p">Reconstructed Snapshot</a></li>
+<li><a href="zx81/replay313/README.en.html">Demo of 313 screens on ZX81, original and 2019 with audio</a> · 32 KiB, Replay in DeFLATE Uncompressed in FAST</li>
+<li><a href="zx81/replay313/README2026.en.html">EBDT2026: original without audio with demo of the 313 screens in 16 KiB</a></li>
+<li>2019 version · <a href="disasm/ebdt2019_reconstruido.asm.en.html">Annotated font</a> · <a href="reassembled/ebdt2019_reconstruido.p">Reconstructed Snapshot</a> · <a href="reassembled/ebdt2019_reconstruido.tzx">TZX Tape</a></li>
+<li><a href="docs/Caderno_Tadeu_Curinga_completo.en.html">Page-by-page guide to the notebook</a> · <a href="acervo-opcional.en.html">PDF integral do caderno na edição completa</a></li>
+<li><a href="docs/Guia_grafico_ZX81.en.html">ZX81 Graphic Guide and Unicode Table</a></li>
+<li><a href="docs/Atlas_quadros_ebdt.en.html">Frame Atlas</a> · <a href="docs/atlas/Criaturas.en.html">Creatures and treasures</a> · <a href="docs/atlas/Criaturas.en.html#aranha-gigante">Giant spider</a></li>
+<li>Interactive catalog of the 314 screens · <a href="docs/catalogo/Catalogo_telas.en.html">ZX81</a> · <a href="CoCo/sg24/Catalogo_telas.en.html">CoCo SG24</a></li>
+<li><a href="music/README.en.html">2019 track in MIDI, PT3/AY and CoCo audio</a> · <a href="music/Em_Busca_dos_Tesouros_2019.mid">MIDI file</a></li>
+<li><a href="golden/ebdt_disassembly.en.html">Annotated Ghidra List</a></li>
+<li><a href="docs/Comparacao_ebdt2019.en.html">Comparison with 2019, AY audio and RAMTOP configuration</a></li>
+</ul>
+
+<h2 id="pastas-do-projeto">Project Folders</h2>
+
+<p><a href="disasm/README.en.html">ASM Sources</a> · <a href="docs/README.en.html">Documentation</a> · <a href="golden/README.en.html">Snapshots and Ghdra</a> · <a href="music/README.en.html">Music</a> · <a href="reassembled/README.en.html">Binaries and ribbons</a> · <a href="CoCo/README.en.html">Priorities for CoCo</a></p>
+
+<h2 id="ouvir-a-trilha-de-2019">Listen to the 2019 trail</h2>
+
+<p>Pedro Pimenta&#x27;s music is available in MIDI and dura <strong>2 min 01 s</strong>. Open the player, drag the file <code>Em_Busca_dos_Tesouros_2019.mid</code> to the page and click <strong>Play</strong>. Playback happens in the browser. <a href="https://neuralanalog.com/play-midi-file-online">Player MIDI online from Neural Analog</a>. ZX81 and CoCo specific formats and players are described in <a href="music/README.en.html">music/README.md</a>.</p>
+
+<h2 id="montar-e-conferir">Mount and check</h2>
+
+<p>At the root of the project, with SjASMPlus and <code>cmp</code> available:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">build_dir</span><span class="o">=</span><span class="k">$(</span>mktemp -d<span class="k">)</span>
+sjasmplus --cleanonerror --outprefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$build_dir</span><span class="s2">/&quot;</span> disasm/ebdt_reconstruido.asm <span class="o">&amp;&amp;</span>
+    cmp golden/ebdt.p <span class="s2">&quot;</span><span class="nv">$build_dir</span><span class="s2">/ebdt_reconstruido.p&quot;</span>
+</code></pre></div>
+
+<p>If <code>cmp</code> ending with code 0, the 15.818 bytes match. The generated file stays in <code>$build_dir/ebdt_reconstruido.p</code>.</p>
+
+<p>To mount the 2019 version in the same temporary directory:</p>
+
+<div class="codehilite"><pre><span></span><code>sjasmplus --cleanonerror --outprefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$build_dir</span><span class="s2">/&quot;</span> disasm/ebdt2019_reconstruido.asm <span class="o">&amp;&amp;</span>
+    cmp golden/ebdt2019.p <span class="s2">&quot;</span><span class="nv">$build_dir</span><span class="s2">/ebdt2019_reconstruido.p&quot;</span>
+</code></pre></div>
+
+<p>The 2019 source contains the BASIC program, the Z80 instructions and the data, including the PT3 module and the effect bank. The mount reproduces the 22,918 bytes of the snapshot. <a href="docs/Comparacao_ebdt2019.en.html#entrada-e-ramtop">comparison of versions</a> Bring the cargo controls.</p>
+
+<h2 id="regenerar-o-atlas">Regenerate atlas</h2>
+
+<div class="codehilite"><pre><span></span><code>python3 docs/gerar_atlas.py
+python3 -m docs.atlas.gerar_gifs
+</code></pre></div>
+
+<p>First script reads <code>golden/ebdt.p</code> and writes Markdown, HTML gallery and PNGs in <code>docs/</code>. It uses the default Python 3.9 library or later. The second generates GIFs with GraphicsMagick (<code>gm</code>). Both accept <code>--output DIRETÓRIO</code> to generate a conference copy. <a href="docs/testes/README.en.html">Verification of Unicode drawings in ASM</a></p>
+
+<h2 id="regenerar-o-catálogo-de-telas">Regenerate screen catalog</h2>
+
+<div class="codehilite"><pre><span></span><code>python3 -m docs.catalogo.gerar_catalogo_telas
+</code></pre></div>
+
+<p>The catalog generates HTML that opens locally, without server. The selector <strong>Version</strong> alternates between the original and 2019. Each edition uses its snapshot to mount the previews and show the addresses of the screens and sprites. Filters search for screen, address, creature, treasure and obstacles in the selected edition.</p>
+
+<h2 id="atualizar-a-listagem-do-ghidra">Update Ghidra listing</h2>
+
+<p>The original project is in <code>golden/ghidra_projects/ebdt.gpr</code>, with language <code>z80:LE:16:default</code> and compiler spec <code>default</code>. To reapply the annotations and export the list by the terminal, run at the root with Ghidra 12.2 and JDK 25:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">ghidra_dir</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/ghidra_12.2_PUBLIC&quot;</span>
+bash <span class="s2">&quot;</span><span class="nv">$ghidra_dir</span><span class="s2">/support/analyzeHeadless&quot;</span> <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ghidra_projects&quot;</span> ebdt <span class="se">\</span>
+    -process ebdt.p -noanalysis -scriptPath <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden&quot;</span> <span class="se">\</span>
+    -postScript AnnotateEbdt.java <span class="se">\</span>
+    -postScript DisassembleZX81.java <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt_disassembly.txt&quot;</span>
+bash <span class="s2">&quot;</span><span class="nv">$ghidra_dir</span><span class="s2">/support/analyzeHeadless&quot;</span> <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ghidra_projects&quot;</span> ebdt2019 <span class="se">\</span>
+    -process ebdt2019.p -noanalysis -scriptPath <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden&quot;</span> <span class="se">\</span>
+    -postScript AnnotateEbdt2019.java -postScript AnnotateEbdt.java <span class="se">\</span>
+    -postScript DisassembleZX81.java <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt2019_disassembly.txt&quot;</span>
+</code></pre></div>
+
+<h2 id="verificações-e-histórico">Checks and history</h2>
+
+<ul>
+<li><a href="golden/analise_2019/README.en.html">Analysis of the 2019 edition</a> brings together the instruction TSVs of the two versions, the exporter of Ghidra and the comparison scripts and portability of the annotations.</li>
+<li><a href="golden/CompareSnapshot.java">CompareSnapshot.java</a> receives the path of one <code>.p</code> and compares its bytes with the RAM of the open program in Ghidra, from <code>$4009</code>.</li>
+<li><a href="disasm/testes/VerifyTapeLoader.java">Verify TapeLoader.java</a> checks the stack and RAMTOP in the Ghidra Z80 emulator. Run it on the mounted charger, imported as binary from <code>$4009</code>.</li>
+<li><a href="docs/testes/README.en.html">Design test</a> and <a href="docs/catalogo/README.en.html">catalog test</a> check the ASM frames and navigation. <code>python3 docs/testes/check-art.py</code> and <code>node docs/catalogo/verify-catalog.cjs</code> from the root.</li>
+<li><a href="disasm/historico/README.en.html">History of reconstruction</a> stores generators, support data and intermediate sources per step.</li>
+</ul>
+
+</article></main>
+</body>
+</html>

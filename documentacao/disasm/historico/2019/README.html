@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geração do ASM da edição 2019 · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../index.html">Página inicial</a>
+<a href="../../../index.html">Documentação</a>
+<a href="../../../docs/historia/README.html">História</a>
+<a href="../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="geração-do-asm-da-edição-2019">Geração do ASM da edição 2019</h1>
+
+<p><a href="source.py">source.py</a> combina o <a href="../../../golden/ebdt2019.p">snapshot</a>, a <a href="../../../golden/ebdt2019_disassembly.html">listagem anotada</a> e os <a href="../../../golden/analise_2019/new.tsv">bytes das instruções</a>. Ele confere a cobertura e os bytes das instruções antes de escrever um fonte montável. O fonte revisado está em <a href="../../ebdt2019_reconstruido.asm.html">ebdt2019_reconstruido.asm</a>.</p>
+
+<p>Execute da raiz do projeto.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">work_dir</span><span class="o">=</span><span class="k">$(</span>mktemp -d<span class="k">)</span>
+python3 disasm/historico/2019/source.py <span class="s2">&quot;</span><span class="nv">$work_dir</span><span class="s2">/candidato.asm&quot;</span>
+sjasmplus --outprefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$work_dir</span><span class="s2">/&quot;</span> <span class="s2">&quot;</span><span class="nv">$work_dir</span><span class="s2">/candidato.asm&quot;</span>
+cmp golden/ebdt2019.p <span class="s2">&quot;</span><span class="nv">$work_dir</span><span class="s2">/ebdt2019_reconstruido.p&quot;</span>
+</code></pre></div>
+
+</article></main>
+</body>
+</html>

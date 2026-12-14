@@ -1,0 +1,17 @@
+:root[data-theme="dark"] #outer-wrapper {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+:root[data-theme="dark"] #outer-wrapper img {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+#outer-wrapper.site-content {
+    box-sizing: border-box;
+    width: min(var(--site-width, 70rem), 100% - 2rem);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}

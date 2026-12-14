@@ -1,0 +1,95 @@
+:root{background:var(--site-bg);color:var(--site-text);font:16px/1.65 system-ui,sans-serif}
+@font-face {
+  font-family:"Símbolos do ZX81";
+  src:url("fonts/noto-simbolos-zx81.woff2") format("woff2");
+  font-display:swap;
+  unicode-range:U+2400-2426,U+2500-259F,U+1FB00-1FBFF;
+}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--site-accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--site-accent);outline-offset:4px}
+.reader{max-width:70rem;margin:0 auto 3rem;padding-inline:1rem}
+article{background:var(--site-panel);border:1px solid var(--site-border);border-radius:12px;padding:clamp(1rem,4vw,3rem);box-shadow:0 18px 50px #0003;overflow-wrap:break-word}
+article h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.12;margin:0 0 1.25rem}
+article h2{font-size:1.55rem;margin-top:2rem;border-top:1px solid var(--site-border);padding-top:1rem}
+article h2,article h3,article h4{scroll-margin-top:1rem}
+p,li,.reportagem-foto{max-width:82ch}
+article img{max-width:100%;height:auto}
+.reportagem-foto{margin-inline:0}
+.reportagem-foto>img{display:block;width:100%}
+article video{display:block;max-width:100%;height:auto;margin-inline:auto;object-fit:contain;object-position:center}
+.video-frame{margin:1.5rem 0;text-align:center}
+.video-section{text-align:center;scroll-margin-top:1rem}
+.video-section p{margin-inline:auto}
+article:has(> .cronica-capa){text-align:center}
+article:has(> .cronica-capa) p{margin-inline:auto;text-align:justify}
+.cronica-capa{margin-inline:0}
+.cronica-capa img{display:block;margin:.5rem auto 0}
+article audio{max-width:100%}
+pre,code{font-family:ui-monospace,Consolas,monospace;background:var(--site-code)}
+code{padding:.08em .25em;border-radius:.25em}
+pre{overflow:auto;padding:1rem;border:1px solid var(--site-border);border-radius:6px;line-height:1.45}
+pre code{padding:0}
+table{border-collapse:collapse}
+.table-scroll{overflow:auto}
+td,th{border:1px solid var(--site-border);padding:.45rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--site-code)}
+blockquote{margin-inline:0;padding-inline:1rem;border-left:3px solid var(--site-accent);color:var(--site-muted)}
+.toc{margin:1rem 0;padding:.75rem 1rem;border:1px solid var(--site-border);border-radius:6px}
+.toc summary{cursor:pointer;font-weight:600}
+.listing .line{display:block;width:max-content;min-width:100%;scroll-margin-top:1rem}
+.listing .line:target{background:var(--site-highlight)}
+.listing .line a{display:inline-block;min-width:5ch;margin-right:1ch;text-align:right;color:var(--site-muted);text-decoration:none}
+.listing .line>a{user-select:none}
+.assembly-listing {padding: .8rem .5rem; tab-size: 4; line-height: 1}
+.assembly-listing code {font-family:"Símbolos do ZX81",ui-monospace,Consolas,monospace}
+.assembly-listing .line {display:grid;grid-template-columns:6ch minmax(0,1fr);width:auto;min-height:1em}
+.assembly-listing .source-line {white-space:pre-wrap;overflow-wrap:anywhere}
+.asm-comment {color:var(--site-accent)}
+.art-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(256px,100%),1fr));gap:1rem;margin-block:1rem}
+.art-gallery figure{margin:0;padding:.75rem;border:1px solid var(--site-border);border-radius:6px}
+.art-gallery img{display:block;width:256px;image-rendering:pixelated}
+.art-gallery figcaption{margin-top:.5rem;color:var(--site-muted)}
+.modo-zx81{margin:1rem 0}
+.modo-zx81 canvas,.modos canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;background:#15191c}
+.modos{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.modo-zx81 canvas,.modos canvas{width:256px;aspect-ratio:4/3}
+.modos figcaption code{display:block;width:max-content;margin:.3rem 0}
+.modos select{max-width:100%;font:inherit}
+.historical-scan{float:left;width:min(42%,24rem);margin:0 1.5rem 1rem 0}
+.historical-scan img{display:block;width:100%;height:auto}
+.historical-scan figcaption{margin-top:.4rem}
+article:has(.historical-scan){display:flow-root}
+article:has(.historical-scan)>h2{clear:both}
+@media(max-width:42rem){
+  .historical-scan{float:none;margin:0 0 1rem;width:min(100%,24rem)}
+}
+:is(.letter-scans,.magazine-scans){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.5rem}
+:is(.letter-scans,.magazine-scans) figure{margin:0}
+:is(.letter-scans,.magazine-scans) img{display:block;width:100%;height:auto}
+:is(.letter-scans,.magazine-scans) figcaption{margin-top:.4rem}
+.scan-reader>section:not(:first-child),
+.scan-reader:has(>section:target)>section:not(:target){display:none}
+.scan-reader>section:target{display:block}
+.scan-reader img{display:block;width:100%;height:auto}
+.scan-reader-nav{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.75rem 0;background:var(--site-panel)}
+:is(.scan-reader-nav,.scan-dialog-nav) :is(a,button,select){display:inline-block;padding:.25rem .55rem;border:1px solid var(--site-border);border-radius:.3rem;background:var(--site-panel);color:var(--site-text);font:inherit}
+:is(.scan-reader-nav,.scan-dialog-nav) button:not(:disabled){cursor:pointer}
+.scan-dialog{width:min(100% - 2rem,68rem);max-height:90dvh;padding:0 1rem;color:var(--site-text);background:var(--site-panel);border:1px solid var(--site-border);border-radius:.5rem}
+.scan-dialog::backdrop{background:#101419dd}
+.scan-dialog-nav{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 0;background:var(--site-panel)}
+.scan-dialog figure{margin:0 0 1rem;text-align:center}
+.scan-dialog img{display:block;max-width:100%;height:auto;margin-inline:auto}
+.scan-dialog figcaption{margin-top:.4rem}
+@media print{
+  body:has(.scan-dialog[open])>:not(.scan-dialog),
+  body:has(.scan-reader) .site-header,
+  article:has(>.scan-reader)>:not(.scan-reader),
+  :is(.scan-reader-nav,.scan-dialog-nav),.scan-dialog figcaption{display:none}
+  :root:has(.scan-reader,.scan-dialog[open]){background:white;color:black}
+  :is(main.reader,article):has(.scan-reader),.scan-dialog[open]{position:static;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:0;overflow:visible;background:white;border:0;box-shadow:none}
+  .scan-dialog::backdrop{display:none}
+  .scan-dialog figure{margin:0}
+  :is(.scan-reader,.scan-dialog) img{width:auto;max-width:100%;max-height:235mm;margin-inline:auto;object-fit:contain}
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cores do corpo e das pernas, S do medalhão e nuvens · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../index.html">Página inicial</a>
+<a href="../../../index.html">Documentação</a>
+<a href="../../../docs/historia/README.html">História</a>
+<a href="../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="cores-do-corpo-e-das-pernas-s-do-medalhão-e-nuvens">Cores do corpo e das pernas, S do medalhão e nuvens</h1>
+
+<p>O Kanibal K. Beção alterna laranja e vermelho somente nas 16 linhas do
+corpo; as pernas continuam vermelhas. O Invasor tem corpo roxo (magenta da
+paleta SG24) e pernas alternadas em roxo/verde. O Peixe Rastejante voltou ao
+cinza uniforme. As divisões seguem o início das pernas nos glifos originais.</p>
+
+<p>O S do Medalhão de Brilhantes passou de 16 × 10 para 8 × 10 pixels, igual ao
+S do Saco de Dinheiro. Seu recorte central coincide exatamente com o do saco,
+e o formato em X e a alternância cinza/amarelo foram mantidos.</p>
+
+<p>As variantes dos quatro tipos de nuvens agora são azul e ciano:</p>
+
+<ul>
+<li>04: Três nuvens;</li>
+<li>06: Quatro nuvens alternadas;</li>
+<li>14: Nuvem alongada;</li>
+<li>15: Nuvens espalhadas.</li>
+</ul>
+
+<p>Os outros 28 padrões de céu conservam suas paletas. O gerador
+<code>CoCo/port/gerar_topos_sg24.py</code> atualiza a tabela de cores a partir de
+<code>CoCo/ceu_sg24.py</code>, preservando todas as máscaras customizadas do banco.</p>
+
+<h2 id="conferência">Conferência</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.test_kid_cabelo
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_topos_sg24
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-corpos-nuvens/gerar_esperado.py
+node CoCo/sg24/revisao-corpos-nuvens/test-emulador.mjs
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-corpos-nuvens/gerar_previas.py
+</code></pre></div>
+
+<p>Os pixels executados pelo 6809 são comparados com o fonte. A conferência
+inclui as 53 poses de criaturas, as duas variantes dos 32 padrões do céu,
+sete tesouros e as demais animações. Testa também movimento, meias células,
+bordas, restauração do fundo e preservação dos desenhos não solicitados.
+Os 314 cenários e todas as animações foram executados com o novo binário.
+Os PNGs e GIFs deste diretório foram exportados dessa execução.</p>
+
+<p>O jogo ocupa 16.328 bytes e o banco alto, 32.368 bytes. A abertura conserva
+639 quadros e 7.139 bytes. Os visualizadores continuam standalone, usando
+somente o binário atual para desenhar.</p>
+
+<p>A revalidação automática fica em
+<code>rota-coco/paridade-118/validacao-corpos-nuvens</code>, com o estado anterior
+preservado em <code>estado-anterior.json</code>. A promoção do pacote só ocorre depois
+de o script aprovar novamente a sequência completa nos dois sistemas.</p>
+
+<h2 id="resultado">Resultado</h2>
+
+<p>A sequência salva completa passou no ZX81 e no CoCo: 312 passagens,
+12.331 comandos e chegada à tela 313. A auditoria está em
+<code>rota-coco/paridade-118/auditoria-corpos-nuvens.json</code>. O supervisor publicou
+o <code>port.bin</code>; a fita principal e as prévias também foram atualizadas.
+A fita anterior está preservada em <code>teste_kid-anterior.cas</code>.</p>
+
+</article></main>
+</body>
+</html>

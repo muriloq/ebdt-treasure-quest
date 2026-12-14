@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History of reconstruction · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../../docs/historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="histórico-da-reconstrução">History of reconstruction</h1>
+
+<p>The montable versions of current use stay in <a href="../README.en.html">disasm/</a>. This directory stores the scripts and work material of the previous steps.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Folder</th>
+  <th>Step archived</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="original/fonte-inicial/README.en.html">original/source-initial</a></td>
+  <td>Generation of the first ASM based on wrapper, listing and lengths of instructions.</td>
+</tr>
+<tr>
+  <td><a href="original/comentarios-caderno/README.en.html">original/chadernal comments</a></td>
+  <td>Incorporation of comments from the notebook, including blocks and line notes.</td>
+</tr>
+<tr>
+  <td><a href="original/glifos-zx81/README.en.html">original/glyphs-zx81</a></td>
+  <td>Notes with the glyphs of the machine.</td>
+</tr>
+<tr>
+  <td><a href="original/quadros-criaturas/README.en.html">original/creature tables</a></td>
+  <td>Drawings and notes of the pictures of the creatures.</td>
+</tr>
+<tr>
+  <td><a href="original/protagonista-e-tesouros/README.en.html">original/protagonist-and-treasure</a></td>
+  <td>Drawings of the protagonist and the treasures.</td>
+</tr>
+<tr>
+  <td><a href="original/nomes-de-labels/README.en.html">original/names of labels</a></td>
+  <td>Reference index and listing of labels names.</td>
+</tr>
+<tr>
+  <td><a href="2019/README.en.html">2019</a></td>
+  <td>2019 ASM generator from snapshot, current Ghidra listing and the <a href="../../golden/analise_2019/new.tsv">Instructions TSV</a>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The original scripts were written for specific intermediate sources. Use working copies while playing these steps. Annotation and index scripts read a <code>ebdt_reconstruido.asm</code> in the run directory. The initial generator reads the project root files and writes the ASM and the line map next to the script.</p>
+
+<p>To run the 2019 generator, pass the path of an output ASM into a working folder. Use <code>python3 disasm/historico/2019/source.py /tmp/ebdt2019-candidato.asm</code> from the root.</p>
+
+</article></main>
+</body>
+</html>

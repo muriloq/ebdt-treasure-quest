@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapshots de referência e Ghidra · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="../docs/historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="snapshots-de-referência-e-ghidra">Snapshots de referência e Ghidra</h1>
+
+<p><a href="ebdt.p">ebdt.p</a> e <a href="ebdt2019.p">ebdt2019.p</a> são as imagens de RAM de referência para a versão original e a edição de 2019. Ambas carregam a partir de <code>$4009</code>.</p>
+
+<p><a href="../LICENCA.html">Licença GPL v3 do código original, créditos e fontes</a>.</p>
+
+<p>As listagens <a href="ebdt_disassembly.html">original</a> e <a href="ebdt2019_disassembly.html">2019</a> saem dos <a href="ghidra_projects/README.html">projetos do Ghidra</a>. Os scripts <a href="AnnotateEbdt.java">AnnotateEbdt.java</a> e <a href="AnnotateEbdt2019.java">AnnotateEbdt2019.java</a> aplicam as anotações. <a href="DisassembleZX81.java">DisassembleZX81.java</a> exporta a listagem e <a href="CompareSnapshot.java">CompareSnapshot.java</a> compara a RAM do projeto com o <code>.p</code>.</p>
+
+<p>Veja também os <a href="analise_2019/README.html">dados da análise comparativa</a> e os <a href="../reassembled/README.html">binários reconstruídos</a>.</p>
+
+</article></main>
+</body>
+</html>

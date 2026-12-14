@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZX81 Graphic Guide in Treasure Quest · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Guia_grafico_ZX81.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="guia-gráfico-do-zx81-em-em-busca-dos-tesouros">ZX81 Graphic Guide in Treasure Quest</h1>
+
+<p>Before looking at the numbers, choose a creature and compare two poses. Each part of the drawing is made up of characters that the ZX81 already knew how to show. The tables link the numbers to the small blocks they draw on the screen.</p>
+
+<p><a href="Atlas_quadros_ebdt.en.html">Frame Atlas</a> · <a href="Caderno_Tadeu_Curinga_completo.en.html">Notebook commented</a> · <a href="../disasm/ebdt_reconstruido.asm.en.html">Original source rebuilt</a> · <a href="../disasm/ebdt2019_reconstruido.asm.en.html">Source 2019</a></p>
+
+<h2 id="códigos-de-vídeo-e-unicode">Video Codes and Unicode</h2>
+
+<p>The <code>DB</code> issues the ZX81 video code. The Unicode representation is in the comment. Each glyph has 8 × 8 pixels in the ROM table in <code>$1E00</code>. Bit 7 reverses all pixels. The PNGs below show the ZX81 pixels, including when the reader source does not have Unicode 13 pixels. <a href="https://retroisle.com/sinclair/zx81/Technical/Firmware/ZX81-ROMdisassembly.php">ROM Character Table</a></p>
+
+<h3 id="mosaicos">Mosaics</h3>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ZX81</th>
+  <th>Unicode</th>
+  <th>Black area</th>
+  <th>ZX81 reverse</th>
+  <th>Unicode</th>
+  <th>Black area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>$00</code></td>
+  <td>space, <code>␠</code> comments</td>
+  <td>None</td>
+  <td><code>$80</code></td>
+  <td><code>█</code></td>
+  <td>Whole cell</td>
+</tr>
+<tr>
+  <td><code>$01</code></td>
+  <td><code>▘</code></td>
+  <td>Top left</td>
+  <td><code>$81</code></td>
+  <td><code>▟</code></td>
+  <td>All except upper left</td>
+</tr>
+<tr>
+  <td><code>$02</code></td>
+  <td><code>▝</code></td>
+  <td>Top right</td>
+  <td><code>$82</code></td>
+  <td><code>▙</code></td>
+  <td>All except upper right</td>
+</tr>
+<tr>
+  <td><code>$03</code></td>
+  <td><code>▀</code></td>
+  <td>Upper half</td>
+  <td><code>$83</code></td>
+  <td><code>▄</code></td>
+  <td>Lower half</td>
+</tr>
+<tr>
+  <td><code>$04</code></td>
+  <td><code>▖</code></td>
+  <td>Bottom left</td>
+  <td><code>$84</code></td>
+  <td><code>▜</code></td>
+  <td>All except lower left</td>
+</tr>
+<tr>
+  <td><code>$05</code></td>
+  <td><code>▌</code></td>
+  <td>Half left</td>
+  <td><code>$85</code></td>
+  <td><code>▐</code></td>
+  <td>Half right</td>
+</tr>
+<tr>
+  <td><code>$06</code></td>
+  <td><code>▞</code></td>
+  <td>Upper right and lower left</td>
+  <td><code>$86</code></td>
+  <td><code>▚</code></td>
+  <td>Upper left and lower right</td>
+</tr>
+<tr>
+  <td><code>$07</code></td>
+  <td><code>▛</code></td>
+  <td>All except lower right</td>
+  <td><code>$87</code></td>
+  <td><code>▗</code></td>
+  <td>Lower right</td>
+</tr>
+</tbody>
+</table></div>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th><code>$00</code> ed <code>$07</code></th>
+  <th><code>$80</code> ed <code>$87</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="atlas/mosaicos.png" alt="Eight mosaics in the order of codes 00 to 07" /></td>
+  <td><img src="atlas/mosaicos-inversos.png" alt="Eight mosaics in the order of codes 80 to 87" /></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="quadriculados">Quadriculate</h3>
+
+<p>The gray comes from the alternation of black and white pixels. The two phases are visible in the PNG. The code points <code>U+1FBxx</code> belong to the block <em>Symbols for Legacy Computing</em> Unicode 13. <a href="https://www.unicode.org/charts/PDF/Unicode-13.0/U130-1FB00.pdf">Table Unicode 13</a> · <a href="https://chilliant.blogspot.com/2020/07/zx81-characters-in-unicode-130.html">Correspondence proposed by Ian Taylor</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ZX81</th>
+  <th>Unicode</th>
+  <th>Look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>$08</code></td>
+  <td><code>▒</code> (U+2592)</td>
+  <td>Entire square cell</td>
+</tr>
+<tr>
+  <td><code>$09</code></td>
+  <td><code>🮏</code> (U+1FB8F)</td>
+  <td>White on top, square below</td>
+</tr>
+<tr>
+  <td><code>$0A</code></td>
+  <td><code>🮎</code> (U+1FB8E)</td>
+  <td>Quadriculated on top, white below</td>
+</tr>
+<tr>
+  <td><code>$88</code></td>
+  <td><code>🮐</code> (U+1FB90)</td>
+  <td>Quadriculate in reverse phase</td>
+</tr>
+<tr>
+  <td><code>$89</code></td>
+  <td><code>🮑</code> (U+1FB91)</td>
+  <td>Black on top, inverse square below</td>
+</tr>
+<tr>
+  <td><code>$8A</code></td>
+  <td><code>🮒</code> (U+1FB92)</td>
+  <td>Inverse quadriculate on top, black below</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><img src="atlas/quadriculados.png" alt="Six squares in the same order as the table" /></p>
+
+<h3 id="texto-e-fim-de-linha">Text and end of line</h3>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Content</th>
+  <th>ZX81</th>
+  <th>Reverse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>0</code> ed <code>9</code></td>
+  <td><code>$1C–$25</code></td>
+  <td><code>$9C–$A5</code></td>
+</tr>
+<tr>
+  <td><code>A</code> ed <code>Z</code></td>
+  <td><code>$26–$3F</code></td>
+  <td><code>$A6–$BF</code></td>
+</tr>
+<tr>
+  <td>Score</td>
+  <td><code>$0B–$1B</code></td>
+  <td><code>$8B–$9B</code></td>
+</tr>
+<tr>
+  <td>End of video line</td>
+  <td><code>$76</code></td>
+  <td>—</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>In the comments, <code>⟨inv:X⟩</code> indicates a letter, digit or sign with the pixels inverted. <code>PONTOS</code> uses these video codes:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nf">db</span><span class="w"> </span><span class="no">$35</span><span class="p">,</span><span class="no">$34</span><span class="p">,</span><span class="no">$33</span><span class="p">,</span><span class="no">$39</span><span class="p">,</span><span class="no">$34</span><span class="p">,</span><span class="no">$38</span><span class="w">  </span><span class="c1">; PONTOS</span>
+</code></pre></div>
+
+<h2 id="como-o-jogo-desenha-os-quadros">How the game draws the pictures</h2>
+
+<p>Routine <code>IMPRIME_CARACTERES</code> ed <code>$512D</code> reads width, height and cells of the frame. Writes from left to right from the bottom line. When finishing the line, restores the initial column and sum <code>−33</code> the destination in <code>$5162</code>. Each line of the expanded video file has 32 cells and the separator <code>$76</code>. This routine draws creatures, treasures and death pictures. In print mode, it also writes spaces <code>$00</code>. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-020--folha-17">Sheet 17 of the notebook</a></p>
+
+<p>The specific routine of the protagonist in <code>$4F97</code> draws groups of two lines by three columns, from top to bottom, and jumps the cells <code>$00</code>. In the walk, the game combines a fixed group of head and arm with one of the three groups of legs. On the rope, the two groups form a fixed pose. <a href="Atlas_quadros_ebdt.en.html#protagonista">Atlas protagonist</a> · <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-018--folha-15">Sheet 15 of the notebook</a></p>
+
+<h3 id="criatura-4-cobra-pula-pula">Creature 4, Jump-Pula Snake</h3>
+
+<p>The table <code>$60C0</code> Starts with <code>02 04</code> (two columns, four rows). The four lines follow in memory as <code>03 03</code>, <code>07 03</code>, <code>00 84</code> and <code>8B 04</code>, with control <code>19</code> After them. When the last line of bytes goes to the top, <code>$8B</code> (inverted quotes) forms the two clear points that look like eyes. <a href="Atlas_quadros_ebdt.en.html#criatura-04">Four frames in the atlas</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Byte order, displayed from top to bottom</th>
+  <th>Order on screen after climbing each line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="atlas/cobra-ordem-dos-bytes.png" alt="Lines drawn in the order of storage, with eyes below" /></td>
+  <td><img src="atlas/cobra-ordem-na-tela.png" alt="Lines in the order of the screen, with eyes on the top" /></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="aranha-gigante">Giant spider</h3>
+
+<p>The game draws a fixed body of 7 × 6 characters and adds two lines to the mouth. Switch between the two mouths each step in the wire. Comments on the two fonts show these two full poses in Unicode, in the order in which they appear on the screen. Each symbol of the drawing represents two pixels vertically. <a href="Atlas_quadros_ebdt.en.html#aranha-gigante">Frames in the atlas</a> · <a href="atlas/Criaturas.en.html#aranha-gigante">Animation</a> · <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-057--folha-53">Sheet 53 of the notebook</a></p>
+
+<h3 id="peixe-carapeba">Carapeba fish</h3>
+
+<p>The crab is the fish of the lake. The Crawling Fish is the type 10 of the creature table. Byte 8 bit 3 of each screen activates the carap. Byte 4 bits 5 and 6 select the height and graphism of the lake. The normal point <code>$1B</code> Draws the eye in the white fish opening. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-060--folha-56">Sheets 56 and 57 of the notebook</a> · <a href="atlas/Criaturas.en.html#criatura-10">Crawling Fish in the Gallery</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Data and routines</th>
+  <th>Original</th>
+  <th>2019</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Drawing for the grey lake</td>
+  <td><code>$59C4</code></td>
+  <td><code>$7D79</code></td>
+</tr>
+<tr>
+  <td>Drawing for the black lake</td>
+  <td><code>$59EA</code></td>
+  <td><code>$7D9F</code></td>
+</tr>
+<tr>
+  <td>Selection and drawing</td>
+  <td><code>$5A10</code></td>
+  <td><code>$5496</code></td>
+</tr>
+<tr>
+  <td>Movement</td>
+  <td><code>$5A3C</code></td>
+  <td><code>$54C2</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Each drawing has 9 × 4 characters and starts in the right part of the lake. The routine rotates the four lines of 32 characters a column to the left per step. Whoever leaves by the left edge reappears on the right, completing the cycle in 32 steps. <a href="Atlas_quadros_ebdt.en.html#peixe-carapeba">Atlas of the carapaba</a> · <a href="catalogo/Catalogo_telas.en.html#tela-019">Gray lake, screen 019</a> · <a href="catalogo/Catalogo_telas.en.html#tela-049">Black lake, screen 049</a></p>
+
+<h2 id="layout-das-tabelas">Table Layout</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Table</th>
+  <th>Range in RAM</th>
+  <th>Format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Creature graphs</td>
+  <td><code>$5FFF–$6348</code></td>
+  <td>15 types, 53 frames. Each frame contains width, height, cells and a control byte. <code>$C9, recuo</code> closes a sequence. <code>$C8</code> It separates the guys.</td>
+</tr>
+<tr>
+  <td>Giant spider</td>
+  <td><code>$5F02–$5F60</code></td>
+  <td>Two mouths, fixed body and 18 steps on the wire to <code>$C9</code>. In 2019 the block is in <code>$7EF2–$7F50</code>.</td>
+</tr>
+<tr>
+  <td>Movements of creatures</td>
+  <td><code>$6349–$6482</code></td>
+  <td>16 selectors, from 0 to 15. Each sequence has steps of a byte and ends in <code>$C9, recuo</code>. The eight zero bytes following the table go from <code>$6483</code> ed <code>$648A</code>.</td>
+</tr>
+<tr>
+  <td>Treasure Charts</td>
+  <td><code>$64AA–$64FD</code></td>
+  <td>Seven records of 12 bytes. Each contains <code>03 03</code>, nine video codes and <code>$C9</code> in the last byte. Selection advances 12 bytes per type. <a href="Atlas_quadros_ebdt.en.html#tesouros">Treasure atlases</a> associates each record with the name used in the game.</td>
+</tr>
+<tr>
+  <td>Flashing walls</td>
+  <td><code>$5B1F–$5B38</code></td>
+  <td>Three frames of 3 × 2 characters. The two visible phases reverse the position of the codes <code>$08</code> and <code>$80</code>. The third uses spaces. <code>$00</code>. <a href="Atlas_quadros_ebdt.en.html#paredes-piscantes">Frames in the atlas</a></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The count after <code>$C9</code> measures how many bytes the pointer backs from the position of the count itself. <code>C9 17</code> ed <code>$60D6</code> return to <code>$60C0</code>. The second sequence begins in <code>$60D8</code>. On motion selectors 6 and 7, <code>C9 02</code> returns only to the last step. In particular, the section of sheet 92 in <code>$6388</code> Brings <code>DE DE DE DE FF C9 02</code>, whose bond returns to the <code>FF</code> ed <code>$638C</code>. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-093--folha-89">Sheets 89–92 of the notebook</a></p>
+
+<p>Names <code>procurar_separador_ret_z</code> (<code>$5431</code>) and <code>procurar_terminador_de_movimento_ret</code> (<code>$5463</code>) remember the Z80 opcodes of <code>RET Z</code> (<code>$C8</code>) and <code>RET</code> (<code>$C9</code>). In these tables, the game reads the bytes as control data and tests the values with <code>CP</code>. <a href="../golden/ebdt_disassembly.en.html">Annotated Ghidra List</a></p>
+
+</article></main>
+</body>
+</html>

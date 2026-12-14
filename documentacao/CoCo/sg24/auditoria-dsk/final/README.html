@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão final da auditoria do CoCo · EBDT</title>
+<link rel="stylesheet" href="../../../../documentacao.css">
+<link rel="stylesheet" href="../../../../navegacao.css">
+<script src="../../../../tema.js"></script>
+<script src="../../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../../index.html">Página inicial</a>
+<a href="../../../../index.html">Documentação</a>
+<a href="../../../../docs/historia/README.html">História</a>
+<a href="../../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="revisão-final-da-auditoria-do-coco">Revisão final da auditoria do CoCo</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#demo-longa-e-desempenho">Demo longa e desempenho</a></li>
+<li><a href="#o-que-mudou-desde-a-candidata-original">O que mudou desde a candidata original</a></li>
+<li><a href="#teclado-em-jogo-normal">Teclado em jogo normal</a></li>
+<li><a href="#%C3%A1udio">Áudio</a></li>
+<li><a href="#atendimento-aos-itens-do-pdf">Atendimento aos itens do PDF</a></li>
+<li><a href="#verifica%C3%A7%C3%B5es-da-m%C3%ADdia-atual">Verificações da mídia atual</a></li></ul></details>
+
+<p><a href="ebdt-auditoria-final.cas">Fita CAS</a> · <a href="ebdt-auditoria-final.dsk">Disquete DSK</a> · <a href="salas.csv">Medições das 313 telas</a> · <a href="evidencias.json">Resultados dos testes e hashes</a></p>
+
+<p><a href="../../../../LICENCA.html">Licença GPL v3 do código, fontes e créditos</a>.</p>
+
+<p>Esta revisão cobre os 23 itens identificados no <a href="../../../port/Auditoria%20do%20Em%20Busca%20dos%20Tesouros%20dsk.pdf">PDF de Mauricio Matte</a>. O PDF contém 17 páginas e termina em R4. As seções 8 e 9 citadas no índice ficaram fora do material disponível.</p>
+
+<p>O código das mídias desta página está no commit <code>f9ad041</code> da branch <code>coco/teclado-hardware</code>. Ele inclui as otimizações de desenho e cadência de áudio de <code>8eb1e71</code> e as da síntese PCM e dos efeitos de <code>f9ad041</code>. A candidata original é <code>b94bb64</code>, marcada como <code>ebdt-auditoria-candidata</code>.</p>
+
+<p>Para testar em um CoCo de 64 KiB, use <code>CLOAD</code> seguido de <code>RUN</code> com a fita, ou <code>RUN"EBDT"</code> no Disk BASIC com o disquete no drive 0. Use as setas para mover e <strong>Shift</strong>, <strong>Espaço</strong> ou o botão do joystick para pular. Espaço e botão iniciam o jogo. A tecla <strong>S</strong> muda o estado do som. <strong>D</strong> inicia a demo curta nas instruções. <strong>I</strong> volta às instruções durante uma demo ou no modo vidas infinitas.</p>
+
+<h2 id="demo-longa-e-desempenho">Demo longa e desempenho</h2>
+
+<p>As quatro compilações do CoCo abaixo e a edição musical de 2019 do ZX81 executaram os mesmos <strong>12.963 comandos</strong> e chegaram à caveira. O relógio começa no primeiro comando e termina na primeira entrada na pausa da caveira. A capa, a abertura e as instruções ficam fora desse intervalo. O intervalo de apresentação mede FPS. O tempo de desenho termina antes da espera pela cadência. As duas primeiras apresentações de cada sala foram excluídas da estatística em regime.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Plataforma</th>
+  <th style="text-align:right;">Disco auditado</th>
+  <th style="text-align:right;">Candidata dos jacarés</th>
+  <th style="text-align:right;"><code>b94bb64</code></th>
+  <th style="text-align:right;"><code>f9ad041</code></th>
+  <th style="text-align:right;">Diferença atual para ZX81</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CoCo NTSC</td>
+  <td style="text-align:right;">1516,537 s</td>
+  <td style="text-align:right;">1537,715 s</td>
+  <td style="text-align:right;">1537,665 s</td>
+  <td style="text-align:right;">1537,681 s</td>
+  <td style="text-align:right;">-0,279 s</td>
+</tr>
+<tr>
+  <td>CoCo PAL</td>
+  <td style="text-align:right;">1511,515 s</td>
+  <td style="text-align:right;">1537,589 s</td>
+  <td style="text-align:right;">1537,629 s</td>
+  <td style="text-align:right;">1537,608 s</td>
+  <td style="text-align:right;">-0,352 s</td>
+</tr>
+<tr>
+  <td>ZX81 2019 · 50 Hz</td>
+  <td style="text-align:right;">—</td>
+  <td style="text-align:right;">—</td>
+  <td style="text-align:right;">—</td>
+  <td style="text-align:right;">1537,960 s</td>
+  <td style="text-align:right;">0,000 s</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Nas dez salas críticas citadas no PDF, o ganho aparece no tempo disponível por quadro. A cadência cumulativa da demo mantém o tempo total do CoCo dentro de um segundo do ZX81.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Vídeo</th>
+  <th style="text-align:right;">Desenho médio das dez críticas (ms)</th>
+  <th style="text-align:right;">FPS médio das dez críticas</th>
+  <th style="text-align:right;">Salas em regime acima de 100 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>NTSC</td>
+  <td style="text-align:right;">150,8 → 104,6 → 74,7 → <strong>65,4</strong></td>
+  <td style="text-align:right;">6,04 → 8,26 → 8,66 → <strong>8,70</strong></td>
+  <td style="text-align:right;">68 → 40 → 22 → <strong>0</strong></td>
+</tr>
+<tr>
+  <td>PAL</td>
+  <td style="text-align:right;">150,1 → 103,5 → 72,6 → <strong>64,5</strong></td>
+  <td style="text-align:right;">6,04 → 8,17 → 8,65 → <strong>8,69</strong></td>
+  <td style="text-align:right;">63 → 33 → 16 → <strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>As setas seguem a ordem da tabela de tempo total. A média de desenho das dez salas usa a mediana de cada uma. O FPS de cada sala usa a média dos intervalos de apresentação. A contagem acima de 100 ms cobre as 312 salas jogáveis. A mais lenta na edição atual foi a 199, com <strong>97,9 ms em NTSC</strong> e <strong>95,8 ms em PAL</strong>.</p>
+
+<p>A tabela compara a candidata original <code>b94bb64</code> à compilação atual <code>f9ad041</code> nas dez salas do PDF, nas quatro mais pesadas após a primeira revisão e na chegada à caveira.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Sala</th>
+  <th style="text-align:right;">NTSC, desenho (ms)</th>
+  <th style="text-align:right;">NTSC, FPS</th>
+  <th style="text-align:right;">PAL, desenho (ms)</th>
+  <th style="text-align:right;">PAL, FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">122</td>
+  <td style="text-align:right;">104,8 → 89,0</td>
+  <td style="text-align:right;">8,61 → 8,66</td>
+  <td style="text-align:right;">98,5 → 86,5</td>
+  <td style="text-align:right;">8,60 → 8,66</td>
+</tr>
+<tr>
+  <td style="text-align:right;">177</td>
+  <td style="text-align:right;">58,2 → 55,9</td>
+  <td style="text-align:right;">8,71 → 8,72</td>
+  <td style="text-align:right;">58,3 → 55,9</td>
+  <td style="text-align:right;">8,68 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">176</td>
+  <td style="text-align:right;">58,2 → 55,9</td>
+  <td style="text-align:right;">8,71 → 8,71</td>
+  <td style="text-align:right;">58,3 → 55,9</td>
+  <td style="text-align:right;">8,68 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">175</td>
+  <td style="text-align:right;">58,3 → 56,0</td>
+  <td style="text-align:right;">8,72 → 8,72</td>
+  <td style="text-align:right;">58,3 → 56,0</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">67</td>
+  <td style="text-align:right;">53,3 → 51,6</td>
+  <td style="text-align:right;">8,82 → 8,73</td>
+  <td style="text-align:right;">51,2 → 49,0</td>
+  <td style="text-align:right;">8,87 → 8,72</td>
+</tr>
+<tr>
+  <td style="text-align:right;">126</td>
+  <td style="text-align:right;">83,7 → 76,5</td>
+  <td style="text-align:right;">8,66 → 8,66</td>
+  <td style="text-align:right;">80,5 → 74,1</td>
+  <td style="text-align:right;">8,66 → 8,66</td>
+</tr>
+<tr>
+  <td style="text-align:right;">84</td>
+  <td style="text-align:right;">90,1 → 79,7</td>
+  <td style="text-align:right;">8,67 → 8,67</td>
+  <td style="text-align:right;">83,0 → 79,3</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">182</td>
+  <td style="text-align:right;">75,3 → 57,5</td>
+  <td style="text-align:right;">8,63 → 8,61</td>
+  <td style="text-align:right;">75,2 → 57,5</td>
+  <td style="text-align:right;">8,60 → 8,63</td>
+</tr>
+<tr>
+  <td style="text-align:right;">49</td>
+  <td style="text-align:right;">100,0 → 72,1</td>
+  <td style="text-align:right;">8,42 → 8,86</td>
+  <td style="text-align:right;">94,7 → 71,3</td>
+  <td style="text-align:right;">8,30 → 8,82</td>
+</tr>
+<tr>
+  <td style="text-align:right;">58</td>
+  <td style="text-align:right;">65,2 → 59,6</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+  <td style="text-align:right;">68,1 → 59,5</td>
+  <td style="text-align:right;">8,69 → 8,69</td>
+</tr>
+<tr>
+  <td style="text-align:right;">199</td>
+  <td style="text-align:right;">124,2 → 97,9</td>
+  <td style="text-align:right;">7,09 → 8,56</td>
+  <td style="text-align:right;">121,6 → 95,8</td>
+  <td style="text-align:right;">7,18 → 8,38</td>
+</tr>
+<tr>
+  <td style="text-align:right;">110</td>
+  <td style="text-align:right;">119,3 → 94,5</td>
+  <td style="text-align:right;">7,29 → 8,56</td>
+  <td style="text-align:right;">116,0 → 92,9</td>
+  <td style="text-align:right;">7,14 → 8,35</td>
+</tr>
+<tr>
+  <td style="text-align:right;">161</td>
+  <td style="text-align:right;">118,4 → 90,0</td>
+  <td style="text-align:right;">7,21 → 8,73</td>
+  <td style="text-align:right;">115,1 → 87,4</td>
+  <td style="text-align:right;">6,95 → 8,79</td>
+</tr>
+<tr>
+  <td style="text-align:right;">162</td>
+  <td style="text-align:right;">115,0 → 94,9</td>
+  <td style="text-align:right;">7,55 → 8,60</td>
+  <td style="text-align:right;">112,3 → 94,8</td>
+  <td style="text-align:right;">7,55 → 8,43</td>
+</tr>
+<tr>
+  <td style="text-align:right;">313</td>
+  <td style="text-align:right;">191,2 → 164,4</td>
+  <td style="text-align:right;">4,99 → 5,48</td>
+  <td style="text-align:right;">188,0 → 166,2</td>
+  <td style="text-align:right;">5,03 → 5,62</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>A tela 122 reúne três aranhas, dois invasores na faixa superior e uma pedra rolante gigante na inferior. Nas telas 175 a 177, o cenário tem três aranhas e o chão. Essas quatro telas se beneficiam do preenchimento rápido que apaga a faixa anterior da aranha. Na tela 67, o tempo de desenho caiu e o FPS local caiu ligeiramente nos dois padrões. Na tela 313, a medição de desenho é da chegada à caveira, antes da pausa.</p>
+
+<h2 id="o-que-mudou-desde-a-candidata-original">O que mudou desde a candidata original</h2>
+
+<ul>
+<li><strong>Saltos e chamadas.</strong> As chamadas e os saltos absolutos elegíveis passaram de <code>JSR</code> e <code>JMP</code> para <code>BSR</code> e <code>BRA</code> na apresentação, nos carregadores e no motor. Na rodada seguinte, seis desvios condicionais passaram à forma curta, dois <code>BRA</code> para a instrução seguinte foram retirados e três chamadas de cauda passaram a saltos. As distâncias foram revistas à medida que os blocos cresceram.</li>
+<li><strong>Criaturas nas bordas.</strong> O desenho genérico processa as faixas do recorte lateral em sequência. A divisão é calculada por sprite e reaproveitada em todas as linhas de desenho e restauração, incluindo as do carapeba. O gerador compila as máscaras de linha mais frequentes com cor fixa ou aplicada durante o desenho.</li>
+<li><strong>Fundo e preenchimento.</strong> O fundo do Kid passou a ser copiado e restaurado em grupos de quatro linhas com <code>PSHU</code> e <code>PULU</code>. Os inimigos cujo fundo cabe num retângulo de quatro bytes por 32 linhas usam a mesma rotina de restauração. Lago e rodapé gravam até seis bytes por <code>PSHU</code>. A pilha de sistema continua disponível para as interrupções. O montador auxiliar do Ghidra agora traduz a lista de registradores usada por essas instruções.</li>
+<li><strong>Caveira.</strong> Uma tabela converte as máscaras de cobertura em pares de células SG24 quando a forma muda. O desenho reutiliza os pares nas linhas seguintes e preserva as cinco fases de cor, a órbita, os textos e a pausa ao chegar.</li>
+<li><strong>Leitura durante a música.</strong> Nas instruções, a varredura principal do teclado e o acesso analógico ao joystick usam trechos protegidos. A leitura digital restante deixa a IRQ de som rodar. A pausa da caveira consulta Espaço e o botão sem usar o DAC para ler os eixos.</li>
+<li><strong>Síntese e efeitos.</strong> A bateria PCM soma a amostra diretamente ao acumulador das três vozes. A mistura de efeitos usa um caminho de ganho direto para uma voz e outro para duas. A IRQ de efeitos atualiza a contagem com uma única leitura do contador.</li>
+<li><strong>Carga.</strong> O DEFLATE usa uma janela de 2 KiB para a capa e de 8 KiB para o módulo de som, com ajuste no nível de memória do compressor. O bloco temporário da cassete ficou com <strong>129 bytes de folga</strong>. O módulo expandido do jogo ocupa 15.760 bytes e o de som, 30.505 bytes. A compilação pede <strong>64 KiB</strong>.</li>
+</ul>
+
+<h2 id="teclado-em-jogo-normal">Teclado em jogo normal</h2>
+
+<p>Na revisão <code>b94bb64</code>, o XRoar recebeu teclas pela matriz emulada. O SZ81 recebeu as teclas equivalentes pela interface do emulador. Cada sessão usou uma das sementes 117, 313 e 2600 durante 20.000 campos. A sequência inclui toques de um campo, teclas sustentadas, combinações de direção e pulo e intervalos sem entrada. As mortes observadas fazem parte das partidas. O arquivo de evidências inclui as combinações lidas no CoCo e as posições percorridas no ZX81.</p>
+
+<p>O teste da matriz emulada confirmou direita e esquerda combinadas com Shift ou Espaço e com a seta para baixo. Um toque de um campo em direita e Shift chegou ao passo seguinte do jogo. O Hadouken e as vidas infinitas funcionaram com teclado e joystick. O teste avançou 88 vezes com Enter e confirmou o peixe visível em movimento senoidal na sala 89. Na compilação atual, o teste da caveira confirmou que Espaço e o botão exigem uma nova pressão e limpam os códigos antes de voltar às instruções.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Edição</th>
+  <th style="text-align:right;">Campos de vídeo</th>
+  <th style="text-align:right;">Mortes registradas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CoCo anterior · PAL e NTSC</td>
+  <td style="text-align:right;">120.000</td>
+  <td style="text-align:right;">189</td>
+</tr>
+<tr>
+  <td>CoCo candidata <code>b94bb64</code> · PAL e NTSC</td>
+  <td style="text-align:right;">120.000</td>
+  <td style="text-align:right;">191</td>
+</tr>
+<tr>
+  <td>ZX81 2019</td>
+  <td style="text-align:right;">60.000</td>
+  <td style="text-align:right;">15</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>As contagens do ZX81 são obtidas pelo decremento do placar de vidas. A diferença entre as partidas aleatórias é esperada, pois o teste varia as entradas por campo de vídeo.</p>
+
+<h2 id="áudio">Áudio</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Cena musical · NTSC</th>
+  <th style="text-align:right;">Duração <code>b94bb64</code> → <code>8eb1e71</code> → <code>f9ad041</code></th>
+  <th style="text-align:right;">Amostras/s na mesma ordem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Capa</td>
+  <td style="text-align:right;">144,13 → 143,38 → <strong>121,12 s</strong></td>
+  <td style="text-align:right;">5216 → 5216 → 5207</td>
+</tr>
+<tr>
+  <td>Instruções</td>
+  <td style="text-align:right;">121,09 → 121,09 → <strong>121,09 s</strong></td>
+  <td style="text-align:right;">5014 → 5047 → 5050</td>
+</tr>
+<tr>
+  <td>Caveira</td>
+  <td style="text-align:right;">121,09 → 121,09 → <strong>121,09 s</strong></td>
+  <td style="text-align:right;">5014 → 5201 → 5207</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>A capa toca os mesmos <strong>7.258 campos de avanço da partitura</strong> que em <code>8eb1e71</code>. Na compilação atual, a IRQ mais curta deixa tempo para atender os campos de vídeo que antes se perdiam. A saída da capa ocorre ao fim da música. A partitura e as 12 amostras PCM dos efeitos foram preservadas.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Trabalho medido em NTSC</th>
+  <th style="text-align:right;"><code>8eb1e71</code></th>
+  <th style="text-align:right;"><code>f9ad041</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Corpo da IRQ da música por amostra, nas instruções</td>
+  <td style="text-align:right;">156,1 µs</td>
+  <td style="text-align:right;">144,2 µs</td>
+</tr>
+<tr>
+  <td>Preparação dos efeitos, acumulada na demo</td>
+  <td style="text-align:right;">54,0 s</td>
+  <td style="text-align:right;">26,7 s</td>
+</tr>
+<tr>
+  <td>IRQ dos efeitos, acumulada na demo</td>
+  <td style="text-align:right;">74,2 s</td>
+  <td style="text-align:right;">62,5 s</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Os efeitos de cipó, pulo e tesouro mantiveram a mesma sequência de valores no DAC, com pico máximo de 60 em 63 níveis. A taxa medida dentro das rajadas ficou entre 7,85 e 7,92 kHz nas duas compilações. O ensaio de música com reconhecimento mais cedo do HSYNC mediu <strong>5,70 kHz com intervalos irregulares</strong> em 6.000 amostras. A versão entregue mantém a cadência de três linhas. O corpo da IRQ ainda excede os cerca de 127 µs disponíveis para duas linhas em NTSC.</p>
+
+<p>As medições do DAC são digitais. Volume, ruído e estalos do joystick na saída analógica ainda precisam ser avaliados no CoCo 2 NTSC.</p>
+
+<h2 id="atendimento-aos-itens-do-pdf">Atendimento aos itens do PDF</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Item</th>
+  <th>Implementação e verificação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>T1 · Colisões entre teclas</td>
+  <td>Pulso em uma única coluna por vez. As demais ficam em alta impedância. Shift é lido em PA6 e compartilha a função de pulo com Espaço. As combinações passaram no emulador.</td>
+</tr>
+<tr>
+  <td>T2 · Toques curtos</td>
+  <td>VSYNC memoriza teclas pressionadas entre os passos de jogo. O teste de um campo confirma entrega e consumo único do evento.</td>
+</tr>
+<tr>
+  <td>T3 · Joystick</td>
+  <td>Botão lido com todas as colunas altas. Eixos lidos pelo comparador com zona morta e prioridade para as setas quando presentes.</td>
+</tr>
+<tr>
+  <td>T4 · Assentamento e entrada aberta</td>
+  <td>Acrescentadas esperas curtas na varredura e no DAC. O menu exige uma leitura centrada antes de aceitar movimentos analógicos. No jogo, a porta analógica passa a ser usada após o botão identificar a porta. A confirmação elétrica requer o aparelho.</td>
+</tr>
+<tr>
+  <td>T5 · Controles e tecla G</td>
+  <td>Instruções atualizadas para Shift e <code>LEIAME.TXT</code> inclui S, D e I. A leitura rápida do botão nas cenas de abertura usa todas as colunas altas antes de verificar as linhas do joystick.</td>
+</tr>
+<tr>
+  <td>S1 · Abertura animada</td>
+  <td>A música toca na capa, pausa durante a animação e recomeça nas instruções. A capa da compilação atual sai após a partitura completa.</td>
+</tr>
+<tr>
+  <td>S2 · Nível dos efeitos</td>
+  <td>Mistura PCM de quatro bits com caminho de ganho direto para uma voz e margem para duas. Os três efeitos de referência mantêm a sequência de valores no DAC.</td>
+</tr>
+<tr>
+  <td>S3 · Joystick e áudio</td>
+  <td>DAC e controles da PIA são restaurados após a leitura dos eixos. O ADC compartilha o DAC e o silencia durante essa leitura. A caveira lê o botão sem acionar o ADC. A intensidade do estalo no hardware está pendente.</td>
+</tr>
+<tr>
+  <td>S4 · Tecla S</td>
+  <td>Rodapé das instruções mostra o estado do som. O teste cobre tecla sustentada, PCM, música, joystick, capa e caveira.</td>
+</tr>
+<tr>
+  <td>S5 · Orçamento da IRQ de música</td>
+  <td>A soma PCM usa o acumulador das vozes. A IRQ custa cerca de 144 µs por amostra. As três cenas musicais foram medidas. O ensaio de duas linhas apresentou intervalos irregulares.</td>
+</tr>
+<tr>
+  <td>S6 · Cópia do teclado</td>
+  <td>Na capa com PCM, o leitor aguarda uma amostra nova e salva a leitura do PIA. Nas instruções, parte da leitura digital corre com a IRQ de música habilitada.</td>
+</tr>
+<tr>
+  <td>D1 · Desenho dos inimigos</td>
+  <td>Caminhos contíguos sem cor, com cor e com linhas compiladas. O recorte lateral é calculado uma vez por sprite. A restauração de um sprite que cabe no retângulo de quatro bytes por 32 linhas usa cópia em blocos.</td>
+</tr>
+<tr>
+  <td>D2 · Paleta por linha</td>
+  <td>Os pares par e ímpar de cada faixa de cor são preparados por criatura. A seleção por linha usa altura e paridade. Aranhas e jacarés usam linhas com as cores finais quando o recorte permite.</td>
+</tr>
+<tr>
+  <td>D3 · Preenchimentos</td>
+  <td>Piso de largura 1 usa quatro escritas diretas. Fio da aranha usa uma escrita por linha. A restauração da faixa de sete bytes em torno da aranha usa três palavras e um byte. Lago e rodapé usam <code>PSHU</code> em grupos de até seis bytes.</td>
+</tr>
+<tr>
+  <td>D4 · Espera por áudio</td>
+  <td>A IRQ de HSYNC entrega as amostras durante a rajada e atualiza seu contador com uma leitura. O jogo segue desenhando enquanto o efeito toca.</td>
+</tr>
+<tr>
+  <td>D5 · Outros pontos quentes</td>
+  <td>Cópia de texto por palavras, máscaras de céu deslocadas no acumulador e máscara da sala reutilizada na colisão. Scroll de uma ou duas colunas no lugar, com buffer para o trecho que cruza a borda nos demais deslocamentos. Fundo do Kid em blocos e tabela de máscaras da caveira.</td>
+</tr>
+<tr>
+  <td>D6 · Rotinas preservadas</td>
+  <td>Limpeza com <code>PSHU</code>, sprites compilados do Kid, duas páginas de vídeo e detecção de PAL e NTSC continuam em uso.</td>
+</tr>
+<tr>
+  <td>B1 · Página direta</td>
+  <td>Posição e estado quente do Kid, cor, paridade e contadores dos inimigos foram movidos para a página <code>$03</code>. Os deslocamentos compartilhados entre os módulos foram preservados.</td>
+</tr>
+<tr>
+  <td>B2 · Sobras de código</td>
+  <td>O DSK copia a capa diretamente para a VRAM. A espera de campo usa a entrada direta do motor e a checagem de altura da onda usa <code>LEAY</code>. Foram encurtados os saltos e as chamadas elegíveis e removidos desvios redundantes. A fusão em massa de sequências de <code>CLR</code> permanece como proposta para reduzir tamanho.</td>
+</tr>
+<tr>
+  <td>R1 · Cópia em blocos</td>
+  <td>O gerador completa os blocos para múltiplos de oito. A rotina de cópia verifica tamanho zero e alinhamento antes de escrever.</td>
+</tr>
+<tr>
+  <td>R2 · RESET</td>
+  <td>Na compilação intermediária dos saltos relativos, o teste passou na capa, na abertura animada, nas instruções, no jogo e na caveira. A capa reiniciou. Depois da capa, o RESET retornou ao BASIC. Resta repetir na compilação atual.</td>
+</tr>
+<tr>
+  <td>R3 · RAM, nomes e PIA</td>
+  <td>Na compilação intermediária, o DSK exibiu o aviso de 64 KiB com 16 e 32 KiB emulados. O disco atual preserva <code>MOTOR.BIN</code>, <code>DADOS.BIN</code>, <code>CAPA.BIN</code> e <code>JOGO.BIN</code>. O strobe evita a leitura do <code>CLR $FF02</code>. O código automodificável requer RAM. O aviso na compilação atual e os vetores no CoCo 3 continuam pendentes de teste.</td>
+</tr>
+<tr>
+  <td>R4 · Regressões</td>
+  <td><code>f9ad041</code> completou a demo em PAL e NTSC. As comparações gráficas das últimas rodadas incluíram 8.904 casos de inimigos e 512 de carapeba, além da cópia do fundo, da sobreposição de sprites, dos preenchimentos e de 60 casos da caveira. A revisão anterior cobriu 1.008 casos de aranhas, 28 de jacarés do lago, 256 rotações e 128 desenhos de céu.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="verificações-da-mídia-atual">Verificações da mídia atual</h2>
+
+<p>Os dois arquivos desta pasta passaram pela capa e pela abertura animada e chegaram às instruções no XRoar de 64 KiB. O DSK foi lançado pelo Disk BASIC. Em outro teste, a fita tocou a partitura completa da capa e avançou ao fim da música. O CSV inclui as colunas <code>_f9ad041</code> para a primeira apresentação, a mediana de desenho, o FPS e o número de quadros considerados nas 313 telas. Os resultados da carga, do replay, da tecla S e da pausa da caveira, junto dos hashes das mídias e dos módulos, ficam no <a href="evidencias.json">arquivo de evidências</a>.</p>
+
+<p>A capa das duas mídias foi convertida sem dithering. Os créditos “MUSICA: PEDRO PIMENTA ARTE: BITNAMIC” e o aviso “RESET: LETRAS LARANJA” usam uma fonte de 3 × 5 pontos numa faixa à esquerda do escorpião. O teste no XRoar conferiu o bitmap exibido e a chegada às instruções. A comparação dos dados confirmou que o código e o áudio correspondem byte a byte às mídias medidas na auditoria.</p>
+
+<p>O misturador de efeitos passou por 65.536 pares no caminho por espera e 66.048 casos no caminho por IRQ, incluindo uma única voz em cada lado. Os testes da síntese musical cobriram 1.536 combinações de fase e 4.096 misturas PCM. Os dados preservam os 6.048 quadros da partitura e os 504 ataques da percussão.</p>
+
+<p>Ficam pendentes na compilação atual os testes de RESET, aviso de RAM e jogo normal com entrada aleatória. No CoCo 2 NTSC físico, resta confirmar as combinações de direção e pulo, os toques curtos, o botão e os eixos do joystick e o áudio analógico. A verificação dos vetores no CoCo 3 está em aberto.</p>
+
+<p>A compilação usa <code>--ritmo-zx81 --sem-mostrador-fps --stack-sprites --audio-4bit --efeitos-irq --scroll-rapido --musica-triangular-pcm</code>. Os comandos de reprodução e a configuração dos emuladores estão na <a href="../../../port/profiling/README.html">documentação do profiler</a>.</p>
+
+</article></main>
+</body>
+</html>

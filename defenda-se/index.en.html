@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defenda-se · ZX81</title>
+<link rel="stylesheet" href="../zx81/style.css?v=ebdt-tema">
+<script src="../zx81/sz81.js" defer></script>
+<script src="jogo.js" defer></script>
+<!-- Início dos recursos do site -->
+<link rel="stylesheet" href="../documentacao/navegacao.css">
+<script src="../documentacao/tema.js"></script>
+<!-- Fim dos recursos do site -->
+</head>
+<body>
+<!-- Navegação compartilhada -->
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../index.en.html">Home</a>
+<a href="../documentacao/index.en.html">Documentation</a>
+<a href="../documentacao/docs/historia/README.en.html">History</a>
+<a href="../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="index.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="site-content">
+  <div class="workspace">
+    <section class="machine">
+      <a class="platform-back" href="../emuladores/index.en.html#defenda-se">Back to emulators</a>
+      <h1>Defenda-se</h1>
+      <p>Click on the game screen. When the menu appears, press <kbd>T</kbd> to play with the keyboard. Use <kbd>1</kbd> to climb and <kbd>0</kbd> to get down.</p>
+      <div class="display" id="drop-zone">
+        <canvas id="canvas" width="1024" height="768" tabindex="0" aria-label="ZX81 Screen"></canvas>
+      </div>
+      <div class="toolbar">
+        <div><button id="pause" aria-pressed="false" disabled>Pause</button> <button id="reset" disabled>Reset</button></div>
+        <button id="fullscreen" disabled>Fullscreen</button>
+      </div>
+      <p id="status" role="status">Loading game. Please wait...</p>
+      <p id="error" role="alert" hidden></p>
+      <div class="machine-attribution">
+        Tadeu Curinga da Silva · <a href="defenda-se.p" download>Download game (.p)</a> ·
+        <a href="https://zx81.eu5.org/msprog.htm">Kelly A. Murta&#x27;s casserole</a><br>
+        <a href="https://github.com/SegHaxx/sz81">sz81</a> ·
+        <a href="../zx81/COPYING.txt">LPG v2 or later</a> ·
+        <a href="../zx81/sz81-web-source.tar.gz" download>Emulator source code</a>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

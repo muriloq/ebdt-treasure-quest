@@ -1,0 +1,12 @@
+dados_rodape|Págs. 76–77. São 32 caracteres armazenados para a última linha da tela. A rotina em $49CC lê exatamente 32 bytes. O $FF anotado depois da sequência fica em $49B7, fora da tabela copiada.
+ENDERECO_PULO|Pág. 78. As variáveis contíguas até FOUR pertencem ao ciclo do personagem. UM, DOIS e LINHA_DADOS_TELAS são variáveis da dupla paginação, detalhadas nas págs. 79 e 142.
+DEMONSTRA|Pág. 78. Os comandos da demonstração têm três bytes: C, B e repetição. FOUR decrementa em cada uso; só quando zera o ponteiro avança três bytes.
+PERSONAGEM_DIREITA|Pág. 1. Cada sequência em pé contém quatro grupos de seis caracteres: cabeça e braço, depois três quadros das pernas.
+PULO_DIREITA|Págs. 1 e 6. As três tabelas de pulo usam pares deslocamento/quadro. C9 termina a leitura; os dois zeros seguintes são reserva. O caderno descreve o alcance lateral como cinco colunas.
+MORTE_DIREITA|Págs. 1–2. Quatro quadros de 18 bytes por direção: largura, altura e 16 caracteres. O byte 48 após o último quadro faz o laço voltar 72 bytes.
+CORDA|Págs. 20–21. CORDA guarda a posição de vídeo, END_CORDA aponta para os dados, CONTADOR_CORDA é o deslocamento desde o início da página e OMO seleciona o sentido de atualização.
+formas_chao|Pág. 142-A. São 127 máscaras de quatro bytes. Elas correspondem aos índices 1–127 do byte 7. O valor 0 tem uma rotina própria para o buraco que abre e fecha.
+tabela_telas|Págs. 1-A, 48-A, 142, 142-A e 152. Cada linha de DB abaixo é um registro de tela de 10 bytes. A folha 142 conta 313 telas a partir da 001. A folha 1-A também identifica a 000, que precede ELDT.\nBytes 1/2/9/10: criatura, posição no nibble alto e tipo no baixo.\nByte 3: movimentos da região superior (nibble alto) e inferior (baixo).\nByte 4: bits 7–5 do lago; bit 4 tesouro coletado; bit 3 posição; bits 2–0 tipo.\nByte 5: nuvens nos bits altos, ou aranhas e casos especiais 04, 05 e 07.\nByte 6: rotação do chão, elevador e quatro paredes comuns.\nByte 7: cor no bit 7; máscara de chão nos bits 6–0.\nByte 8: jacarés, corda, carapeba, paredes piscantes e buraco piscante.
+ELDT|Pág. 142. Tela 001 = 28050. As telas 002 e 003 começam em ELDT+10 e ELDT+20. A variável de dois bytes em 49F8/49F9 guarda o endereço da tela corrente.
+LineTitle|Linha BASIC 1 do snapshot. O texto fica tokenizado em caracteres ZX81.
+DisplayFile|Página de vídeo normal. Um $76 inicial, depois 24 linhas com 32 caracteres e um $76 por linha.

@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonte demonstracao.asm · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="demonstracao.asm.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1>Fonte demonstracao.asm</h1><p><a download href="demonstracao.asm">Baixar ASM</a></p><pre class="listing assembly-listing" tabindex="0"><code><span class="line" id="L1"><a href="#L1" aria-label="Linha 1">1</a><span class="source-line"><span class="asm-comment">; Reprodução da demo do ZX81 no CoCo 1/2 em SG24. CLOADM / EXEC.</span></span></span>
+<span class="line" id="L2"><a href="#L2" aria-label="Linha 2">2</a><span class="source-line">VIDEO_A       equ $0400</span></span>
+<span class="line" id="L3"><a href="#L3" aria-label="Linha 3">3</a><span class="source-line">VIDEO_B       equ $2400</span></span>
+<span class="line" id="L4"><a href="#L4" aria-label="Linha 4">4</a><span class="source-line">VIDEO_SIZE    equ 32*192</span></span>
+<span class="line" id="L5"><a href="#L5" aria-label="Linha 5">5</a><span class="source-line">LZ_RING       equ $1C00</span></span>
+<span class="line" id="L6"><a href="#L6" aria-label="Linha 6">6</a><span class="source-line">PATCH         equ $3C00</span></span>
+<span class="line" id="L7"><a href="#L7" aria-label="Linha 7">7</a><span class="source-line">VIDEO_CARGA   equ $3E00</span></span>
+<span class="line" id="L8"><a href="#L8" aria-label="Linha 8">8</a><span class="source-line">LZ_INTRO      equ $2000</span></span>
+<span class="line" id="L9"><a href="#L9" aria-label="Linha 9">9</a><span class="source-line">PIA_ROWS      equ $FF00</span></span>
+<span class="line" id="L10"><a href="#L10" aria-label="Linha 10">10</a><span class="source-line">PIA_LINE      equ $FF01</span></span>
+<span class="line" id="L11"><a href="#L11" aria-label="Linha 11">11</a><span class="source-line">PIA_FIELD     equ $FF03</span></span>
+<span class="line" id="L12"><a href="#L12" aria-label="Linha 12">12</a><span class="source-line">PIA_COLUMNS   equ $FF02</span></span>
+<span class="line" id="L13"><a href="#L13" aria-label="Linha 13">13</a><span class="source-line">VDG_MODE      equ $FF22</span></span>
+<span class="line" id="L14"><a href="#L14" aria-label="Linha 14">14</a><span class="source-line">SAM_PAGE_A    equ $FFCE</span></span>
+<span class="line" id="L15"><a href="#L15" aria-label="Linha 15">15</a><span class="source-line">SAM_PAGE_B    equ $FFCF</span></span>
+<span class="line" id="L16"><a href="#L16" aria-label="Linha 16">16</a><span class="source-line">INTRO_FIELDS  equ 720</span></span>
+<span class="line" id="L17"><a href="#L17" aria-label="Linha 17">17</a><span class="source-line">FIM_TEXTO     equ 48</span></span>
+<span class="line" id="L18"><a href="#L18" aria-label="Linha 18">18</a><span class="source-line"></span></span>
+<span class="line" id="L19"><a href="#L19" aria-label="Linha 19">19</a><span class="source-line"><span class="asm-comment">; A pilha e a página direta ficam abaixo dos buffers de vídeo.</span></span></span>
+<span class="line" id="L20"><a href="#L20" aria-label="Linha 20">20</a><span class="source-line"><span class="asm-comment">; O IRQ é usado pela música. RESET devolve o controle ao BASIC.</span></span></span>
+<span class="line" id="L21"><a href="#L21" aria-label="Linha 21">21</a><span class="source-line">visivel       equ $0300</span></span>
+<span class="line" id="L22"><a href="#L22" aria-label="Linha 22">22</a><span class="source-line">buffer        equ $0301</span></span>
+<span class="line" id="L23"><a href="#L23" aria-label="Linha 23">23</a><span class="source-line">posicao       equ $0303</span></span>
+<span class="line" id="L24"><a href="#L24" aria-label="Linha 24">24</a><span class="source-line">coluna        equ $0304</span></span>
+<span class="line" id="L25"><a href="#L25" aria-label="Linha 25">25</a><span class="source-line">duracao       equ $0305</span></span>
+<span class="line" id="L26"><a href="#L26" aria-label="Linha 26">26</a><span class="source-line">campos        equ $0306</span></span>
+<span class="line" id="L27"><a href="#L27" aria-label="Linha 27">27</a><span class="source-line">fluxo         equ $0307</span></span>
+<span class="line" id="L28"><a href="#L28" aria-label="Linha 28">28</a><span class="source-line">historia      equ $0309</span></span>
+<span class="line" id="L29"><a href="#L29" aria-label="Linha 29">29</a><span class="source-line">referencia    equ $030B</span></span>
+<span class="line" id="L30"><a href="#L30" aria-label="Linha 30">30</a><span class="source-line">restantes     equ $030D</span></span>
+<span class="line" id="L31"><a href="#L31" aria-label="Linha 31">31</a><span class="source-line">controle      equ $030E</span></span>
+<span class="line" id="L32"><a href="#L32" aria-label="Linha 32">32</a><span class="source-line">bits          equ $030F</span></span>
+<span class="line" id="L33"><a href="#L33" aria-label="Linha 33">33</a><span class="source-line">fim_video     equ $0310</span></span>
+<span class="line" id="L34"><a href="#L34" aria-label="Linha 34">34</a><span class="source-line">espaco        equ $0312</span></span>
+<span class="line" id="L35"><a href="#L35" aria-label="Linha 35">35</a><span class="source-line">linhas_intro  equ $0313</span></span>
+<span class="line" id="L36"><a href="#L36" aria-label="Linha 36">36</a><span class="source-line">mensagem_fim  equ $0314</span></span>
+<span class="line" id="L37"><a href="#L37" aria-label="Linha 37">37</a><span class="source-line">som_presente  equ $0315</span></span>
+<span class="line" id="L38"><a href="#L38" aria-label="Linha 38">38</a><span class="source-line">som_tocando   equ $0317</span></span>
+<span class="line" id="L39"><a href="#L39" aria-label="Linha 39">39</a><span class="source-line">atalho_intro  equ $031B</span></span>
+<span class="line" id="L40"><a href="#L40" aria-label="Linha 40">40</a><span class="source-line">retomar_musica equ $031C</span></span>
+<span class="line" id="L41"><a href="#L41" aria-label="Linha 41">41</a><span class="source-line">musica_demo_ativa equ $031D</span></span>
+<span class="line" id="L42"><a href="#L42" aria-label="Linha 42">42</a><span class="source-line">lz_inicio     equ $0368</span></span>
+<span class="line" id="L43"><a href="#L43" aria-label="Linha 43">43</a><span class="source-line">lz_mascara    equ $036A</span></span>
+<span class="line" id="L44"><a href="#L44" aria-label="Linha 44">44</a><span class="source-line">lz_paginas    equ $036B</span></span>
+<span class="line" id="L45"><a href="#L45" aria-label="Linha 45">45</a><span class="source-line">fim_bloco_intro equ $036C</span></span>
+<span class="line" id="L46"><a href="#L46" aria-label="Linha 46">46</a><span class="source-line">som_tamanho   equ $036E</span></span>
+<span class="line" id="L47"><a href="#L47" aria-label="Linha 47">47</a><span class="source-line">som_origem    equ $0370</span></span>
+<span class="line" id="L48"><a href="#L48" aria-label="Linha 48">48</a><span class="source-line"></span></span>
+<span class="line" id="L49"><a href="#L49" aria-label="Linha 49">49</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L50"><a href="#L50" aria-label="Linha 50">50</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L51"><a href="#L51" aria-label="Linha 51">51</a><span class="source-line">SOM_INICIO    equ $8B00</span></span>
+<span class="line" id="L52"><a href="#L52" aria-label="Linha 52">52</a><span class="source-line">              else</span></span>
+<span class="line" id="L53"><a href="#L53" aria-label="Linha 53">53</a><span class="source-line">SOM_INICIO    equ $8000</span></span>
+<span class="line" id="L54"><a href="#L54" aria-label="Linha 54">54</a><span class="source-line">              endc</span></span>
+<span class="line" id="L55"><a href="#L55" aria-label="Linha 55">55</a><span class="source-line">SOM_CONTINUAR equ SOM_INICIO+3</span></span>
+<span class="line" id="L56"><a href="#L56" aria-label="Linha 56">56</a><span class="source-line">SOM_PAUSAR    equ SOM_INICIO+6</span></span>
+<span class="line" id="L57"><a href="#L57" aria-label="Linha 57">57</a><span class="source-line">SOM_CAMPO     equ SOM_INICIO+9</span></span>
+<span class="line" id="L58"><a href="#L58" aria-label="Linha 58">58</a><span class="source-line">SOM_MEIO      equ SOM_INICIO+12</span></span>
+<span class="line" id="L59"><a href="#L59" aria-label="Linha 59">59</a><span class="source-line">SOM_TECLADO   equ SOM_INICIO+15</span></span>
+<span class="line" id="L60"><a href="#L60" aria-label="Linha 60">60</a><span class="source-line">EFEITOS_INICIO equ SOM_INICIO+18</span></span>
+<span class="line" id="L61"><a href="#L61" aria-label="Linha 61">61</a><span class="source-line">EFEITOS_PARAR  equ SOM_INICIO+21</span></span>
+<span class="line" id="L62"><a href="#L62" aria-label="Linha 62">62</a><span class="source-line">EFEITOS_EVENTO equ SOM_INICIO+24</span></span>
+<span class="line" id="L63"><a href="#L63" aria-label="Linha 63">63</a><span class="source-line">EFEITOS_CAMPO  equ SOM_INICIO+27</span></span>
+<span class="line" id="L64"><a href="#L64" aria-label="Linha 64">64</a><span class="source-line">SOM_IRQ       equ SOM_INICIO+30</span></span>
+<span class="line" id="L65"><a href="#L65" aria-label="Linha 65">65</a><span class="source-line">teclas_som    equ $0316</span></span>
+<span class="line" id="L66"><a href="#L66" aria-label="Linha 66">66</a><span class="source-line">som_ciclos    equ $0318</span></span>
+<span class="line" id="L67"><a href="#L67" aria-label="Linha 67">67</a><span class="source-line">pagina_som    equ $0319</span></span>
+<span class="line" id="L68"><a href="#L68" aria-label="Linha 68">68</a><span class="source-line">efeitos_ativos equ $031A</span></span>
+<span class="line" id="L69"><a href="#L69" aria-label="Linha 69">69</a><span class="source-line">              endc</span></span>
+<span class="line" id="L70"><a href="#L70" aria-label="Linha 70">70</a><span class="source-line"></span></span>
+<span class="line" id="L71"><a href="#L71" aria-label="Linha 71">71</a><span class="source-line">              org $4000</span></span>
+<span class="line" id="L72"><a href="#L72" aria-label="Linha 72">72</a><span class="source-line">              setdp $03</span></span>
+<span class="line" id="L73"><a href="#L73" aria-label="Linha 73">73</a><span class="source-line">              <span class="asm-comment">; Entradas estáveis para o módulo de apresentação em $0400.</span></span></span>
+<span class="line" id="L74"><a href="#L74" aria-label="Linha 74">74</a><span class="source-line">              jmp inicio</span></span>
+<span class="line" id="L75"><a href="#L75" aria-label="Linha 75">75</a><span class="source-line">              jmp preparar_fluxo</span></span>
+<span class="line" id="L76"><a href="#L76" aria-label="Linha 76">76</a><span class="source-line">              jmp ler_byte</span></span>
+<span class="line" id="L77"><a href="#L77" aria-label="Linha 77">77</a><span class="source-line">              jmp esperar_campo</span></span>
+<span class="line" id="L78"><a href="#L78" aria-label="Linha 78">78</a><span class="source-line">              jmp ler_tecla_d</span></span>
+<span class="line" id="L79"><a href="#L79" aria-label="Linha 79">79</a><span class="source-line">              jmp campo_confirmado</span></span>
+<span class="line" id="L80"><a href="#L80" aria-label="Linha 80">80</a><span class="source-line">              jmp sincronizar_troca</span></span>
+<span class="line" id="L81"><a href="#L81" aria-label="Linha 81">81</a><span class="source-line">              jmp ajustar_base</span></span>
+<span class="line" id="L82"><a href="#L82" aria-label="Linha 82">82</a><span class="source-line">inicio:</span></span>
+<span class="line" id="L83"><a href="#L83" aria-label="Linha 83">83</a><span class="source-line">              orcc #$50</span></span>
+<span class="line" id="L84"><a href="#L84" aria-label="Linha 84">84</a><span class="source-line">              lds #$0400</span></span>
+<span class="line" id="L85"><a href="#L85" aria-label="Linha 85">85</a><span class="source-line">              lda #$03</span></span>
+<span class="line" id="L86"><a href="#L86" aria-label="Linha 86">86</a><span class="source-line">              tfr a,dp</span></span>
+<span class="line" id="L87"><a href="#L87" aria-label="Linha 87">87</a><span class="source-line">              clr &lt;campos</span></span>
+<span class="line" id="L88"><a href="#L88" aria-label="Linha 88">88</a><span class="source-line">              clr &lt;espaco</span></span>
+<span class="line" id="L89"><a href="#L89" aria-label="Linha 89">89</a><span class="source-line">              clr &lt;coluna</span></span>
+<span class="line" id="L90"><a href="#L90" aria-label="Linha 90">90</a><span class="source-line">              clr &lt;som_presente</span></span>
+<span class="line" id="L91"><a href="#L91" aria-label="Linha 91">91</a><span class="source-line">              clr &lt;som_tocando</span></span>
+<span class="line" id="L92"><a href="#L92" aria-label="Linha 92">92</a><span class="source-line">              clr &lt;retomar_musica</span></span>
+<span class="line" id="L93"><a href="#L93" aria-label="Linha 93">93</a><span class="source-line">              ifdef MUSICA_SEM_EFEITOS</span></span>
+<span class="line" id="L94"><a href="#L94" aria-label="Linha 94">94</a><span class="source-line">              clr &lt;musica_demo_ativa</span></span>
+<span class="line" id="L95"><a href="#L95" aria-label="Linha 95">95</a><span class="source-line">              endc</span></span>
+<span class="line" id="L96"><a href="#L96" aria-label="Linha 96">96</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L97"><a href="#L97" aria-label="Linha 97">97</a><span class="source-line">              clr &lt;efeitos_ativos</span></span>
+<span class="line" id="L98"><a href="#L98" aria-label="Linha 98">98</a><span class="source-line">              endc</span></span>
+<span class="line" id="L99"><a href="#L99" aria-label="Linha 99">99</a><span class="source-line">              ldd #LZ_INTRO</span></span>
+<span class="line" id="L100"><a href="#L100" aria-label="Linha 100">100</a><span class="source-line">              std &lt;lz_inicio</span></span>
+<span class="line" id="L101"><a href="#L101" aria-label="Linha 101">101</a><span class="source-line">              ldd #$0304</span></span>
+<span class="line" id="L102"><a href="#L102" aria-label="Linha 102">102</a><span class="source-line">              std &lt;lz_mascara</span></span>
+<span class="line" id="L103"><a href="#L103" aria-label="Linha 103">103</a><span class="source-line"></span></span>
+<span class="line" id="L104"><a href="#L104" aria-label="Linha 104">104</a><span class="source-line">              <span class="asm-comment">; PIA CB1 sinaliza o fim do campo, como na galeria compilada.</span></span></span>
+<span class="line" id="L105"><a href="#L105" aria-label="Linha 105">105</a><span class="source-line">              lda PIA_FIELD</span></span>
+<span class="line" id="L106"><a href="#L106" aria-label="Linha 106">106</a><span class="source-line">              anda #$3E</span></span>
+<span class="line" id="L107"><a href="#L107" aria-label="Linha 107">107</a><span class="source-line">              ora #$06</span></span>
+<span class="line" id="L108"><a href="#L108" aria-label="Linha 108">108</a><span class="source-line">              sta PIA_FIELD</span></span>
+<span class="line" id="L109"><a href="#L109" aria-label="Linha 109">109</a><span class="source-line">              lda PIA_LINE</span></span>
+<span class="line" id="L110"><a href="#L110" aria-label="Linha 110">110</a><span class="source-line">              anda #$3E</span></span>
+<span class="line" id="L111"><a href="#L111" aria-label="Linha 111">111</a><span class="source-line">              ora #$06</span></span>
+<span class="line" id="L112"><a href="#L112" aria-label="Linha 112">112</a><span class="source-line">              sta PIA_LINE</span></span>
+<span class="line" id="L113"><a href="#L113" aria-label="Linha 113">113</a><span class="source-line">              lda #$7F          <span class="asm-comment">; coluna da tecla ESPAÇO no teclado</span></span></span>
+<span class="line" id="L114"><a href="#L114" aria-label="Linha 114">114</a><span class="source-line">              sta PIA_COLUMNS</span></span>
+<span class="line" id="L115"><a href="#L115" aria-label="Linha 115">115</a><span class="source-line">              pshs x</span></span>
+<span class="line" id="L116"><a href="#L116" aria-label="Linha 116">116</a><span class="source-line">              ldx #VIDEO_CARGA</span></span>
+<span class="line" id="L117"><a href="#L117" aria-label="Linha 117">117</a><span class="source-line">              ldd #$8080</span></span>
+<span class="line" id="L118"><a href="#L118" aria-label="Linha 118">118</a><span class="source-line">limpar_carga:</span></span>
+<span class="line" id="L119"><a href="#L119" aria-label="Linha 119">119</a><span class="source-line">              std ,x++</span></span>
+<span class="line" id="L120"><a href="#L120" aria-label="Linha 120">120</a><span class="source-line">              cmpx #$4000</span></span>
+<span class="line" id="L121"><a href="#L121" aria-label="Linha 121">121</a><span class="source-line">              bne limpar_carga</span></span>
+<span class="line" id="L122"><a href="#L122" aria-label="Linha 122">122</a><span class="source-line">              jsr sincronizar_troca</span></span>
+<span class="line" id="L123"><a href="#L123" aria-label="Linha 123">123</a><span class="source-line">              lda #VIDEO_CARGA/$0200</span></span>
+<span class="line" id="L124"><a href="#L124" aria-label="Linha 124">124</a><span class="source-line">              jsr ajustar_base</span></span>
+<span class="line" id="L125"><a href="#L125" aria-label="Linha 125">125</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L126"><a href="#L126" aria-label="Linha 126">126</a><span class="source-line">              puls x</span></span>
+<span class="line" id="L127"><a href="#L127" aria-label="Linha 127">127</a><span class="source-line"></span></span>
+<span class="line" id="L128"><a href="#L128" aria-label="Linha 128">128</a><span class="source-line">              <span class="asm-comment">; A tela BASIC já está oculta. Relocalize a abertura e o som.</span></span></span>
+<span class="line" id="L129"><a href="#L129" aria-label="Linha 129">129</a><span class="source-line">              ldd ,x++</span></span>
+<span class="line" id="L130"><a href="#L130" aria-label="Linha 130">130</a><span class="source-line">              std &lt;fim_bloco_intro</span></span>
+<span class="line" id="L131"><a href="#L131" aria-label="Linha 131">131</a><span class="source-line">              ldd ,x++</span></span>
+<span class="line" id="L132"><a href="#L132" aria-label="Linha 132">132</a><span class="source-line">              std &lt;som_tamanho</span></span>
+<span class="line" id="L133"><a href="#L133" aria-label="Linha 133">133</a><span class="source-line">              ldd ,x++</span></span>
+<span class="line" id="L134"><a href="#L134" aria-label="Linha 134">134</a><span class="source-line">              std &lt;som_origem</span></span>
+<span class="line" id="L135"><a href="#L135" aria-label="Linha 135">135</a><span class="source-line">              ldu #VIDEO_A</span></span>
+<span class="line" id="L136"><a href="#L136" aria-label="Linha 136">136</a><span class="source-line">copiar_intro:</span></span>
+<span class="line" id="L137"><a href="#L137" aria-label="Linha 137">137</a><span class="source-line">              lda ,x+</span></span>
+<span class="line" id="L138"><a href="#L138" aria-label="Linha 138">138</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L139"><a href="#L139" aria-label="Linha 139">139</a><span class="source-line">              cmpu &lt;fim_bloco_intro</span></span>
+<span class="line" id="L140"><a href="#L140" aria-label="Linha 140">140</a><span class="source-line">              bne copiar_intro</span></span>
+<span class="line" id="L141"><a href="#L141" aria-label="Linha 141">141</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L142"><a href="#L142" aria-label="Linha 142">142</a><span class="source-line">              jsr instalar_som</span></span>
+<span class="line" id="L143"><a href="#L143" aria-label="Linha 143">143</a><span class="source-line">              endc</span></span>
+<span class="line" id="L144"><a href="#L144" aria-label="Linha 144">144</a><span class="source-line">              jsr VIDEO_A</span></span>
+<span class="line" id="L145"><a href="#L145" aria-label="Linha 145">145</a><span class="source-line">              sta &lt;atalho_intro</span></span>
+<span class="line" id="L146"><a href="#L146" aria-label="Linha 146">146</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L147"><a href="#L147" aria-label="Linha 147">147</a><span class="source-line">              tst &lt;som_tocando</span></span>
+<span class="line" id="L148"><a href="#L148" aria-label="Linha 148">148</a><span class="source-line">              beq intro_sem_musica</span></span>
+<span class="line" id="L149"><a href="#L149" aria-label="Linha 149">149</a><span class="source-line">              jsr SOM_PAUSAR</span></span>
+<span class="line" id="L150"><a href="#L150" aria-label="Linha 150">150</a><span class="source-line">              inc &lt;retomar_musica</span></span>
+<span class="line" id="L151"><a href="#L151" aria-label="Linha 151">151</a><span class="source-line">intro_sem_musica:</span></span>
+<span class="line" id="L152"><a href="#L152" aria-label="Linha 152">152</a><span class="source-line">              endc</span></span>
+<span class="line" id="L153"><a href="#L153" aria-label="Linha 153">153</a><span class="source-line">              ldx #VIDEO_A</span></span>
+<span class="line" id="L154"><a href="#L154" aria-label="Linha 154">154</a><span class="source-line">              jsr limpar_video</span></span>
+<span class="line" id="L155"><a href="#L155" aria-label="Linha 155">155</a><span class="source-line">              ldd #LZ_RING</span></span>
+<span class="line" id="L156"><a href="#L156" aria-label="Linha 156">156</a><span class="source-line">              std &lt;lz_inicio</span></span>
+<span class="line" id="L157"><a href="#L157" aria-label="Linha 157">157</a><span class="source-line">              ldd #$0708</span></span>
+<span class="line" id="L158"><a href="#L158" aria-label="Linha 158">158</a><span class="source-line">              std &lt;lz_mascara</span></span>
+<span class="line" id="L159"><a href="#L159" aria-label="Linha 159">159</a><span class="source-line">              jsr sincronizar_troca</span></span>
+<span class="line" id="L160"><a href="#L160" aria-label="Linha 160">160</a><span class="source-line">              lda #VIDEO_A/$0200</span></span>
+<span class="line" id="L161"><a href="#L161" aria-label="Linha 161">161</a><span class="source-line">              jsr ajustar_base</span></span>
+<span class="line" id="L162"><a href="#L162" aria-label="Linha 162">162</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L163"><a href="#L163" aria-label="Linha 163">163</a><span class="source-line">              sta $FFC0        <span class="asm-comment">; SAM modo 6, 32 bytes por linha física</span></span></span>
+<span class="line" id="L164"><a href="#L164" aria-label="Linha 164">164</a><span class="source-line">              sta $FFC3</span></span>
+<span class="line" id="L165"><a href="#L165" aria-label="Linha 165">165</a><span class="source-line">              sta $FFC5</span></span>
+<span class="line" id="L166"><a href="#L166" aria-label="Linha 166">166</a><span class="source-line">              <span class="asm-comment">; Use a página baixa e o clock normal na demo SG24.</span></span></span>
+<span class="line" id="L167"><a href="#L167" aria-label="Linha 167">167</a><span class="source-line">              sta $FFD0</span></span>
+<span class="line" id="L168"><a href="#L168" aria-label="Linha 168">168</a><span class="source-line">              sta $FFD2</span></span>
+<span class="line" id="L169"><a href="#L169" aria-label="Linha 169">169</a><span class="source-line">              lda VDG_MODE</span></span>
+<span class="line" id="L170"><a href="#L170" aria-label="Linha 170">170</a><span class="source-line">              anda #$07</span></span>
+<span class="line" id="L171"><a href="#L171" aria-label="Linha 171">171</a><span class="source-line">              sta VDG_MODE</span></span>
+<span class="line" id="L172"><a href="#L172" aria-label="Linha 172">172</a><span class="source-line">              tst &lt;atalho_intro</span></span>
+<span class="line" id="L173"><a href="#L173" aria-label="Linha 173">173</a><span class="source-line">              bne demo_da_intro</span></span>
+<span class="line" id="L174"><a href="#L174" aria-label="Linha 174">174</a><span class="source-line">              ldd #dados_instrucoes_1</span></span>
+<span class="line" id="L175"><a href="#L175" aria-label="Linha 175">175</a><span class="source-line">              jsr carregar_instrucoes</span></span>
+<span class="line" id="L176"><a href="#L176" aria-label="Linha 176">176</a><span class="source-line">              jsr selecionar_pagina_b</span></span>
+<span class="line" id="L177"><a href="#L177" aria-label="Linha 177">177</a><span class="source-line">              jmp preparar_menu</span></span>
+<span class="line" id="L178"><a href="#L178" aria-label="Linha 178">178</a><span class="source-line"></span></span>
+<span class="line" id="L179"><a href="#L179" aria-label="Linha 179">179</a><span class="source-line">demo_da_intro:</span></span>
+<span class="line" id="L180"><a href="#L180" aria-label="Linha 180">180</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L181"><a href="#L181" aria-label="Linha 181">181</a><span class="source-line">              tst &lt;som_presente</span></span>
+<span class="line" id="L182"><a href="#L182" aria-label="Linha 182">182</a><span class="source-line">              beq demo_intro_sem_efeitos</span></span>
+<span class="line" id="L183"><a href="#L183" aria-label="Linha 183">183</a><span class="source-line">              ifdef MUSICA_NA_DEMO</span></span>
+<span class="line" id="L184"><a href="#L184" aria-label="Linha 184">184</a><span class="source-line">              tst &lt;retomar_musica</span></span>
+<span class="line" id="L185"><a href="#L185" aria-label="Linha 185">185</a><span class="source-line">              beq demo_da_intro_reiniciar</span></span>
+<span class="line" id="L186"><a href="#L186" aria-label="Linha 186">186</a><span class="source-line">              tst &lt;som_ciclos</span></span>
+<span class="line" id="L187"><a href="#L187" aria-label="Linha 187">187</a><span class="source-line">              beq demo_da_intro_continuar</span></span>
+<span class="line" id="L188"><a href="#L188" aria-label="Linha 188">188</a><span class="source-line">demo_da_intro_reiniciar:</span></span>
+<span class="line" id="L189"><a href="#L189" aria-label="Linha 189">189</a><span class="source-line">              jsr SOM_INICIO</span></span>
+<span class="line" id="L190"><a href="#L190" aria-label="Linha 190">190</a><span class="source-line">demo_da_intro_continuar:</span></span>
+<span class="line" id="L191"><a href="#L191" aria-label="Linha 191">191</a><span class="source-line">              endc</span></span>
+<span class="line" id="L192"><a href="#L192" aria-label="Linha 192">192</a><span class="source-line">              clr &lt;retomar_musica</span></span>
+<span class="line" id="L193"><a href="#L193" aria-label="Linha 193">193</a><span class="source-line">              ifdef MUSICA_SEM_EFEITOS</span></span>
+<span class="line" id="L194"><a href="#L194" aria-label="Linha 194">194</a><span class="source-line">              inc &lt;musica_demo_ativa</span></span>
+<span class="line" id="L195"><a href="#L195" aria-label="Linha 195">195</a><span class="source-line">              else</span></span>
+<span class="line" id="L196"><a href="#L196" aria-label="Linha 196">196</a><span class="source-line">              jsr EFEITOS_INICIO</span></span>
+<span class="line" id="L197"><a href="#L197" aria-label="Linha 197">197</a><span class="source-line">              endc</span></span>
+<span class="line" id="L198"><a href="#L198" aria-label="Linha 198">198</a><span class="source-line">              ifdef MUSICA_NA_DEMO</span></span>
+<span class="line" id="L199"><a href="#L199" aria-label="Linha 199">199</a><span class="source-line">              jsr SOM_CONTINUAR</span></span>
+<span class="line" id="L200"><a href="#L200" aria-label="Linha 200">200</a><span class="source-line">              endc</span></span>
+<span class="line" id="L201"><a href="#L201" aria-label="Linha 201">201</a><span class="source-line">demo_intro_sem_efeitos:</span></span>
+<span class="line" id="L202"><a href="#L202" aria-label="Linha 202">202</a><span class="source-line">              endc</span></span>
+<span class="line" id="L203"><a href="#L203" aria-label="Linha 203">203</a><span class="source-line">              jmp iniciar_demo</span></span>
+<span class="line" id="L204"><a href="#L204" aria-label="Linha 204">204</a><span class="source-line"></span></span>
+<span class="line" id="L205"><a href="#L205" aria-label="Linha 205">205</a><span class="source-line">voltar_primeira:</span></span>
+<span class="line" id="L206"><a href="#L206" aria-label="Linha 206">206</a><span class="source-line">              ldx #dados_instrucoes_1</span></span>
+<span class="line" id="L207"><a href="#L207" aria-label="Linha 207">207</a><span class="source-line">              jsr trocar_instrucoes</span></span>
+<span class="line" id="L208"><a href="#L208" aria-label="Linha 208">208</a><span class="source-line">primeira_visivel:</span></span>
+<span class="line" id="L209"><a href="#L209" aria-label="Linha 209">209</a><span class="source-line">              jsr esperar_instrucoes</span></span>
+<span class="line" id="L210"><a href="#L210" aria-label="Linha 210">210</a><span class="source-line">              bcs iniciar_demo</span></span>
+<span class="line" id="L211"><a href="#L211" aria-label="Linha 211">211</a><span class="source-line">              ldx #dados_instrucoes_2</span></span>
+<span class="line" id="L212"><a href="#L212" aria-label="Linha 212">212</a><span class="source-line">              jsr trocar_instrucoes</span></span>
+<span class="line" id="L213"><a href="#L213" aria-label="Linha 213">213</a><span class="source-line">              jsr esperar_instrucoes</span></span>
+<span class="line" id="L214"><a href="#L214" aria-label="Linha 214">214</a><span class="source-line">              bcs iniciar_demo</span></span>
+<span class="line" id="L215"><a href="#L215" aria-label="Linha 215">215</a><span class="source-line">              bne voltar_primeira</span></span>
+<span class="line" id="L216"><a href="#L216" aria-label="Linha 216">216</a><span class="source-line"></span></span>
+<span class="line" id="L217"><a href="#L217" aria-label="Linha 217">217</a><span class="source-line">iniciar_demo:</span></span>
+<span class="line" id="L218"><a href="#L218" aria-label="Linha 218">218</a><span class="source-line">              <span class="asm-comment">; A página preta fica visível enquanto se monta a primeira tela.</span></span></span>
+<span class="line" id="L219"><a href="#L219" aria-label="Linha 219">219</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L220"><a href="#L220" aria-label="Linha 220">220</a><span class="source-line">              jsr selecionar_pagina_b</span></span>
+<span class="line" id="L221"><a href="#L221" aria-label="Linha 221">221</a><span class="source-line">              ldx #VIDEO_A</span></span>
+<span class="line" id="L222"><a href="#L222" aria-label="Linha 222">222</a><span class="source-line">              jsr limpar_video</span></span>
+<span class="line" id="L223"><a href="#L223" aria-label="Linha 223">223</a><span class="source-line">              endc</span></span>
+<span class="line" id="L224"><a href="#L224" aria-label="Linha 224">224</a><span class="source-line">              jsr selecionar_pagina_a</span></span>
+<span class="line" id="L225"><a href="#L225" aria-label="Linha 225">225</a><span class="source-line">              ldx #VIDEO_B</span></span>
+<span class="line" id="L226"><a href="#L226" aria-label="Linha 226">226</a><span class="source-line">              jsr limpar_video</span></span>
+<span class="line" id="L227"><a href="#L227" aria-label="Linha 227">227</a><span class="source-line">              ldd #VIDEO_B</span></span>
+<span class="line" id="L228"><a href="#L228" aria-label="Linha 228">228</a><span class="source-line">              std &lt;buffer</span></span>
+<span class="line" id="L229"><a href="#L229" aria-label="Linha 229">229</a><span class="source-line">              jsr reiniciar_fluxo</span></span>
+<span class="line" id="L230"><a href="#L230" aria-label="Linha 230">230</a><span class="source-line">              jsr ler_quadro</span></span>
+<span class="line" id="L231"><a href="#L231" aria-label="Linha 231">231</a><span class="source-line">              jsr pintar_quadro</span></span>
+<span class="line" id="L232"><a href="#L232" aria-label="Linha 232">232</a><span class="source-line">              jsr selecionar_pagina_b</span></span>
+<span class="line" id="L233"><a href="#L233" aria-label="Linha 233">233</a><span class="source-line">              lda #1</span></span>
+<span class="line" id="L234"><a href="#L234" aria-label="Linha 234">234</a><span class="source-line">              sta &lt;visivel</span></span>
+<span class="line" id="L235"><a href="#L235" aria-label="Linha 235">235</a><span class="source-line">              ldd #VIDEO_A</span></span>
+<span class="line" id="L236"><a href="#L236" aria-label="Linha 236">236</a><span class="source-line">              std &lt;buffer</span></span>
+<span class="line" id="L237"><a href="#L237" aria-label="Linha 237">237</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L238"><a href="#L238" aria-label="Linha 238">238</a><span class="source-line">              <span class="asm-comment">; Inicialize a outra página com o mesmo primeiro quadro. A</span></span></span>
+<span class="line" id="L239"><a href="#L239" aria-label="Linha 239">239</a><span class="source-line">              <span class="asm-comment">; partir daqui cada delta é aplicado uma vez ao backbuffer.</span></span></span>
+<span class="line" id="L240"><a href="#L240" aria-label="Linha 240">240</a><span class="source-line">              jsr pintar_quadro</span></span>
+<span class="line" id="L241"><a href="#L241" aria-label="Linha 241">241</a><span class="source-line">              endc</span></span>
+<span class="line" id="L242"><a href="#L242" aria-label="Linha 242">242</a><span class="source-line"></span></span>
+<span class="line" id="L243"><a href="#L243" aria-label="Linha 243">243</a><span class="source-line">quadro_visivel:</span></span>
+<span class="line" id="L244"><a href="#L244" aria-label="Linha 244">244</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L245"><a href="#L245" aria-label="Linha 245">245</a><span class="source-line">              tst &lt;efeitos_ativos</span></span>
+<span class="line" id="L246"><a href="#L246" aria-label="Linha 246">246</a><span class="source-line">              beq sem_disparos</span></span>
+<span class="line" id="L247"><a href="#L247" aria-label="Linha 247">247</a><span class="source-line">              jsr EFEITOS_EVENTO</span></span>
+<span class="line" id="L248"><a href="#L248" aria-label="Linha 248">248</a><span class="source-line">sem_disparos:</span></span>
+<span class="line" id="L249"><a href="#L249" aria-label="Linha 249">249</a><span class="source-line">              endc</span></span>
+<span class="line" id="L250"><a href="#L250" aria-label="Linha 250">250</a><span class="source-line">              lda &lt;duracao</span></span>
+<span class="line" id="L251"><a href="#L251" aria-label="Linha 251">251</a><span class="source-line">              sta &lt;campos</span></span>
+<span class="line" id="L252"><a href="#L252" aria-label="Linha 252">252</a><span class="source-line">              clr &lt;mensagem_fim</span></span>
+<span class="line" id="L253"><a href="#L253" aria-label="Linha 253">253</a><span class="source-line">              cmpa #FIM_TEXTO</span></span>
+<span class="line" id="L254"><a href="#L254" aria-label="Linha 254">254</a><span class="source-line">              bne preparar_proximo</span></span>
+<span class="line" id="L255"><a href="#L255" aria-label="Linha 255">255</a><span class="source-line">              inc &lt;mensagem_fim</span></span>
+<span class="line" id="L256"><a href="#L256" aria-label="Linha 256">256</a><span class="source-line">preparar_proximo:</span></span>
+<span class="line" id="L257"><a href="#L257" aria-label="Linha 257">257</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L258"><a href="#L258" aria-label="Linha 258">258</a><span class="source-line">              <span class="asm-comment">; Prepare o próximo quadro uma única vez no backbuffer. O</span></span></span>
+<span class="line" id="L259"><a href="#L259" aria-label="Linha 259">259</a><span class="source-line">              <span class="asm-comment">; gerador calcula o delta a partir do conteúdo que essa página</span></span></span>
+<span class="line" id="L260"><a href="#L260" aria-label="Linha 260">260</a><span class="source-line">              <span class="asm-comment">; manteve desde sua última exibição.</span></span></span>
+<span class="line" id="L261"><a href="#L261" aria-label="Linha 261">261</a><span class="source-line">              jsr ler_quadro</span></span>
+<span class="line" id="L262"><a href="#L262" aria-label="Linha 262">262</a><span class="source-line">              beq fim_demo</span></span>
+<span class="line" id="L263"><a href="#L263" aria-label="Linha 263">263</a><span class="source-line">              jsr pintar_quadro</span></span>
+<span class="line" id="L264"><a href="#L264" aria-label="Linha 264">264</a><span class="source-line">              else</span></span>
+<span class="line" id="L265"><a href="#L265" aria-label="Linha 265">265</a><span class="source-line">              <span class="asm-comment">; Atualize a página anterior e prepare a próxima antes da troca.</span></span></span>
+<span class="line" id="L266"><a href="#L266" aria-label="Linha 266">266</a><span class="source-line">              jsr pintar_quadro</span></span>
+<span class="line" id="L267"><a href="#L267" aria-label="Linha 267">267</a><span class="source-line">              jsr ler_quadro</span></span>
+<span class="line" id="L268"><a href="#L268" aria-label="Linha 268">268</a><span class="source-line">              beq fim_demo</span></span>
+<span class="line" id="L269"><a href="#L269" aria-label="Linha 269">269</a><span class="source-line">              jsr pintar_quadro</span></span>
+<span class="line" id="L270"><a href="#L270" aria-label="Linha 270">270</a><span class="source-line">              endc</span></span>
+<span class="line" id="L271"><a href="#L271" aria-label="Linha 271">271</a><span class="source-line">              <span class="asm-comment">; Se o trabalho atravessou o último campo, sincronize de novo</span></span></span>
+<span class="line" id="L272"><a href="#L272" aria-label="Linha 272">272</a><span class="source-line">              <span class="asm-comment">; antes de exibir a página pronta.</span></span></span>
+<span class="line" id="L273"><a href="#L273" aria-label="Linha 273">273</a><span class="source-line">              lda PIA_COLUMNS</span></span>
+<span class="line" id="L274"><a href="#L274" aria-label="Linha 274">274</a><span class="source-line">aguardar:</span></span>
+<span class="line" id="L275"><a href="#L275" aria-label="Linha 275">275</a><span class="source-line">              lda &lt;campos</span></span>
+<span class="line" id="L276"><a href="#L276" aria-label="Linha 276">276</a><span class="source-line">              cmpa #1</span></span>
+<span class="line" id="L277"><a href="#L277" aria-label="Linha 277">277</a><span class="source-line">              beq programar_troca</span></span>
+<span class="line" id="L278"><a href="#L278" aria-label="Linha 278">278</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L279"><a href="#L279" aria-label="Linha 279">279</a><span class="source-line">              tst &lt;mensagem_fim</span></span>
+<span class="line" id="L280"><a href="#L280" aria-label="Linha 280">280</a><span class="source-line">              beq descontar_campo</span></span>
+<span class="line" id="L281"><a href="#L281" aria-label="Linha 281">281</a><span class="source-line">              jsr ler_tecla_i</span></span>
+<span class="line" id="L282"><a href="#L282" aria-label="Linha 282">282</a><span class="source-line">              beq abrir_menu</span></span>
+<span class="line" id="L283"><a href="#L283" aria-label="Linha 283">283</a><span class="source-line">descontar_campo:</span></span>
+<span class="line" id="L284"><a href="#L284" aria-label="Linha 284">284</a><span class="source-line">              dec &lt;campos</span></span>
+<span class="line" id="L285"><a href="#L285" aria-label="Linha 285">285</a><span class="source-line">              bra aguardar</span></span>
+<span class="line" id="L286"><a href="#L286" aria-label="Linha 286">286</a><span class="source-line">programar_troca:</span></span>
+<span class="line" id="L287"><a href="#L287" aria-label="Linha 287">287</a><span class="source-line">              <span class="asm-comment">; F4 só passa à varredura quando o SAM recarrega o endereço.</span></span></span>
+<span class="line" id="L288"><a href="#L288" aria-label="Linha 288">288</a><span class="source-line">              <span class="asm-comment">; Programe a troca antes de FS e aguarde a recarga antes de</span></span></span>
+<span class="line" id="L289"><a href="#L289" aria-label="Linha 289">289</a><span class="source-line">              <span class="asm-comment">; reutilizar a página que ainda está em exibição.</span></span></span>
+<span class="line" id="L290"><a href="#L290" aria-label="Linha 290">290</a><span class="source-line">              tst &lt;visivel</span></span>
+<span class="line" id="L291"><a href="#L291" aria-label="Linha 291">291</a><span class="source-line">              beq mostrar_b</span></span>
+<span class="line" id="L292"><a href="#L292" aria-label="Linha 292">292</a><span class="source-line">              sta SAM_PAGE_A</span></span>
+<span class="line" id="L293"><a href="#L293" aria-label="Linha 293">293</a><span class="source-line">              clr &lt;visivel</span></span>
+<span class="line" id="L294"><a href="#L294" aria-label="Linha 294">294</a><span class="source-line">              ldd #VIDEO_B</span></span>
+<span class="line" id="L295"><a href="#L295" aria-label="Linha 295">295</a><span class="source-line">              bra guardar_buffer</span></span>
+<span class="line" id="L296"><a href="#L296" aria-label="Linha 296">296</a><span class="source-line">mostrar_b:</span></span>
+<span class="line" id="L297"><a href="#L297" aria-label="Linha 297">297</a><span class="source-line">              sta SAM_PAGE_B</span></span>
+<span class="line" id="L298"><a href="#L298" aria-label="Linha 298">298</a><span class="source-line">              inc &lt;visivel</span></span>
+<span class="line" id="L299"><a href="#L299" aria-label="Linha 299">299</a><span class="source-line">              ldd #VIDEO_A</span></span>
+<span class="line" id="L300"><a href="#L300" aria-label="Linha 300">300</a><span class="source-line">guardar_buffer:</span></span>
+<span class="line" id="L301"><a href="#L301" aria-label="Linha 301">301</a><span class="source-line">              std &lt;buffer</span></span>
+<span class="line" id="L302"><a href="#L302" aria-label="Linha 302">302</a><span class="source-line">              lda PIA_COLUMNS</span></span>
+<span class="line" id="L303"><a href="#L303" aria-label="Linha 303">303</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L304"><a href="#L304" aria-label="Linha 304">304</a><span class="source-line">              bra quadro_visivel</span></span>
+<span class="line" id="L305"><a href="#L305" aria-label="Linha 305">305</a><span class="source-line"></span></span>
+<span class="line" id="L306"><a href="#L306" aria-label="Linha 306">306</a><span class="source-line">fim_demo:</span></span>
+<span class="line" id="L307"><a href="#L307" aria-label="Linha 307">307</a><span class="source-line">              ldb &lt;duracao</span></span>
+<span class="line" id="L308"><a href="#L308" aria-label="Linha 308">308</a><span class="source-line">              clra</span></span>
+<span class="line" id="L309"><a href="#L309" aria-label="Linha 309">309</a><span class="source-line">              tfr d,y</span></span>
+<span class="line" id="L310"><a href="#L310" aria-label="Linha 310">310</a><span class="source-line">esperar_fim:</span></span>
+<span class="line" id="L311"><a href="#L311" aria-label="Linha 311">311</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L312"><a href="#L312" aria-label="Linha 312">312</a><span class="source-line">              jsr ler_tecla_i</span></span>
+<span class="line" id="L313"><a href="#L313" aria-label="Linha 313">313</a><span class="source-line">              beq abrir_menu</span></span>
+<span class="line" id="L314"><a href="#L314" aria-label="Linha 314">314</a><span class="source-line">              leay -1,y</span></span>
+<span class="line" id="L315"><a href="#L315" aria-label="Linha 315">315</a><span class="source-line">              bne esperar_fim</span></span>
+<span class="line" id="L316"><a href="#L316" aria-label="Linha 316">316</a><span class="source-line">abrir_menu:</span></span>
+<span class="line" id="L317"><a href="#L317" aria-label="Linha 317">317</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L318"><a href="#L318" aria-label="Linha 318">318</a><span class="source-line">              ifdef MUSICA_SEM_EFEITOS</span></span>
+<span class="line" id="L319"><a href="#L319" aria-label="Linha 319">319</a><span class="source-line">              jsr SOM_PAUSAR</span></span>
+<span class="line" id="L320"><a href="#L320" aria-label="Linha 320">320</a><span class="source-line">              clr &lt;musica_demo_ativa</span></span>
+<span class="line" id="L321"><a href="#L321" aria-label="Linha 321">321</a><span class="source-line">              else</span></span>
+<span class="line" id="L322"><a href="#L322" aria-label="Linha 322">322</a><span class="source-line">              tst &lt;efeitos_ativos</span></span>
+<span class="line" id="L323"><a href="#L323" aria-label="Linha 323">323</a><span class="source-line">              beq abrir_sem_som</span></span>
+<span class="line" id="L324"><a href="#L324" aria-label="Linha 324">324</a><span class="source-line">              ifdef MUSICA_NA_DEMO</span></span>
+<span class="line" id="L325"><a href="#L325" aria-label="Linha 325">325</a><span class="source-line">              jsr SOM_PAUSAR</span></span>
+<span class="line" id="L326"><a href="#L326" aria-label="Linha 326">326</a><span class="source-line">              endc</span></span>
+<span class="line" id="L327"><a href="#L327" aria-label="Linha 327">327</a><span class="source-line">              jsr EFEITOS_PARAR</span></span>
+<span class="line" id="L328"><a href="#L328" aria-label="Linha 328">328</a><span class="source-line">abrir_sem_som:</span></span>
+<span class="line" id="L329"><a href="#L329" aria-label="Linha 329">329</a><span class="source-line">              endc</span></span>
+<span class="line" id="L330"><a href="#L330" aria-label="Linha 330">330</a><span class="source-line">              endc</span></span>
+<span class="line" id="L331"><a href="#L331" aria-label="Linha 331">331</a><span class="source-line">              lda #$7F</span></span>
+<span class="line" id="L332"><a href="#L332" aria-label="Linha 332">332</a><span class="source-line">              sta PIA_COLUMNS</span></span>
+<span class="line" id="L333"><a href="#L333" aria-label="Linha 333">333</a><span class="source-line">              clr &lt;espaco</span></span>
+<span class="line" id="L334"><a href="#L334" aria-label="Linha 334">334</a><span class="source-line">              clr &lt;campos</span></span>
+<span class="line" id="L335"><a href="#L335" aria-label="Linha 335">335</a><span class="source-line">              <span class="asm-comment">; Se B ainda estiver visível, passe pela página preta.</span></span></span>
+<span class="line" id="L336"><a href="#L336" aria-label="Linha 336">336</a><span class="source-line">              tst &lt;visivel</span></span>
+<span class="line" id="L337"><a href="#L337" aria-label="Linha 337">337</a><span class="source-line">              beq menu_oculto</span></span>
+<span class="line" id="L338"><a href="#L338" aria-label="Linha 338">338</a><span class="source-line">              ldx #VIDEO_A</span></span>
+<span class="line" id="L339"><a href="#L339" aria-label="Linha 339">339</a><span class="source-line">              jsr limpar_video</span></span>
+<span class="line" id="L340"><a href="#L340" aria-label="Linha 340">340</a><span class="source-line">              jsr selecionar_pagina_a</span></span>
+<span class="line" id="L341"><a href="#L341" aria-label="Linha 341">341</a><span class="source-line">menu_oculto:</span></span>
+<span class="line" id="L342"><a href="#L342" aria-label="Linha 342">342</a><span class="source-line">              ldd #dados_instrucoes_1</span></span>
+<span class="line" id="L343"><a href="#L343" aria-label="Linha 343">343</a><span class="source-line">              jsr carregar_instrucoes</span></span>
+<span class="line" id="L344"><a href="#L344" aria-label="Linha 344">344</a><span class="source-line">              jsr selecionar_pagina_b</span></span>
+<span class="line" id="L345"><a href="#L345" aria-label="Linha 345">345</a><span class="source-line">preparar_menu:</span></span>
+<span class="line" id="L346"><a href="#L346" aria-label="Linha 346">346</a><span class="source-line">              ldx #VIDEO_A</span></span>
+<span class="line" id="L347"><a href="#L347" aria-label="Linha 347">347</a><span class="source-line">              jsr limpar_video</span></span>
+<span class="line" id="L348"><a href="#L348" aria-label="Linha 348">348</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L349"><a href="#L349" aria-label="Linha 349">349</a><span class="source-line">              tst &lt;som_presente</span></span>
+<span class="line" id="L350"><a href="#L350" aria-label="Linha 350">350</a><span class="source-line">              bne menu_musical</span></span>
+<span class="line" id="L351"><a href="#L351" aria-label="Linha 351">351</a><span class="source-line">              endc</span></span>
+<span class="line" id="L352"><a href="#L352" aria-label="Linha 352">352</a><span class="source-line">              jmp primeira_visivel</span></span>
+<span class="line" id="L353"><a href="#L353" aria-label="Linha 353">353</a><span class="source-line"></span></span>
+<span class="line" id="L354"><a href="#L354" aria-label="Linha 354">354</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L355"><a href="#L355" aria-label="Linha 355">355</a><span class="source-line">menu_musical:</span></span>
+<span class="line" id="L356"><a href="#L356" aria-label="Linha 356">356</a><span class="source-line">              <span class="asm-comment">; Prepare as duas páginas antes de ligar o DAC.</span></span></span>
+<span class="line" id="L357"><a href="#L357" aria-label="Linha 357">357</a><span class="source-line">              ldd #dados_instrucoes_2</span></span>
+<span class="line" id="L358"><a href="#L358" aria-label="Linha 358">358</a><span class="source-line">              jsr preparar_fluxo</span></span>
+<span class="line" id="L359"><a href="#L359" aria-label="Linha 359">359</a><span class="source-line">              ldy #VIDEO_A</span></span>
+<span class="line" id="L360"><a href="#L360" aria-label="Linha 360">360</a><span class="source-line">              jsr instrucoes_no_buffer</span></span>
+<span class="line" id="L361"><a href="#L361" aria-label="Linha 361">361</a><span class="source-line">              clr &lt;pagina_som</span></span>
+<span class="line" id="L362"><a href="#L362" aria-label="Linha 362">362</a><span class="source-line">              tst &lt;retomar_musica</span></span>
+<span class="line" id="L363"><a href="#L363" aria-label="Linha 363">363</a><span class="source-line">              beq iniciar_musica_menu</span></span>
+<span class="line" id="L364"><a href="#L364" aria-label="Linha 364">364</a><span class="source-line">              clr &lt;retomar_musica</span></span>
+<span class="line" id="L365"><a href="#L365" aria-label="Linha 365">365</a><span class="source-line">              tst &lt;som_ciclos</span></span>
+<span class="line" id="L366"><a href="#L366" aria-label="Linha 366">366</a><span class="source-line">              beq continuar_musica_menu</span></span>
+<span class="line" id="L367"><a href="#L367" aria-label="Linha 367">367</a><span class="source-line">iniciar_musica_menu:</span></span>
+<span class="line" id="L368"><a href="#L368" aria-label="Linha 368">368</a><span class="source-line">              jsr SOM_INICIO</span></span>
+<span class="line" id="L369"><a href="#L369" aria-label="Linha 369">369</a><span class="source-line">continuar_musica_menu:</span></span>
+<span class="line" id="L370"><a href="#L370" aria-label="Linha 370">370</a><span class="source-line">              jsr SOM_CONTINUAR</span></span>
+<span class="line" id="L371"><a href="#L371" aria-label="Linha 371">371</a><span class="source-line">menu_recontar:</span></span>
+<span class="line" id="L372"><a href="#L372" aria-label="Linha 372">372</a><span class="source-line">              ldy #INTRO_FIELDS</span></span>
+<span class="line" id="L373"><a href="#L373" aria-label="Linha 373">373</a><span class="source-line">menu_campo:</span></span>
+<span class="line" id="L374"><a href="#L374" aria-label="Linha 374">374</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L375"><a href="#L375" aria-label="Linha 375">375</a><span class="source-line">              tst &lt;som_ciclos</span></span>
+<span class="line" id="L376"><a href="#L376" aria-label="Linha 376">376</a><span class="source-line">              bne menu_entrar_demo</span></span>
+<span class="line" id="L377"><a href="#L377" aria-label="Linha 377">377</a><span class="source-line">              jsr ler_tecla_d</span></span>
+<span class="line" id="L378"><a href="#L378" aria-label="Linha 378">378</a><span class="source-line">              beq menu_entrar_demo</span></span>
+<span class="line" id="L379"><a href="#L379" aria-label="Linha 379">379</a><span class="source-line">              jsr SOM_TECLADO</span></span>
+<span class="line" id="L380"><a href="#L380" aria-label="Linha 380">380</a><span class="source-line">              bita #$08</span></span>
+<span class="line" id="L381"><a href="#L381" aria-label="Linha 381">381</a><span class="source-line">              bne menu_soltar_espaco</span></span>
+<span class="line" id="L382"><a href="#L382" aria-label="Linha 382">382</a><span class="source-line">              tst &lt;espaco</span></span>
+<span class="line" id="L383"><a href="#L383" aria-label="Linha 383">383</a><span class="source-line">              bne menu_descontar</span></span>
+<span class="line" id="L384"><a href="#L384" aria-label="Linha 384">384</a><span class="source-line">              inc &lt;espaco</span></span>
+<span class="line" id="L385"><a href="#L385" aria-label="Linha 385">385</a><span class="source-line">              bra menu_alternar</span></span>
+<span class="line" id="L386"><a href="#L386" aria-label="Linha 386">386</a><span class="source-line">menu_soltar_espaco:</span></span>
+<span class="line" id="L387"><a href="#L387" aria-label="Linha 387">387</a><span class="source-line">              clr &lt;espaco</span></span>
+<span class="line" id="L388"><a href="#L388" aria-label="Linha 388">388</a><span class="source-line">menu_descontar:</span></span>
+<span class="line" id="L389"><a href="#L389" aria-label="Linha 389">389</a><span class="source-line">              leay -1,y</span></span>
+<span class="line" id="L390"><a href="#L390" aria-label="Linha 390">390</a><span class="source-line">              bne menu_campo</span></span>
+<span class="line" id="L391"><a href="#L391" aria-label="Linha 391">391</a><span class="source-line">menu_alternar:</span></span>
+<span class="line" id="L392"><a href="#L392" aria-label="Linha 392">392</a><span class="source-line">              jsr SOM_MEIO</span></span>
+<span class="line" id="L393"><a href="#L393" aria-label="Linha 393">393</a><span class="source-line">              com &lt;pagina_som</span></span>
+<span class="line" id="L394"><a href="#L394" aria-label="Linha 394">394</a><span class="source-line">              beq menu_pagina_um</span></span>
+<span class="line" id="L395"><a href="#L395" aria-label="Linha 395">395</a><span class="source-line">              sta SAM_PAGE_A</span></span>
+<span class="line" id="L396"><a href="#L396" aria-label="Linha 396">396</a><span class="source-line">              bra menu_recontar</span></span>
+<span class="line" id="L397"><a href="#L397" aria-label="Linha 397">397</a><span class="source-line">menu_pagina_um:</span></span>
+<span class="line" id="L398"><a href="#L398" aria-label="Linha 398">398</a><span class="source-line">              sta SAM_PAGE_B</span></span>
+<span class="line" id="L399"><a href="#L399" aria-label="Linha 399">399</a><span class="source-line">              bra menu_recontar</span></span>
+<span class="line" id="L400"><a href="#L400" aria-label="Linha 400">400</a><span class="source-line">menu_entrar_demo:</span></span>
+<span class="line" id="L401"><a href="#L401" aria-label="Linha 401">401</a><span class="source-line">              jsr SOM_PAUSAR</span></span>
+<span class="line" id="L402"><a href="#L402" aria-label="Linha 402">402</a><span class="source-line">              <span class="asm-comment">; B pode mostrar a primeira página enquanto A vira o</span></span></span>
+<span class="line" id="L403"><a href="#L403" aria-label="Linha 403">403</a><span class="source-line">              <span class="asm-comment">; fundo preto usado para preparar o primeiro quadro.</span></span></span>
+<span class="line" id="L404"><a href="#L404" aria-label="Linha 404">404</a><span class="source-line">              tst &lt;pagina_som</span></span>
+<span class="line" id="L405"><a href="#L405" aria-label="Linha 405">405</a><span class="source-line">              beq menu_apagar_a</span></span>
+<span class="line" id="L406"><a href="#L406" aria-label="Linha 406">406</a><span class="source-line">              jsr selecionar_pagina_b</span></span>
+<span class="line" id="L407"><a href="#L407" aria-label="Linha 407">407</a><span class="source-line">menu_apagar_a:</span></span>
+<span class="line" id="L408"><a href="#L408" aria-label="Linha 408">408</a><span class="source-line">              ldx #VIDEO_A</span></span>
+<span class="line" id="L409"><a href="#L409" aria-label="Linha 409">409</a><span class="source-line">              jsr limpar_video</span></span>
+<span class="line" id="L410"><a href="#L410" aria-label="Linha 410">410</a><span class="source-line">              ifdef MUSICA_SEM_EFEITOS</span></span>
+<span class="line" id="L411"><a href="#L411" aria-label="Linha 411">411</a><span class="source-line">              inc &lt;musica_demo_ativa</span></span>
+<span class="line" id="L412"><a href="#L412" aria-label="Linha 412">412</a><span class="source-line">              else</span></span>
+<span class="line" id="L413"><a href="#L413" aria-label="Linha 413">413</a><span class="source-line">              jsr EFEITOS_INICIO</span></span>
+<span class="line" id="L414"><a href="#L414" aria-label="Linha 414">414</a><span class="source-line">              endc</span></span>
+<span class="line" id="L415"><a href="#L415" aria-label="Linha 415">415</a><span class="source-line">              ifdef MUSICA_NA_DEMO</span></span>
+<span class="line" id="L416"><a href="#L416" aria-label="Linha 416">416</a><span class="source-line">              tst &lt;som_ciclos</span></span>
+<span class="line" id="L417"><a href="#L417" aria-label="Linha 417">417</a><span class="source-line">              beq demo_do_menu_continuar</span></span>
+<span class="line" id="L418"><a href="#L418" aria-label="Linha 418">418</a><span class="source-line">              jsr SOM_INICIO</span></span>
+<span class="line" id="L419"><a href="#L419" aria-label="Linha 419">419</a><span class="source-line">demo_do_menu_continuar:</span></span>
+<span class="line" id="L420"><a href="#L420" aria-label="Linha 420">420</a><span class="source-line">              jsr SOM_CONTINUAR</span></span>
+<span class="line" id="L421"><a href="#L421" aria-label="Linha 421">421</a><span class="source-line">              endc</span></span>
+<span class="line" id="L422"><a href="#L422" aria-label="Linha 422">422</a><span class="source-line">              jmp iniciar_demo</span></span>
+<span class="line" id="L423"><a href="#L423" aria-label="Linha 423">423</a><span class="source-line">              endc</span></span>
+<span class="line" id="L424"><a href="#L424" aria-label="Linha 424">424</a><span class="source-line"></span></span>
+<span class="line" id="L425"><a href="#L425" aria-label="Linha 425">425</a><span class="source-line">ler_tecla_i:</span></span>
+<span class="line" id="L426"><a href="#L426" aria-label="Linha 426">426</a><span class="source-line">              lda #$FF</span></span>
+<span class="line" id="L427"><a href="#L427" aria-label="Linha 427">427</a><span class="source-line">              sta PIA_COLUMNS</span></span>
+<span class="line" id="L428"><a href="#L428" aria-label="Linha 428">428</a><span class="source-line">              lda PIA_ROWS     <span class="asm-comment">; O botão do joystick também usa a linha 1.</span></span></span>
+<span class="line" id="L429"><a href="#L429" aria-label="Linha 429">429</a><span class="source-line">              bita #$02</span></span>
+<span class="line" id="L430"><a href="#L430" aria-label="Linha 430">430</a><span class="source-line">              beq joystick</span></span>
+<span class="line" id="L431"><a href="#L431" aria-label="Linha 431">431</a><span class="source-line">              lda #$FD         <span class="asm-comment">; I: coluna 1, linha 1, nível baixo.</span></span></span>
+<span class="line" id="L432"><a href="#L432" aria-label="Linha 432">432</a><span class="source-line">              sta PIA_COLUMNS</span></span>
+<span class="line" id="L433"><a href="#L433" aria-label="Linha 433">433</a><span class="source-line">              lda PIA_ROWS</span></span>
+<span class="line" id="L434"><a href="#L434" aria-label="Linha 434">434</a><span class="source-line">              bita #$02</span></span>
+<span class="line" id="L435"><a href="#L435" aria-label="Linha 435">435</a><span class="source-line">              rts</span></span>
+<span class="line" id="L436"><a href="#L436" aria-label="Linha 436">436</a><span class="source-line">joystick:</span></span>
+<span class="line" id="L437"><a href="#L437" aria-label="Linha 437">437</a><span class="source-line">              lda #1</span></span>
+<span class="line" id="L438"><a href="#L438" aria-label="Linha 438">438</a><span class="source-line">              rts</span></span>
+<span class="line" id="L439"><a href="#L439" aria-label="Linha 439">439</a><span class="source-line"></span></span>
+<span class="line" id="L440"><a href="#L440" aria-label="Linha 440">440</a><span class="source-line">              include &quot;intro_teclado.inc&quot;</span></span>
+<span class="line" id="L441"><a href="#L441" aria-label="Linha 441">441</a><span class="source-line"></span></span>
+<span class="line" id="L442"><a href="#L442" aria-label="Linha 442">442</a><span class="source-line">trocar_instrucoes:</span></span>
+<span class="line" id="L443"><a href="#L443" aria-label="Linha 443">443</a><span class="source-line">              <span class="asm-comment">; Ambas as páginas de instruções usam B. A é preta enquanto</span></span></span>
+<span class="line" id="L444"><a href="#L444" aria-label="Linha 444">444</a><span class="source-line">              <span class="asm-comment">; se recompõem as 192 linhas da próxima página.</span></span></span>
+<span class="line" id="L445"><a href="#L445" aria-label="Linha 445">445</a><span class="source-line">              pshs x</span></span>
+<span class="line" id="L446"><a href="#L446" aria-label="Linha 446">446</a><span class="source-line">              jsr selecionar_pagina_a</span></span>
+<span class="line" id="L447"><a href="#L447" aria-label="Linha 447">447</a><span class="source-line">              puls x</span></span>
+<span class="line" id="L448"><a href="#L448" aria-label="Linha 448">448</a><span class="source-line">              tfr x,d</span></span>
+<span class="line" id="L449"><a href="#L449" aria-label="Linha 449">449</a><span class="source-line">              jsr carregar_instrucoes</span></span>
+<span class="line" id="L450"><a href="#L450" aria-label="Linha 450">450</a><span class="source-line">selecionar_pagina_b:</span></span>
+<span class="line" id="L451"><a href="#L451" aria-label="Linha 451">451</a><span class="source-line">              jsr sincronizar_troca</span></span>
+<span class="line" id="L452"><a href="#L452" aria-label="Linha 452">452</a><span class="source-line">              sta SAM_PAGE_B</span></span>
+<span class="line" id="L453"><a href="#L453" aria-label="Linha 453">453</a><span class="source-line">              bra esperar_campo</span></span>
+<span class="line" id="L454"><a href="#L454" aria-label="Linha 454">454</a><span class="source-line">selecionar_pagina_a:</span></span>
+<span class="line" id="L455"><a href="#L455" aria-label="Linha 455">455</a><span class="source-line">              jsr sincronizar_troca</span></span>
+<span class="line" id="L456"><a href="#L456" aria-label="Linha 456">456</a><span class="source-line">              sta SAM_PAGE_A</span></span>
+<span class="line" id="L457"><a href="#L457" aria-label="Linha 457">457</a><span class="source-line">              bra esperar_campo</span></span>
+<span class="line" id="L458"><a href="#L458" aria-label="Linha 458">458</a><span class="source-line">              include &quot;intro_video.inc&quot;</span></span>
+<span class="line" id="L459"><a href="#L459" aria-label="Linha 459">459</a><span class="source-line"></span></span>
+<span class="line" id="L460"><a href="#L460" aria-label="Linha 460">460</a><span class="source-line">esperar_instrucoes:</span></span>
+<span class="line" id="L461"><a href="#L461" aria-label="Linha 461">461</a><span class="source-line">              ldy #INTRO_FIELDS</span></span>
+<span class="line" id="L462"><a href="#L462" aria-label="Linha 462">462</a><span class="source-line">esperar_tecla:</span></span>
+<span class="line" id="L463"><a href="#L463" aria-label="Linha 463">463</a><span class="source-line">              jsr esperar_campo</span></span>
+<span class="line" id="L464"><a href="#L464" aria-label="Linha 464">464</a><span class="source-line">              jsr ler_tecla_d</span></span>
+<span class="line" id="L465"><a href="#L465" aria-label="Linha 465">465</a><span class="source-line">              beq sair_por_d</span></span>
+<span class="line" id="L466"><a href="#L466" aria-label="Linha 466">466</a><span class="source-line">              lda PIA_ROWS</span></span>
+<span class="line" id="L467"><a href="#L467" aria-label="Linha 467">467</a><span class="source-line">              bita #$08</span></span>
+<span class="line" id="L468"><a href="#L468" aria-label="Linha 468">468</a><span class="source-line">              bne soltou_espaco</span></span>
+<span class="line" id="L469"><a href="#L469" aria-label="Linha 469">469</a><span class="source-line">              tst &lt;espaco</span></span>
+<span class="line" id="L470"><a href="#L470" aria-label="Linha 470">470</a><span class="source-line">              bne contar_intro</span></span>
+<span class="line" id="L471"><a href="#L471" aria-label="Linha 471">471</a><span class="source-line">              inc &lt;espaco</span></span>
+<span class="line" id="L472"><a href="#L472" aria-label="Linha 472">472</a><span class="source-line">              andcc #$FE</span></span>
+<span class="line" id="L473"><a href="#L473" aria-label="Linha 473">473</a><span class="source-line">              rts</span></span>
+<span class="line" id="L474"><a href="#L474" aria-label="Linha 474">474</a><span class="source-line">soltou_espaco:</span></span>
+<span class="line" id="L475"><a href="#L475" aria-label="Linha 475">475</a><span class="source-line">              clr &lt;espaco</span></span>
+<span class="line" id="L476"><a href="#L476" aria-label="Linha 476">476</a><span class="source-line">contar_intro:</span></span>
+<span class="line" id="L477"><a href="#L477" aria-label="Linha 477">477</a><span class="source-line">              leay -1,y</span></span>
+<span class="line" id="L478"><a href="#L478" aria-label="Linha 478">478</a><span class="source-line">              bne esperar_tecla</span></span>
+<span class="line" id="L479"><a href="#L479" aria-label="Linha 479">479</a><span class="source-line">              andcc #$FE</span></span>
+<span class="line" id="L480"><a href="#L480" aria-label="Linha 480">480</a><span class="source-line">              rts</span></span>
+<span class="line" id="L481"><a href="#L481" aria-label="Linha 481">481</a><span class="source-line">sair_por_d:</span></span>
+<span class="line" id="L482"><a href="#L482" aria-label="Linha 482">482</a><span class="source-line">              orcc #1</span></span>
+<span class="line" id="L483"><a href="#L483" aria-label="Linha 483">483</a><span class="source-line">              rts</span></span>
+<span class="line" id="L484"><a href="#L484" aria-label="Linha 484">484</a><span class="source-line"></span></span>
+<span class="line" id="L485"><a href="#L485" aria-label="Linha 485">485</a><span class="source-line">contar_campo:</span></span>
+<span class="line" id="L486"><a href="#L486" aria-label="Linha 486">486</a><span class="source-line">              <span class="asm-comment">; A última espera acontece com o quadro pronto, junto à troca.</span></span></span>
+<span class="line" id="L487"><a href="#L487" aria-label="Linha 487">487</a><span class="source-line">              lda &lt;campos</span></span>
+<span class="line" id="L488"><a href="#L488" aria-label="Linha 488">488</a><span class="source-line">              cmpa #2</span></span>
+<span class="line" id="L489"><a href="#L489" aria-label="Linha 489">489</a><span class="source-line">              bcs sem_campo</span></span>
+<span class="line" id="L490"><a href="#L490" aria-label="Linha 490">490</a><span class="source-line">              tst PIA_FIELD</span></span>
+<span class="line" id="L491"><a href="#L491" aria-label="Linha 491">491</a><span class="source-line">              bpl sem_campo</span></span>
+<span class="line" id="L492"><a href="#L492" aria-label="Linha 492">492</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L493"><a href="#L493" aria-label="Linha 493">493</a><span class="source-line">              jsr campo_confirmado</span></span>
+<span class="line" id="L494"><a href="#L494" aria-label="Linha 494">494</a><span class="source-line">              else</span></span>
+<span class="line" id="L495"><a href="#L495" aria-label="Linha 495">495</a><span class="source-line">              lda PIA_COLUMNS</span></span>
+<span class="line" id="L496"><a href="#L496" aria-label="Linha 496">496</a><span class="source-line">              endc</span></span>
+<span class="line" id="L497"><a href="#L497" aria-label="Linha 497">497</a><span class="source-line">              dec &lt;campos</span></span>
+<span class="line" id="L498"><a href="#L498" aria-label="Linha 498">498</a><span class="source-line">sem_campo:</span></span>
+<span class="line" id="L499"><a href="#L499" aria-label="Linha 499">499</a><span class="source-line">              rts</span></span>
+<span class="line" id="L500"><a href="#L500" aria-label="Linha 500">500</a><span class="source-line"></span></span>
+<span class="line" id="L501"><a href="#L501" aria-label="Linha 501">501</a><span class="source-line">limpar_video:</span></span>
+<span class="line" id="L502"><a href="#L502" aria-label="Linha 502">502</a><span class="source-line">              leay VIDEO_SIZE,x</span></span>
+<span class="line" id="L503"><a href="#L503" aria-label="Linha 503">503</a><span class="source-line">              sty &lt;fim_video</span></span>
+<span class="line" id="L504"><a href="#L504" aria-label="Linha 504">504</a><span class="source-line">              ldd #$8080</span></span>
+<span class="line" id="L505"><a href="#L505" aria-label="Linha 505">505</a><span class="source-line">limpar_palavra:</span></span>
+<span class="line" id="L506"><a href="#L506" aria-label="Linha 506">506</a><span class="source-line">              std ,x++</span></span>
+<span class="line" id="L507"><a href="#L507" aria-label="Linha 507">507</a><span class="source-line">              cmpx &lt;fim_video</span></span>
+<span class="line" id="L508"><a href="#L508" aria-label="Linha 508">508</a><span class="source-line">              bne limpar_palavra</span></span>
+<span class="line" id="L509"><a href="#L509" aria-label="Linha 509">509</a><span class="source-line">              rts</span></span>
+<span class="line" id="L510"><a href="#L510" aria-label="Linha 510">510</a><span class="source-line"></span></span>
+<span class="line" id="L511"><a href="#L511" aria-label="Linha 511">511</a><span class="source-line">carregar_instrucoes:</span></span>
+<span class="line" id="L512"><a href="#L512" aria-label="Linha 512">512</a><span class="source-line">              jsr preparar_fluxo</span></span>
+<span class="line" id="L513"><a href="#L513" aria-label="Linha 513">513</a><span class="source-line">              ldy #VIDEO_B</span></span>
+<span class="line" id="L514"><a href="#L514" aria-label="Linha 514">514</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L515"><a href="#L515" aria-label="Linha 515">515</a><span class="source-line">instrucoes_no_buffer:</span></span>
+<span class="line" id="L516"><a href="#L516" aria-label="Linha 516">516</a><span class="source-line">              endc</span></span>
+<span class="line" id="L517"><a href="#L517" aria-label="Linha 517">517</a><span class="source-line">              leax VIDEO_SIZE,y</span></span>
+<span class="line" id="L518"><a href="#L518" aria-label="Linha 518">518</a><span class="source-line">              stx &lt;fim_video</span></span>
+<span class="line" id="L519"><a href="#L519" aria-label="Linha 519">519</a><span class="source-line">instrucoes_celula:</span></span>
+<span class="line" id="L520"><a href="#L520" aria-label="Linha 520">520</a><span class="source-line">              tfr y,u</span></span>
+<span class="line" id="L521"><a href="#L521" aria-label="Linha 521">521</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L522"><a href="#L522" aria-label="Linha 522">522</a><span class="source-line">              beq instrucoes_grafico</span></span>
+<span class="line" id="L523"><a href="#L523" aria-label="Linha 523">523</a><span class="source-line">              ldb #12</span></span>
+<span class="line" id="L524"><a href="#L524" aria-label="Linha 524">524</a><span class="source-line">instrucoes_repetir:</span></span>
+<span class="line" id="L525"><a href="#L525" aria-label="Linha 525">525</a><span class="source-line">              sta ,u</span></span>
+<span class="line" id="L526"><a href="#L526" aria-label="Linha 526">526</a><span class="source-line">              leau 32,u</span></span>
+<span class="line" id="L527"><a href="#L527" aria-label="Linha 527">527</a><span class="source-line">              decb</span></span>
+<span class="line" id="L528"><a href="#L528" aria-label="Linha 528">528</a><span class="source-line">              bne instrucoes_repetir</span></span>
+<span class="line" id="L529"><a href="#L529" aria-label="Linha 529">529</a><span class="source-line">              bra instrucoes_avancar</span></span>
+<span class="line" id="L530"><a href="#L530" aria-label="Linha 530">530</a><span class="source-line">instrucoes_grafico:</span></span>
+<span class="line" id="L531"><a href="#L531" aria-label="Linha 531">531</a><span class="source-line">              lda #12</span></span>
+<span class="line" id="L532"><a href="#L532" aria-label="Linha 532">532</a><span class="source-line">              sta &lt;linhas_intro</span></span>
+<span class="line" id="L533"><a href="#L533" aria-label="Linha 533">533</a><span class="source-line">instrucoes_pixels:</span></span>
+<span class="line" id="L534"><a href="#L534" aria-label="Linha 534">534</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L535"><a href="#L535" aria-label="Linha 535">535</a><span class="source-line">              sta ,u</span></span>
+<span class="line" id="L536"><a href="#L536" aria-label="Linha 536">536</a><span class="source-line">              leau 32,u</span></span>
+<span class="line" id="L537"><a href="#L537" aria-label="Linha 537">537</a><span class="source-line">              dec &lt;linhas_intro</span></span>
+<span class="line" id="L538"><a href="#L538" aria-label="Linha 538">538</a><span class="source-line">              bne instrucoes_pixels</span></span>
+<span class="line" id="L539"><a href="#L539" aria-label="Linha 539">539</a><span class="source-line">instrucoes_avancar:</span></span>
+<span class="line" id="L540"><a href="#L540" aria-label="Linha 540">540</a><span class="source-line">              leay 1,y</span></span>
+<span class="line" id="L541"><a href="#L541" aria-label="Linha 541">541</a><span class="source-line">              tfr y,d</span></span>
+<span class="line" id="L542"><a href="#L542" aria-label="Linha 542">542</a><span class="source-line">              andb #$1F</span></span>
+<span class="line" id="L543"><a href="#L543" aria-label="Linha 543">543</a><span class="source-line">              bne instrucoes_celula</span></span>
+<span class="line" id="L544"><a href="#L544" aria-label="Linha 544">544</a><span class="source-line">              leay 352,y</span></span>
+<span class="line" id="L545"><a href="#L545" aria-label="Linha 545">545</a><span class="source-line">              cmpy &lt;fim_video</span></span>
+<span class="line" id="L546"><a href="#L546" aria-label="Linha 546">546</a><span class="source-line">              bne instrucoes_celula</span></span>
+<span class="line" id="L547"><a href="#L547" aria-label="Linha 547">547</a><span class="source-line">              rts</span></span>
+<span class="line" id="L548"><a href="#L548" aria-label="Linha 548">548</a><span class="source-line"></span></span>
+<span class="line" id="L549"><a href="#L549" aria-label="Linha 549">549</a><span class="source-line">reiniciar_fluxo:</span></span>
+<span class="line" id="L550"><a href="#L550" aria-label="Linha 550">550</a><span class="source-line">              ldd #dados_compactados</span></span>
+<span class="line" id="L551"><a href="#L551" aria-label="Linha 551">551</a><span class="source-line">              include &quot;intro_fluxo_1.inc&quot;</span></span>
+<span class="line" id="L552"><a href="#L552" aria-label="Linha 552">552</a><span class="source-line"></span></span>
+<span class="line" id="L553"><a href="#L553" aria-label="Linha 553">553</a><span class="source-line">ler_quadro:</span></span>
+<span class="line" id="L554"><a href="#L554" aria-label="Linha 554">554</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L555"><a href="#L555" aria-label="Linha 555">555</a><span class="source-line">              beq fim_delta</span></span>
+<span class="line" id="L556"><a href="#L556" aria-label="Linha 556">556</a><span class="source-line">              sta &lt;duracao</span></span>
+<span class="line" id="L557"><a href="#L557" aria-label="Linha 557">557</a><span class="source-line">              ldu #PATCH</span></span>
+<span class="line" id="L558"><a href="#L558" aria-label="Linha 558">558</a><span class="source-line">ler_delta:</span></span>
+<span class="line" id="L559"><a href="#L559" aria-label="Linha 559">559</a><span class="source-line">              jsr contar_campo</span></span>
+<span class="line" id="L560"><a href="#L560" aria-label="Linha 560">560</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L561"><a href="#L561" aria-label="Linha 561">561</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L562"><a href="#L562" aria-label="Linha 562">562</a><span class="source-line">              beq quadro_lido</span></span>
+<span class="line" id="L563"><a href="#L563" aria-label="Linha 563">563</a><span class="source-line">              cmpa #$FF</span></span>
+<span class="line" id="L564"><a href="#L564" aria-label="Linha 564">564</a><span class="source-line">              bne ler_mosaico</span></span>
+<span class="line" id="L565"><a href="#L565" aria-label="Linha 565">565</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L566"><a href="#L566" aria-label="Linha 566">566</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L567"><a href="#L567" aria-label="Linha 567">567</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L568"><a href="#L568" aria-label="Linha 568">568</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L569"><a href="#L569" aria-label="Linha 569">569</a><span class="source-line">ler_mosaico:</span></span>
+<span class="line" id="L570"><a href="#L570" aria-label="Linha 570">570</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L571"><a href="#L571" aria-label="Linha 571">571</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L572"><a href="#L572" aria-label="Linha 572">572</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L573"><a href="#L573" aria-label="Linha 573">573</a><span class="source-line">              cmpa #$FF</span></span>
+<span class="line" id="L574"><a href="#L574" aria-label="Linha 574">574</a><span class="source-line">              bne ler_delta</span></span>
+<span class="line" id="L575"><a href="#L575" aria-label="Linha 575">575</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L576"><a href="#L576" aria-label="Linha 576">576</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L577"><a href="#L577" aria-label="Linha 577">577</a><span class="source-line">              endc</span></span>
+<span class="line" id="L578"><a href="#L578" aria-label="Linha 578">578</a><span class="source-line">              bra ler_delta</span></span>
+<span class="line" id="L579"><a href="#L579" aria-label="Linha 579">579</a><span class="source-line">quadro_lido:</span></span>
+<span class="line" id="L580"><a href="#L580" aria-label="Linha 580">580</a><span class="source-line">              lda &lt;duracao</span></span>
+<span class="line" id="L581"><a href="#L581" aria-label="Linha 581">581</a><span class="source-line">fim_delta:</span></span>
+<span class="line" id="L582"><a href="#L582" aria-label="Linha 582">582</a><span class="source-line">              rts</span></span>
+<span class="line" id="L583"><a href="#L583" aria-label="Linha 583">583</a><span class="source-line"></span></span>
+<span class="line" id="L584"><a href="#L584" aria-label="Linha 584">584</a><span class="source-line">pintar_quadro:</span></span>
+<span class="line" id="L585"><a href="#L585" aria-label="Linha 585">585</a><span class="source-line">              ldu #PATCH</span></span>
+<span class="line" id="L586"><a href="#L586" aria-label="Linha 586">586</a><span class="source-line">              ldd #$FFFF</span></span>
+<span class="line" id="L587"><a href="#L587" aria-label="Linha 587">587</a><span class="source-line">              std &lt;posicao</span></span>
+<span class="line" id="L588"><a href="#L588" aria-label="Linha 588">588</a><span class="source-line">pintar_mosaico:</span></span>
+<span class="line" id="L589"><a href="#L589" aria-label="Linha 589">589</a><span class="source-line">              jsr contar_campo</span></span>
+<span class="line" id="L590"><a href="#L590" aria-label="Linha 590">590</a><span class="source-line">              ldb ,u+</span></span>
+<span class="line" id="L591"><a href="#L591" aria-label="Linha 591">591</a><span class="source-line">              beq fim_delta</span></span>
+<span class="line" id="L592"><a href="#L592" aria-label="Linha 592">592</a><span class="source-line">              cmpb #$FF</span></span>
+<span class="line" id="L593"><a href="#L593" aria-label="Linha 593">593</a><span class="source-line">              beq salto_longo</span></span>
+<span class="line" id="L594"><a href="#L594" aria-label="Linha 594">594</a><span class="source-line">              clra</span></span>
+<span class="line" id="L595"><a href="#L595" aria-label="Linha 595">595</a><span class="source-line">              bra somar_posicao</span></span>
+<span class="line" id="L596"><a href="#L596" aria-label="Linha 596">596</a><span class="source-line">salto_longo:</span></span>
+<span class="line" id="L597"><a href="#L597" aria-label="Linha 597">597</a><span class="source-line">              ldd ,u++</span></span>
+<span class="line" id="L598"><a href="#L598" aria-label="Linha 598">598</a><span class="source-line">somar_posicao:</span></span>
+<span class="line" id="L599"><a href="#L599" aria-label="Linha 599">599</a><span class="source-line">              addd &lt;posicao</span></span>
+<span class="line" id="L600"><a href="#L600" aria-label="Linha 600">600</a><span class="source-line">              std &lt;posicao</span></span>
+<span class="line" id="L601"><a href="#L601" aria-label="Linha 601">601</a><span class="source-line">              <span class="asm-comment">; Cada linha de texto do ZX81 corresponde a oito linhas SG24.</span></span></span>
+<span class="line" id="L602"><a href="#L602" aria-label="Linha 602">602</a><span class="source-line">              lslb</span></span>
+<span class="line" id="L603"><a href="#L603" aria-label="Linha 603">603</a><span class="source-line">              rola</span></span>
+<span class="line" id="L604"><a href="#L604" aria-label="Linha 604">604</a><span class="source-line">              lslb</span></span>
+<span class="line" id="L605"><a href="#L605" aria-label="Linha 605">605</a><span class="source-line">              rola</span></span>
+<span class="line" id="L606"><a href="#L606" aria-label="Linha 606">606</a><span class="source-line">              lslb</span></span>
+<span class="line" id="L607"><a href="#L607" aria-label="Linha 607">607</a><span class="source-line">              rola</span></span>
+<span class="line" id="L608"><a href="#L608" aria-label="Linha 608">608</a><span class="source-line">              ldb &lt;coluna</span></span>
+<span class="line" id="L609"><a href="#L609" aria-label="Linha 609">609</a><span class="source-line">              andb #$1F</span></span>
+<span class="line" id="L610"><a href="#L610" aria-label="Linha 610">610</a><span class="source-line">              addd &lt;buffer</span></span>
+<span class="line" id="L611"><a href="#L611" aria-label="Linha 611">611</a><span class="source-line">              tfr d,x</span></span>
+<span class="line" id="L612"><a href="#L612" aria-label="Linha 612">612</a><span class="source-line">              clra</span></span>
+<span class="line" id="L613"><a href="#L613" aria-label="Linha 613">613</a><span class="source-line">              ldb ,u+</span></span>
+<span class="line" id="L614"><a href="#L614" aria-label="Linha 614">614</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L615"><a href="#L615" aria-label="Linha 615">615</a><span class="source-line">              cmpb #$FF</span></span>
+<span class="line" id="L616"><a href="#L616" aria-label="Linha 616">616</a><span class="source-line">              bne indexar_mosaico</span></span>
+<span class="line" id="L617"><a href="#L617" aria-label="Linha 617">617</a><span class="source-line">              ldb ,u+</span></span>
+<span class="line" id="L618"><a href="#L618" aria-label="Linha 618">618</a><span class="source-line">              addd #255</span></span>
+<span class="line" id="L619"><a href="#L619" aria-label="Linha 619">619</a><span class="source-line">indexar_mosaico:</span></span>
+<span class="line" id="L620"><a href="#L620" aria-label="Linha 620">620</a><span class="source-line">              endc</span></span>
+<span class="line" id="L621"><a href="#L621" aria-label="Linha 621">621</a><span class="source-line">              lslb</span></span>
+<span class="line" id="L622"><a href="#L622" aria-label="Linha 622">622</a><span class="source-line">              rola</span></span>
+<span class="line" id="L623"><a href="#L623" aria-label="Linha 623">623</a><span class="source-line">              ldy #vetores_mosaicos</span></span>
+<span class="line" id="L624"><a href="#L624" aria-label="Linha 624">624</a><span class="source-line">              ldy d,y</span></span>
+<span class="line" id="L625"><a href="#L625" aria-label="Linha 625">625</a><span class="source-line">              cmpy #dados_mosaicos</span></span>
+<span class="line" id="L626"><a href="#L626" aria-label="Linha 626">626</a><span class="source-line">              bcs usar_compilado</span></span>
+<span class="line" id="L627"><a href="#L627" aria-label="Linha 627">627</a><span class="source-line">              cmpy #dados_mosaicos_pares</span></span>
+<span class="line" id="L628"><a href="#L628" aria-label="Linha 628">628</a><span class="source-line">              bcs usar_solido</span></span>
+<span class="line" id="L629"><a href="#L629" aria-label="Linha 629">629</a><span class="source-line">              cmpy #dados_mosaicos_linhas</span></span>
+<span class="line" id="L630"><a href="#L630" aria-label="Linha 630">630</a><span class="source-line">              bcs usar_pares</span></span>
+<span class="line" id="L631"><a href="#L631" aria-label="Linha 631">631</a><span class="source-line">              jsr copiar_mosaico</span></span>
+<span class="line" id="L632"><a href="#L632" aria-label="Linha 632">632</a><span class="source-line">              bra pintar_mosaico</span></span>
+<span class="line" id="L633"><a href="#L633" aria-label="Linha 633">633</a><span class="source-line">usar_solido:</span></span>
+<span class="line" id="L634"><a href="#L634" aria-label="Linha 634">634</a><span class="source-line">              jsr copiar_solido</span></span>
+<span class="line" id="L635"><a href="#L635" aria-label="Linha 635">635</a><span class="source-line">              bra pintar_mosaico</span></span>
+<span class="line" id="L636"><a href="#L636" aria-label="Linha 636">636</a><span class="source-line">usar_pares:</span></span>
+<span class="line" id="L637"><a href="#L637" aria-label="Linha 637">637</a><span class="source-line">              jsr copiar_pares</span></span>
+<span class="line" id="L638"><a href="#L638" aria-label="Linha 638">638</a><span class="source-line">              bra pintar_mosaico</span></span>
+<span class="line" id="L639"><a href="#L639" aria-label="Linha 639">639</a><span class="source-line">usar_compilado:</span></span>
+<span class="line" id="L640"><a href="#L640" aria-label="Linha 640">640</a><span class="source-line">              jsr ,y</span></span>
+<span class="line" id="L641"><a href="#L641" aria-label="Linha 641">641</a><span class="source-line">              bra pintar_mosaico</span></span>
+<span class="line" id="L642"><a href="#L642" aria-label="Linha 642">642</a><span class="source-line"></span></span>
+<span class="line" id="L643"><a href="#L643" aria-label="Linha 643">643</a><span class="source-line"><span class="asm-comment">; Mosaicos menos frequentes chegam aqui com Y apontando para oito bytes.</span></span></span>
+<span class="line" id="L644"><a href="#L644" aria-label="Linha 644">644</a><span class="source-line"><span class="asm-comment">; Os mais frequentes usam as rotinas geradas com as cores imediatas.</span></span></span>
+<span class="line" id="L645"><a href="#L645" aria-label="Linha 645">645</a><span class="source-line">copiar_mosaico:</span></span>
+<span class="line" id="L646"><a href="#L646" aria-label="Linha 646">646</a><span class="source-line">              ldd ,y++</span></span>
+<span class="line" id="L647"><a href="#L647" aria-label="Linha 647">647</a><span class="source-line">              sta ,x</span></span>
+<span class="line" id="L648"><a href="#L648" aria-label="Linha 648">648</a><span class="source-line">              stb 32,x</span></span>
+<span class="line" id="L649"><a href="#L649" aria-label="Linha 649">649</a><span class="source-line">              ldd ,y++</span></span>
+<span class="line" id="L650"><a href="#L650" aria-label="Linha 650">650</a><span class="source-line">              sta 64,x</span></span>
+<span class="line" id="L651"><a href="#L651" aria-label="Linha 651">651</a><span class="source-line">              stb 96,x</span></span>
+<span class="line" id="L652"><a href="#L652" aria-label="Linha 652">652</a><span class="source-line">              ldd ,y++</span></span>
+<span class="line" id="L653"><a href="#L653" aria-label="Linha 653">653</a><span class="source-line">              sta 128,x</span></span>
+<span class="line" id="L654"><a href="#L654" aria-label="Linha 654">654</a><span class="source-line">              stb 160,x</span></span>
+<span class="line" id="L655"><a href="#L655" aria-label="Linha 655">655</a><span class="source-line">              ldd ,y</span></span>
+<span class="line" id="L656"><a href="#L656" aria-label="Linha 656">656</a><span class="source-line">              sta 192,x</span></span>
+<span class="line" id="L657"><a href="#L657" aria-label="Linha 657">657</a><span class="source-line">              stb 224,x</span></span>
+<span class="line" id="L658"><a href="#L658" aria-label="Linha 658">658</a><span class="source-line">              rts</span></span>
+<span class="line" id="L659"><a href="#L659" aria-label="Linha 659">659</a><span class="source-line"></span></span>
+<span class="line" id="L660"><a href="#L660" aria-label="Linha 660">660</a><span class="source-line"><span class="asm-comment">; Muitos glifos repetem cada linha física duas vezes.</span></span></span>
+<span class="line" id="L661"><a href="#L661" aria-label="Linha 661">661</a><span class="source-line">copiar_pares:</span></span>
+<span class="line" id="L662"><a href="#L662" aria-label="Linha 662">662</a><span class="source-line">              ldd ,y++</span></span>
+<span class="line" id="L663"><a href="#L663" aria-label="Linha 663">663</a><span class="source-line">              sta ,x</span></span>
+<span class="line" id="L664"><a href="#L664" aria-label="Linha 664">664</a><span class="source-line">              sta 32,x</span></span>
+<span class="line" id="L665"><a href="#L665" aria-label="Linha 665">665</a><span class="source-line">              stb 64,x</span></span>
+<span class="line" id="L666"><a href="#L666" aria-label="Linha 666">666</a><span class="source-line">              stb 96,x</span></span>
+<span class="line" id="L667"><a href="#L667" aria-label="Linha 667">667</a><span class="source-line">              ldd ,y</span></span>
+<span class="line" id="L668"><a href="#L668" aria-label="Linha 668">668</a><span class="source-line">              sta 128,x</span></span>
+<span class="line" id="L669"><a href="#L669" aria-label="Linha 669">669</a><span class="source-line">              sta 160,x</span></span>
+<span class="line" id="L670"><a href="#L670" aria-label="Linha 670">670</a><span class="source-line">              stb 192,x</span></span>
+<span class="line" id="L671"><a href="#L671" aria-label="Linha 671">671</a><span class="source-line">              stb 224,x</span></span>
+<span class="line" id="L672"><a href="#L672" aria-label="Linha 672">672</a><span class="source-line">              rts</span></span>
+<span class="line" id="L673"><a href="#L673" aria-label="Linha 673">673</a><span class="source-line"></span></span>
+<span class="line" id="L674"><a href="#L674" aria-label="Linha 674">674</a><span class="source-line">copiar_solido:</span></span>
+<span class="line" id="L675"><a href="#L675" aria-label="Linha 675">675</a><span class="source-line">              lda ,y</span></span>
+<span class="line" id="L676"><a href="#L676" aria-label="Linha 676">676</a><span class="source-line">              sta ,x</span></span>
+<span class="line" id="L677"><a href="#L677" aria-label="Linha 677">677</a><span class="source-line">              sta 32,x</span></span>
+<span class="line" id="L678"><a href="#L678" aria-label="Linha 678">678</a><span class="source-line">              sta 64,x</span></span>
+<span class="line" id="L679"><a href="#L679" aria-label="Linha 679">679</a><span class="source-line">              sta 96,x</span></span>
+<span class="line" id="L680"><a href="#L680" aria-label="Linha 680">680</a><span class="source-line">              sta 128,x</span></span>
+<span class="line" id="L681"><a href="#L681" aria-label="Linha 681">681</a><span class="source-line">              sta 160,x</span></span>
+<span class="line" id="L682"><a href="#L682" aria-label="Linha 682">682</a><span class="source-line">              sta 192,x</span></span>
+<span class="line" id="L683"><a href="#L683" aria-label="Linha 683">683</a><span class="source-line">              sta 224,x</span></span>
+<span class="line" id="L684"><a href="#L684" aria-label="Linha 684">684</a><span class="source-line">              rts</span></span>
+<span class="line" id="L685"><a href="#L685" aria-label="Linha 685">685</a><span class="source-line"></span></span>
+<span class="line" id="L686"><a href="#L686" aria-label="Linha 686">686</a><span class="source-line"><span class="asm-comment">; LZSS. O bit menos significativo do controle decide entre literal e</span></span></span>
+<span class="line" id="L687"><a href="#L687" aria-label="Linha 687">687</a><span class="source-line"><span class="asm-comment">; referência. A referência carrega cinco bits de comprimento e onze de</span></span></span>
+<span class="line" id="L688"><a href="#L688" aria-label="Linha 688">688</a><span class="source-line"><span class="asm-comment">; deslocamento negativo. X aponta sempre para a entrada ou para o histórico.</span></span></span>
+<span class="line" id="L689"><a href="#L689" aria-label="Linha 689">689</a><span class="source-line">              include &quot;intro_fluxo_2.inc&quot;</span></span>
+<span class="line" id="L690"><a href="#L690" aria-label="Linha 690">690</a><span class="source-line"></span></span>
+<span class="line" id="L691"><a href="#L691" aria-label="Linha 691">691</a><span class="source-line">              ifdef MUSICA</span></span>
+<span class="line" id="L692"><a href="#L692" aria-label="Linha 692">692</a><span class="source-line">instalar_som:</span></span>
+<span class="line" id="L693"><a href="#L693" aria-label="Linha 693">693</a><span class="source-line">              <span class="asm-comment">; O CAS carrega o som compactado antes do programa. Mova-o</span></span></span>
+<span class="line" id="L694"><a href="#L694" aria-label="Linha 694">694</a><span class="source-line">              <span class="asm-comment">; para a RAM alta antes de reutilizar a memória de vídeo.</span></span></span>
+<span class="line" id="L695"><a href="#L695" aria-label="Linha 695">695</a><span class="source-line">              sta $FFDF</span></span>
+<span class="line" id="L696"><a href="#L696" aria-label="Linha 696">696</a><span class="source-line">              ifdef BACKBUFFER_DIRETO</span></span>
+<span class="line" id="L697"><a href="#L697" aria-label="Linha 697">697</a><span class="source-line">              <span class="asm-comment">; Esta fita exige 64 KiB; não precisa testar nem gravar RAM alta.</span></span></span>
+<span class="line" id="L698"><a href="#L698" aria-label="Linha 698">698</a><span class="source-line">              bra memoria_alta_detectada</span></span>
+<span class="line" id="L699"><a href="#L699" aria-label="Linha 699">699</a><span class="source-line">              else</span></span>
+<span class="line" id="L700"><a href="#L700" aria-label="Linha 700">700</a><span class="source-line">              lda $0200</span></span>
+<span class="line" id="L701"><a href="#L701" aria-label="Linha 701">701</a><span class="source-line">              pshs a</span></span>
+<span class="line" id="L702"><a href="#L702" aria-label="Linha 702">702</a><span class="source-line">              <span class="asm-comment">; $8200 pertence aos dados da demo. Teste RAM alta em $FEF0,</span></span></span>
+<span class="line" id="L703"><a href="#L703" aria-label="Linha 703">703</a><span class="source-line">              <span class="asm-comment">; depois do módulo de som, e restaure o byte.</span></span></span>
+<span class="line" id="L704"><a href="#L704" aria-label="Linha 704">704</a><span class="source-line">              lda $FEF0</span></span>
+<span class="line" id="L705"><a href="#L705" aria-label="Linha 705">705</a><span class="source-line">              pshs a</span></span>
+<span class="line" id="L706"><a href="#L706" aria-label="Linha 706">706</a><span class="source-line">              lda #$55</span></span>
+<span class="line" id="L707"><a href="#L707" aria-label="Linha 707">707</a><span class="source-line">              sta $0200</span></span>
+<span class="line" id="L708"><a href="#L708" aria-label="Linha 708">708</a><span class="source-line">              lda #$A5</span></span>
+<span class="line" id="L709"><a href="#L709" aria-label="Linha 709">709</a><span class="source-line">              sta $FEF0</span></span>
+<span class="line" id="L710"><a href="#L710" aria-label="Linha 710">710</a><span class="source-line">              cmpa $FEF0</span></span>
+<span class="line" id="L711"><a href="#L711" aria-label="Linha 711">711</a><span class="source-line">              bne sem_ram_alta</span></span>
+<span class="line" id="L712"><a href="#L712" aria-label="Linha 712">712</a><span class="source-line">              lda #$5A</span></span>
+<span class="line" id="L713"><a href="#L713" aria-label="Linha 713">713</a><span class="source-line">              sta $FEF0</span></span>
+<span class="line" id="L714"><a href="#L714" aria-label="Linha 714">714</a><span class="source-line">              cmpa $FEF0</span></span>
+<span class="line" id="L715"><a href="#L715" aria-label="Linha 715">715</a><span class="source-line">              bne sem_ram_alta</span></span>
+<span class="line" id="L716"><a href="#L716" aria-label="Linha 716">716</a><span class="source-line">              lda $0200</span></span>
+<span class="line" id="L717"><a href="#L717" aria-label="Linha 717">717</a><span class="source-line">              cmpa #$55</span></span>
+<span class="line" id="L718"><a href="#L718" aria-label="Linha 718">718</a><span class="source-line">              bne sem_ram_alta</span></span>
+<span class="line" id="L719"><a href="#L719" aria-label="Linha 719">719</a><span class="source-line">              puls a</span></span>
+<span class="line" id="L720"><a href="#L720" aria-label="Linha 720">720</a><span class="source-line">              sta $FEF0</span></span>
+<span class="line" id="L721"><a href="#L721" aria-label="Linha 721">721</a><span class="source-line">              puls a</span></span>
+<span class="line" id="L722"><a href="#L722" aria-label="Linha 722">722</a><span class="source-line">              sta $0200</span></span>
+<span class="line" id="L723"><a href="#L723" aria-label="Linha 723">723</a><span class="source-line">              bra memoria_alta_detectada</span></span>
+<span class="line" id="L724"><a href="#L724" aria-label="Linha 724">724</a><span class="source-line">sem_ram_alta:</span></span>
+<span class="line" id="L725"><a href="#L725" aria-label="Linha 725">725</a><span class="source-line">              puls a</span></span>
+<span class="line" id="L726"><a href="#L726" aria-label="Linha 726">726</a><span class="source-line">              sta $FEF0</span></span>
+<span class="line" id="L727"><a href="#L727" aria-label="Linha 727">727</a><span class="source-line">              puls a</span></span>
+<span class="line" id="L728"><a href="#L728" aria-label="Linha 728">728</a><span class="source-line">              sta $0200</span></span>
+<span class="line" id="L729"><a href="#L729" aria-label="Linha 729">729</a><span class="source-line">              sta $FFDE</span></span>
+<span class="line" id="L730"><a href="#L730" aria-label="Linha 730">730</a><span class="source-line">              rts</span></span>
+<span class="line" id="L731"><a href="#L731" aria-label="Linha 731">731</a><span class="source-line">              endc</span></span>
+<span class="line" id="L732"><a href="#L732" aria-label="Linha 732">732</a><span class="source-line">memoria_alta_detectada:</span></span>
+<span class="line" id="L733"><a href="#L733" aria-label="Linha 733">733</a><span class="source-line">              ldd &lt;som_origem</span></span>
+<span class="line" id="L734"><a href="#L734" aria-label="Linha 734">734</a><span class="source-line">              jsr preparar_fluxo</span></span>
+<span class="line" id="L735"><a href="#L735" aria-label="Linha 735">735</a><span class="source-line">              ldy &lt;som_tamanho</span></span>
+<span class="line" id="L736"><a href="#L736" aria-label="Linha 736">736</a><span class="source-line">              ldu #SOM_INICIO</span></span>
+<span class="line" id="L737"><a href="#L737" aria-label="Linha 737">737</a><span class="source-line">carregar_som:</span></span>
+<span class="line" id="L738"><a href="#L738" aria-label="Linha 738">738</a><span class="source-line">              jsr ler_byte</span></span>
+<span class="line" id="L739"><a href="#L739" aria-label="Linha 739">739</a><span class="source-line">              sta ,u+</span></span>
+<span class="line" id="L740"><a href="#L740" aria-label="Linha 740">740</a><span class="source-line">              leay -1,y</span></span>
+<span class="line" id="L741"><a href="#L741" aria-label="Linha 741">741</a><span class="source-line">              bne carregar_som</span></span>
+<span class="line" id="L742"><a href="#L742" aria-label="Linha 742">742</a><span class="source-line">              <span class="asm-comment">; O vetor IRQ do BASIC aponta para $FEF7 no CoCo 1/2.</span></span></span>
+<span class="line" id="L743"><a href="#L743" aria-label="Linha 743">743</a><span class="source-line">              lda #$7E</span></span>
+<span class="line" id="L744"><a href="#L744" aria-label="Linha 744">744</a><span class="source-line">              sta $FEF7</span></span>
+<span class="line" id="L745"><a href="#L745" aria-label="Linha 745">745</a><span class="source-line">              sta $010C</span></span>
+<span class="line" id="L746"><a href="#L746" aria-label="Linha 746">746</a><span class="source-line">              ldd #SOM_IRQ</span></span>
+<span class="line" id="L747"><a href="#L747" aria-label="Linha 747">747</a><span class="source-line">              std $FEF8</span></span>
+<span class="line" id="L748"><a href="#L748" aria-label="Linha 748">748</a><span class="source-line">              std $010D</span></span>
+<span class="line" id="L749"><a href="#L749" aria-label="Linha 749">749</a><span class="source-line">              inc &lt;som_presente</span></span>
+<span class="line" id="L750"><a href="#L750" aria-label="Linha 750">750</a><span class="source-line">              rts</span></span>
+<span class="line" id="L751"><a href="#L751" aria-label="Linha 751">751</a><span class="source-line">              endc</span></span>
+<span class="line" id="L752"><a href="#L752" aria-label="Linha 752">752</a><span class="source-line"></span></span>
+<span class="line" id="L753"><a href="#L753" aria-label="Linha 753">753</a><span class="source-line">              include &quot;port_dados.inc&quot;</span></span>
+<span class="line" id="L754"><a href="#L754" aria-label="Linha 754">754</a><span class="source-line">              end inicio</span></span></code></pre>
+</article></main>
+</body>
+</html>

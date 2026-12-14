@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compactação da demo completa de Em Busca dos Tesouros · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="Compactacao_da_demo.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="compactação-da-demo-completa-de-em-busca-dos-tesouros">Compactação da demo completa de Em Busca dos Tesouros</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#implementa%C3%A7%C3%A3o-em-16-kib-ebdt2026">Implementação em 16 KiB: EBDT2026</a></li>
+<li><a href="#estudo-preliminar">Estudo preliminar</a></li>
+<li><a href="#entradas-e-tamanhos">Entradas e tamanhos</a></li>
+<li><a href="#or%C3%A7amento-de-execu%C3%A7%C3%A3o">Orçamento de execução</a></li>
+<li><a href="#depois-da-valida%C3%A7%C3%A3o-cruzada">Depois da validação cruzada</a></li></ul></details>
+
+<p>A partida tem milhares de comandos. A cada passo, o jogo lê o próximo movimento da sequência comprimida. Abaixo, compare como o ZX81 e o CoCo guardam esses dados.</p>
+
+<h2 id="implementação-em-16-kib-ebdt2026">Implementação em 16 KiB: EBDT2026</h2>
+
+<p>O <a href="../zx81/replay313/README2026.html">build EBDT2026</a> usa a rota definitiva de
+12.963 comandos em <code>CoCo/port/replay_313.json</code>. Com modelo estático de ordem 1
+e rANS de 16 bits, o fluxo ocupa <strong>1.117 bytes</strong>, mais <strong>42 bytes</strong> de tabela.
+Os 697 comandos da demo antiga ocupam <strong>48 bytes</strong>, usando a mesma tabela.
+O leitor Z80 e seu estado ocupam 182 bytes. Cada comando é decodificado quando
+usado; nenhuma sequência expandida permanece em RAM.</p>
+
+<p>O snapshot completo ocupa <strong>16.247 bytes</strong> e continua limitado a <code>$4000–$7FFF</code>.
+A intro é preservada. Dados de jogo que ela não usa ficam temporariamente em
+DEFLATE e são restaurados em FAST antes das instruções. Depois, as rotinas e os
+dados novos ocupam áreas liberadas pela intro e trechos sem uso do snapshot.</p>
+
+<p>Esses tamanhos correspondem à rota corrigida após a revisão das paredes
+esmagadoras, provada até a sala 313 nas duas plataformas. O build registra
+os valores recalculados em <code>build.json</code>.</p>
+
+<p>No CoCo, as duas demos usam PPM adaptativo de ordem 1 com escape para
+ordem −1, rANS de 16 bits e 56 contadores de um byte. O leitor 6809
+produz cada comando diretamente, sem buffer expandido: 1.170 bytes para
+os 12.963 comandos e 53 bytes para os 697 comandos originais. Música, efeitos,
+gráficos e código continuam usando o carregamento DEFLATE.</p>
+
+<p>Os números abaixo pertencem ao estudo preliminar e ao corpus antigo; não
+devem ser comparados diretamente com os tamanhos da rota definitiva acima.</p>
+
+<h2 id="estudo-preliminar">Estudo preliminar</h2>
+
+<p>Estudo preliminar para retomar depois da validação cruzada até a sala 313. Os tamanhos foram calculados sobre a rota preliminar do CoCo. O corpus tem 11.985 passos de controle em 312 salas atravessadas. A sala 313 é o ponto de chegada e seu registro vazio fica fora das estatísticas. A média foi de 38,41 passos por sala e a mediana de 32. A sala 187 teve o maior trecho, com 175 passos. Os números precisam ser recalculados com a rota comum definitiva.</p>
+
+<h2 id="entradas-e-tamanhos">Entradas e tamanhos</h2>
+
+<p>A rota usa sete comandos: neutro, esquerda, direita, baixo, pulo e pulo com cada uma das duas direções. Baixo solta o Kid da corda com base na direção para a qual ele já está virado. A sequência pode guardar o movimento lateral seguinte como um comando separado. Três bits bastam para codificar esse alfabeto. <a href="../disasm/ebdt_reconstruido.asm.html#L1680">Soltura no ZX81</a> · <a href="../CoCo/port/movimento_kid.inc#L236">Soltura no CoCo</a></p>
+
+<p>O formato CoCo atual guarda dois bytes por registro, um para a máscara de entrada e outro para a duração de 1 a 255 passos. O fluxo completo tem 1.830 registros. Com 3 bits para o comando e 5 para <code>duração − 1</code>, cada registro ocupa um byte e cobre de 1 a 32 passos. Há 36 sequências de um mesmo comando acima de 32 passos. Dividi-las dá 1.887 registros. O ZX81 original guarda triplas <code>C, B, duração</code> com a leitura bruta do teclado. <a href="../CoCo/port/buscar_rota.py#L141">Codificador da rota</a> · <a href="../CoCo/port/gerar_teste_kid.py#L35">Conversor do formato ZX81</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Representação testada</th>
+  <th style="text-align:right;">Bytes do fluxo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>RLE atual de dois bytes</td>
+  <td style="text-align:right;">3.660</td>
+</tr>
+<tr>
+  <td>RLE com 3 bits de comando e 5 de duração</td>
+  <td style="text-align:right;">1.887</td>
+</tr>
+<tr>
+  <td>RLE de um byte seguido do LZSS já usado no CoCo</td>
+  <td style="text-align:right;">1.318</td>
+</tr>
+<tr>
+  <td>Um byte por passo seguido do LZSS já usado no CoCo</td>
+  <td style="text-align:right;">1.290</td>
+</tr>
+<tr>
+  <td>RLE de um byte seguido de DEFLATE bruto</td>
+  <td style="text-align:right;">1.008</td>
+</tr>
+<tr>
+  <td>Dicionário de pares comando e duração seguido de Brotli</td>
+  <td style="text-align:right;">963</td>
+</tr>
+<tr>
+  <td>Modelo estático de ordem 1 com codificação aritmética de 16 bits</td>
+  <td style="text-align:right;">935</td>
+</tr>
+<tr>
+  <td>PPM adaptativo de ordem 1 com codificação aritmética</td>
+  <td style="text-align:right;">~896</td>
+</tr>
+<tr>
+  <td>PPM adaptativo de ordem 2 com codificação aritmética</td>
+  <td style="text-align:right;">~877</td>
+</tr>
+<tr>
+  <td>PPM adaptativo de ordem 8 com codificação aritmética</td>
+  <td style="text-align:right;">846</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>O RLE de um byte sozinho economiza 1.773 bytes (48,4%). Com o <a href="../CoCo/port/gerar_port.py#L478">LZSS existente</a>, economiza 2.342 bytes no fluxo e expande para somente 1.887 bytes. Comprimir os passos brutos com o LZSS economiza mais 28 bytes na fita, mas a expansão integral ocupa os 11.985 bytes da sequência.</p>
+
+<p>O PPM de ordem 8 foi o menor resultado do teste (redução de 76,9%). O modelo foi adaptado a cada símbolo, com escape, exclusão e peso de escape igual a um quarto da contagem de símbolos distintos do contexto. O fluxo de 846 bytes inclui dois bytes para o número de passos. A decodificação em Python reproduziu os 11.985 comandos. O modelo registrou 1.934 contextos e 2.718 pares contexto–símbolo. As ordens 1 e 2 foram estimadas pela soma dos custos dos símbolos, usando o mesmo peso de escape. Em uma tabela densa de contadores de 16 bits, custariam 112 e 798 bytes respectivamente, antes de alocar o estado do decodificador.</p>
+
+<p>O modelo estático de ordem 1 custou 935 bytes no total: 885 de dados aritméticos, 48 para a tabela de limites cumulativos e dois para o número de passos. São oito contextos, um inicial e um para cada comando anterior. Cada linha guarda seis limites internos de um total de 256. Isso permite calcular os limites do intervalo com multiplicações e deslocamentos. A decodificação em Python também reproduziu todos os passos, com média de 0,59 renormalizações e máximo de nove por comando. Os tamanhos da tabela excluem o código dos decodificadores em assembly.</p>
+
+<h2 id="orçamento-de-execução">Orçamento de execução</h2>
+
+<p><strong>ZX81.</strong> O passo normal desenha o Kid, faz uma varredura de 32 posições do piso, espera e atualiza os objetos antes da próxima leitura. A troca de sala monta a segunda página de vídeo, troca a página ativa e tem uma espera diferente. Com vídeo ativo em <code>SLOW</code>, o Z80 também participa da geração da imagem, reduzindo o tempo de execução disponível ao jogo. <a href="../disasm/ebdt_reconstruido.asm.html#L1416">Ciclo de objetos</a> · <a href="../disasm/ebdt_reconstruido.asm.html#L1723">Varredura e espera</a> · <a href="../disasm/ebdt_reconstruido.asm.html#L1848">Troca de sala</a> · <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ZX81%20Basic%20Programming.pdf">Manual do ZX81</a></p>
+
+<p>A chamada normal de <code>tempo_2</code> com A = 8 consome 45.131 T-states de execução, incluindo o <code>CALL</code>. Esse número mede a espera programada e exclui o desenho e o tempo tomado pela geração de vídeo. A meta preliminar para o decodificador estático de ordem 1 é até 7.000 T-states por comando, cerca de 16% dessa espera. É possível descontar o custo da espera normal em princípio. A cadência ainda precisa ser medida com vídeo ativo, incluindo as transições. O <a href="../golden/ebdt.p">snapshot original</a> tem 15.818 bytes. É preciso confirmar a disposição do fluxo, da tabela, da pilha e do decodificador na configuração de 16 KiB.</p>
+
+<p><strong>CoCo 2 NTSC.</strong> O motor usa seis campos por passo lógico, em duas atualizações de três campos. A aproximadamente 0,896 MHz, são cerca de 89.600 ciclos por passo completo. A primeira atualização também carrega o custo de ler o comando. A meta preliminar para o modelo estático é até 2.000 ciclos por comando, cerca de 2,2 ms. A folga real depende do desenho, dos efeitos sonoros e do prazo de troca do backbuffer. <a href="../CoCo/port/kid_backbuffer.inc#L542">Sincronização do port</a> · <a href="https://support.retrorewind.ca/media/coco/color_computer_2_ntsc_service_manual_26-3026_26-3027_tandy_.pdf">Manual técnico do CoCo 2</a></p>
+
+<p>As metas de 7.000 e 2.000 ciclos são estimativas para o modelo estático de ordem 1. O PPM adaptativo e a execução em assembly ainda precisam de medição.</p>
+
+<h2 id="depois-da-validação-cruzada">Depois da validação cruzada</h2>
+
+<ol>
+<li>Recalcular os tamanhos e ajustar a tabela estática para o fluxo comum definitivo.</li>
+<li>No CoCo, testar primeiro o RLE de um byte com o LZSS já existente. Medir memória ocupada após a expansão e folga até o VSYNC com efeitos ativos.</li>
+<li>No ZX81, testar o modelo estático de ordem 1 com leitura em fluxo. Medir a duração dos passos com vídeo ativo, incluindo salas com vários objetos animados e trocas de sala.</li>
+<li>Conferir a saída dos decodificadores byte por byte contra os comandos validados e repetir o replay antes de integrar uma demo completa às fitas.</li>
+</ol>
+
+</article></main>
+</body>
+</html>

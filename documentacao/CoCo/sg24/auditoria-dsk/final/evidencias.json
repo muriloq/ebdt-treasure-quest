@@ -1,0 +1,1111 @@
+{
+  "tag_base": "ebdt-pre-auditoria-final",
+  "sha256_dsk_anterior": "33076814d7bad09003111edf5c11c779b262412f07ba59b8957b8c7d29c6a00c",
+  "md5_dsk_auditado": "1cf8434c8512c692090bb71e3ab305bd",
+  "sha256_pdf": "44ece4019d14c5621d107172053498162b77512cb3e57717064be0cde8371a4f",
+  "coco": {
+    "NTSC": {
+      "disco_auditado": {
+        "segundos": 1516.5368548237277,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 296880873,
+        "mortes": 0,
+        "hashes_modulos": {
+          "kid.bin": "19d224b4f6458ded60f0ddbf6e03cd84aab631c0a2e83ab2106fe9d94adb62ce",
+          "kid.sym": "a0ab9a96f422f85f4c949879e2b4d83da0f4595d0f2b10f117554531ff0a4831",
+          "musica.bin": "3a68377ee2049cdfb23fa928d9c8c3ac81b7d70df0fd64a4ee25dabd7b38b24a",
+          "musica.sym": "e9d3bef9776e12e9ba68ea4640ddd07f0750c8b652a4d977e66d1eb05dd9779b"
+        },
+        "sha256_xroar": "2e6ab95de444e77417ef4cee94097f312b48db7b5680289b719fd3aead7f3879",
+        "telas_acima_100_ms": 68,
+        "media_desenho_criticas_ms": 150.82157089797727,
+        "media_fps_criticas": 6.037429578538837
+      },
+      "anterior": {
+        "segundos": 1537.7149509225335,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 292457044,
+        "mortes": 0,
+        "hashes_modulos": {
+          "kid.bin": "76bbe7a2fbad5000ce35c2c260bc3cc696b4f745787a0d430b141e4dbb8e2a0b",
+          "kid.sym": "bb4ebf325dfdb9702625f46a2a6c79d35ff9d0f599fe8fbe0eb41172ee9ab96e",
+          "musica.bin": "df2c73decfed1fb8c8d972249d08e398565bb795580f7e672e38291c6c000484",
+          "musica.sym": "d6f0346555ae65416b5dde15f7e4cf19f61b5214b55c219c548e8a042c0acd99"
+        },
+        "sha256_xroar": "2e6ab95de444e77417ef4cee94097f312b48db7b5680289b719fd3aead7f3879",
+        "telas_acima_100_ms": 40,
+        "media_desenho_criticas_ms": 104.62916376243349,
+        "media_fps_criticas": 8.25552297791577
+      },
+      "candidata": {
+        "segundos": 1537.6648127066428,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 295274230,
+        "mortes": 0,
+        "hashes_modulos": {
+          "kid.bin": "69c9d579fc3c5a19f2ed1357348b2fc0c92c45dfdf2bcc40fd15c6c5563649e1",
+          "kid.sym": "fc6f05b4b950b851737efaa79fecfff0930da23c4c4067a65aadb63bdba9338d",
+          "musica.bin": "7dbd901badb1ea77f62983a46bc5492db065c8fe9338889eca9df322c1795342",
+          "musica.sym": "4dcc66552921cee2e85efbf834b3e0f0ae4f321589cda8b5fc41be923a0acdb3"
+        },
+        "sha256_xroar": "f40f53537079942728b9df4a01bdf149f9e9b71bea22df3efaa376cacb09f879",
+        "telas_acima_100_ms": 22,
+        "media_desenho_criticas_ms": 74.72089329789121,
+        "media_fps_criticas": 8.66302674017297
+      }
+    },
+    "PAL": {
+      "disco_auditado": {
+        "segundos": 1511.5149830495216,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 296292981,
+        "mortes": 0,
+        "hashes_modulos": {
+          "kid.bin": "19d224b4f6458ded60f0ddbf6e03cd84aab631c0a2e83ab2106fe9d94adb62ce",
+          "kid.sym": "a0ab9a96f422f85f4c949879e2b4d83da0f4595d0f2b10f117554531ff0a4831",
+          "musica.bin": "3a68377ee2049cdfb23fa928d9c8c3ac81b7d70df0fd64a4ee25dabd7b38b24a",
+          "musica.sym": "e9d3bef9776e12e9ba68ea4640ddd07f0750c8b652a4d977e66d1eb05dd9779b"
+        },
+        "sha256_xroar": "2e6ab95de444e77417ef4cee94097f312b48db7b5680289b719fd3aead7f3879",
+        "telas_acima_100_ms": 63,
+        "media_desenho_criticas_ms": 150.07739810506644,
+        "media_fps_criticas": 6.039152948194567
+      },
+      "anterior": {
+        "segundos": 1537.5890902335352,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 293520341,
+        "mortes": 0,
+        "hashes_modulos": {
+          "kid.bin": "76bbe7a2fbad5000ce35c2c260bc3cc696b4f745787a0d430b141e4dbb8e2a0b",
+          "kid.sym": "bb4ebf325dfdb9702625f46a2a6c79d35ff9d0f599fe8fbe0eb41172ee9ab96e",
+          "musica.bin": "df2c73decfed1fb8c8d972249d08e398565bb795580f7e672e38291c6c000484",
+          "musica.sym": "d6f0346555ae65416b5dde15f7e4cf19f61b5214b55c219c548e8a042c0acd99"
+        },
+        "sha256_xroar": "2e6ab95de444e77417ef4cee94097f312b48db7b5680289b719fd3aead7f3879",
+        "telas_acima_100_ms": 33,
+        "media_desenho_criticas_ms": 103.53315854389315,
+        "media_fps_criticas": 8.173499137122064
+      },
+      "candidata": {
+        "segundos": 1537.6287690195263,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 296386136,
+        "mortes": 0,
+        "hashes_modulos": {
+          "kid.bin": "69c9d579fc3c5a19f2ed1357348b2fc0c92c45dfdf2bcc40fd15c6c5563649e1",
+          "kid.sym": "fc6f05b4b950b851737efaa79fecfff0930da23c4c4067a65aadb63bdba9338d",
+          "musica.bin": "7dbd901badb1ea77f62983a46bc5492db065c8fe9338889eca9df322c1795342",
+          "musica.sym": "4dcc66552921cee2e85efbf834b3e0f0ae4f321589cda8b5fc41be923a0acdb3"
+        },
+        "sha256_xroar": "f40f53537079942728b9df4a01bdf149f9e9b71bea22df3efaa376cacb09f879",
+        "telas_acima_100_ms": 16,
+        "media_desenho_criticas_ms": 72.60269112415125,
+        "media_fps_criticas": 8.645497532682482
+      }
+    }
+  },
+  "zx81_2019": {
+    "room": 313,
+    "commands": 12963,
+    "seconds": 1537.96,
+    "video_hz": 50,
+    "video_frames": 76898,
+    "program_sha256": "82b3eb5344369ee98fe9de5a30d8c329b88f80ce769b7522098b4a27dd127ccb",
+    "core_sha256": "6b82b02cecadc00124fc972d9467c96becc3731cd10906aafea53a1b4e4fd1c9"
+  },
+  "telas_criticas": [
+    122,
+    177,
+    176,
+    175,
+    67,
+    126,
+    84,
+    182,
+    49,
+    58
+  ],
+  "jogo_normal_teclado": {
+    "anterior": [
+      {
+        "video": "NTSC",
+        "seed": 117,
+        "fields": 20000,
+        "inputs": 4871,
+        "deaths": 28,
+        "nonzero_reads": 1845,
+        "chord_reads": 1538,
+        "room": 1,
+        "elapsed_seconds": 333.77095357091474
+      },
+      {
+        "video": "PAL",
+        "seed": 117,
+        "fields": 20000,
+        "inputs": 4871,
+        "deaths": 31,
+        "nonzero_reads": 2450,
+        "chord_reads": 2041,
+        "room": 2,
+        "elapsed_seconds": 397.4651180527134
+      },
+      {
+        "video": "NTSC",
+        "seed": 313,
+        "fields": 20000,
+        "inputs": 4826,
+        "deaths": 31,
+        "nonzero_reads": 1784,
+        "chord_reads": 1529,
+        "room": 3,
+        "elapsed_seconds": 333.7710116788586
+      },
+      {
+        "video": "PAL",
+        "seed": 313,
+        "fields": 20000,
+        "inputs": 4826,
+        "deaths": 36,
+        "nonzero_reads": 1963,
+        "chord_reads": 1625,
+        "room": 3,
+        "elapsed_seconds": 397.4650934685833
+      },
+      {
+        "video": "NTSC",
+        "seed": 2600,
+        "fields": 20000,
+        "inputs": 4874,
+        "deaths": 27,
+        "nonzero_reads": 1896,
+        "chord_reads": 1589,
+        "room": 0,
+        "elapsed_seconds": 333.77092786932417
+      },
+      {
+        "video": "PAL",
+        "seed": 2600,
+        "fields": 20000,
+        "inputs": 4874,
+        "deaths": 36,
+        "nonzero_reads": 2118,
+        "chord_reads": 1772,
+        "room": 2,
+        "elapsed_seconds": 397.4651169352529
+      }
+    ],
+    "final": [
+      {
+        "video": "NTSC",
+        "seed": 117,
+        "fields": 20000,
+        "inputs": 4871,
+        "deaths": 28,
+        "nonzero_reads": 2107,
+        "chord_reads": 1913,
+        "room": 1,
+        "elapsed_seconds": 333.7719659900909
+      },
+      {
+        "video": "PAL",
+        "seed": 117,
+        "fields": 20000,
+        "inputs": 4871,
+        "deaths": 33,
+        "nonzero_reads": 2091,
+        "chord_reads": 1852,
+        "room": 2,
+        "elapsed_seconds": 397.465941621072
+      },
+      {
+        "video": "NTSC",
+        "seed": 313,
+        "fields": 20000,
+        "inputs": 4826,
+        "deaths": 30,
+        "nonzero_reads": 2143,
+        "chord_reads": 1953,
+        "room": 2,
+        "elapsed_seconds": 333.7717793741942
+      },
+      {
+        "video": "PAL",
+        "seed": 313,
+        "fields": 20000,
+        "inputs": 4826,
+        "deaths": 32,
+        "nonzero_reads": 2352,
+        "chord_reads": 2134,
+        "room": 3,
+        "elapsed_seconds": 397.4659460909138
+      },
+      {
+        "video": "NTSC",
+        "seed": 2600,
+        "fields": 20000,
+        "inputs": 4874,
+        "deaths": 34,
+        "nonzero_reads": 1909,
+        "chord_reads": 1717,
+        "room": 2,
+        "elapsed_seconds": 333.77196487263046
+      },
+      {
+        "video": "PAL",
+        "seed": 2600,
+        "fields": 20000,
+        "inputs": 4874,
+        "deaths": 34,
+        "nonzero_reads": 2100,
+        "chord_reads": 1878,
+        "room": 2,
+        "elapsed_seconds": 397.4659181544023
+      }
+    ],
+    "zx81_2019": [
+      {
+        "result": "passed",
+        "seed": 117,
+        "fields": 20000,
+        "inputs": 4871,
+        "chords": 4168,
+        "positions": 81,
+        "lives_lost": 8,
+        "rooms": [
+          1,
+          2
+        ]
+      },
+      {
+        "result": "passed",
+        "seed": 313,
+        "fields": 20000,
+        "inputs": 4826,
+        "chords": 4160,
+        "positions": 119,
+        "lives_lost": 4,
+        "rooms": [
+          1,
+          2
+        ]
+      },
+      {
+        "result": "passed",
+        "seed": 2600,
+        "fields": 20000,
+        "inputs": 4874,
+        "chords": 4200,
+        "positions": 69,
+        "lives_lost": 3,
+        "rooms": [
+          1
+        ]
+      }
+    ]
+  },
+  "audio": {
+    "anterior": {
+      "capa": {
+        "seconds": 144.0006872381825,
+        "sampleRate": 5216.453102538546,
+        "samples": 751216
+      },
+      "instrucoes": {
+        "scene": "instructions",
+        "machine": "cocous",
+        "seconds": 121.09134764334573,
+        "sampleRate": 5033.528692764106,
+        "frames": 7257,
+        "samples": 609571,
+        "triangleSelected": true,
+        "pcmSelected": true,
+        "source": "actual complete game music code, IRQs, keyboard and score loop; only idle-demo timeout extended in instructions",
+        "hashes": {
+          "kid.bin": "76bbe7a2fbad5000ce35c2c260bc3cc696b4f745787a0d430b141e4dbb8e2a0b",
+          "kid.sym": "bb4ebf325dfdb9702625f46a2a6c79d35ff9d0f599fe8fbe0eb41172ee9ab96e",
+          "musica.bin": "df2c73decfed1fb8c8d972249d08e398565bb795580f7e672e38291c6c000484",
+          "musica.sym": "d6f0346555ae65416b5dde15f7e4cf19f61b5214b55c219c548e8a042c0acd99"
+        }
+      },
+      "caveira": {
+        "scene": "final",
+        "machine": "cocous",
+        "seconds": 121.09134987826666,
+        "sampleRate": 5033.533864273996,
+        "frames": 7257,
+        "samples": 609588,
+        "triangleSelected": true,
+        "pcmSelected": true,
+        "source": "actual complete game music code, IRQs, keyboard and score loop; only idle-demo timeout extended in instructions",
+        "hashes": {
+          "kid.bin": "76bbe7a2fbad5000ce35c2c260bc3cc696b4f745787a0d430b141e4dbb8e2a0b",
+          "kid.sym": "bb4ebf325dfdb9702625f46a2a6c79d35ff9d0f599fe8fbe0eb41172ee9ab96e",
+          "musica.bin": "df2c73decfed1fb8c8d972249d08e398565bb795580f7e672e38291c6c000484",
+          "musica.sym": "d6f0346555ae65416b5dde15f7e4cf19f61b5214b55c219c548e8a042c0acd99"
+        }
+      }
+    },
+    "candidata": {
+      "capa": {
+        "seconds": 144.13367955983233,
+        "sampleRate": 5216.468724597447,
+        "samples": 751912
+      },
+      "instrucoes": {
+        "scene": "instructions",
+        "machine": "cocous",
+        "seconds": 121.09205611327697,
+        "sampleRate": 5013.557621255947,
+        "frames": 7257,
+        "samples": 607156,
+        "triangleSelected": true,
+        "pcmSelected": true,
+        "source": "actual complete game music code, IRQs, keyboard and score loop; only idle-demo timeout extended in instructions",
+        "hashes": {
+          "kid.bin": "69c9d579fc3c5a19f2ed1357348b2fc0c92c45dfdf2bcc40fd15c6c5563649e1",
+          "kid.sym": "fc6f05b4b950b851737efaa79fecfff0930da23c4c4067a65aadb63bdba9338d",
+          "musica.bin": "7dbd901badb1ea77f62983a46bc5492db065c8fe9338889eca9df322c1795342",
+          "musica.sym": "4dcc66552921cee2e85efbf834b3e0f0ae4f321589cda8b5fc41be923a0acdb3"
+        }
+      },
+      "caveira": {
+        "scene": "final",
+        "machine": "cocous",
+        "seconds": 121.09150408781004,
+        "sampleRate": 5013.5629134560395,
+        "frames": 7257,
+        "samples": 607171,
+        "triangleSelected": true,
+        "pcmSelected": true,
+        "source": "actual complete game music code, IRQs, keyboard and score loop; only idle-demo timeout extended in instructions",
+        "hashes": {
+          "kid.bin": "69c9d579fc3c5a19f2ed1357348b2fc0c92c45dfdf2bcc40fd15c6c5563649e1",
+          "kid.sym": "fc6f05b4b950b851737efaa79fecfff0930da23c4c4067a65aadb63bdba9338d",
+          "musica.bin": "7dbd901badb1ea77f62983a46bc5492db065c8fe9338889eca9df322c1795342",
+          "musica.sym": "4dcc66552921cee2e85efbf834b3e0f0ae4f321589cda8b5fc41be923a0acdb3"
+        }
+      }
+    },
+    "efeitos_ntsc": {
+      "cipo": {
+        "base": {
+          "effective_sample_rate_hz": 7849.879385964912,
+          "min_sample_interval_us": 117.33334823280613,
+          "max_sample_interval_us": 138.56509696064722,
+          "active_span_s": 1.3867684300658323,
+          "rms": 3.587037030627215,
+          "dac_peak": 32,
+          "dac_rail_writes": 0,
+          "dac_writes": 1260
+        },
+        "candidata": {
+          "effective_sample_rate_hz": 7849.879385964912,
+          "min_sample_interval_us": 117.33334823280613,
+          "max_sample_interval_us": 138.56509696064722,
+          "active_span_s": 1.3867684300658323,
+          "rms": 3.587557312455943,
+          "dac_peak": 32,
+          "dac_rail_writes": 0,
+          "dac_writes": 1260
+        }
+      },
+      "pulo": {
+        "base": {
+          "effective_sample_rate_hz": 7849.879385964912,
+          "min_sample_interval_us": 117.33334823280613,
+          "max_sample_interval_us": 138.56509696064722,
+          "active_span_s": 0.48497672190180596,
+          "rms": 3.1641097747406417,
+          "dac_peak": 40,
+          "dac_rail_writes": 0,
+          "dac_writes": 450
+        },
+        "candidata": {
+          "effective_sample_rate_hz": 7849.879385964912,
+          "min_sample_interval_us": 117.33334823280613,
+          "max_sample_interval_us": 138.56509696064722,
+          "active_span_s": 0.48497672190180596,
+          "rms": 3.1669674172102336,
+          "dac_peak": 40,
+          "dac_rail_writes": 0,
+          "dac_writes": 450
+        }
+      },
+      "tesouro": {
+        "base": {
+          "effective_sample_rate_hz": 7849.879385964912,
+          "min_sample_interval_us": 117.33334823280613,
+          "max_sample_interval_us": 138.56509696064722,
+          "active_span_s": 1.219253284984544,
+          "rms": 5.082699903942102,
+          "dac_peak": 60,
+          "dac_rail_writes": 0,
+          "dac_writes": 1110
+        },
+        "candidata": {
+          "effective_sample_rate_hz": 7849.879385964912,
+          "min_sample_interval_us": 117.33334823280613,
+          "max_sample_interval_us": 138.56509696064722,
+          "active_span_s": 1.2192510500636253,
+          "rms": 5.084397688666746,
+          "dac_peak": 60,
+          "dac_rail_writes": 0,
+          "dac_writes": 1110
+        }
+      }
+    }
+  },
+  "arquivos_candidatos": {
+    "ebdt-auditoria-final.cas": {
+      "bytes": 42210,
+      "sha256": "09527f1215bc2487a690dbd67b92e7ce67dfe544e76b1c5de52649ca132a5d6c",
+      "carregou_no_basic": "passou",
+      "verificacao": "capa, intro e instruções pelo BASIC no XRoar; partitura completa da capa em teste separado"
+    },
+    "ebdt-auditoria-final.dsk": {
+      "bytes": 161280,
+      "sha256": "3e234ba9f0bcea4b67013d011134fcfb5b3f2d5cf0d9dc0caae95e991a89c139",
+      "carregou_no_basic": "passou",
+      "verificacao": "capa, intro e instruções no Disk BASIC do XRoar"
+    }
+  },
+  "reset_e_memoria": {
+    "capa": "passou",
+    "intro": "passou",
+    "instrucoes": "passou",
+    "jogo": "passou",
+    "caveira": "passou",
+    "dsk-16KiB": "passou",
+    "dsk-32KiB": "passou"
+  },
+  "testes": {
+    "replay-verificacao": {
+      "commands": 12963,
+      "fields": 13281,
+      "room": 313,
+      "oldDemoCommands": 697,
+      "oldDemoBytes": 53,
+      "fullReplayBytes": 1170,
+      "compression": "PPM order 1 / rANS16",
+      "tests": [
+        "instructions",
+        "12 samples",
+        "old cheat",
+        "full cheat",
+        "diagonals",
+        "confirmation sounds",
+        "MURILOQ",
+        "I/Space",
+        "native replay to room 313"
+      ]
+    },
+    "inimigos-linhas-verificacao": {
+      "result": "passed",
+      "cases": 8904,
+      "frames": 53,
+      "reference": "/tmp/ebdt-jacares.pXo2He/final"
+    },
+    "scroll-verificacao": {
+      "passed": true,
+      "cases": 256,
+      "skyCases": 128,
+      "allPhaseJumps": true,
+      "bothDirections": true,
+      "bothPages": true,
+      "callerRegisters": true,
+      "unchangedBelowSky": true,
+      "reference": "/tmp/ebdt-jacares.pXo2He/final"
+    },
+    "hadouken": {
+      "room": 89,
+      "enterPresses": 88,
+      "fishVisible": true,
+      "period": 32,
+      "result": "passed"
+    },
+    "final-verificacao": {
+      "outcomes": [
+        {
+          "device": "keyboard",
+          "result": "passed"
+        },
+        {
+          "device": "joystick",
+          "result": "passed"
+        }
+      ],
+      "treasures": [
+        {
+          "type": 1,
+          "lower": false,
+          "movedUp": 0,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 1,
+          "lower": true,
+          "movedUp": 0,
+          "lastOpaqueRow": 175
+        },
+        {
+          "type": 2,
+          "lower": false,
+          "movedUp": 0,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 2,
+          "lower": true,
+          "movedUp": 0,
+          "lastOpaqueRow": 175
+        },
+        {
+          "type": 3,
+          "lower": false,
+          "movedUp": 0,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 3,
+          "lower": true,
+          "movedUp": 0,
+          "lastOpaqueRow": 175
+        },
+        {
+          "type": 4,
+          "lower": false,
+          "movedUp": 4,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 4,
+          "lower": true,
+          "movedUp": 4,
+          "lastOpaqueRow": 175
+        },
+        {
+          "type": 5,
+          "lower": false,
+          "movedUp": 4,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 5,
+          "lower": true,
+          "movedUp": 4,
+          "lastOpaqueRow": 175
+        },
+        {
+          "type": 6,
+          "lower": false,
+          "movedUp": 4,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 6,
+          "lower": true,
+          "movedUp": 4,
+          "lastOpaqueRow": 175
+        },
+        {
+          "type": 7,
+          "lower": false,
+          "movedUp": 4,
+          "lastOpaqueRow": 103
+        },
+        {
+          "type": 7,
+          "lower": true,
+          "movedUp": 4,
+          "lastOpaqueRow": 175
+        }
+      ]
+    },
+    "som-s-verificacao": {
+      "result": "passed",
+      "heldKey": true,
+      "preservedAcrossScenes": true,
+      "musicAdvances": true,
+      "mutedPcmFrames": 5,
+      "cover": true,
+      "final": true
+    }
+  },
+  "arquivos_candidata_b94bb64": {
+    "ebdt-auditoria-final.cas": {
+      "bytes": 42703,
+      "sha256": "b6e8faa9e06328424237a63477740fc85ca25c9716c81b26ff34d48a0d2bd78f",
+      "carregou_no_basic": "passou"
+    },
+    "ebdt-auditoria-final.dsk": {
+      "bytes": 161280,
+      "sha256": "77450f51c4f756365c41653ffdfb5dc1e4be8f9e779bff2b86b9f8992ff69439",
+      "carregou_no_basic": "passou"
+    }
+  },
+  "revisao_f9ad041": {
+    "commit_codigo": "f9ad041",
+    "commit_otimizacoes_graficas": "8eb1e71",
+    "commit_candidata_historica": "b94bb64",
+    "coco": {
+      "NTSC": {
+        "segundos": 1537.6808046832768,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 294207583,
+        "hashes_modulos": {
+          "kid.bin": "1e590981c1aa67941c5e6908444d9e1e5202faaf1c980f82a4fa592327a579da",
+          "kid.sym": "dda46501dfa86b5524929d423ac4b1a9114145d05e70e858797bd0a2e1b88e5f",
+          "musica.bin": "dac8855047b927a3808f99a244dbc91829c260640ca350b92214187768390e1b",
+          "musica.sym": "8de9471fa8fcb5ac77721031da567957af56ecd89b936d5716618396c1bb1b87"
+        },
+        "sha256_xroar": "f40f53537079942728b9df4a01bdf149f9e9b71bea22df3efaa376cacb09f879",
+        "telas_acima_100_ms": 0,
+        "media_desenho_criticas_ms": 65.37020766605812,
+        "media_fps_criticas": 8.700945539265879
+      },
+      "PAL": {
+        "segundos": 1537.6081853978649,
+        "telas": 313,
+        "comandos": 12963,
+        "quadros": 13282,
+        "instrucoes_6809": 295109645,
+        "hashes_modulos": {
+          "kid.bin": "1e590981c1aa67941c5e6908444d9e1e5202faaf1c980f82a4fa592327a579da",
+          "kid.sym": "dda46501dfa86b5524929d423ac4b1a9114145d05e70e858797bd0a2e1b88e5f",
+          "musica.bin": "dac8855047b927a3808f99a244dbc91829c260640ca350b92214187768390e1b",
+          "musica.sym": "8de9471fa8fcb5ac77721031da567957af56ecd89b936d5716618396c1bb1b87"
+        },
+        "sha256_xroar": "f40f53537079942728b9df4a01bdf149f9e9b71bea22df3efaa376cacb09f879",
+        "telas_acima_100_ms": 0,
+        "media_desenho_criticas_ms": 64.49920311100992,
+        "media_fps_criticas": 8.692196923910473
+      }
+    },
+    "audio_ntsc": {
+      "comparacao_8eb1e71_f9ad041": {
+        "capa": {
+          "anterior": {
+            "seconds": 143.3830970137266,
+            "sampleRate": 5216.38,
+            "intervalo_mediano_us": 191.09,
+            "intervalo_p99_us": 205.61,
+            "intervalos_acima_de_250_us": 0.97,
+            "tempo_por_amostra_no_corpo_irq_us": 158.52
+          },
+          "atual": {
+            "seconds": 121.12128552651245,
+            "sampleRate": 5207.41,
+            "intervalo_mediano_us": 191.09,
+            "intervalo_p99_us": 249.19,
+            "intervalos_acima_de_250_us": 0.818,
+            "tempo_por_amostra_no_corpo_irq_us": 144.15
+          }
+        },
+        "instructions": {
+          "anterior": {
+            "seconds": 121.09084702105994,
+            "sampleRate": 5046.74,
+            "intervalo_mediano_us": 192.2,
+            "intervalo_p99_us": 460.39,
+            "intervalos_acima_de_250_us": 3.691,
+            "tempo_por_amostra_no_corpo_irq_us": 156.14
+          },
+          "atual": {
+            "seconds": 121.08990388443225,
+            "sampleRate": 5050.17,
+            "intervalo_mediano_us": 192.2,
+            "intervalo_p99_us": 455.92,
+            "intervalos_acima_de_250_us": 3.474,
+            "tempo_por_amostra_no_corpo_irq_us": 144.19
+          }
+        },
+        "final": {
+          "anterior": {
+            "seconds": 121.09037545274609,
+            "sampleRate": 5201.06,
+            "intervalo_mediano_us": 191.09,
+            "intervalo_p99_us": 254.78,
+            "intervalos_acima_de_250_us": 1.684,
+            "tempo_por_amostra_no_corpo_irq_us": 155.6
+          },
+          "atual": {
+            "seconds": 121.09020336383534,
+            "sampleRate": 5206.94,
+            "intervalo_mediano_us": 192.2,
+            "intervalo_p99_us": 252.55,
+            "intervalos_acima_de_250_us": 1.398,
+            "tempo_por_amostra_no_corpo_irq_us": 144.15
+          }
+        }
+      },
+      "partitura_capa": {
+        "anterior": {
+          "seconds": 143.3844312615151,
+          "sampleRate": 5216.380722838319,
+          "samples": 747983,
+          "campos_partitura": 7258,
+          "limite_tempo": 6
+        },
+        "atual": {
+          "seconds": 121.12166993291046,
+          "sampleRate": 5207.414450370268,
+          "samples": 630743,
+          "campos_partitura": 7258,
+          "limite_tempo": 6
+        }
+      },
+      "custos_efeitos_demo": {
+        "anterior": {
+          "preparacao_efeitos_s": 53.959053455117896,
+          "irq_efeitos_s": 74.2245084221598
+        },
+        "atual": {
+          "preparacao_efeitos_s": 26.732166239005238,
+          "irq_efeitos_s": 62.494318132611824
+        }
+      },
+      "efeitos_isolados": {
+        "cipo": {
+          "base": {
+            "effective_sample_rate_hz": 7849.879385964912,
+            "min_sample_interval_us": 117.33334823280613,
+            "max_sample_interval_us": 138.56509696064722,
+            "active_span_s": 1.3867684300658323,
+            "rms": 3.595864340696395,
+            "dac_peak": 32,
+            "dac_rail_writes": 0,
+            "dac_writes": 1260
+          },
+          "candidata": {
+            "effective_sample_rate_hz": 7919.347345132744,
+            "min_sample_interval_us": 116.21588777344607,
+            "max_sample_interval_us": 139.6825574200073,
+            "active_span_s": 1.3867695475262918,
+            "rms": 3.5989765914009846,
+            "dac_peak": 32,
+            "dac_rail_writes": 0,
+            "dac_writes": 1260
+          }
+        },
+        "pulo": {
+          "base": {
+            "effective_sample_rate_hz": 7849.879385964912,
+            "min_sample_interval_us": 117.33334823280613,
+            "max_sample_interval_us": 138.56509696064722,
+            "active_span_s": 0.48497336952042785,
+            "rms": 3.167738005439973,
+            "dac_peak": 40,
+            "dac_rail_writes": 0,
+            "dac_writes": 450
+          },
+          "candidata": {
+            "effective_sample_rate_hz": 7919.347345132744,
+            "min_sample_interval_us": 116.21588777344607,
+            "max_sample_interval_us": 139.6825574200073,
+            "active_span_s": 0.4849789568227247,
+            "rms": 3.1667177527777204,
+            "dac_peak": 40,
+            "dac_rail_writes": 0,
+            "dac_writes": 450
+          }
+        },
+        "tesouro": {
+          "base": {
+            "effective_sample_rate_hz": 7849.879385964912,
+            "min_sample_interval_us": 117.33334823280613,
+            "max_sample_interval_us": 138.56509696064722,
+            "active_span_s": 1.2192476976822473,
+            "rms": 5.089174013827894,
+            "dac_peak": 60,
+            "dac_rail_writes": 0,
+            "dac_writes": 1110
+          },
+          "candidata": {
+            "effective_sample_rate_hz": 7919.347345132744,
+            "min_sample_interval_us": 116.21588777344607,
+            "max_sample_interval_us": 139.6825574200073,
+            "active_span_s": 1.2192443453008692,
+            "rms": 5.078365034554432,
+            "dac_peak": 60,
+            "dac_rail_writes": 0,
+            "dac_writes": 1110
+          }
+        }
+      },
+      "ensaio_duas_linhas": {
+        "taxa_media_hz": 5698.333319622887,
+        "intervalos_em_linhas": {
+          "3": 5946,
+          "4": 18,
+          "7": 35
+        },
+        "amostras": 6000
+      }
+    },
+    "midias": {
+      "folga_bloco_temporario_cassete_bytes": 541,
+      "modulo_jogo_expandido_bytes": 15760,
+      "modulo_som_expandido_bytes": 30505,
+      "modulo_som_deflate_bytes": 14157,
+      "capa_deflate_bytes": 3105
+    },
+    "testes_f9ad041": {
+      "replay-verificacao": {
+        "commands": 12963,
+        "fields": 13281,
+        "room": 313,
+        "oldDemoCommands": 697,
+        "oldDemoBytes": 53,
+        "fullReplayBytes": 1170,
+        "compression": "PPM order 1 / rANS16",
+        "tests": [
+          "instructions",
+          "12 samples",
+          "old cheat",
+          "full cheat",
+          "diagonals",
+          "confirmation sounds",
+          "MURILOQ",
+          "I/Space",
+          "native replay to room 313"
+        ]
+      },
+      "final-verificacao": {
+        "outcomes": [
+          {
+            "device": "keyboard",
+            "result": "passed"
+          },
+          {
+            "device": "joystick",
+            "result": "passed"
+          }
+        ],
+        "treasures": [
+          {
+            "type": 1,
+            "lower": false,
+            "movedUp": 0,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 1,
+            "lower": true,
+            "movedUp": 0,
+            "lastOpaqueRow": 175
+          },
+          {
+            "type": 2,
+            "lower": false,
+            "movedUp": 0,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 2,
+            "lower": true,
+            "movedUp": 0,
+            "lastOpaqueRow": 175
+          },
+          {
+            "type": 3,
+            "lower": false,
+            "movedUp": 0,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 3,
+            "lower": true,
+            "movedUp": 0,
+            "lastOpaqueRow": 175
+          },
+          {
+            "type": 4,
+            "lower": false,
+            "movedUp": 4,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 4,
+            "lower": true,
+            "movedUp": 4,
+            "lastOpaqueRow": 175
+          },
+          {
+            "type": 5,
+            "lower": false,
+            "movedUp": 4,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 5,
+            "lower": true,
+            "movedUp": 4,
+            "lastOpaqueRow": 175
+          },
+          {
+            "type": 6,
+            "lower": false,
+            "movedUp": 4,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 6,
+            "lower": true,
+            "movedUp": 4,
+            "lastOpaqueRow": 175
+          },
+          {
+            "type": 7,
+            "lower": false,
+            "movedUp": 4,
+            "lastOpaqueRow": 103
+          },
+          {
+            "type": 7,
+            "lower": true,
+            "movedUp": 4,
+            "lastOpaqueRow": 175
+          }
+        ]
+      },
+      "som-s-verificacao": {
+        "result": "passed",
+        "heldKey": true,
+        "preservedAcrossScenes": true,
+        "musicAdvances": true,
+        "mutedPcmFrames": 5,
+        "cover": true,
+        "final": true
+      },
+      "triangle-verificacao": {
+        "passed": true,
+        "cases": 1536,
+        "phaseTableEntries": 256,
+        "triangleLevels": 17,
+        "voices": 3,
+        "samePhaseSteps": true,
+        "originalSquareMode": true,
+        "originalNoiseMode": true,
+        "pcmTypes": 2,
+        "normalIrqStack": true,
+        "dacLowBitsPreserved": true,
+        "noSaturation": true,
+        "approximation": "pure triangle oscillators, not exact AY square-times-envelope emulation"
+      },
+      "pcm-verificacao": {
+        "passed": true,
+        "cases": 4096,
+        "originalNoiseSamplesChecked": 256,
+        "melodyFrames": 6048,
+        "melodyChannels": 3,
+        "percussionAttacks": 504,
+        "sameGateAndDuration": true,
+        "types": [
+          "closed hi-hat",
+          "open hi-hat"
+        ],
+        "fixedOriginalToneLevels": true,
+        "lowDacBitsPreserved": true,
+        "noSaturation": true,
+        "normalStack": true
+      },
+      "pcm4-mixer-verificacao": {
+        "passed": true,
+        "cases": 65536,
+        "irqCases": 66048,
+        "samplesPerBurst": 14,
+        "separateNibbles": true,
+        "lowDacBitsPreserved": true,
+        "balancedStack": true
+      }
+    },
+    "custos_desenho_intermediarios": {
+      "fundo_kid_e_faixas": {
+        "cocous": {
+          "anterior": {
+            "fundo_kid": 37.953894140177034,
+            "calculo_faixas": 3.8606046299180483,
+            "desenho_total": 867.6027461590788
+          },
+          "atual": {
+            "fundo_kid": 25.099501752317682,
+            "calculo_faixas": 1.430582937216881,
+            "desenho_total": 844.9515846287727
+          }
+        },
+        "coco": {
+          "anterior": {
+            "fundo_kid": 37.939541478037015,
+            "calculo_faixas": 3.8589273217685487,
+            "desenho_total": 847.7200873295349
+          },
+          "atual": {
+            "fundo_kid": 25.09202817676548,
+            "calculo_faixas": 1.4300096800012292,
+            "desenho_total": 825.4930176880023
+          }
+        },
+        "folga_bloco_temporario_cassete": 15
+      },
+      "restauracao_em_blocos_e_preenchimento": {
+        "cocous": {
+          "anterior": {
+            "restauracao": 94.85625351825442,
+            "preenchimento_largura_inteira": 21.887206334883345
+          },
+          "atual": {
+            "restauracao": 49.35383910524941,
+            "preenchimento_largura_inteira": 12.911629830048232
+          }
+        },
+        "coco": {
+          "anterior": {
+            "restauracao": 94.78279166765608,
+            "preenchimento_largura_inteira": 21.890136316207787
+          },
+          "atual": {
+            "restauracao": 49.31216118249666,
+            "preenchimento_largura_inteira": 12.906767759589556
+          }
+        },
+        "folga_bloco_temporario_cassete": 8
+      }
+    },
+    "reset_e_memoria_compilacao_intermediaria_saltos": {
+      "capa": "passou",
+      "intro": "passou",
+      "instrucoes": "passou",
+      "jogo": "passou",
+      "caveira": "passou",
+      "dsk-16KiB": "passou",
+      "dsk-32KiB": "passou"
+    },
+    "testes_graficos_da_rodada_8eb1e71": {
+      "inimigos_e_carapebas": {
+        "result": "passed",
+        "cases": 8904,
+        "frames": 53,
+        "carapebaCases": 512
+      },
+      "fundo_kid_casos": 154,
+      "preenchimentos_casos": 96,
+      "restauracao_quatro_sprites_sobrepostos_casos": 108,
+      "caveira_casos": 60
+    }
+  }
+}

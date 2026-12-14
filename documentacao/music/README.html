@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha de Em Busca dos Tesouros · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="../docs/historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="trilha-de-em-busca-dos-tesouros">Trilha de Em Busca dos Tesouros</h1>
+
+<p>Pedro Pimenta compôs a música da edição de 2019. No ZX81, o acessório de som ZON X ajuda a tocar a partitura. No CoCo, o próprio processador produz as notas e a batida. Aqui você pode baixar o MIDI e consultar os programas usados em cada versão.</p>
+
+<p>O <a href="Em_Busca_dos_Tesouros_2019.mid">MIDI da edição 2019</a> reproduz a música de Pedro Pimenta em 2 min 01 s. A conversão mantém os três canais melódicos do AY e aproxima o ruído com percussão General MIDI. O MIDI é mantido como formato de intercâmbio e audição; não substitui o módulo PT3 original nem descreve exatamente os registradores do AY. <a href="https://neuralanalog.com/play-midi-file-online">Player MIDI online</a></p>
+
+<p>O port SG24 converte o MIDI em dados de partitura e toca a música por software no DAC interno do CoCo. A versão final seleciona três ondas triangulares e percussão PCM; ondas quadradas e ruído são alternativas de build. Durante o jogo, o DAC também reproduz os efeitos. O CoCo não tem um AY-3-8910 nem um tracker/player de módulos usados por esta conversão. A rotina de áudio é própria do porte 6809. <a href="../CoCo/port/README.html#música-e-efeitos">Fita e instruções de carregamento</a> · <a href="https://cocotownretro.wordpress.com/2024/03/19/4-voice-music-player-from-the-asm-sound-series/">Player 6809 e técnica de som para CoCo</a> · <a href="https://www.6809.org.uk/twilight/sock/mod/index.html">CoCoTracker, referência de tracker/player para CoCo 3</a></p>
+
+<h2 id="tracker-e-formatos-ay">Tracker e formatos AY</h2>
+
+<p>Na edição ZX81 de 2019, o jogo incorpora um módulo ProTracker 3.7 e o player VTII PT3 R.7. O PT3 é um formato de módulo com dados compactados e comandos específicos do player, não um formato universal de música. <a href="https://bulba.untergrund.net/vortex_e.htm">Vortex Tracker II</a> é a referência para criação/edição de módulos da família PT3; o jogo carrega o módulo PT3 já existente, sem exigir o tracker durante a execução.</p>
+
+<p>Não existe um único formato universal que preserve igualmente módulos, instrumentos, envelopes, efeitos e temporização de todos os players AY-3-8910. Há formatos de módulos específicos, como PT3, e formatos de captura de registradores, como YM ou VGM, que registram escritas ao chip e dependem da frequência de clock e da temporização. MIDI é mais portátil como representação musical, mas não preserva automaticamente a síntese, os envelopes e a percussão específicos do AY. Para este projeto, mantemos o PT3 original como fonte da edição ZX81, o MIDI como intercâmbio/audição e a partitura gerada pelo MIDI para o sintetizador próprio do CoCo.</p>
+
+<p><a href="DumpPt3Ay.java">DumpPt3Ay.java</a> captura os registradores do AY no Ghidra. <a href="ay.txt">ay.txt</a> guarda os 6.048 quadros a 50 Hz. Para regenerar e verificar o arquivo, execute da raiz.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 music/to_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
+python3 music/verify_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
+</code></pre></div>
+
+</article></main>
+</body>
+</html>

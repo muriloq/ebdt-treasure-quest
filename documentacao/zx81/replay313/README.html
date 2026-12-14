@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo das 313 telas no ZX81 · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="demo-das-313-telas-no-zx81">Demo das 313 telas no ZX81</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#carregar">Carregar</a></li>
+<li><a href="#compress%C3%A3o-e-mem%C3%B3ria">Compressão e memória</a></li>
+<li><a href="#gerar-e-verificar">Gerar e verificar</a></li>
+<li><a href="#retorno-com-i">Retorno com I</a></li>
+<li><a href="#vidas-infinitas-mesmo-konami-do-coco">Vidas infinitas: mesmo Konami do CoCo</a></li></ul></details>
+
+<p>A edição de 2019 com música também roda no emulador do site. Você pode jogar normalmente ou acionar a demonstração completa a partir das instruções. Abaixo estão as configurações para abrir os arquivos em outro emulador.</p>
+
+<p>O código original de Tadeu Curinga da Silva está sob a GNU GPL v3. <a href="../../LICENCA.html">Licença, downloads gratuitos e termos dos componentes da edição musical</a>.</p>
+
+<p>Variantes do jogo original e da <strong>edição de 2019 com áudio</strong>, para <strong>32 KiB de
+RAM</strong>. A edição de 2019 continua cabendo na mesma expansão de memória. Preserva
+a apresentação, a demonstração antiga, a música e os efeitos. A nova demo reproduz a sequência já
+validada de <code>CoCo/port/replay_313.json</code>: 12.963 comandos, sem busca ou adaptação
+durante a reprodução.</p>
+
+<p>Nas instruções, digite <strong>7, 8, 6, 5, 7, 8, 6, 5, Espaço</strong>, soltando cada tecla. São
+cima, direita, baixo e esquerda, duas vezes. <code>0</code> também confirma, permitindo
+interfaces de joystick que emulam essas teclas. A edição de 2019 também aceita
+o joystick ZXpand, incluindo seu botão, e toca o efeito de cipó ao ativar a demo.
+Combinações diagonais são
+ignoradas. Na nova demo, a pontuação mostra <strong>MURILOQ</strong>. <code>I</code> retorna às instruções;
+Espaço inicia uma partida manual. O Espaço mantido na ativação só passa a
+interromper depois de ser solto. Os comandos originais do jogo continuam iguais.
+As direções ficam nas instruções durante a digitação; Espaço sem o código
+inicia a partida manual. A entrada durante o jogo também continua disponível.
+Nas edições 2026 e 2019, o código também aceita as combinações com SHIFT usadas
+pelas teclas de cursor e a confirmação junto da última direção. <strong>MURILOQ</strong> no
+placar confirma a ativação. Durante a intro dessas edições, <strong>Espaço</strong>, <strong>I</strong>,
+<strong>D</strong> ou <code>0</code> abrem as instruções; o botão ZXpand também funciona em 2019.
+Solte o atalho antes de entrar com o código e remonte o TZX atualizado desde
+o início, pois uma fita já aberta no emulador pode continuar com os bytes antigos.</p>
+
+<p>A caveira final fica parada esperando um novo Espaço, <code>0</code> ou botão ZXpand na
+edição de 2019. Depois da confirmação e da soltura, retorna às instruções com
+os códigos parciais e a demo desativados. Em 2019, também desfaz o cheat de
+vidas ilimitadas e reinicia a música das instruções.</p>
+
+<h2 id="carregar">Carregar</h2>
+
+<p>Arquivos de entrega na raiz: <a href="../../ebdt2019-demo313.p">snapshot de 2019</a> e
+<a href="../../ebdt2019-demo313.tzx">fita de 2019</a>.</p>
+
+<ul>
+<li><code>build2019/ebdt2019-demo313.p</code>: edição de 2019; carregamento direto com 32 KiB.</li>
+<li><code>build2019/ebdt2019-demo313.tzx</code>: edição de 2019; fita com dois programas. Use <code>LOAD ""</code>. O primeiro
+ajusta RAMTOP e move a pilha; depois carrega automaticamente o jogo. Isso evita
+carregar um programa maior que 16 KiB com o RAMTOP padrão de <code>$8000</code>.</li>
+<li><code>build/ebdt-demo313.p</code> e <code>.tzx</code>: variante da edição original sem áudio.</li>
+</ul>
+
+<h2 id="compressão-e-memória">Compressão e memória</h2>
+
+<p>A rota usa RLE com três bits de controle e cinco de duração: 2.227 bytes.
+DEFLATE com Huffman fixo reduz esse fluxo para 1.463 bytes. O descompactador Z80
+aceita um único bloco final fixo, emitido e verificado pelo gerador; não é um
+leitor genérico de arquivos zlib/gzip ou blocos Huffman dinâmicos.</p>
+
+<p>O bootstrap chama <strong>FAST (<code>$0F23</code>) antes de descompactar</strong> e <strong>SLOW (<code>$0F2B</code>)
+antes da apresentação</strong>. Preserva IX, usado pelo retorno do vídeo da ROM.
+A tela fica apagada apenas durante a descompactação.
+Essas entradas são as da ROM ZX81 de 8 KiB revisada, usada pelo jogo original.</p>
+
+<p>Mapa da edição de 2019:</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Área</th>
+  <th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>$403C–$405A</code></td>
+  <td>Trampolins no espaço anterior à área da calculadora</td>
+</tr>
+<tr>
+  <td><code>$4082–$4168</code></td>
+  <td>Bootstrap temporário; restaurado antes da intro original</td>
+</tr>
+<tr>
+  <td><code>$440A–$4457</code></td>
+  <td>Leitura dos controles, instalada depois da intro</td>
+</tr>
+<tr>
+  <td><code>$4466–$4485</code></td>
+  <td>Rotina compartilhada preservada no bloco reinstalado</td>
+</tr>
+<tr>
+  <td><code>$4499–$4610</code></td>
+  <td>Driver, normalização de SHIFT e estado da demo</td>
+</tr>
+<tr>
+  <td><code>$4879–$48F0</code></td>
+  <td>Leitor temporário dos atalhos da intro</td>
+</tr>
+<tr>
+  <td><code>$9A00–$9C13</code></td>
+  <td>Cópia inicial do driver e controles, lida como dados</td>
+</tr>
+<tr>
+  <td><code>$9C40–$9CF0</code></td>
+  <td>Tabelas DEFLATE</td>
+</tr>
+<tr>
+  <td><code>$9D00–$A2B6</code></td>
+  <td>Replay comprimido</td>
+</tr>
+<tr>
+  <td><code>$A300–$A3E6</code></td>
+  <td>Cópia dos bytes originais temporariamente ocupados pelo bootstrap</td>
+</tr>
+<tr>
+  <td><code>$A400–$A65F</code></td>
+  <td>Cópia do bloco de código ocupado pelo leitor de atalhos; restaurada antes das instruções</td>
+</tr>
+<tr>
+  <td><code>$439B–$43E8</code> e <code>$4611–$4632</code></td>
+  <td>Colisão das paredes, instalada depois da intro</td>
+</tr>
+<tr>
+  <td><code>$B100–$BCCB</code></td>
+  <td>Imagem de instalação; dados lidos por LDIR</td>
+</tr>
+<tr>
+  <td><code>$A800–$B0B2</code></td>
+  <td>Replay expandido em comando+duração</td>
+</tr>
+<tr>
+  <td>Próximo de <code>$BFF0</code></td>
+  <td>Pilha; RAMTOP <code>$C000</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>O <code>.p</code> de 2019 tem 31.939 bytes, contra 22.918 do original. Após o buffer há
+804 bytes até a posição inicial da pilha. Os players, o hook de áudio/vídeo,
+o módulo PT3 e o banco de efeitos são conferidos byte a byte durante o build.
+A descompactação termina antes de iniciar o player original. A correção de
+30/11 mantém toda a rotina nova de colisão abaixo de <code>$8000</code>: o ZX81 comum
+trata buscas de instrução acima desse endereço como vídeo. M1NOT não é
+necessário. A imagem de instalação em RAM alta contém apenas dados e é
+copiada antes de entrar na leitura dos controles.</p>
+
+<p>O teste <code>test_manual_rom.mjs</code> também pode receber o.p de2019; ele usa
+32KiB com M1NOT desligado e testa andar e pular com o teclado real.</p>
+
+<p>A variante original de 32 KiB abaixo é histórica; a entrega sem áudio atual
+é <a href="README2026.html">EBDT2026 com 16 KiB</a>. Seus endereços abaixo correspondem
+à rota anterior à revisão de colisões.</p>
+
+<p>Mapa da variante do jogo original:</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Área</th>
+  <th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>$4082–$439A</code></td>
+  <td>Segunda página original, depois da intro</td>
+</tr>
+<tr>
+  <td><code>$453D–$46A8</code></td>
+  <td>Driver da demo, instalado somente depois da intro</td>
+</tr>
+<tr>
+  <td><code>$7DE0–$7EE2</code></td>
+  <td>Bootstrap, instalador e inflater executáveis</td>
+</tr>
+<tr>
+  <td><code>$8000–$816B</code></td>
+  <td>Cópia inicial do driver, lida como dados</td>
+</tr>
+<tr>
+  <td><code>$8400–$84B0</code></td>
+  <td>Tabelas fixas de comprimentos e distâncias</td>
+</tr>
+<tr>
+  <td><code>$8500–$8A96</code></td>
+  <td>Replay em DEFLATE</td>
+</tr>
+<tr>
+  <td><code>$9000–$987A</code></td>
+  <td>Replay expandido, ainda em comando+duração</td>
+</tr>
+<tr>
+  <td>Próximo de <code>$BFF0</code></td>
+  <td>Pilha; RAMTOP <code>$C000</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>O código executável permanece abaixo de <code>$8000</code>, como exige o circuito de vídeo
+do ZX81. A região da intro reutilizada não inclui as rotinas compartilhadas
+<code>$43F1</code>, <code>$4403</code> e <code>$450A</code>, nem o texto das instruções em <code>$46DE</code>.
+Os arquivos em <code>golden/</code> e os fontes de reconstrução não são alterados.</p>
+
+<h2 id="gerar-e-verificar">Gerar e verificar</h2>
+
+<p><a href="build.py">Gerador da edição original</a> · <a href="build2019.py">Gerador da edição com música</a> · <a href="../../CoCo/port/replay_313.json">Rota usada pelas duas edições</a>.</p>
+
+<p>Na raiz do repositório:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/build.py
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/test.py
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/build2019.py
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/test.py --edition <span class="m">2019</span> --build zx81/replay313/build2019
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/test.py --edition <span class="m">2019</span> --hadouken
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/test.py --edition <span class="m">2019</span> --old-demo-check
+</code></pre></div>
+
+<p>O gerador usa sjasmplus (<code>--assembler</code> permite escolher o executável). O teste
+usa o emulador de processador Z80 do Ghidra (<code>--ghidra</code> e <code>--java</code> configuráveis).
+Executa o inflater gerado, compara todos os bytes, verifica o limite do destino,
+executa a apresentação original e verifica a instalação do driver. Testa o
+código secreto, teclas mantidas, diagonais, interrupções e os 697 comandos da
+demo antiga. Em seguida executa o replay embutido até a tela final, comparando
+cada comando com a rota salva, sem injetar os comandos em LAST_K.
+O teste adicional <code>--old-demo-check</code> compara a execução da demo antiga com e
+sem os hooks novos; a edição de 2019 termina essa demonstração no mesmo comando
+687 nos dois casos.</p>
+
+<p><code>build/progress.json</code> registra o progresso; <code>build/verification.json</code> só é
+gravado após chegar à tela 313. O teste acelera esperas ocupadas sem alterar a
+lógica do jogo. As chamadas de ROM FAST/SLOW e CLS são simuladas na fronteira
+da ROM: o teste confirma sua ordem e o estado FAST durante o inflater, mas
+não emula o circuito ULA, o sinal de vídeo ou a leitura física da fita. Na edição
+de 2019 também simula a passagem dos quadros nos laços de sincronização e a
+fronteira da porta de joystick, sem substituir a lógica de movimento ou colisão.</p>
+
+<p>Referências: <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ROMs/zx81%20version%202%20%27improved%27%20rom%20source.htm">listagem da ROM ZX81</a>,
+<a href="https://www.rfc-editor.org/rfc/rfc1951">DEFLATE, RFC 1951</a>.</p>
+
+<p>A revisão de limpeza do Kid adia a mudança de direção do salto até depois
+de apagar a pose anterior. Os testes cobrem18 combinações e113 limpezas
+nas salas28/192/234, nas duas edições. Relatórios e versões anteriores
+em <code>revisao-pes/</code>.</p>
+
+<h2 id="retorno-com-i">Retorno com I</h2>
+
+<p><strong>I</strong> retorna às instruções também na partida manual das edições 2019 e
+2026. Em 2019, desativa as vidas ilimitadas (SHIFT+L) e reinicia a música.
+Manter I pressionado conserva as instruções; Espaço inicia outra partida.
+A caveira final mantém sua espera por Espaço/0/botão.</p>
+
+<p>O instalador de 2019 roda somente depois da intro. Sua imagem reinstala o
+<code>LD HL,(D_FILE)</code> original em <code>$46BE</code>, preservando os ponteiros das páginas
+nas próximas visitas às instruções. O helper de colisão termina antes de
+<code>$4633</code>, onde o fluxo original ainda tem um salto usado pelo jogo.</p>
+
+<h2 id="vidas-infinitas-mesmo-konami-do-coco">Vidas infinitas: mesmo Konami do CoCo</h2>
+
+<p>Nas duas edições, digite <strong>7, 7, 6, 6, 5, 8, 5, 8, Espaço</strong> nas instruções
+ou durante uma partida normal. São <strong>cima, cima, baixo, baixo, esquerda,
+direita, esquerda, direita e botão</strong>. Solte cada tecla entre os passos.
+<code>0</code> também confirma; a edição de 2019 aceita o joystick ZXpand.
+Direções com SHIFT funcionam, teclas mantidas não repetem passos e
+combinações diagonais são ignoradas.</p>
+
+<p>O código inicia uma partida com vidas infinitas. O contador continua em 9,
+mesmo após uma morte, e os tesouros continuam somando pontos. <strong>I</strong> volta às
+instruções e desativa o modo. O código da demo 313 permanece inalterado;
+<strong>MURILOQ</strong> continua identificando somente essa demo. SHIFT+L nas instruções
+da edição de 2019 continua disponível.</p>
+
+<p>Na revisão Konami de 2019, as tabelas de teclas ficam em <code>$403C–$4049</code>
+e <code>$405D–$4074</code>, depois da intro. A imagem de instalação ocupa
+<code>$B100–$BCCB</code>; o instalador usa LDDR para reinstalar o bloco baixo sem
+perder sua própria instrução de cópia e retorno. A versão permanece em
+32 KiB, com 804 bytes entre o fim da imagem e a pilha.</p>
+
+</article></main>
+</body>
+</html>

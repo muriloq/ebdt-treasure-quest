@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno manuscrito · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="caderno-manuscrito">Caderno manuscrito</h1>
+
+<p>As 185 páginas podem ser lidas uma a uma, com a imagem original ao lado da análise. As notas indicam onde o que Tadeu desenhou ou escreveu aparece na cópia recuperada do jogo.</p>
+
+<p>A <a href="../Caderno_Tadeu_Curinga_completo.html">leitura revisada</a> mostra a imagem original de cada uma das 185 páginas ao lado da análise. Também é possível <a href="../../acervo-opcional.html">PDF integral do caderno na edição completa</a>. <a href="anchors.json">anchors.json</a>, <a href="supplement.json">supplement.json</a> e <a href="p169.hex">p169.hex</a> registram os trechos usados para comparar as folhas com o snapshot.</p>
+
+<p>Execute <code>python3 docs/caderno/build.py</code> na raiz para gerar <code>docs/Caderno_Tadeu_Curinga_gerado.md</code>. O script combina os dados, a <a href="Caderno_Tadeu_Curinga_paginas_001-005.html">arquivo de trabalho sobre as cinco primeiras folhas</a> e a listagem do Ghidra. O gerador da documentação web usa <code>pdftocairo</code> (pacote <code>poppler-utils</code>) para preparar as imagens em <code>dist/</code>.</p>
+
+</article></main>
+</body>
+</html>

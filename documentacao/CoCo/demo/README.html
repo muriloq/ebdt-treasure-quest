@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria SG24 para CoCo 1/2 · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="galeria-sg24-para-coco-12">Galeria SG24 para CoCo 1/2</h1>
+
+<p><a href="galeria.cas"><strong>Baixar galeria.cas</strong></a> · <a href="galeria_compilada.cas"><strong>Galeria com sprites compilados</strong></a> · <a href="galeria_topos.cas"><strong>Galeria direta com 32 topos</strong></a> · <a href="galeria_topos_scroll.cas"><strong>Scroll direto de sprites e topos</strong></a></p>
+
+<p>No XRoar, selecione um Color Computer 1 ou 2 com pelo menos 32 KiB de RAM e ROMs do Color BASIC configuradas. Monte a fita pela interface ou execute a partir da raiz do projeto. <a href="https://www.6809.org.uk/xroar/doc/xroar.shtml">Manual do XRoar</a></p>
+
+<div class="codehilite"><pre><span></span><code>xroar -machine cocous -ram <span class="m">32</span> -load-tape CoCo/demo/galeria.cas
+</code></pre></div>
+
+<p>No BASIC, carregue e execute a fita.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="vg">CLOADM</span>
+<span class="vg">EXEC</span>
+</code></pre></div>
+
+<ul>
+<li>A primeira página mostra o Kid (<code>00</code>), os 15 tipos numerados e os sete tesouros (<code>$1</code> a <code>$7</code>). Os tesouros ficam fixos, como na galeria.</li>
+<li><strong>→</strong> ou <strong>Espaço</strong> avança para a página com Aranha Gigante, Carapeba nos dois lagos, jacarés do lago, parede piscante, caminhada do Kid para a esquerda, poses na corda e giros de morte. <strong>←</strong> volta à página anterior. As duas páginas formam um ciclo.</li>
+<li>Use o reset do emulador para sair. O programa assume o controle da tela, da pilha e da leitura do teclado.</li>
+</ul>
+
+<p>Na primeira página, as criaturas e os tesouros ficam em colunas separadas por uma célula vazia; há uma margem de uma célula nas laterais do conjunto. As setas navegam entre as duas páginas sem interromper a animação. A fita compilada mostra os mesmos desenhos com rotinas 6809 geradas para os trechos de movimento mais pesados.</p>
+
+<p>A <a href="galeria_topos.cas">galeria direta com os topos</a> acrescenta 32 páginas, uma por padrão. Cada página mostra as duas variantes de cor do topo escolhido, centralizadas verticalmente com espaço livre acima e abaixo. <strong>→</strong> ou <strong>Espaço</strong> avança e <strong>←</strong> volta; a navegação percorre as duas páginas de sprites e os 32 topos em ciclo. Os sprites e os padrões são desenhados na página oculta do vídeo e apresentados no VSYNC, sem a área temporária de composição do teste de scroll. A fita ocupa 11.306 bytes carregados em <code>$4000</code> e cabe em um CoCo com 32 KiB.</p>
+
+<p>A fita <a href="galeria_topos_scroll.cas">galeria<em>topos</em>scroll.cas</a> aplica um deslocamento circular de uma célula (8 pixels) para a direita às páginas dos sprites e dos topos. Nas páginas dos sprites, avança os quadros a cada passo do scroll: Kid e criaturas na primeira página; aranha e carapebas na segunda. O quadro pronto é copiado ao backbuffer em seis fatias e apresentado no VSYNC. Os topos também continuam navegáveis pelas setas. Essa variante usa a área de composição <code>$6800–$7FFF</code> para evitar rastros da imagem anterior.</p>
+
+<p>Os topos não são rotinas de desenho compiladas. O 6809 usa um renderizador genérico e tabelas compartilhadas de máscaras, paletas e dígitos. Os 1.920 bytes das tabelas são armazenados sem RLE no fim da fita e copiados para <code>$1C00–$237F</code> antes do uso. A RLE foi removida porque o decodificador anterior avançava duas posições em cada byte literal, podendo saltar o limite de destino e continuar copiando indefinidamente. Isso explica o congelamento ao preparar a galeria dos topos.</p>
+
+<p>Os números seguem as legendas da <a href="../sg24/criaturas/Criaturas.html">galeria SG24</a>. O gerador monta os quadros com as mesmas rotinas de cor, olhos e cifrões nativos usadas pela galeria. As criaturas numeradas, o Kid, a aranha e a carapeba usam as sequências do jogo já extraídas para a galeria.</p>
+
+<p>Na segunda página, a aranha ganha três posições intermediárias entre os passos originais. A altura do corpo verde muda em até duas linhas físicas por quadro. O fio bege acompanha o movimento e desce entre as patas até tocar o corpo. A demo apresenta um quadro da aranha a cada dois pulsos de VSYNC e atualiza as demais animações dessa página a cada quatro passos da aranha.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Animação</th>
+  <th style="text-align:right;">Pulsos por passo</th>
+  <th style="text-align:right;">FPS nominais a 60 Hz</th>
+  <th style="text-align:right;">FPS nominais a 50 Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Página 1</td>
+  <td style="text-align:right;">7</td>
+  <td style="text-align:right;">8,6</td>
+  <td style="text-align:right;">7,1</td>
+</tr>
+<tr>
+  <td>Aranha na página 2</td>
+  <td style="text-align:right;">2</td>
+  <td style="text-align:right;">30</td>
+  <td style="text-align:right;">25</td>
+</tr>
+<tr>
+  <td>Outras animações da página 2</td>
+  <td style="text-align:right;">8</td>
+  <td style="text-align:right;">7,5</td>
+  <td style="text-align:right;">6,25</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="variante-com-aranha-compilada">Variante com aranha compilada</h2>
+
+<p>A <a href="galeria_compilada.cas">fita galeria_compilada.cas</a> usa o mesmo procedimento de carga e o mesmo controle por Espaço. A aranha avança uma linha física por VSYNC nos trechos em movimento. A amplitude, a velocidade de subida e descida, as pausas, o corpo verde e o fio bege acompanham a versão original da demo.</p>
+
+<p>O gerador transforma as duas poses da aranha em instruções 6809. Cada linha usa <code>PSHU</code> para gravar seis bytes de uma vez e <code>STD</code> para os dois restantes. A carapeba atualiza apenas as dez colunas afetadas pelo deslocamento. A atualização do peixe e a dos outros sprites ocupam campos diferentes. As demais animações mantêm as cadências da tabela. <a href="galeria_compilada.asm.html">Entrada em assembly</a> · <a href="aranha_compilada.inc">Rotinas da variante</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Fita</th>
+  <th style="text-align:right;">Aranha a 60 Hz</th>
+  <th style="text-align:right;">Aranha a 50 Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Galeria com rotina genérica</td>
+  <td style="text-align:right;">30 fps</td>
+  <td style="text-align:right;">25 fps</td>
+</tr>
+<tr>
+  <td>Galeria com rotina compilada</td>
+  <td style="text-align:right;">60 fps</td>
+  <td style="text-align:right;">50 fps</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Essas são estimativas de atualização por VSYNC. Em 408 apresentações por variante, a CPU emulada no Ghidra reproduziu os bytes de vídeo esperados. Na segunda página, o maior custo de desenho entre apresentações foi de cerca de 29,2 mil ciclos na versão genérica e 13,1 mil na compilada. Um campo NTSC tem cerca de 14,9 mil ciclos no CoCo 1/2. Os pulsos de vídeo foram simulados. <a href="https://colorcomputerarchive.com/repo/Documents/Datasheets/MC6809-MC6809E%20Reference%20Card%20%28Motorola%29.pdf">Tabela de ciclos da Motorola</a></p>
+
+<h2 id="teste-de-scroll">Teste de scroll</h2>
+
+<p>A <a href="galeria_scroll.cas">fita galeria_scroll.cas</a> desloca a cena inteira das duas páginas para a direita em passos de uma coluna de 8 pixels. O que sai pela direita entra pela esquerda. A cada passo, as sequências dos sprites animados avançam um quadro, inclusive a trajetória vertical da aranha. Os tesouros, rótulos e as duas faixas de água com carapebas acompanham o deslocamento. A carapeba usa a pose de referência nessa demo.</p>
+
+<p>A cena é composta em <code>$6800–$7FFF</code>. O programa copia cada linha para o buffer oculto em duas partes para manter o deslocamento circular. A cópia é dividida em seis grupos de 32 linhas, e a tela muda assim que o novo quadro está completo e chega o próximo VSYNC. <strong>Espaço</strong> troca de página e reinicia o deslocamento. <a href="galeria_scroll.asm.html">Entrada em assembly</a> · <a href="scroll.inc">Rotina de scroll</a></p>
+
+<p>A <a href="galeria_scroll_compilada.cas">fita galeria<em>scroll</em>compilada.cas</a> faz o mesmo teste com rotinas 6809 geradas para as 71 poses distintas dos sprites animados e as duas poses da aranha. As rotinas carregam os bytes SG24 imediatos e compartilham sequências de escritas desenroladas. A versão roda com 32 KiB e usa a mesma cópia circular para deslocar a cena completa. <a href="galeria_scroll_compilada.asm.html">Entrada em assembly</a></p>
+
+<p>Na fita compilada, depois das duas páginas de sprites, <strong>Espaço</strong> percorre mais 16 páginas com os 32 padrões do céu. Cada página mostra dois padrões numerados, com as duas variantes de cor em scroll para a direita. Depois dos padrões 30 e 31, Espaço volta à primeira página. O programa realoca as máscaras e paletas dos topos para <code>$1C00–$237F</code> antes de usar a área de composição. A fita direta <code>galeria_topos.cas</code> mostra um padrão por página e não usa essa área temporária. <a href="topos.inc">Rotina dos topos</a> · <a href="../sg24/criaturas/Criaturas.html#ceu">Galeria Nuvens e céu</a></p>
+
+<p>No teste com VSYNC NTSC simulado, o passo levou oito campos na primeira página do scroll genérico e sete na segunda. Na versão compilada, levou sete campos nas duas páginas, cerca de 8,6 passos por segundo.</p>
+
+<h2 id="fonte-e-regeneração">Fonte e regeneração</h2>
+
+<p>O código 6809 usa duas páginas SG24 de 6.144 bytes em <code>$0400</code> e <code>$2400</code>. O programa desenha os elementos animados no buffer oculto e mantém os rótulos e tesouros em ambos os buffers. Nas duas páginas da galeria, após o desenho, o programa descarta qualquer pulso de sincronismo vertical pendente e espera um novo antes de trocar o endereço exibido no SAM. Isso vale também ao mudar de página com Espaço. Os quadros são convertidos em bytes SG24 durante a geração, organizados por linhas repetidas e compartilhados quando idênticos. Para a carapeba, cada linha de água é duplicada para que o deslocamento circular seja uma leitura contígua de 32 bytes. <a href="galeria.asm.html">Assembly</a> · <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Color%20Computer%201%20Service%20Manual%20%2826-3001%20%26%2026-3002%29%20%28Tandy%29.pdf">Manual técnico da Tandy</a></p>
+
+<p>Para regenerar a fita, instale LWTOOLS e execute na raiz do repositório. <a href="https://www.lwtools.ca/">LWTOOLS</a></p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.demo.gerar_demo
+python3 -m CoCo.demo.gerar_demo --compiled
+python3 -m CoCo.demo.gerar_demo --scroll
+python3 -m CoCo.demo.gerar_demo --scroll-compiled
+python3 -m CoCo.demo.gerar_demo --topos
+python3 -m CoCo.demo.gerar_demo --topos-scroll
+</code></pre></div>
+
+<p>A fita carrega o programa em <code>$4000</code> e informa o mesmo endereço para <code>EXEC</code>. O gerador usa <code>golden/ebdt.p</code> e cria a tabela de quadros durante a montagem.</p>
+
+</article></main>
+</body>
+</html>

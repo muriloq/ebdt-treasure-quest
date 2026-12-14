@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palettes of creatures, hair and treasures · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../../index.en.html">Home</a>
+<a href="../../../index.en.html">Documentation</a>
+<a href="../../../docs/historia/README.en.html">History</a>
+<a href="../../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="paletas-das-criaturas-cabelo-e-tesouros">Palettes of creatures, hair and treasures</h1>
+
+<p>The hair of pictures 1 and 3 of death measures 12 × 2 pixels, as in walking. Tables 2 and 4 remain without hair; the eye of the last frame preserves the correction of a line. The Rolling Stone 1 returned to solid orange color.</p>
+
+<p>The stripes have a physical line of height:</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Creature</th>
+  <th>Alternate colors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Jumping Snake</td>
+  <td>Green and cyan</td>
+</tr>
+<tr>
+  <td>Scorpion</td>
+  <td>Orange and yellow</td>
+</tr>
+<tr>
+  <td>Kanibal</td>
+  <td>Red and orange</td>
+</tr>
+<tr>
+  <td>Alligator (creature 8), upper half</td>
+  <td>Green and cyan</td>
+</tr>
+<tr>
+  <td>Alligator (creature 8), lower half</td>
+  <td>Green and yellow</td>
+</tr>
+<tr>
+  <td>Invader</td>
+  <td>Magenta and green</td>
+</tr>
+<tr>
+  <td>Crawling Fish</td>
+  <td>Grey and red</td>
+</tr>
+<tr>
+  <td>Carapeba on blue water</td>
+  <td>Orange and red</td>
+</tr>
+<tr>
+  <td>Carap on cyanic water</td>
+  <td>Blue and magenta</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Treasures 4 and 5 maintain the width of 24 pixels and now fit in a visible area of 24 × 24 pixels, aligned to the base of the previous drawing area.</p>
+
+<p>The colors of the creatures are applied by code 6809 itself, on the existing masks. This avoids multiplying the compressed lines in the memory bank. The descriptor of each frame has now been eight bytes; its size is exported as a symbol to the viewer. Previous packages, with seven bytes per descriptor, remain accepted. Routines of treasure lines and animals share identical designs with the Kid&#x27;s poses.</p>
+
+<p>The game occupies 16,246 bytes; the audio and drawing bench occupies 32,472 bytes. The opening remains with 639 frames and 7,139 bytes. The catalog and gallery remain standalone, running only the current binary.</p>
+
+<h2 id="conferência">Conference</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.test_kid_cabelo
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-paletas/gerar_esperado.py
+node CoCo/sg24/revisao-paletas/test-emulador.mjs
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-paletas/gerar_previas.py
+</code></pre></div>
+
+<p>The test compares the pixels executed with the source: hair, 53 poses of creatures, seven treasures and two variants of the carapaba. It also confers contours, half cells, diagonals, edges and restoration of the background against the previous compilation. PNGs and GIFs in this directory are execution captures.</p>
+
+<p>Automatic revalidation of the complete sequence is in
+<code>rota-coco/paridade-118/validacao-paletas</code>; the previous state was preserved in <code>estado-anterior.json</code>. Only after approving the history does the supervisor publish the catalog package.</p>
+
+<h2 id="resultado">Result</h2>
+
+<p>The complete original sequence passed in both systems: 312 passes, 12,331 commands, arrival on screen 313. The audit is in
+<code>rota-coco/paridade-118/auditoria-paletas.json</code>. The supervisor promoted the
+<code>port.bin</code>; the main tape and the previews have also been updated. <code>teste_kid-anterior.cas</code>.</p>
+
+</article></main>
+</body>
+</html>

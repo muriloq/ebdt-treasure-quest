@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo completo: triangulares e PCM · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../index.html">Página inicial</a>
+<a href="../../../index.html">Documentação</a>
+<a href="../../../docs/historia/README.html">História</a>
+<a href="../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="jogo-completo-triangulares-e-pcm">Jogo completo: triangulares e PCM</h1>
+
+<p>Ouça a música da edição atual na capa, nas instruções e na sala final. Durante a partida, escute os efeitos ao saltar ou pegar um tesouro. A página reúne o disquete, a fita e os detalhes de montagem.</p>
+
+<p><a href="../../../../coco/index.html">Jogar no CoCo</a> · <a href="../../../../coco/ebdt.dsk">Baixar o disquete (.dsk)</a> · <a href="../../../../coco/ebdt-triangular-pcm.cas">Baixar a fita (.cas)</a> · <a href="../../../../fontes/ebdt-coco-fontes.zip">Baixar pacote de fontes do CoCo</a> · <a href="../../../web-emulators/README.html#coco">Como carregar</a></p>
+
+<p>Jogo original de Tadeu Curinga da Silva. Porte CoCo de Murilo Saraiva de Queiroz. Os downloads são gratuitos. <a href="../../../LICENCA.html">Licença GPL v3 do código, fontes e acordo para edições físicas</a>.</p>
+
+<p>As duas versões requerem um CoCo 1 ou 2 com 64 KiB. Consulte <a href="../../../music/README.html">a página da trilha</a> para ouvir ou baixar a partitura e conhecer os timbres.</p>
+
+<p>A trilha usa ondas triangulares e percussão PCM. Durante a partida, os efeitos usam PCM de quatro bits. Sem mostrador de FPS. A intro animada continua silenciosa; a música reinicia nas instruções. A tela final permanece pausada até um novo Espaço/botão, retorna às instruções e limpa os cheats.</p>
+
+<p>O timbre é uma aproximação com três osciladores triangulares, não uma reprodução exata da mistura de quadradas e envelope do AY do ZX81. A partitura foi compactada sem perda por dicionário de pares duração/nota; o decodificador 6809 foi conferido nos 6.048 quadros das quatro vozes. Não se aumentou a taxa de amostragem.</p>
+
+<h2 id="o-jogo-em-hardware-real">O jogo em hardware real</h2>
+
+<p>Nesta gravação, <em>Em Busca dos Tesouros</em> roda num Tandy Color Computer real. O jogo aceita teclado e joystick, com música e efeitos sonoros funcionando no aparelho.</p>
+
+<figure class="video-frame">
+  <p>Gravação disponível na edição completa.</p>
+</figure>
+
+<p>Agradecemos a Mauricio Matte, autor do excelente livro <a href="https://tmclassic.com.br/projetos/livro"><em>Programação Assembly 6809</em></a>.</p>
+
+<h2 id="como-montar-a-fita">Como montar a fita</h2>
+
+<p>A fita e o disquete distribuídos no site trazem a <a href="../../abertura/README.html#capa-wobblemode">capa Wobblemode</a> e uma terceira página de instruções com os créditos. Extraia o pacote de fontes e execute o script a partir do diretório extraído com Ghidra 12.2 e JDK 25. O script monta as duas mídias e confere os hashes SHA-256.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/caminho/ghidra_12.2_PUBLIC ./montar-coco.sh
+</code></pre></div>
+
+<p>Validação da versão anterior à alteração do alien: carga real do CAS e intro completa no XRoar, demo inteira até a sala 313 em NTSC e PAL, música nas instruções e na caveira, decodificação, notas, percussão, efeitos, tecla S, retorno da tela final e colisão com a pedra da sala 117. As evidências e os hashes estão em <code>entrega.json</code>.</p>
+
+<p>O jogo inclui o <a href="../../../docs/Demo_313.html#libertar-o-peixe-rastejante">Hadouken nas instruções</a>. O teste confirma o som de pulo, ativa as vidas infinitas e chega à sala 089 com 88 pressões de Enter. Ele verifica que só os dois muros da cela foram removidos e que o peixe visível repete a trajetória senoidal a cada 32 quadros.</p>
+
+</article></main>
+</body>
+</html>

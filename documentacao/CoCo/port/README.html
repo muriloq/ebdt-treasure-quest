@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstração de Em Busca dos Tesouros em SG24 · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="demonstração-de-em-busca-dos-tesouros-em-sg24">Demonstração de Em Busca dos Tesouros em SG24</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#apresenta%C3%A7%C3%A3o-e-instru%C3%A7%C3%B5es">Apresentação e instruções</a></li>
+<li><a href="#m%C3%BAsica-e-efeitos">Música e efeitos</a></li>
+<li><a href="#sequ%C3%AAncia-e-v%C3%ADdeo">Sequência e vídeo</a></li>
+<li><a href="#regenerar">Regenerar</a></li></ul></details>
+
+<p>O CoCo ganhou uma versão em cores da aventura, com as salas, criaturas e movimentos do ZX81. A <a href="../sg24/jogo-triangular-pcm/README.html">edição completa com música e efeitos</a> é a que roda no navegador. Esta página reúne também as fitas de demonstração e as instruções para montar e testar o porte.</p>
+
+<p><a href="demonstracao_com_musica.cas">Fita com música e efeitos (64 KiB)</a> · <a href="demonstracao.cas">Fita silenciosa (32 KiB)</a> · <a href="demonstracao.asm.html">Fonte 6809</a> · <a href="gerar_port.py">Gerador da fita</a></p>
+
+<p>Jogo original de Tadeu Curinga da Silva. Porte CoCo de Murilo Saraiva de Queiroz. <a href="../../LICENCA.html">Licença GPL v3 do código e downloads gratuitos</a>.</p>
+
+<p>Para carregar a edição com backbuffer direto em um CoCo 1 ou 2 com <strong>64 KiB</strong>, monte a <a href="demonstracao_backbuffer_direto_com_musica_cload_run.cas">fita com lançador BASIC</a> desde o início e digite os dois comandos abaixo. O lançador carrega e executa os dois arquivos em sequência.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="vg">CLOAD</span><span class="w"> </span><span class="s2">&quot;EBDT&quot;</span>
+<span class="kr">RUN</span>
+</code></pre></div>
+
+<p>A fita de teste com cantos arredondados usa os mesmos comandos. Os recortes de 4 × 1 suavizam as criaturas e os contornos do pinheiro, da moeda de prata e do saco de dinheiro. O Kid e o peixe rastejante usam as silhuetas anteriores ao arredondamento. A demo com backbuffer direto usa os sprites da <a href="../sg24/criaturas/Criaturas.html">galeria SG24</a> e admite mais de 256 mosaicos.</p>
+
+<p>A edição com escrita direta no backbuffer contém a abertura musical, as duas páginas de instruções e a demo com efeitos sonoros. Use um CoCo 1 ou 2 com <strong>64 KiB</strong>. Carregue o primeiro arquivo e execute-o para guardar a abertura na RAM alta. Quando o BASIC voltar, mantenha a fita na posição atual e carregue e execute o segundo arquivo. <a href="demonstracao_backbuffer_direto_com_musica.cas">Fita completa com backbuffer direto</a></p>
+
+<div class="codehilite"><pre><span></span><code><span class="vg">CLOADM</span><span class="w"> </span><span class="s2">&quot;EBDTFX1&quot;</span>
+<span class="vg">EXEC</span>
+<span class="vg">CLOADM</span><span class="w"> </span><span class="s2">&quot;EBDTFX2&quot;</span>
+<span class="vg">EXEC</span>
+</code></pre></div>
+
+<p>As fitas convencionais usam um único <code>CLOADM</code> seguido de <code>EXEC</code>. A fita convencional silenciosa requer pelo menos 32 KiB e a musical requer 64 KiB.</p>
+
+<p>A edição com trilha e efeitos durante a demo usa a mesma sequência de carga em um CoCo de 64 KiB, com os arquivos <code>EBDTINT</code> e <code>EBDTDIR</code>. O programa retoma a música ao entrar na demo e volta ao início da partitura quando ela acaba. A interrupção de áudio mistura a trilha em volume reduzido com até dois efeitos no DAC. <a href="demonstracao_backbuffer_direto_trilha_e_efeitos.cas">Fita com trilha e efeitos na demo</a></p>
+
+<p>A edição só com trilha durante a demo usa a mesma carga em duas etapas. Os arquivos na fita se chamam <code>TRILHA1</code> e <code>TRILHA2</code>. A interrupção executa o sintetizador original com o volume e a cadência da abertura, incluindo a percussão da partitura. O módulo de áudio desta fita não contém o reprodutor nem o banco de efeitos do jogo. <a href="demonstracao_backbuffer_direto_so_trilha.cas">Fita só com trilha na demo</a></p>
+
+<h2 id="apresentação-e-instruções">Apresentação e instruções</h2>
+
+<p>As três fitas começam com a apresentação do ZX81, incluindo a abertura das cortinas, os letreiros, a caminhada do Kid e os créditos. A captura acompanha a rotina original a partir de <code>$4082</code>. No CoCo, a cena do palco e o título usam SG12, com cortinas vermelhas e letras grandes amarelas. A frase “E MICRO SISTEMAS” usa a fonte alfanumérica do VDG, com letras verdes sobre fundo escuro. Durante o scroll vertical, os letreiros sobem juntos em passos de 12 pixels. Cada linha da frase desaparece inteira ao chegar à borda superior. Quando entram os créditos finais, o programa muda no VSYNC para o modo monocromático de 128 × 192. Os dois modos reutilizam as mesmas duas páginas de 3 KiB. Para cada quadro, o gerador parte da imagem da página oculta e envia somente os mosaicos que mudam. Ao terminar, passa para SG24. Na apresentação, <strong>Espaço</strong> abre as instruções e <strong>D</strong> começa a demo. <a href="https://www.bighole.nl/pub/mirror/homepage.ntlworld.com/kryten_droid/coco/coco_tm_s3.htm">Manual do VDG e modos de vídeo</a></p>
+
+<p>As instruções usam duas páginas SG24. A primeira traz “JOYSTICK OU TECLADO” e os três primeiros tesouros. A segunda abre diretamente com os quatro tesouros restantes. Uma linha horizontal de um pixel separa os desenhos, que aparecem ao lado dos nomes e valores em pontos. <strong>Espaço alterna entre as páginas</strong> e <strong>D começa a demo de qualquer página</strong>. A troca automática ocorre após cerca de 12 segundos em NTSC ou 14,4 segundos em PAL. Na fita silenciosa, a demo começa ao terminar a espera na segunda página.</p>
+
+<p>Em “FIM DE JOGO”, a tecla <strong>I</strong> e o fim da espera voltam à primeira página das instruções. Use o RESET do CoCo para voltar ao BASIC.</p>
+
+<p>Na tela final da <strong>caveira</strong>, o jogo fica parado com a imagem visível. Solte o
+botão usado na chegada e pressione <strong>Espaço ou o botão do joystick</strong> novamente
+para voltar às instruções. A confirmação limpa os cheats ativos e os prefixos
+dos códigos; a música das instruções recomeça. As teclas da espera não são
+processadas pelos reconhecedores de cheat.</p>
+
+<p>No jogo, medalhão e arca preciosa usam agora a origem vertical sem o acréscimo
+de quatro linhas. Suas máscaras de coleta acompanham a correção; os outros
+cinco tesouros conservam a posição e as máscaras anteriores. A revisão está
+em <code>../sg24/revisao-caveira-pausa/</code>, com testes de renderização, pausa e replay.</p>
+
+<h2 id="música-e-efeitos">Música e efeitos</h2>
+
+<p>Na <a href="../sg24/jogo-triangular-pcm/README.html">edição atual do jogo</a>, as melodias usam ondas triangulares e a percussão usa amostras PCM. A fita experimental descrita abaixo usa a outra combinação, de ondas quadradas com percussão por ruído.</p>
+
+<p>Essa fita usa o <a href="../../music/Em_Busca_dos_Tesouros_2019.mid">MIDI de Pedro Pimenta da edição 2019</a>. A conversão guarda os 6.048 passos da faixa de 2 min 01 s, incluindo as variações de afinação. O CoCo sintetiza as três vozes melódicas com ondas quadradas e a percussão com ruído. O <a href="musica.asm.html">reprodutor 6809</a> usa o HSYNC para alimentar o DAC interno a cerca de 5,2 kHz, seguindo a técnica descrita no artigo. <a href="https://cocotownretro.wordpress.com/2024/03/19/4-voice-music-player-from-the-asm-sound-series/">4-voice music player, Coco Town</a></p>
+
+<p>A música acompanha a apresentação. Depois de uma breve pausa para trocar o modo de vídeo e desenhar as instruções, volta do mesmo ponto. Ao pressionar D ou chegar ao fim da faixa nas instruções, o programa encerra a música e inicia a demo.</p>
+
+<p>Durante a demo, o DAC toca os efeitos da edição 2019, convertidos do banco AYFX do snapshot. O <a href="efeitos.asm.html">reprodutor de efeitos</a> mistura até dois efeitos em uma rajada de cerca de 1,8 ms por campo e avança os quadros sonoros a 50 Hz. O 6809 volta à animação entre as rajadas. A <a href="efeitos-demonstracao.tsv">captura dos disparos</a> foi alinhada por quadro e tela com a sequência original. O quadro intermediário do elevador ou do buraco conserva o efeito já ativo. Os cliques do final acompanham as linhas da mensagem. <a href="../../docs/Comparacao_ebdt2019.html#música-e-efeitos-ay">Banco e rotinas da edição 2019</a></p>
+
+<p>No teste de ciclos NTSC, os quadros de cadência normal ficaram em cerca de 9,8 FPS com efeitos.</p>
+
+<p>As fitas carregam até <code>$7BFF</code>, deixando espaço para a pilha e as cadeias de caracteres do Color BASIC durante <code>CLOADM</code> e <code>EXEC</code>. Depois de receber o controle, o carregador copia o programa para <code>$4000</code> com as interrupções mascaradas. O programa exibe uma página preta em <code>$3E00</code> antes de copiar o módulo da apresentação para <code>$0400</code>. Na versão musical convencional, descompacta a partitura e o reprodutor em <code>$8000</code> durante essa espera. Na versão com backbuffer direto, o primeiro arquivo guarda a abertura em <code>$9000</code>. O segundo seleciona o mapa de RAM antes de copiar o programa acima de <code>$8000</code>, recupera a abertura e reutiliza sua área temporária ao descompactar o áudio em <code>$8B00</code>. A abertura alterna entre <code>$2400</code> e <code>$3400</code>. As instruções e a demo recuperam as páginas SG24 de <code>$0400</code> e <code>$2400</code>. <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Getting%20Started%20With%20Color%20Basic%20%281984%20Edition%29%20%28Tandy%29.pdf">Manual do Color BASIC</a></p>
+
+<h2 id="sequência-e-vídeo">Sequência e vídeo</h2>
+
+<p>O Ghidra executa a sequência de comandos gravados no <a href="../../golden/ebdt.p">snapshot ZX81 original</a>, a partir de <code>$49FD</code>. A captura preserva os 688 passos nas telas 001 a 018, as piscadas, o giro de morte, o placar e as mensagens finais. O CoCo reproduz 798 quadros, contando os intermediários das telas 006, 012 e 015. A cadência normal é de seis campos de vídeo por passo, cerca de 10 quadros por segundo em NTSC. A sequência de morte e os textos usam tempos de exibição próprios.</p>
+
+<p>Na tela 006, cada borda do buraco avança 4 pixels por quadro durante a abertura e o fechamento. O Kid e a plataforma descem juntos na tela 012 e sobem juntos na 015, em passos de quatro linhas. A plataforma permanece amarela e visível nas duas extremidades, inclusive na faixa acima do placar. A haste tem uma célula de largura (8 pixels), fica centrada sob a plataforma e alterna amarelo e laranja a cada linha física.</p>
+
+<p>Os desenhos usam as cores e os quadros da <a href="../sg24/criaturas/Criaturas.html">galeria SG24</a>, incluindo as paletas dos topos e dos lagos. O gerador identifica as células desenhadas pelo Z80 a partir dos endereços de origem dos gráficos, para aplicar a cor da criatura mesmo quando ela passa sobre o cenário.</p>
+
+<p>O 6809 mantém duas páginas de 6.144 bytes em <code>$0400</code> e <code>$2400</code>. Na edição experimental, cada quadro traz os mosaicos de 8 × 8 que mudam em relação ao conteúdo que aquela página tinha quando foi exibida pela última vez. Assim, o quadro é desenhado uma vez no backbuffer; no VSYNC, o SAM passa a mostrar essa página. O primeiro quadro é copiado às duas páginas para inicializar o histórico. As fitas originais mantêm a rotina anterior, que aplica o delta às duas páginas. O delta menor deve deixar mais tempo para os efeitos sonoros, mas a taxa real e o resultado de áudio precisam ser avaliados no XRoar ou no CoCo. A abertura e as instruções tocam a trilha, e a demo usa os efeitos da edição 2019. Nesta edição, o módulo de áudio fica em <code>$8B00</code> para dar espaço aos dados da demo. Os mosaicos de cor uniforme guardam um byte só e usam uma rotina de cópia compartilhada. Os mosaicos mais frequentes com variação entre linhas têm rotinas 6809 geradas com valores imediatos. <a href="https://colorcomputerarchive.com/repo/Documents/Datasheets/MC6883%20Synchronous%20Address%20Multiplexer%20%28Motorola%29.pdf">Manual técnico do SAM</a></p>
+
+<p>Na fita silenciosa, as duas páginas de instruções usam <code>$2400</code>. Durante a troca, uma tela preta aparece brevemente enquanto a próxima página é desenhada por inteiro. O teste no emulador 6809 do Ghidra simulou a recarga do endereço do SAM, comparou os 6.144 bytes das páginas e quadros e verificou o retorno por I e por timeout.</p>
+
+<h2 id="regenerar">Regenerar</h2>
+
+<h3 id="teste-de-movimento-do-kid">Teste de movimento do Kid</h3>
+
+<p>A fita de teste em PMODE 4 exibe a capa ao terminar a carga
+e já toca a música da edição 2019. <a href="teste_kid.cas">Fita de teste</a> · <a href="../abertura/README.html">Capa e conversor</a>
+O aviso <strong>DE RESET PARA LETRAS AMARELAS</strong> fica no rodapé. Na capa, <strong>RESET</strong>
+(soft reset, <strong>Ctrl+R</strong> no XRoar) inverte a fase dos
+artefatos NTSC e reinicia a trilha. Pressione <strong>Espaço</strong> ou o <strong>botão do
+joystick</strong> para começar a abertura animada. O fim da música também avança
+automaticamente. A trilha volta ao início nas instruções SG24. A animação é silenciosa.
+Durante a animação, o mesmo botão ou <strong>Espaço</strong> abre as instruções
+e <strong>D</strong> inicia a demonstração. Na demonstração,
+<strong>I</strong> volta às instruções e <strong>Espaço</strong> inicia o jogo. Use um
+CoCo 1 ou 2 com <strong>64 KiB</strong>. Monte a fita desde o início e digite <code>CLOAD</code> e
+<code>RUN</code>. O lançador BASIC carrega o áudio e o bloco da abertura e do jogo
+em sequência.</p>
+
+<p>A capa final é a versão com cipós verdes, preservada em
+<a href="../abertura/ebdt-cipos-verdes.raw"><code>ebdt-cipos-verdes.raw</code></a>, com a
+<a href="../abertura/ebdt-cipos-verdes_artifact.png">prévia aprovada</a>, convertida
+com <code>--dither 0.8 --detail 0.25 --swap</code>.
+A montagem acrescenta o aviso de RESET nas oito linhas inferiores.
+O áudio e a capa da fita jogável usam <strong>DEFLATE bruto</strong>, gerado pelo zlib
+com janela de 4 KiB. O mesmo descompressor 6809 atende aos dois blocos na
+primeira carga: o módulo completo de áudio ocupa <code>$8000–$FE86</code>,
+incluindo música, instruções, dados e os 12 efeitos. O jogo e os deltas
+da apresentação continuam usando LZSS.</p>
+
+<p>As tabelas temporárias do DEFLATE ficam em <code>$2400–$2A7F</code>; o histórico é
+lido diretamente dos bytes já expandidos no destino. A capa aguarda a
+segunda carga em <code>$0800–$1DFF</code> e <code>$2000–$21FF</code>. Durante a expansão, os
+512 bytes em <code>$1E00–$1FFF</code> são salvos em <code>$2B00–$2CFF</code> e restaurados,
+preservando também o lançador BASIC quando ele começa em <code>$1E01</code>.
+Ao exibir a capa, o programa copia as duas faixas para <code>$0400–$1BFF</code>.
+Quando ela sai da tela, a apresentação e as páginas SG24 reutilizam a
+RAM baixa; o áudio em RAM alta permanece disponível para a música das
+instruções e os efeitos do jogo. O descompressor não permanece no módulo
+musical nem é executado durante a reprodução.</p>
+
+<p>Ao chegar à caveira da sala 313, a música das instruções recomeça e toca
+em repetição enquanto a imagem e o jogo permanecem parados. S continua
+ligando ou desligando o som. Soltar e pressionar novamente Espaço ou o
+botão retorna às instruções e desativa os códigos. A revisão está em
+<code>CoCo/sg24/revisao-musica-caveira/</code>.</p>
+
+<p>Na troca de sala durante um salto, o último quadro da sala antiga conserva
+a altura anterior, como o manipulador de borda do ZX81. A altura seguinte
+só é aplicada à sala de destino. Isso evita desenhar o Kid dentro da pedra
+na saída da tela 117. O mapa e os comandos da demo não foram alterados.
+<code>test_pedra_117.mjs</code> verifica a página realmente desenhada e confirma, com
+teclado no jogo normal e sem códigos, que andar contra a pedra ou saltar
+cedo demais mata o Kid e desconta uma vida. Execute-o após o replay completo:</p>
+
+<div class="codehilite"><pre><span></span><code>node CoCo/port/test_replay_313.mjs CoCo/sg24/revisao-pedra-colisao-final
+node CoCo/port/test_pedra_117.mjs CoCo/sg24/revisao-pedra-colisao-final
+</code></pre></div>
+
+<p>Com os dois replays e a pausa final, o módulo alto ocupa 32.419 bytes em RAM e 10.744
+bytes na fita; a capa com o aviso ocupa 3.548 bytes compactados. A fita
+completa tem 39.186 bytes e também fica em <code>../../ebdt-deflate.cas</code>.
+A fita anterior está em <code>../sg24/revisao-caveira-pausa/anterior/ebdt-deflate.cas</code>.
+Para reconstruir e conferir os fluxos, os dois endereços do BASIC,
+as duas etapas de carga, a capa e a preservação das notas e amostras dos
+efeitos no emulador 6809:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m unittest CoCo.port.test_deflate CoCo.port.test_replay
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_teste_kid <span class="se">\</span>
+  --lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra <span class="se">\</span>
+  --modulos CoCo/sg24/revisao-caveira-pausa/modulos <span class="se">\</span>
+  --output CoCo/sg24/revisao-caveira-pausa/ebdt-deflate.cas
+node CoCo/port/test_cassette_deflate.mjs CoCo/sg24/revisao-caveira-pausa <span class="se">\</span>
+  ebdt-deflate.cas CoCo/sg24/revisao-deflate/teste_kid-anterior.cas
+node CoCo/port/test_replay_313.mjs CoCo/sg24/revisao-caveira-pausa
+node CoCo/port/test_final_tesouros.mjs CoCo/sg24/revisao-caveira-pausa
+</code></pre></div>
+
+<p>O adaptador de montagem requer Ghidra/JDK; um LWASM instalado também pode
+ser indicado em <code>--lwasm</code> e na variável <code>LWASM</code> do teste unitário. Esses
+testes verificam dados e execução do 6809, sem simular o tempo real do
+gravador, as IRQs de vídeo ou a qualidade analógica do áudio.</p>
+
+<p>Na abertura jogável, o descompressor prepara deltas inteiros na janela
+LZSS. O desenho percorre o delta diretamente e reaproveita o endereço dos
+mosaicos consecutivos. A abertura avança a cada troca de página no VSYNC,
+com um campo por quadro nos dados. O palco usa mosaicos compilados em
+6809, incluindo o letreiro e a caminhada do Kid. A caminhada usa as poses
+do jogo adaptadas à altura de linha do SG12.
+As bordas iniciais são preenchidas por linhas e colunas. Os 44 mosaicos
+das cortinas são compilados antes de começar a animação e têm entradas
+fixas até o scroll vertical. No scroll, o jogo desloca as faixas internas
+da página oculta e aplica os deltas restantes, preservando a moldura.</p>
+
+<h3 id="aberturas-experimentais">Aberturas experimentais</h3>
+
+<ul>
+<li><a href="teste_kid_abertura_sg12_rapida.cas">SG12 com ritmo acelerado</a> mantém o
+palco original e os créditos monocromáticos. Seleciona 436 dos 639
+quadros, preservando o primeiro e o último de cada trecho. Na rolagem
+vertical, o 6809 lê quatro bytes por instrução da faixa de origem e
+mantém as duas colunas laterais da moldura.</li>
+<li><a href="teste_kid_abertura_texto.cas">Texto com semigráficos SG4</a> usa 32 × 16
+células, letras do VDG e duas páginas de 512 bytes. Desenha as alterações
+na página oculta e a apresenta no VSYNC.</li>
+<li><a href="teste_kid_abertura_pmode3.cas">PMODE 3</a> usa 128 × 192 pixels, quatro
+cores e uma página de 6 KiB. Inicia as atualizações no VSYNC e escreve
+somente os mosaicos alterados.</li>
+</ul>
+
+<p>As três fitas passam da capa para a abertura animada e depois para o
+jogo em SG24. Use o mesmo procedimento de carga com <code>CLOAD</code> e <code>RUN</code>.
+Para gerar cada uma a partir da raiz do repositório:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida
+python3 -m CoCo.port.gerar_teste_kid --abertura texto
+python3 -m CoCo.port.gerar_teste_kid --abertura pmode3
+</code></pre></div>
+
+<h3 id="instruções-e-controles">Instruções e controles</h3>
+
+<p>Nas instruções, <strong>Espaço</strong> ou o botão do joystick inicia a sala 001.
+O botão ativa o joystick da porta usada e
+faz o Kid pular durante a partida. Mova o joystick para os lados para
+andar e para baixo para soltar a corda. O teclado continua ativo.
+As páginas alternam após cerca de 12 segundos em NTSC. A trilha
+para ao entrar no jogo, quando começam os efeitos da edição 2019.
+<strong>D</strong> inicia a demonstração, que também começa ao fim da música. O motor
+jogável recebe a sequência de teclas gravada no ZX81 a partir de <code>$6583</code>.
+Durante a demonstração, <strong>Espaço</strong> ou o botão começa uma partida nova.
+Nas instruções, a sequência <strong>↑ ↑ ↓ ↓ ← → ← → Espaço/botão</strong> inicia uma
+partida de teste com vidas infinitas e toca o som de pegar tesouro.
+O rodapé mostra <strong>INFINITAS</strong>.
+Cada novo toque em <strong>Enter</strong> avança ou volta uma sala conforme a direção
+do Kid. O salto tem prioridade sobre as colisões e interrompe a animação
+de morte. A entrada procura apoio na borda correspondente e prefere o
+piso da saída da sala anterior. Se a borda estiver bloqueada nos dois
+pisos, tenta a outra borda. Quando nenhuma entrada está acessível,
+a sala é exibida sem o Kid. As setas ainda escolhem a direção do
+próximo Enter.</p>
+
+<p>O replay completo é independente da demonstração original. Nas instruções,
+faça <strong>↑ → ↓ ← ↑ → ↓ ← Espaço/botão</strong>. Direções diagonais são
+ignoradas sem apagar o prefixo; uma direção mantida conta apenas uma vez.
+Os dois códigos aceitam setas do teclado e Espaço ou joystick e botão.
+O botão ou Espaço final também é aceito com a última direção mantida.
+Quando o teclado é usado, os eixos analógicos não contaminam as setas
+nem os intervalos de soltura; o botão do joystick seleciona sua porta.
+O efeito de agarrar o cipó confirma a ativação. No replay completo,
+<strong>MURILOQ</strong> ocupa o lugar da pontuação. <strong>I</strong> volta às instruções e
+<strong>Espaço</strong> ou o botão começa uma partida nova.</p>
+
+<p>A demo original continua com os mesmos 697 comandos/tempos. As duas demos
+usam PPM adaptativo de ordem 1, com escape para ordem −1 e codificação
+rANS de 16 bits. O modelo usa 56 contadores de um byte e oito contextos.
+O 6809 decodifica um comando por vez, sem expandir a sequência em RAM.
+A rota corrigida tem 12.963 comandos em 1.170 bytes; a demo antiga ocupa
+53 bytes. <code>test_ppm.mjs</code> confere
+todos os comandos e os limites dos dois fluxos no decodificador nativo.
+As páginas de instruções passaram de 2.944 para 482 bytes em LZSS. O leitor
+expande apenas o próximo trecho na janela <code>$2000–$23FF</code>, que volta a ser
+usada pelo fundo das criaturas durante o jogo. A música e os 12 samples
+permanecem completos. A sequência está em <code>replay_313.json</code>; a revalidação
+das 312 passagens no ZX81 e no CoCo e a execução nativa do replay embutido
+estão em <code>../sg24/revisao-colisoes-contador/</code>.
+O quadro inicial aparece antes da primeira leitura, e cada comando avança
+um passo de seis campos. A primeira morte encerra a demo, como no ZX81.
+O leitor de comandos para durante as piscadas, o giro e a mensagem final.
+Na partida e na demo, a corda e a boca dos jacarés seguem os contadores
+globais do ZX81. Montar uma sala avança esses contadores uma vez a mais.
+Os elevadores percorrem oito linhas por passo lógico. A corda é desenhada
+como uma curva em SG24, com a ponta na coluna do passo correspondente.
+O segundo arquivo da fita também é compactado. O lançador expande o jogo
+em <code>$4000</code> depois de carregar o módulo de som na RAM alta.
+No trace do 6809, os 687 comandos lidos no ZX81 produziram as mesmas
+688 posições do Kid, incluindo a posição inicial. O escorpião da sala
+018 encerrou a demo no mesmo passo. As duas versões programaram 4.576
+campos até o retorno às instruções.</p>
+
+<ul>
+<li><strong>←</strong> e <strong>→</strong> movem o Kid. Cruze a borda para trocar de sala.</li>
+<li><strong>Espaço</strong> pula. Segure <strong>←</strong> ou <strong>→</strong> ao apertar espaço para usar o pulo lateral.</li>
+<li><strong>S</strong> liga/desliga música e efeitos na abertura, intro, instruções, jogo,
+demos e caveira final. Segurar a tecla alterna uma única vez; a escolha é
+preservada entre essas telas. O som começa ligado ao carregar a fita.</li>
+<li>Pule até a corda para agarrá-la no ponto do contato. <strong>↓</strong> solta o Kid
+na direção em que ele estiver voltado.</li>
+<li><strong>↑</strong> alterna entre os pontos de teste 001, 006 (piso abre e fecha), 007 (corda),
+012 e 015 (elevadores), 017 (jacarés), 021 (aranha gigante) e 044 (piso piscante).</li>
+</ul>
+
+<p>Nas paredes piscantes, cada posição fixa de 8×8 alterna entre sólido e
+hachurado a cada quadro apresentado durante a fase fechada. Depois os
+painéis desaparecem e a passagem fica livre, como no ZX81. A temporização
+já usada no CoCo foi preservada: ciclos de 14 passos fechados e 14 abertos.
+Desenho e colisão usam a mesma fase.</p>
+
+<p>O visualizador monta as salas da tabela de dez bytes e desenha o cenário e o
+Kid na página oculta SG24. As trajetórias de pulo vêm da versão ZX81 2019.
+A queda começa em duas linhas por passo e acelera segundo uma tabela. O
+contato com a máscara de um tesouro recolhe o item e soma de 1.000 a 7.000
+pontos, conforme o tipo. A coleta dura até o fim da partida.</p>
+
+<p>O Kid perde uma vida ao cair na água ou até o segundo piso em terra,
+ou ao tocar num muro ou no corpo de uma aranha gigante. O fio bege é inofensivo.
+Ao entrar na sala pelo piso inferior submerso, <strong>←</strong> e <strong>→</strong> movem o Kid
+na água sem mudar de altura.
+A braçada usa três poses para cada lado e conserva
+o meio passo horizontal. <a href="../sg24/criaturas/kid-nadando.png">Quadros do nado em SG24</a>
+O ciclo da aranha usa os 18 passos do ZX81. O peixe carapeba gira pelo
+lago uma coluna por passo. O Kid pode pisar sobre o olho do jacaré ou
+sobre sua boca fechada. Se estiver sobre a boca quando ela abrir, perde
+uma vida.
+Os quatro slots da sala selecionam entre os 15 tipos de criaturas e as
+16 sequências de movimento do ZX81. Cada par de slots compartilha o
+seletor da sua faixa. A colisão usa as células originais dos quadros
+do Kid e da criatura. Células vazias ou iguais permitem a passagem.
+O Kid tem cabelo laranja de duas linhas na caminhada, corda, intermediários
+e nado. Na animação de morte, somente os quadros 1 e 3 têm a faixa de
+4 × 2 pixels; os quadros 2 e 4 ficam sem cabelo laranja. No quarto quadro
+de cada direção, o olho fica uma linha abaixo. As linhas
+compiladas equivalentes e as cabeças do nado são compartilhadas para manter
+os gráficos dentro dos bancos de memória.</p>
+
+<p>A morte usa as 15 piscadas e os 11 quadros de giro do ZX81
+original. Com vidas restantes, o Kid reaparece perto da entrada da sala.
+Na última vida aparece a mensagem original <strong>FIM DE JOGO</strong> em letras SG24
+sobre o cenário. Pressione <strong>I</strong> para ver os controles ou outra tecla para
+recomeçar. Os contadores dos obstáculos param durante a animação de morte
+e a mensagem.
+O elevador parte assim que o Kid pisa nele, tanto no piso de baixo quanto
+no de cima. Como no ZX81, o Kid pode ajustar a posição lateral durante
+a viagem. No CoCo, o deslocamento fica limitado às três colunas da
+plataforma, que estaciona ao chegar ao outro piso. As bordas do vão dão
+apoio. Uma queda longa do segundo piso continua fatal quando termina sobre
+a plataforma no piso de baixo.</p>
+
+<p>Nas salas com piso giratório, a máscara do piso superior avança uma
+coluna por passo lógico no sentido do registro e volta pela outra
+borda. A faixa SG24 e a colisão usam a mesma máscara, inclusive na
+sala 045.</p>
+
+<p>O piso abre-fecha conserva sua fase ao trocar de sala, como no ZX81.
+O ciclo avança nas salas com esse piso, uma vez por passo lógico e duas
+vezes na entrada da sala ou ao reaparecer depois de uma morte.</p>
+
+<p>Cada página guarda o fundo sob o Kid, as criaturas e os traços da corda.
+Os fundos das criaturas são restaurados na ordem inversa de desenho,
+inclusive quando dois sprites se cruzam. Os topos são desenhados na
+preparação da sala. A água fixa permanece no backbuffer e a onda é
+atualizada em uma faixa de 14 linhas. Nas salas
+com elevador, a região abaixo do topo ainda é recomposta a cada quadro.
+A troca é programada antes do VSYNC. A página anterior só volta a receber
+desenho depois que o SAM recarrega o endereço. A partida e a demo leem o
+teclado uma vez a cada seis campos, cerca de 10 passos por segundo em
+NTSC ou 8,3 em PAL. A meio caminho, o Kid e as criaturas móveis avançam
+quatro pixels no desenho. A posição usada para apoio e colisão ainda
+avança de oito em oito pixels. O peixe também usa o meio passo ao girar
+pela borda do lago.</p>
+
+<p>O jogo e as instruções usam as mesmas rotinas 6809 compiladas para os
+sete tesouros de <a href="tesouros_sg24.inc">tesouros_sg24.inc</a>, o banco do
+visualizador. Os desenhos das criaturas numeradas vêm dos quadros do
+<a href="ciclos_criaturas_sg24.inc">banco compilado do visualizador</a>. A sequência de
+movimento e os dados de colisão das criaturas seguem o ZX81.
+A Pedra Rolante 1 alterna linhas físicas de um pixel laranja e amarelo,
+preservando seu contorno e os dados de colisão.
+As poses do Kid, das aranhas e dos jacarés também são compiladas. As
+criaturas numeradas usam rotinas nativas nas linhas mais frequentes e
+desenho por dados nas demais e nos meios passos.
+Os dois quadros da aranha e sua máscara de colisão usam o
+<a href="obstaculos_sg24.inc">banco de obstáculos do visualizador</a>.
+<strong>↑</strong> percorre as salas de teste, incluindo a aranha (021), a parede
+piscante (042), o piso piscante (044) e a caveira final (313).
+A onda avança a cada dois passos lógicos. O jogo monta cada página ao
+entrar na sala. As atualizações seguintes recompõem as regiões dos objetos
+móveis, incluindo a faixa de água e a dos jacarés. O carapeba guarda uma
+cópia só do retângulo que ocupa em cada página.</p>
+
+<p>No ZX81, o teste em <code>$4F26</code> lê uma célula de oito pixels sob o centro do
+Kid. Uma meia célula sólida de quatro pixels ainda dá apoio. Uma célula
+vazia inteira já provoca a queda. O código também reconhece glifos
+específicos de água como ausência de apoio.
+Na sala 006, o piso segue o ciclo do ZX81. Fica totalmente fechado por
+18 passos e totalmente aberto por 15 passos. Para cruzar a pé, aproxime-se
+da borda enquanto o vão está aberto e avance assim que ele fechar.
+Na sala 044, o piso piscante segue o ciclo original de 9 passos: 6 fechado
+e 3 aberto. A gravidade considera a atualização seguinte do piso, enquanto
+o salto começa a partir do apoio do quadro exibido.</p>
+
+<p>Para montar a variante, execute na raiz do projeto.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_kid_sg24
+python3 -m CoCo.port.gerar_teste_kid
+</code></pre></div>
+
+<h3 id="visualizador-de-registros-de-sala">Visualizador de registros de sala</h3>
+
+<h4 id="sprites-compilados-a-partir-de-png">Sprites compilados a partir de PNG</h4>
+
+<p>O <a href="compilar_sprites_png.py">compilador de sprites</a> gera um arquivo para incluir no fonte 6809. Passe um PNG por quadro, na ordem em que deseja encontrá-los na tabela <code>sprites_png</code>. A tabela <code>dimensoes_sprites_png</code> guarda largura em bytes e altura em linhas para cada rotina.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.compilar_sprites_png arte/criaturas/*.png <span class="se">\</span>
+  arte/topos/*.png arte/tesouros/*.png --output sprites_png.inc
+</code></pre></div>
+
+<p>Use a paleta SG24 e traços de quatro pixels por linha. Para PNGs que representam cada traço por um único pixel, passe <code>--largura-traco 1</code>. Para imagens ampliadas, use <code>--escala</code>. A leitura usa GraphicsMagick (<code>gm</code>). Alfa zero preserva o fundo e preto opaco apaga o traço. Quando só metade de uma célula é pintada, a outra metade pode conservar seu desenho, mas ambas compartilham a cor do sprite naquele byte.</p>
+
+<p>Chame a rotina gerada com <code>X</code> apontando para o canto superior esquerdo no backbuffer, alinhado a um byte. As rotinas preservam <code>X</code>, <code>Y</code> e <code>U</code> e alteram <code>D</code> e <code>CC</code>. Elas pressupõem fundo semigráfico e que a figura caiba inteira na página. O arquivo gerado fornece as rotinas e as tabelas para integrar ao renderizador.</p>
+
+<p>Para usar as imagens no formato da galeria SG24, rode:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.compilar_sprites_png --galeria CoCo/sg24/criaturas <span class="se">\</span>
+  --output CoCo/port/sprites_compilados
+</code></pre></div>
+
+<p>Esse modo lê os GIFs a 4× na ordem da animação, os PNGs <code>tesouro-*.png</code> a 3× e as duas variantes de cada <code>ceu/padrao-*.png</code> a 2×. Nos GIFs, os bytes inteiramente vazios preservam o fundo. Nos PNGs, o código grava o quadro inteiro e conserva os cifrões em modo texto. Para esses cifrões aparecerem corretamente, o destino precisa começar numa linha múltipla de 12. O <a href="sprites_compilados/indice.json">índice dos bancos</a> indica o arquivo, o rótulo e o tamanho de cada quadro. Inclua apenas os bancos usados em cada binário.</p>
+
+<p>A <a href="visualizador_313_salas.cas">fita de 313 salas aleatórias</a> contém 16 criaturas, 32 padrões de topo e 7 tesouros de desenho próprio. O CoCo compõe a sala a partir do registro de dez bytes e exibe seu número no rodapé. Carregue com <code>CLOADM</code> e <code>EXEC</code> em um CoCo 1 ou 2 com pelo menos 32 KiB. <strong>←</strong> volta, <strong>→</strong> ou <strong>Espaço</strong> avança, e <strong>↓</strong> volta à primeira sala. A lista dá a volta nas duas pontas.</p>
+
+<p>O gerador usa a semente <code>6809</code> por padrão. Passe outro número para gerar um conjunto diferente:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_salas_aleatorias --semente <span class="m">6809</span>
+</code></pre></div>
+
+<p>A <a href="visualizador_313_salas_sprites.cas">fita das 313 salas com sprites compilados</a> usa um quadro estático de cada uma das 16 criaturas e dos sete tesouros da galeria, além da primeira variante do topo 14. Os outros topos usam os desenhos procedurais. Os cifrões ficam alinhados à fonte do VDG. Para montar a mesma fita a partir dos bancos:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_salas_aleatorias <span class="se">\</span>
+  --sprites-compilados CoCo/port/sprites_compilados --topo-compilado <span class="m">14</span>
+</code></pre></div>
+
+<p>Cada montagem precisa caber na área de carga do CoCo. Alguns topos geram código maior e podem ultrapassar esse limite. Os demais quadros dos GIFs ficam nos bancos e podem ser selecionados em montagens futuras.</p>
+
+<p>A <a href="visualizar_salas.cas">fita do visualizador</a> roda separadamente em um CoCo 1 ou 2 com pelo menos 32 KiB. Use <code>CLOADM</code> e <code>EXEC</code>. <strong>←</strong> volta um registro, <strong>→</strong> ou <strong>Espaço</strong> avança, e <strong>↓</strong> volta ao primeiro.</p>
+
+<p>O <a href="renderizar_sala_sg24.asm.html">interpretador e renderizador 6809</a> lê os campos de cada registro de dez bytes e compõe a sala em tempo real. O piso usa uma máscara de 32 colunas. O topo, as criaturas, os tesouros e os elementos aquáticos usam máscaras de desenho com paletas escolhidas pelos campos do registro. Um byte zero na máscara preserva o fundo. O renderizador também desenha paredes, corda, lago, plataforma inicial do elevador e indicadores estáticos dos obstáculos piscantes.</p>
+
+<p>Os três registros e as máscaras gráficas de teste ficam em <a href="salas_exemplo.asm.html">salas<em>exemplo.asm</a>. Para usar sua tabela, edite <a href="tabela_salas.asm.html">tabela</em>salas.asm</a> e monte com <code>SALAS_PERSONALIZADAS=1</code>. Cada registro tem dez bytes; <code>registros:</code> inicia a tabela e <code>fim_registros:</code> termina. O visualizador calcula a quantidade pela diferença entre esses rótulos, mantendo a navegação circular. As máscaras SG24 compartilhadas ficam em <a href="arte_salas.asm.html">arte<em>salas.asm</a>. A montagem básica de exemplo está em <a href="visualizador_salas_custom.cas">visualizador</em>salas_custom.cas</a>.</p>
+
+<p>A <a href="visualizador_salas_custom_animadas.cas">fita personalizada com animação</a> lê os registros de <code>tabela_salas.asm</code> na ordem do arquivo. Ela usa todos os quadros indexados das criaturas presentes, com rotinas 6809 dos bancos SG24. Cada topo fica fixo e usa as 40 linhas da variante selecionada pelo registro. A sala é desenhada na página oculta antes da troca no VSYNC. Use <strong>←</strong>, <strong>→</strong> ou <strong>Espaço</strong> para navegar e <strong>↓</strong> para voltar à primeira sala.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_salas_aleatorias --animar <span class="se">\</span>
+  --tabela-personalizada CoCo/port/tabela_salas.asm <span class="se">\</span>
+  --sprites-compilados CoCo/port/sprites_compilados
+</code></pre></div>
+
+<p>Para integrar as criaturas e os topos da galeria, o gerador seleciona só os tipos, padrões e variantes referenciados pelos registros. As criaturas usam rotinas 6809 compiladas; cada topo SG24 é armazenado como 1.280 bytes e copiado para a página. O quadro inferior/superior do topo segue o bit 5 do byte 5. Gere a fita assim:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_salas_aleatorias <span class="se">\</span>
+  --tabela-personalizada CoCo/port/tabela_salas.asm <span class="se">\</span>
+  --sprites-compilados CoCo/port/sprites_compilados <span class="se">\</span>
+  --output CoCo/port/visualizador_salas_custom_sprites.cas
+</code></pre></div>
+
+<p>A <a href="visualizador_salas_custom_sprites.cas">fita com criaturas e topos da galeria</a> foi montada com os três registros de exemplo. O tamanho do binário é 7.021 bytes, incluindo somente três criaturas e três variantes de topo usadas nessa tabela. Para seus registros, o gerador seleciona os assets automaticamente; se o binário passar do limite de carga <code>$4000</code>–<code>$7BFF</code>, reduza quantos tipos e padrões distintos a tabela usa.</p>
+
+<div class="codehilite"><pre><span></span><code>lwasm --6809 --format<span class="o">=</span>raw --define<span class="o">=</span><span class="nv">SALAS_PERSONALIZADAS</span><span class="o">=</span><span class="m">1</span> <span class="se">\</span>
+  --includedir<span class="o">=</span>CoCo/port --output<span class="o">=</span>/tmp/visualizar_salas.bin <span class="se">\</span>
+  CoCo/port/visualizar_salas.asm
+</code></pre></div>
+
+<p>Os registros seguem os campos descritos em <a href="tabela_telas.asm.html">tabela_telas.asm</a>. O renderizador SG24 atual desenha os campos que já implementa; o byte de movimento é armazenado, mas não anima a sala. As referências de criatura, topo e tesouro devem caber nas máscaras compartilhadas. A fita precisa caber na faixa de carga <code>$4000</code>–<code>$7BFF</code>. <strong>←</strong> volta, <strong>→</strong> ou <strong>Espaço</strong> avança e <strong>↓</strong> retorna à primeira sala. A rotina <a href="teclado.asm.html">teclado.asm</a> distingue um novo acionamento de uma tecla mantida; a tela oculta é composta e exibida no VSYNC.</p>
+
+<p>Para remontar a fita, execute na raiz do projeto:</p>
+
+<div class="codehilite"><pre><span></span><code>lwasm --6809 --format<span class="o">=</span>raw --includedir<span class="o">=</span>CoCo/port --output<span class="o">=</span>/tmp/visualizar_salas.bin CoCo/port/visualizar_salas.asm
+python3 -c <span class="s1">&#39;from pathlib import Path; from CoCo.demo.gerar_demo import make_cassette; Path(&quot;CoCo/port/visualizar_salas.cas&quot;).write_bytes(make_cassette(Path(&quot;/tmp/visualizar_salas.bin&quot;).read_bytes()))&#39;</span>
+</code></pre></div>
+
+<h3 id="quadros-sg24-independentes">Quadros SG24 independentes</h3>
+
+<p>O gerador aceita imagens próprias em SG24 bruto ou PNG. Um quadro SG24 bruto tem 32 bytes por linha física e 192 linhas, totalizando 6.144 bytes. Para PNG, use 256 × 192 pixels ou uma ampliação inteira. A importação usa GraphicsMagick (<code>gm</code>), a paleta SG24 e os glifos reconhecidos pelo renderizador. Ela acusa a primeira célula incompatível com o formato.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port --quadros-independentes sala-a.sg24 sala-b.sg24 --output quadros.bin
+</code></pre></div>
+
+<p>O pacote começa com <code>SG24</code>, seguido pela contagem de quadros em 16 bits e por uma tabela de <code>contagem + 1</code> offsets em 32 bits. Os números usam ordem big endian e os offsets são relativos ao início do pacote. A diferença entre dois offsets consecutivos dá o tamanho do fluxo LZSS daquele quadro. O último offset marca o fim do arquivo. Cada fluxo começa com histórico novo e produz exatamente 6.144 bytes, que podem ser escritos diretamente na página oculta. O pacote é um arquivo de dados para um leitor, sem o carregador executável das fitas.</p>
+
+<p>O <a href="ler_quadros_sg24.asm.html">leitor 6809</a> carrega um quadro por índice. Passe o início e o fim exclusivo do pacote em <code>X</code> e <code>Y</code>, o índice a partir de zero em <code>D</code> e a página oculta em <code>U</code>. O pacote precisa estar contiguamente em RAM e separado da página de destino e da pilha. Os offsets do quadro selecionado precisam caber em 16 bits nessa configuração. O leitor retorna com o carry limpo em caso de sucesso. Se o carry estiver ligado, mantenha a página atual visível, pois a página oculta pode conter um quadro parcial.</p>
+
+<p>Acrescente <code>--fita-visualizador</code> para gerar uma fita navegável. A <a href="visualizar_quadros_sg24.cas">fita de exemplo</a> tem três quadros sintéticos. Carregue com <code>CLOADM</code> e <code>EXEC</code>. <strong>←</strong> volta, <strong>→</strong> ou <strong>Espaço</strong> avança, e <strong>↓</strong> volta ao primeiro quadro. A navegação dá a volta nas duas pontas da lista.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port --quadros-independentes sala-a.sg24 sala-b.sg24 <span class="se">\</span>
+  --fita-visualizador --output visualizar.cas
+</code></pre></div>
+
+<p>Para partir de PNG:</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port --quadros-independentes sala-a.png sala-b.png <span class="se">\</span>
+  --fita-visualizador --output visualizar.cas
+</code></pre></div>
+
+<p>O visualizador com pacote requer LWASM para a montagem e um CoCo 1 ou 2 com pelo menos 32 KiB para a execução. Ele aceita até 255 quadros por fita, desde que o pacote e o código juntos caibam entre <code>$4000</code> e <code>$7BFF</code>.</p>
+
+<h3 id="fitas-da-demonstração">Fitas da demonstração</h3>
+
+<p>Execute na raiz do projeto com Python 3 e o montador LWASM.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port
+python3 -m CoCo.port.gerar_port --musica
+python3 -m CoCo.port.gerar_port --musica --backbuffer-direto
+python3 -m CoCo.port.gerar_port --musica --backbuffer-direto --lancador-basic
+python3 -m CoCo.port.gerar_port --musica --backbuffer-direto --musica-na-demo
+python3 -m CoCo.port.gerar_port --musica --backbuffer-direto --musica-na-demo --sem-efeitos
+</code></pre></div>
+
+<p>O gerador lê a <a href="demonstracao-zx81.bin.gz">captura compactada</a>. Os comandos abaixo refazem a captura com o <a href="CapturarDemonstracao.java">script do Ghidra</a> a partir da raiz do projeto.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">capture_dir</span><span class="o">=</span><span class="k">$(</span>mktemp -d<span class="k">)</span>
+analyzeHeadless <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">&quot;</span> captura -import <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt.p&quot;</span> <span class="se">\</span>
+  -loader BinaryLoader -loader-baseAddr 0x4009 <span class="se">\</span>
+  -processor z80:LE:16:default -cspec default -noanalysis <span class="se">\</span>
+  -scriptPath <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/CoCo/port&quot;</span> -postScript CapturarDemonstracao.java <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">/demo.bin&quot;</span> <span class="se">\</span>
+  -deleteProject
+python3 -m CoCo.port.gerar_port --captura <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">/demo.bin&quot;</span>
+</code></pre></div>
+
+<p>O <a href="CapturarApresentacao.java">script de apresentação</a> gera a captura usada na abertura.</p>
+
+<div class="codehilite"><pre><span></span><code>analyzeHeadless <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">&quot;</span> apresentacao -import <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt.p&quot;</span> <span class="se">\</span>
+  -loader BinaryLoader -loader-baseAddr 0x4009 <span class="se">\</span>
+  -processor z80:LE:16:default -cspec default -noanalysis <span class="se">\</span>
+  -scriptPath <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/CoCo/port&quot;</span> -postScript CapturarApresentacao.java <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">/apresentacao.bin&quot;</span> <span class="se">\</span>
+  -deleteProject
+python3 -m CoCo.port.gerar_port --apresentacao <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">/apresentacao.bin&quot;</span>
+</code></pre></div>
+
+<p>Para refazer a captura dos disparos de efeitos, use o snapshot de 2019.</p>
+
+<div class="codehilite"><pre><span></span><code>analyzeHeadless <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">&quot;</span> efeitos -import <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt2019.p&quot;</span> <span class="se">\</span>
+  -loader BinaryLoader -loader-baseAddr 0x4009 <span class="se">\</span>
+  -processor z80:LE:16:default -cspec default -noanalysis <span class="se">\</span>
+  -scriptPath <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/CoCo/port&quot;</span> -postScript CapturarEfeitos.java <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">/efeitos.tsv&quot;</span> <span class="se">\</span>
+  -deleteProject
+python3 -m CoCo.port.gerar_port --musica --efeitos <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">/efeitos.tsv&quot;</span>
+</code></pre></div>
+
+<h3 id="busca-da-rota-até-a-caveira">Busca da rota até a caveira</h3>
+
+<p>O Python coordena a busca e o Ghidra headless executa o motor 6809 da
+fita jogável. Da raiz do repositório, exporte os módulos com o montador
+usado para gerar a fita e execute o buscador com o JDK compatível com
+sua instalação do Ghidra. A opção <code>--lwasm</code> indica o executável do
+montador quando ele está fora do PATH.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida <span class="se">\</span>
+  --modulos /tmp/ebdt-modulos --output /tmp/ebdt-rota.cas
+python3 -m CoCo.port.buscar_rota --ghidra /caminho/ghidra <span class="se">\</span>
+  --java /caminho/jdk/bin/java --modulos /tmp/ebdt-modulos <span class="se">\</span>
+  --saida rota-coco --workers <span class="m">4</span>
+</code></pre></div>
+
+<p>A barra mostra o percentual, a contagem de 313 salas, a média e a
+mediana do tempo gasto por sala resolvida e a estimativa baseada na
+média observada. Use <code>--ate 2</code> para uma execução curta. Para continuar
+após <strong>Ctrl+C</strong>, repita o comando com o mesmo diretório de saída e os
+mesmos módulos. Cada sala concluída fica em <code>progresso.json</code> com os
+comandos e a referência ao arquivo <code>entrada-NNN.ram</code> da sala seguinte.
+<code>--silent</code> oculta a barra, a contagem de salas e os avisos de
+retentativa. O erro que encerra a execução continua visível.
+Na sala em andamento, a busca retoma da última camada confirmada em
+<code>busca.json</code>. Pode ser necessário recalcular as tentativas da camada
+que estava sendo processada. Use uma saída por execução simultânea.</p>
+
+<p>O buscador começa em 001. Enquanto os comandos coincidem com a demo
+gravada, tenta aproveitar a sequência original. Em outras salas, tenta
+avançar diretamente. Quando a tentativa inicial falha, usa uma busca
+em feixe com caminhada, pulos, espera e descida da corda. Cada worker
+possui seu próprio emulador e explora as alternativas do mesmo passo.
+Quando uma parede limita a passagem, o feixe prioriza o piso livre
+na saída à direita ou na entrada à esquerda da próxima sala.
+Se as salas adiante não têm elevador, essa preferência recua até o
+último elevador disponível.
+Em salas com corda ou lago com jacarés, o Ghidra simula o movimento
+até o Kid agarrar a corda ou chegar vivo a um apoio. Uma tentativa
+dirigida à corda só entra na busca se o Kid realmente a agarrar.
+A prévia usa as fases atuais da corda e dos jacarés.
+O Python grava os checkpoints. Para ampliar a busca,
+use <code>--largura</code> e <code>--passos</code>. <code>--reiniciar-sala</code> refaz a seleção de
+alternativas da sala pendente, mantendo as travessias já gravadas.</p>
+
+<p>O backend usa o leitor de comandos da demo e conserva os relógios da
+corda e dos jacarés entre as salas. O tempo acumulado é registrado em
+passos lógicos do jogo. Na RAM salva ficam as fases exatas, inclusive
+os avanços na troca de sala. A busca em feixe escolhe a primeira
+travessia cuja chegada permite sobreviver ao primeiro passo da sala
+seguinte. Quando
+o feixe se esgota ou atinge o limite de passos, o buscador restaura o
+checkpoint da sala anterior e tenta outra saída. Procura primeiro uma
+chegada pelo outro piso e depois admite novas chegadas pelos dois pisos.
+Se a sala seguinte tem corda e as chegadas por cima falharam longe
+do extremo esquerdo do balanço, o buscador tenta reaproveitar a
+travessia anterior, esperando na borda para entrar com a corda por perto.
+Quando o Kid chega por baixo a uma sala seca com corda e elevador que
+sobe, o buscador tenta embarcar e esperar no topo. Ele só salta após
+confirmar que alcança a corda e testa a saída pela plataforma superior
+da direita antes de recorrer ao feixe.
+Em salas com elevador que sobe, o próprio feixe também reserva uma
+vaga para a aproximação, a subida e a espera no topo, quando há
+mais de uma vaga e a busca favorece a saída superior.
+Em salas secas com plataformas fixas e vãos, o feixe conserva
+algumas esperas junto às bordas para que as criaturas tenham tempo
+de passar antes do salto.
+Em lagos com corda e uma plataforma intermediária perto da margem
+direita, o buscador testa o desembarque nessa plataforma e simula
+o salto e a saída completos antes de aceitar a travessia.
+Em lagos de plataforma fixa com vários vãos, a fila de prioridade
+mantém alternativas de diferentes comprimentos para ajustar a sequência
+de saltos. Se ela se esgota, o buscador volta ao feixe.
+Se a sala seguinte não oferece corda nem elevador, o buscador
+descarta uma entrada em queda que acabaria em morte no piso inferior.
+As tentativas rejeitadas ficam no histórico de <code>progresso.json</code>, com
+seus respectivos arquivos RAM. <code>--retrocessos</code> limita quantos recuos
+ocorrem por execução, com padrão 8. Use 0 para parar no primeiro
+bloqueio. <code>demo.bin</code> acompanha a rota ativa e contém pares de tecla e
+duração para uma integração futura com a combinação secreta.</p>
+
+<h3 id="validação-cruzada-com-retomada-após-correções">Validação cruzada com retomada após correções</h3>
+
+<p>O <a href="retomar_validacao_cruzada.py">script externo</a> testa primeiro a sequência
+salva nos dois sistemas. Em caso de divergência, o validador busca uma solução
+no ZX81 e testa os mesmos comandos no CoCo. Uma incompatibilidade do port fica
+salva para diagnóstico e correção; o script acompanha os módulos remontados e
+reinicia automaticamente a revalidação de todo o histórico antes de continuar.
+As sequências do prefixo aprovado não são substituídas para acomodar uma regressão.
+Quando existir uma solução no ZX81 que falhe no CoCo, a intervenção manual
+é diagnosticar e corrigir o fonte do CoCo. Em seguida, publicam-se os módulos
+corrigidos para o supervisor revalidar o histórico e a mesma sequência da
+divergência, continuando a validação. Essa correção não depende de um novo
+pedido do usuário. Busca, checkpoints e retomadas ficam a cargo do script.</p>
+
+<p>O estado atual está em <code>rota-coco/paridade-118/validacao-atual.json</code>, com os
+caminhos da saída e da cópia congelada dos módulos. O comando para retomar o
+supervisor fica em <code>rota-coco/paridade-118/supervisor-atual.json</code>. Um lock impede
+duas instâncias de escreverem na mesma saída. Os módulos e checkpoints das
+rodadas anteriores são preservados separadamente.</p>
+
+<p>O ZX81 executa no Ghidra; os replays CoCo usam o emulador TypeScript com desenho
+completo. A correção da sala 199
+inclui os testes do prefixo e a comparação independente dos 65.536 bytes de RAM
+com o Ghidra, além de uma fita corrigida com os mesmos módulos validados.</p>
+
+<p>Se o limite da busca no ZX81 for esgotado, o validador retorna o código 3.
+O supervisor amplia automaticamente o limite de estados (×4) e o de comandos,
+reinicia o script e retoma o checkpoint, sem aguardar alterações do CoCo.
+O diagnóstico do port só se aplica depois de existir uma solução provada no ZX81.
+A opção <code>--tentar-salto-direcional SALA</code> permite executar um experimento
+explicitamente solicitado: antes de repetir uma prova que falhou, testa
+direção+pulo perto desse passo, primeiro no ZX81 e depois no CoCo.
+O prefixo aprovado permanece imutável. A opção não é usada por padrão.</p>
+
+<p>A validação termina na chegada à tela 313: são 312 passagens até a caveira.
+No ZX81, a rotina final reinicia o jogo sem outra leitura normal de teclado;
+o backend reconhece a entrada da animação final depois de desenhar a tela.
+A auditoria dos checkpoints e hashes pode ser repetida com
+<code>PYTHONDONTWRITEBYTECODE=1 .venv/bin/python rota-coco/paridade-118/auditar_conclusao.py --exigir-completa</code>.</p>
+
+<p>As paletas listradas das criaturas são aplicadas por linha física pelo 6809;
+o descritor de quadro exporta seu tamanho para os visualizadores standalone.
+Os ajustes do cabelo da morte (12 × 2) e dos tesouros 4 e 5 estão documentados
+em <a href="../sg24/revisao-paletas/README.html">revisao-paletas</a>, junto com as capturas
+executadas e os comandos para repetir a conferência dos pixels.</p>
+
+<p>As correções seguintes dos jacarés, da aranha gigante e dos tesouros estão em
+<a href="../sg24/revisao-jacares-tesouros/README.html">revisao-jacares-tesouros</a>, com
+prévia do medalhão em X e comparação da moeda de ouro com a de prata.</p>
+
+<p>As cores separadas do corpo/pernas, o S de 8 × 10 e as variantes azul/ciano
+das nuvens estão em <a href="../sg24/revisao-corpos-nuvens/README.html">revisao-corpos-nuvens</a>.</p>
+
+<p>Com vidas infinitas, <strong>I</strong> retorna às instruções e desativa o código.
+Nos jacarés do lago e móveis, a faixa verde/amarela começa imediatamente
+abaixo do olho, nas poses de boca aberta e fechada.</p>
+
+</article></main>
+</body>
+</html>

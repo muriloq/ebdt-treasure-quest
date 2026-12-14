@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly source · desenhar.asm · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../../docs/historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="desenhar.asm.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1>Assembly source · desenhar.asm</h1><p><a download href="desenhar.en.asm">Download ASM</a></p><pre class="listing assembly-listing" tabindex="0"><code><span class="line" id="L1"><a href="#L1" aria-label="Line 1">1</a><span class="source-line"><span class="asm-comment">; Tape version. Hold the screen to Space, restore the BASIC text.</span></span></span>
+<span class="line" id="L2"><a href="#L2" aria-label="Line 2">2</a><span class="source-line">exibir:</span></span>
+<span class="line" id="L3"><a href="#L3" aria-label="Line 3">3</a><span class="source-line">        pshs cc</span></span>
+<span class="line" id="L4"><a href="#L4" aria-label="Line 4">4</a><span class="source-line">        orcc #$50</span></span>
+<span class="line" id="L5"><a href="#L5" aria-label="Line 5">5</a><span class="source-line">        jsr desenhar</span></span>
+<span class="line" id="L6"><a href="#L6" aria-label="Line 6">6</a><span class="source-line">        lda #$7F</span></span>
+<span class="line" id="L7"><a href="#L7" aria-label="Line 7">7</a><span class="source-line">        sta $FF02</span></span>
+<span class="line" id="L8"><a href="#L8" aria-label="Line 8">8</a><span class="source-line">esperar:</span></span>
+<span class="line" id="L9"><a href="#L9" aria-label="Line 9">9</a><span class="source-line">        lda $FF00</span></span>
+<span class="line" id="L10"><a href="#L10" aria-label="Line 10">10</a><span class="source-line">        bita #8</span></span>
+<span class="line" id="L11"><a href="#L11" aria-label="Line 11">11</a><span class="source-line">        bne esperar</span></span>
+<span class="line" id="L12"><a href="#L12" aria-label="Line 12">12</a><span class="source-line">soltar:</span></span>
+<span class="line" id="L13"><a href="#L13" aria-label="Line 13">13</a><span class="source-line">        lda $FF00</span></span>
+<span class="line" id="L14"><a href="#L14" aria-label="Line 14">14</a><span class="source-line">        bita #8</span></span>
+<span class="line" id="L15"><a href="#L15" aria-label="Line 15">15</a><span class="source-line">        beq soltar</span></span>
+<span class="line" id="L16"><a href="#L16" aria-label="Line 16">16</a><span class="source-line">        sta $FFC0</span></span>
+<span class="line" id="L17"><a href="#L17" aria-label="Line 17">17</a><span class="source-line">        sta $FFC2</span></span>
+<span class="line" id="L18"><a href="#L18" aria-label="Line 18">18</a><span class="source-line">        sta $FFC4</span></span>
+<span class="line" id="L19"><a href="#L19" aria-label="Line 19">19</a><span class="source-line">        sta $FFC9       <span class="asm-comment">; F1 connected: page $0400</span></span></span>
+<span class="line" id="L20"><a href="#L20" aria-label="Line 20">20</a><span class="source-line">        sta $FFCE       <span class="asm-comment">; F4 desligado</span></span></span>
+<span class="line" id="L21"><a href="#L21" aria-label="Line 21">21</a><span class="source-line">        lda $FF22</span></span>
+<span class="line" id="L22"><a href="#L22" aria-label="Line 22">22</a><span class="source-line">        anda #7</span></span>
+<span class="line" id="L23"><a href="#L23" aria-label="Line 23">23</a><span class="source-line">        sta $FF22</span></span>
+<span class="line" id="L24"><a href="#L24" aria-label="Line 24">24</a><span class="source-line">        puls cc,pc</span></span>
+<span class="line" id="L25"><a href="#L25" aria-label="Line 25">25</a><span class="source-line"></span></span>
+<span class="line" id="L26"><a href="#L26" aria-label="Line 26">26</a><span class="source-line"><span class="asm-comment">; X points to the descriptor followed by the bytes of the sprite.</span></span></span>
+<span class="line" id="L27"><a href="#L27" aria-label="Line 27">27</a><span class="source-line"><span class="asm-comment">; The descriptor contains SAM, VDG, destination, end of screen, byte width,</span></span></span>
+<span class="line" id="L28"><a href="#L28" aria-label="Line 28">28</a><span class="source-line"><span class="asm-comment">; track number, jump between tracks and background byte.</span></span></span>
+<span class="line" id="L29"><a href="#L29" aria-label="Line 29">29</a><span class="source-line">desenhar:</span></span>
+<span class="line" id="L30"><a href="#L30" aria-label="Line 30">30</a><span class="source-line">        pshs cc</span></span>
+<span class="line" id="L31"><a href="#L31" aria-label="Line 31">31</a><span class="source-line">        orcc #$50</span></span>
+<span class="line" id="L32"><a href="#L32" aria-label="Line 32">32</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L33"><a href="#L33" aria-label="Line 33">33</a><span class="source-line">        sta sam</span></span>
+<span class="line" id="L34"><a href="#L34" aria-label="Line 34">34</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L35"><a href="#L35" aria-label="Line 35">35</a><span class="source-line">        sta vdg</span></span>
+<span class="line" id="L36"><a href="#L36" aria-label="Line 36">36</a><span class="source-line">        ldy ,x++</span></span>
+<span class="line" id="L37"><a href="#L37" aria-label="Line 37">37</a><span class="source-line">        ldu ,x++</span></span>
+<span class="line" id="L38"><a href="#L38" aria-label="Line 38">38</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L39"><a href="#L39" aria-label="Line 39">39</a><span class="source-line">        sta largura</span></span>
+<span class="line" id="L40"><a href="#L40" aria-label="Line 40">40</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L41"><a href="#L41" aria-label="Line 41">41</a><span class="source-line">        sta linhas</span></span>
+<span class="line" id="L42"><a href="#L42" aria-label="Line 42">42</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L43"><a href="#L43" aria-label="Line 43">43</a><span class="source-line">        sta salto</span></span>
+<span class="line" id="L44"><a href="#L44" aria-label="Line 44">44</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L45"><a href="#L45" aria-label="Line 45">45</a><span class="source-line"><span class="asm-comment">; Clears the page to the address stored in the stack. Y saves the destination of the figure.</span></span></span>
+<span class="line" id="L46"><a href="#L46" aria-label="Line 46">46</a><span class="source-line">        pshs u</span></span>
+<span class="line" id="L47"><a href="#L47" aria-label="Line 47">47</a><span class="source-line">        ldu #$2000</span></span>
+<span class="line" id="L48"><a href="#L48" aria-label="Line 48">48</a><span class="source-line">limpar:</span></span>
+<span class="line" id="L49"><a href="#L49" aria-label="Line 49">49</a><span class="source-line">        sta ,u+</span></span>
+<span class="line" id="L50"><a href="#L50" aria-label="Line 50">50</a><span class="source-line">        cmpu ,s</span></span>
+<span class="line" id="L51"><a href="#L51" aria-label="Line 51">51</a><span class="source-line">        bne limpar</span></span>
+<span class="line" id="L52"><a href="#L52" aria-label="Line 52">52</a><span class="source-line">        leas 2,s</span></span>
+<span class="line" id="L53"><a href="#L53" aria-label="Line 53">53</a><span class="source-line">linha:</span></span>
+<span class="line" id="L54"><a href="#L54" aria-label="Line 54">54</a><span class="source-line">        ldb largura</span></span>
+<span class="line" id="L55"><a href="#L55" aria-label="Line 55">55</a><span class="source-line">byte:</span></span>
+<span class="line" id="L56"><a href="#L56" aria-label="Line 56">56</a><span class="source-line">        lda ,x+</span></span>
+<span class="line" id="L57"><a href="#L57" aria-label="Line 57">57</a><span class="source-line">        sta ,y+</span></span>
+<span class="line" id="L58"><a href="#L58" aria-label="Line 58">58</a><span class="source-line">        decb</span></span>
+<span class="line" id="L59"><a href="#L59" aria-label="Line 59">59</a><span class="source-line">        bne byte</span></span>
+<span class="line" id="L60"><a href="#L60" aria-label="Line 60">60</a><span class="source-line"><span class="asm-comment">; Skip the bytes that stayed out of the sprite rectangle in this range.</span></span></span>
+<span class="line" id="L61"><a href="#L61" aria-label="Line 61">61</a><span class="source-line">        ldb salto</span></span>
+<span class="line" id="L62"><a href="#L62" aria-label="Line 62">62</a><span class="source-line">        leay b,y</span></span>
+<span class="line" id="L63"><a href="#L63" aria-label="Line 63">63</a><span class="source-line">        dec linhas</span></span>
+<span class="line" id="L64"><a href="#L64" aria-label="Line 64">64</a><span class="source-line">        bne linha</span></span>
+<span class="line" id="L65"><a href="#L65" aria-label="Line 65">65</a><span class="source-line"></span></span>
+<span class="line" id="L66"><a href="#L66" aria-label="Line 66">66</a><span class="source-line"><span class="asm-comment">; F0–F6 = $10: video base in $2000, in 512 bytes units.</span></span></span>
+<span class="line" id="L67"><a href="#L67" aria-label="Line 67">67</a><span class="source-line">        sta $FFC6</span></span>
+<span class="line" id="L68"><a href="#L68" aria-label="Line 68">68</a><span class="source-line">        sta $FFC8</span></span>
+<span class="line" id="L69"><a href="#L69" aria-label="Line 69">69</a><span class="source-line">        sta $FFCA</span></span>
+<span class="line" id="L70"><a href="#L70" aria-label="Line 70">70</a><span class="source-line">        sta $FFCC</span></span>
+<span class="line" id="L71"><a href="#L71" aria-label="Line 71">71</a><span class="source-line">        sta $FFCF</span></span>
+<span class="line" id="L72"><a href="#L72" aria-label="Line 72">72</a><span class="source-line">        sta $FFD0</span></span>
+<span class="line" id="L73"><a href="#L73" aria-label="Line 73">73</a><span class="source-line">        sta $FFD2</span></span>
+<span class="line" id="L74"><a href="#L74" aria-label="Line 74">74</a><span class="source-line">        lda sam</span></span>
+<span class="line" id="L75"><a href="#L75" aria-label="Line 75">75</a><span class="source-line">        ldx #$FFC0</span></span>
+<span class="line" id="L76"><a href="#L76" aria-label="Line 76">76</a><span class="source-line">        ldb #3</span></span>
+<span class="line" id="L77"><a href="#L77" aria-label="Line 77">77</a><span class="source-line"><span class="asm-comment">; Each pair of addresses represents a bit of SAM: clean pair, odd alloy.</span></span></span>
+<span class="line" id="L78"><a href="#L78" aria-label="Line 78">78</a><span class="source-line">modo:</span></span>
+<span class="line" id="L79"><a href="#L79" aria-label="Line 79">79</a><span class="source-line">        lsra</span></span>
+<span class="line" id="L80"><a href="#L80" aria-label="Line 80">80</a><span class="source-line">        bcc zero</span></span>
+<span class="line" id="L81"><a href="#L81" aria-label="Line 81">81</a><span class="source-line">        sta 1,x</span></span>
+<span class="line" id="L82"><a href="#L82" aria-label="Line 82">82</a><span class="source-line">        bra seguinte</span></span>
+<span class="line" id="L83"><a href="#L83" aria-label="Line 83">83</a><span class="source-line">zero:</span></span>
+<span class="line" id="L84"><a href="#L84" aria-label="Line 84">84</a><span class="source-line">        sta ,x</span></span>
+<span class="line" id="L85"><a href="#L85" aria-label="Line 85">85</a><span class="source-line">seguinte:</span></span>
+<span class="line" id="L86"><a href="#L86" aria-label="Line 86">86</a><span class="source-line">        leax 2,x</span></span>
+<span class="line" id="L87"><a href="#L87" aria-label="Line 87">87</a><span class="source-line">        decb</span></span>
+<span class="line" id="L88"><a href="#L88" aria-label="Line 88">88</a><span class="source-line">        bne modo</span></span>
+<span class="line" id="L89"><a href="#L89" aria-label="Line 89">89</a><span class="source-line">        lda $FF22</span></span>
+<span class="line" id="L90"><a href="#L90" aria-label="Line 90">90</a><span class="source-line">        anda #7</span></span>
+<span class="line" id="L91"><a href="#L91" aria-label="Line 91">91</a><span class="source-line">        ora vdg</span></span>
+<span class="line" id="L92"><a href="#L92" aria-label="Line 92">92</a><span class="source-line">        sta $FF22</span></span>
+<span class="line" id="L93"><a href="#L93" aria-label="Line 93">93</a><span class="source-line">        puls cc,pc</span></span>
+<span class="line" id="L94"><a href="#L94" aria-label="Line 94">94</a><span class="source-line">sam:</span></span>
+<span class="line" id="L95"><a href="#L95" aria-label="Line 95">95</a><span class="source-line">        fcb 0</span></span>
+<span class="line" id="L96"><a href="#L96" aria-label="Line 96">96</a><span class="source-line">vdg:</span></span>
+<span class="line" id="L97"><a href="#L97" aria-label="Line 97">97</a><span class="source-line">        fcb 0</span></span>
+<span class="line" id="L98"><a href="#L98" aria-label="Line 98">98</a><span class="source-line">largura:</span></span>
+<span class="line" id="L99"><a href="#L99" aria-label="Line 99">99</a><span class="source-line">        fcb 0</span></span>
+<span class="line" id="L100"><a href="#L100" aria-label="Line 100">100</a><span class="source-line">linhas:</span></span>
+<span class="line" id="L101"><a href="#L101" aria-label="Line 101">101</a><span class="source-line">        fcb 0</span></span>
+<span class="line" id="L102"><a href="#L102" aria-label="Line 102">102</a><span class="source-line">salto:</span></span>
+<span class="line" id="L103"><a href="#L103" aria-label="Line 103">103</a><span class="source-line">        fcb 0</span></span></code></pre>
+</article></main>
+</body>
+</html>

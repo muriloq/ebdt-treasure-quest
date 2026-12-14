@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitetura, porte CoCo e busca da demo · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="Arquitetura_e_busca.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="arquitetura-porte-coco-e-busca-da-demo">Arquitetura, porte CoCo e busca da demo</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#duas-plataformas-e-suas-aberturas">Duas plataformas e suas aberturas</a></li>
+<li><a href="#coco-e-modo-sg24">CoCo e modo SG24</a></li>
+<li><a href="#m%C3%BAsica-sem-chip-de-som">Música sem chip de som</a></li>
+<li><a href="#busca-da-sequ%C3%AAncia-longa-beam-search-com-backtracking">Busca da sequência longa: Beam Search com backtracking</a></li>
+<li><a href="#fontes-paralelos">Fontes paralelos</a></li></ul></details>
+
+<h2 id="duas-plataformas-e-suas-aberturas">Duas plataformas e suas aberturas</h2>
+
+<p>Ao ligar a edição do ZX81, você vê a tela BITNAMIC. No CoCo, aparece uma ilustração em alta resolução no modo PMODE 4. Depois vem a cena que as duas versões têm em comum, com as cortinas e o letreiro “E micro sistemas apresentam…”. Nas instruções seguintes, aparecem os tesouros e quanto vale cada um. A demo curta original termina com a morte do Kid por volta da sala 20. Outro código ativa a <a href="Demo_313.html">demo das 313 salas</a>, e um terceiro libera vidas infinitas e o avanço de sala com <strong>Enter</strong>.</p>
+
+<h2 id="coco-e-modo-sg24">CoCo e modo SG24</h2>
+
+<p>Repare nas ondas e na corda. A cada quadro, o jogo consulta tabelas preparadas de antemão para mostrar como elas se movem. Isso poupa cálculos enquanto a sala está em movimento. O modo SG24 organiza a imagem em tiras de pontos e permite variar as cores de uma linha para a seguinte.</p>
+
+<p>O porte foi feito em 6809 tomando o ZX81/Z80 como referência para a leitura de salas, o movimento, as colisões e as animações. Em SG24, o SAM busca 32 bytes por linha. O VDG usa dois bits de máscara por byte na linha ativa, produzindo 64 × 192 blocos lógicos de 4 × 1 pontos. Cada par horizontal compartilha a cor selecionada no byte. O jogo desenha na página oculta e alterna as duas páginas no VSYNC.</p>
+
+<p><a href="../CoCo/modos_graficos/README.html">O Escorpião e os modos secretos do CoCo</a> compara o quadro original do ZX81 com os modos do CoCo 1/2, do texto ao PMODE 4. Cada visor do CoCo executa o exemplo em assembly e mostra o resultado na memória de vídeo.</p>
+
+<p>Tabelas pré-calculadas evitam cálculos e decodificações repetidas no caminho quente. O avanço das ondas usa fases e dados de onda; a corda usa posições/poses pré-computadas (<code>kid_corda_zx_pontas</code>, <code>kid_corda_zx_curva</code> e <code>kid_corda_poses</code>). O código de renderização mantém caches de cenário e restaura apenas os trechos alterados do backbuffer.</p>
+
+<h2 id="música-sem-chip-de-som">Música sem chip de som</h2>
+
+<p>No CoCo, o próprio processador precisa produzir as notas e a batida. Quanto mais vezes ele atualiza o som por segundo, menos tempo sobra para as outras tarefas. A <a href="../music/README.html">página da trilha</a> reúne a partitura, os timbres e as referências aos reprodutores.</p>
+
+<p>O CoCo 1/2 não tem um sintetizador musical dedicado equivalente ao AY-3-8910 do ZX81. A música do CoCo é produzida por software: uma interrupção sincronizada ao HSYNC atualiza fases de três vozes e escreve amostras no DAC do PIA. Isso consome ciclos do processador e limita a taxa de amostragem. Os efeitos de jogo também são amostras PCM, misturadas no DAC. Não é possível obter som sem custo de CPU ou manter um chip independente tocando em paralelo.</p>
+
+<p>O conjunto de fontes contém tabelas e seletores para ondas quadradas ou triangulares e para ruído ou percussão PCM. O build final usa triangulares e PCM; as ondas triangulares são uma aproximação audível, não uma emulação exata do envelope AY. No ZX81, o canal A combina quadrada e envelope triangular, enquanto B/C são quadrados. PCM permite definir timbres de percussão, mas ocupa memória e tempo de interrupção.</p>
+
+<h2 id="busca-da-sequência-longa-beam-search-com-backtracking">Busca da sequência longa: Beam Search com backtracking</h2>
+
+<p>O programa experimenta várias ações e guarda algumas das chegadas mais promissoras a cada sala. A posição do Kid ou o momento em que um inimigo passa pode mudar o que acontece na sala seguinte. Se as tentativas à frente falham, a busca volta a uma entrada anterior e tenta outra chegada. Esses dois passos são a busca em feixe e o retrocesso.</p>
+
+<p>O buscador executa o motor 6809 em um backend Ghidra e procura uma passagem segura entre salas. Cada estado de entrada registra sala, posição do Kid, corda, fases de inimigos/elementos móveis, contadores e uma chave serializada dos demais dados relevantes. Ações candidatas são simuladas; estados equivalentes são deduplicados e avaliados por chegada, segurança e progresso. O beam mantém um conjunto limitado e diverso de candidatos por profundidade, em vez de conservar toda a árvore.</p>
+
+<p>O <a href="../../Deep%20Learning%20para%20o%20Atari%202600%20-%20jogos80-15.pdf">artigo de Murilo sobre aprendizado por reforço no Atari 2600</a> registra uma etapa anterior da pesquisa. A rota publicada aqui veio da busca descrita nesta seção.</p>
+
+<p>Quando o feixe se esgota, o algoritmo retorna a uma entrada anterior, marca a tentativa de entrada que falhou e volta a expandir o feixe. Esse backtracking evita repetir o mesmo ramo e permite explorar outra chegada, posição ou fase. A solução final é então reexecutada e validada no ZX81 e no CoCo; somente a solução final é preservada, sem snapshots de busca, checkpoints ou logs intermediários.</p>
+
+<h3 id="ppm-de-ordem-1-para-armazenar-comandos">PPM de ordem 1 para armazenar comandos</h3>
+
+<p>A demo guarda os comandos que o Kid vai repetir. O PPM de ordem 1 usa o comando anterior para prever qual tende a vir depois. O jogo recupera os comandos à medida que precisa deles. Essa descrição cobre o modelo adaptativo do CoCo. A <a href="Compactacao_da_demo.html#implementação-em-16-kib-ebdt2026">edição ZX81 de 16 KiB</a> usa um modelo estático de ordem 1. O DEFLATE atua em uma etapa diferente, na carga dos dados do jogo.</p>
+
+<p>PPM (Prediction by Partial Matching) estima o próximo símbolo usando o contexto anterior. Nesta implementação, ordem 1 significa que cada um dos sete controles possíveis tem uma linha de frequências para cada controle anterior; há também um contexto inicial. Se o símbolo ainda não apareceu naquele contexto, o encoder emite escape e representa o símbolo com distribuição uniforme de três bits (modelo de ordem −1). As contagens começam em zero e são atualizadas após cada símbolo; ao atingir 128, são reduzidas pela metade arredondando para cima. As frequências cumulativas são convertidas em limites de 0 a 256, reservando frequência positiva para escape. Um rANS de 16 bits codifica os eventos em ordem reversa; o fluxo guarda a quantidade de comandos e o estado inicial do rANS. O decodificador atualiza o mesmo modelo adaptativo enquanto reproduz. Assim, o jogo armazena a rota comprimida, não uma árvore de busca.</p>
+
+<p>A <a href="../CoCo/port/replay_313.json">sequência final</a> está em JSON, com um número de sala e uma lista de comandos em cada entrada de <code>salas</code>. Cada byte é uma máscara de controles aplicada no passo correspondente. Os estados de entrada pertencem à busca e envolvem campos como posição, corda, inimigos e temporizadores, conforme descrito acima. A sequência publicada registra os comandos aceitos.</p>
+
+<h2 id="fontes-paralelos">Fontes paralelos</h2>
+
+<p>Escolha algo que o Kid faz, como se mover ou pegar a corda. Você pode procurar a tarefa nas duas listagens, organizadas em ordem parecida. A tabela mostra os nomes usados para localizar cada tarefa quando ela existe nos dois programas.</p>
+
+<p>O fonte CoCo é dividido em módulos incluídos a partir do driver principal. A reorganização agrupa as rotinas na mesma progressão conceitual do fonte ZX81 — inicialização, entrada, jogo, movimento, cenário, colisão, desenho, animação e dados — e aproxima rótulos quando existe equivalência direta. Nomes dependentes de hardware ou de implementação permanecem explícitos; a tabela de correspondência deve permitir comparar os fontes sem sugerir equivalência falsa.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ZX81/Z80</th>
+  <th>CoCo/6809</th>
+  <th>Função</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>rotina de entrada/teclado</td>
+  <td><code>kid_menu_evento</code>, <code>ENTRADAS</code></td>
+  <td>Leitura e despacho de controles</td>
+</tr>
+<tr>
+  <td>movimento do Kid</td>
+  <td><code>MOVIMENTO</code>, <code>kid_movimento</code></td>
+  <td>Atualização da posição e ações</td>
+</tr>
+<tr>
+  <td>desenho de sala</td>
+  <td><code>DESENHAR_TELA</code>, <code>cenario_desenhar</code></td>
+  <td>Composição do cenário</td>
+</tr>
+<tr>
+  <td>corda e ondas</td>
+  <td><code>corda</code>, <code>kid_corda_zx_*</code>, <code>kid_*_ondas</code></td>
+  <td>Animação sincronizada</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Os nomes concretos devem seguir os símbolos efetivos do build final, não rótulos históricos de protótipos.</p>
+
+</article></main>
+</body>
+</html>

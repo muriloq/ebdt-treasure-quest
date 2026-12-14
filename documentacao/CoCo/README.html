@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBDT em semigráficos para o CoCo · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="../docs/historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="ebdt-em-semigráficos-para-o-coco">EBDT em semigráficos para o CoCo</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#telas-sg4">Telas SG4</a></li>
+<li><a href="#criaturas-sg4">Criaturas SG4</a></li>
+<li><a href="#criatura-00--kid-k-sador">Criatura 00 · Kid K. Sador</a></li>
+<li><a href="#regenerar">Regenerar</a></li></ul></details>
+
+<p>Prévias do jogo original para o Tandy Color Computer 1/2. Aqui estão as telas e os sprites em <strong>Semigraphics 4 (SG4)</strong>. Os 314 registros de tela em <strong>SG24</strong>, com placar, estão na <a href="sg24/README.html">galeria SG24</a>.</p>
+
+<p>A edição do site usa a capa Wobblemode. <a href="abertura/README.html">Capa, prévias e conversor</a></p>
+
+<h2 id="telas-sg4">Telas SG4</h2>
+
+<p>O MC6847 usa 32 × 16 células, com 2 × 2 quadrantes e uma cor sobre preto por célula. O byte SG4 usa bit 7 ligado, bits 6–4 para a cor e bits 3–0 para os quadrantes na ordem superior esquerdo, superior direito, inferior esquerdo e inferior direito. <a href="https://www.bighole.nl/pub/mirror/homepage.ntlworld.com/kryten_droid/coco/coco_tm_s3.htm">Manual técnico da Tandy</a> · <a href="https://people.ece.cornell.edu/land/courses/ece4760/ideas/mc6847.pdf">Datasheet da Motorola, figura 21</a></p>
+
+<p>Os PNGs têm 256 × 192 pontos. A conversão preserva as 32 colunas e reduz as 22 linhas da área de jogo do ZX81 para 16 por cobertura de área. As cenas usam posições e quadros de referência do <a href="../docs/catalogo/Catalogo_telas.html">catálogo</a>. A tela 000 antecede a entrada normal na 001.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Tela 000</th>
+  <th>Tela 001</th>
+  <th>Tela 002</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="tela-000.png" alt="Tela 000" /></td>
+  <td><img src="tela-001.png" alt="Tela 001" /></td>
+  <td><img src="tela-002.png" alt="Tela 002" /></td>
+</tr>
+<tr>
+  <td><strong>Tela 003</strong></td>
+  <td><strong>Tela 004</strong></td>
+  <td></td>
+</tr>
+<tr>
+  <td><img src="tela-003.png" alt="Tela 003" /></td>
+  <td><img src="tela-004.png" alt="Tela 004" /></td>
+  <td></td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="criaturas-sg4">Criaturas SG4</h2>
+
+<p>A <a href="sg24/criaturas/Criaturas.html">galeria em SG24</a> mostra os quadros usados no port CoCo. O <a href="sg24/Catalogo_telas.html">catálogo de telas</a> abre com as 314 salas desenhadas pelo 6809 e mantém as prévias Original e 2019 para consulta.</p>
+
+<p>A demo em assembly 6809 mostra as criaturas animadas e os tesouros em um CoCo 1/2 com 32 KiB. A <a href="demo/galeria_topos.cas">galeria direta com os 32 topos</a> navega com as setas e desenha na página oculta; a <a href="demo/galeria_topos_scroll.cas">variante com scroll direto de sprites e topos</a> desloca a imagem uma célula por passo no backbuffer. <a href="demo/README.html">Fitas CAS e instruções</a></p>
+
+<p>A demonstração automática do jogo atravessa as 18 telas da sequência original em SG24. <a href="port/README.html">Fita CAS, fonte 6809 e instruções</a></p>
+
+<p>As tiras mostram os 53 quadros dos 15 tipos em ordem de armazenamento, incluindo as duas orientações quando presentes. Os sprites preservam as dimensões originais em células. As tiras estão ampliadas 3×, com uma célula vazia entre quadros. <a href="../docs/atlas/Criaturas.html">Galeria com os nomes e ciclos no ZX81</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Tipo</th>
+  <th>Quadros</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>01 · Pedra Rolante</td>
+  <td><img src="criatura-01.png" alt="Quatro quadros da criatura 01" /></td>
+</tr>
+<tr>
+  <td>02 · Pedra Rolante Gigante</td>
+  <td><img src="criatura-02.png" alt="Quatro quadros da criatura 02" /></td>
+</tr>
+<tr>
+  <td>03 · Fogueira</td>
+  <td><img src="criatura-03.png" alt="Quatro quadros da criatura 03" /></td>
+</tr>
+<tr>
+  <td>04 · Cobra Pula-Pula</td>
+  <td><img src="criatura-04.png" alt="Quatro quadros da criatura 04" /></td>
+</tr>
+<tr>
+  <td>05 · Escorpião Pinel</td>
+  <td><img src="criatura-05.png" alt="Quatro quadros da criatura 05" /></td>
+</tr>
+<tr>
+  <td>06 · Fóssil de Crânio de Jacaré</td>
+  <td><img src="criatura-06.png" alt="Quadros da criatura 06" /></td>
+</tr>
+<tr>
+  <td>07 · Kanibal K. Beção</td>
+  <td><img src="criatura-07.png" alt="Quadros da criatura 07" /></td>
+</tr>
+<tr>
+  <td>08 · Jacaré</td>
+  <td><img src="criatura-08.png" alt="Quadros da criatura 08" /></td>
+</tr>
+<tr>
+  <td>09 · Invasor Cachaceiro do Espaço</td>
+  <td><img src="criatura-09.png" alt="Quadros da criatura 09" /></td>
+</tr>
+<tr>
+  <td>10 · Peixe Rastejante</td>
+  <td><img src="criatura-10.png" alt="Quadros da criatura 10" /></td>
+</tr>
+<tr>
+  <td>11 · Alien Misterioso</td>
+  <td><img src="criatura-11.png" alt="Quadros da criatura 11" /></td>
+</tr>
+<tr>
+  <td>12 · Celulóide</td>
+  <td><img src="criatura-12.png" alt="Quadros da criatura 12" /></td>
+</tr>
+<tr>
+  <td>13 · Pinheiro Voador</td>
+  <td><img src="criatura-13.png" alt="Quadro da criatura 13" /></td>
+</tr>
+<tr>
+  <td>14 · Máscara Giratória Mística</td>
+  <td><img src="criatura-14.png" alt="Quadros da criatura 14" /></td>
+</tr>
+<tr>
+  <td>15 · Carrapicho Venenoso</td>
+  <td><img src="criatura-15.png" alt="Quadros da criatura 15" /></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="aranha-gigante">Aranha Gigante</h3>
+
+<p>O mesmo corpo aparece com as duas poses de boca. <a href="../docs/atlas/Criaturas.html#aranha-gigante">Ciclo completo no fio no ZX81</a></p>
+
+<p><img src="aranha-gigante.png" alt="Duas poses da Aranha Gigante em SG4" /></p>
+
+<h2 id="criatura-00--kid-k-sador">Criatura 00 · Kid K. Sador</h2>
+
+<p>Cada tira do protagonista contém três quadros de caminhada e a pose na corda. As tiras de morte mostram os quatro quadros correspondentes a cada direção.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th></th>
+  <th>Voltado à direita</th>
+  <th>Voltado à esquerda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Caminhada e corda</td>
+  <td><img src="cara-direita.png" alt="Caminhada e corda à direita" /></td>
+  <td><img src="cara-esquerda.png" alt="Caminhada e corda à esquerda" /></td>
+</tr>
+<tr>
+  <td>Morte</td>
+  <td><img src="morte-direita.png" alt="Morte à direita" /></td>
+  <td><img src="morte-esquerda.png" alt="Morte à esquerda" /></td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="regenerar">Regenerar</h2>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.gerar_pngs
+</code></pre></div>
+
+<p><a href="gerar_pngs.py">gerar_pngs.py</a> lê o snapshot original e codifica cada imagem como bytes do modo correspondente antes de renderizar. Um elemento acende a partir de 3/8 de cobertura. A conversão usa verde para os desenhos sólidos e ciano quando predominam pixels dos quadriculados do ZX81. Os valores RGB seguem a paleta de referência do MAME. <a href="https://sources.debian.org/src/mame/0.289%2Bdfsg1-1/src/devices/video/mc6847.cpp/#L2043">Paleta MC6847 do MAME</a></p>
+
+</article></main>
+</body>
+</html>

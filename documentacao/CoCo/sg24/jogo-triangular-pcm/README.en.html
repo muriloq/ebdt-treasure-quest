@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full game: triangular and PCM · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../../index.en.html">Home</a>
+<a href="../../../index.en.html">Documentation</a>
+<a href="../../../docs/historia/README.en.html">History</a>
+<a href="../../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="jogo-completo-triangulares-e-pcm">Full game: triangular and PCM</h1>
+
+<p>Listen to the music of the current edition on the cover, instructions and final room. During the match, listen to the effects when jumping or picking up a treasure. The page gathers the floppy disk, tape and assembly details.</p>
+
+<p><a href="../../../../coco/index.en.html">Play on CoCo</a> · <a href="../../../../coco/ebdt.dsk">Download diskette (.dsk)</a> · <a href="../../../../coco/ebdt-triangular-pcm.cas">Download tape (cas)</a> · <a href="../../../../fontes/ebdt-coco-fontes.en.zip">Download the CoCo source package</a> · <a href="../../../web-emulators/README.en.html#coco">Loading instructions</a></p>
+
+<p>Original game of Tadeu Curinga da Silva. Porte CoCo de Murilo Saraiva de Queiroz. The downloads are free. <a href="../../../LICENCA.en.html">Code v3 GPL license, fonts and agreement for physical editions</a>.</p>
+
+<p>Both versions require a CoCo 1 or 2 with 64 KiB. <a href="../../../music/README.en.html">the track page</a> to hear or lower the score and meet the timbres.</p>
+
+<p>The track uses triangular waves and PCM percussion. During the start, effects use four-bit PCM. No FPS dial. The animated intro remains silent; the music restarts in the instructions. The final screen remains paused until a new Space/button, returns to the instructions and cleans the cheats.</p>
+
+<p>The timbre is an approximation with three triangular oscillators, not an exact reproduction of the ZX81 Ay squares and envelope. The score was compressed without loss by the duration/note pairs dictionary; the 6809 decoder was checked in the 6.048 frames of the four voices. The sampling rate was not increased.</p>
+
+<h2 id="o-jogo-em-hardware-real">The game on real hardware</h2>
+
+<p>In this recording, <em>Treasure Quest</em> runs on a real Tandy Color Computer. The game accepts keyboard and joystick, with music and sound effects working on the device.</p>
+
+<figure class="video-frame">
+  <p>Recording available in the complete edition.</p>
+</figure>
+
+<p>We thank Mauricio Matte, author of the excellent book <a href="https://tmclassic.com.br/projetos/livro"><em>Assembly 6809 Programming</em></a>.</p>
+
+<h2 id="como-montar-a-fita">How to mount the tape</h2>
+
+<p>The cassette and disk available on the website feature the <a href="../../abertura/README.en.html#capa-wobblemode">capa Wobblemode</a> and a third instruction page with the credits. Extract the source package and run the script from the extracted directory with Ghidra 12.2 and JDK 25. The script builds both media images and checks their SHA-256 hashes.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/caminho/ghidra_12.2_PUBLIC ./montar-coco.sh
+</code></pre></div>
+
+<p>Validation of the previous version of the alien change: real CAS load and complete intro on XRoar, whole demo up to room 313 in NTSC and PAL, music in instructions and skull, decoding, notes, percussion, effects, S key, return of final screen and collision with the stone in room 117. Evidence and hashes are in <code>entrega.json</code>.</p>
+
+<p>O jogo inclui o <a href="../../../docs/Demo_313.en.html#libertar-o-peixe-rastejante">Hadouken in instructions</a>. The test confirms the sound of jumping, activates endless lives and arrives in room 089 with 88 pressures from Enter. It finds that only the two walls of the cell were removed and that the visible fish repeats the sinusoidal trajectory every 32 frames.</p>
+
+</article></main>
+</body>
+</html>

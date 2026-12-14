@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonte tabela_salas.asm · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="tabela_salas.asm.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1>Fonte tabela_salas.asm</h1><p><a download href="tabela_salas.asm">Baixar ASM</a></p><pre class="listing assembly-listing" tabindex="0"><code><span class="line" id="L1"><a href="#L1" aria-label="Linha 1">1</a><span class="source-line"><span class="asm-comment">; Tabela de exemplo para SALAS_PERSONALIZADAS. Substitua estes registros pelos seus.</span></span></span>
+<span class="line" id="L2"><a href="#L2" aria-label="Linha 2">2</a><span class="source-line"><span class="asm-comment">; Cada registro tem exatamente dez bytes. SALAS e calculado pelos rotulos abaixo.</span></span></span>
+<span class="line" id="L3"><a href="#L3" aria-label="Linha 3">3</a><span class="source-line">registros:</span></span>
+<span class="line" id="L4"><a href="#L4" aria-label="Linha 4">4</a><span class="source-line">              fcb $21,$82,$00,$01,$46,$09,$01,$04,$53,$00</span></span>
+<span class="line" id="L5"><a href="#L5" aria-label="Linha 5">5</a><span class="source-line">              fcb $72,$00,$00,$8A,$50,$26,$82,$C2,$B1,$42</span></span>
+<span class="line" id="L6"><a href="#L6" aria-label="Linha 6">6</a><span class="source-line">              fcb $00,$C3,$00,$E0,$7A,$30,$03,$7C,$32,$00</span></span>
+<span class="line" id="L7"><a href="#L7" aria-label="Linha 7">7</a><span class="source-line">fim_registros:</span></span>
+<span class="line" id="L8"><a href="#L8" aria-label="Linha 8">8</a><span class="source-line">SALAS          equ (fim_registros-registros)/10</span></span></code></pre>
+</article></main>
+</body>
+</html>

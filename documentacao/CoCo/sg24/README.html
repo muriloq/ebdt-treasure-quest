@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo do port em Semigraphics 24 · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="catálogo-do-port-em-semigraphics-24">Catálogo do port em Semigraphics 24</h1>
+
+<p>Compare as salas e as criaturas da versão em cores. Os visores executam no navegador as rotinas que desenham as figuras no jogo.</p>
+
+<p>O <a href="Catalogo_telas.html">catálogo de telas</a> e a
+<a href="criaturas/Criaturas.html">galeria de criaturas e tesouros</a> executam as rotinas
+6809 no navegador. Os gráficos vêm do binário carregado: as páginas não dependem
+de PNGs, GIFs, Ghidra, ROMs ou serviços de renderização.</p>
+
+<p>O pacote <a href="port.bin">port.bin</a> acompanha a compilação aprovada na validação
+cruzada. O estado e os caminhos atuais ficam em
+<code>rota-coco/paridade-118/validacao-atual.json</code>; cada rodada congela os módulos
+usados e registra seus hashes. Os dois HTMLs são standalone.
+Ao abri-los diretamente do disco, use <strong>Selecionar binário</strong> e escolha esse
+arquivo. Por HTTP, o carregamento é automático. As páginas verificam alterações
+a cada dois segundos quando há acesso persistente ao arquivo.</p>
+
+<p>O catálogo reúne as 314 salas, seus registros e os endereços RAM atuais. A sala
+001 inclui o Kid. Nas demais, o cenário aparece antes do desenho do protagonista,
+com obstáculos na fase inicial. Os filtros são recalculados do binário a cada
+recarga. As referências ZX81 continuam no <a href="../../docs/catalogo/Catalogo_telas.html">catálogo original</a>.</p>
+
+<p>A galeria executa os desenhos do Kid, criaturas, Jacarés do lago, Aranha Gigante,
+carapeba, paredes piscantes, tesouros e os 32 topos nas duas variantes de cor.
+Os ciclos também usam as rotinas e tabelas de movimento do CoCo.</p>
+
+<p>Cada página SG24 tem 6.144 bytes, em 32 colunas por 192 linhas.
+A conversão para pixels preserva os dois blocos de 4 × 1 de cada byte e os
+caracteres nativos do MC6847 usados nos textos.</p>
+
+<h2 id="atualizar-o-binário">Atualizar o binário</h2>
+
+<p>O script externo de <a href="../port/README.html">validação cruzada</a>
+atualiza o pacote automaticamente após revalidar o histórico nos dois sistemas.</p>
+
+<p>Para acompanhar outro diretório de módulos manualmente, na raiz do projeto:</p>
+
+<div class="codehilite"><pre><span></span><code>.venv/bin/python -m CoCo.visualizador.empacotar <span class="se">\</span>
+  --modulos rota-coco/paridade-118/modulos <span class="se">\</span>
+  --validacao rota-coco/paridade-118/validacao-piso-inferior-151/progresso.json <span class="se">\</span>
+  --watch
+</code></pre></div>
+
+<p>Esse comando apenas copia os módulos e seus símbolos para um único pacote,
+sem emular ou gerar imagens. Omita <code>--watch</code> para uma atualização única.
+O HTML não precisa ser reconstruído quando mudam os gráficos.</p>
+
+<p>Para reconstruir a interface ou testar o emulador, consulte o
+<a href="../visualizador/README.html">visualizador TypeScript</a>.
+Os PNGs abaixo são amostras históricas e permanecem disponíveis para consulta.</p>
+
+<h3 id="primeiras-telas">Primeiras telas</h3>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Tela 000</strong><br><img src="tela-000.png" alt="Tela 000 em SG24" /></td>
+  <td><strong>Tela 001</strong><br><img src="tela-001.png" alt="Tela 001 em SG24" /></td>
+</tr>
+<tr>
+  <td><strong>Tela 002</strong><br><img src="tela-002.png" alt="Tela 002 em SG24" /></td>
+  <td><strong>Tela 003</strong><br><img src="tela-003.png" alt="Tela 003 em SG24" /></td>
+</tr>
+<tr>
+  <td><strong>Tela 004</strong><br><img src="tela-004.png" alt="Tela 004 em SG24" /></td>
+  <td><strong>Tela 005</strong><br><img src="tela-005.png" alt="Tela 005 em SG24" /></td>
+</tr>
+<tr>
+  <td><strong>Tela 006</strong><br><img src="tela-006.png" alt="Tela 006 em SG24" /></td>
+  <td><strong>Tela 007</strong><br><img src="tela-007.png" alt="Tela 007 em SG24" /></td>
+</tr>
+<tr>
+  <td><strong>Tela 008</strong><br><img src="tela-008.png" alt="Tela 008 em SG24" /></td>
+  <td><strong>Tela 009</strong><br><img src="tela-009.png" alt="Tela 009 em SG24" /></td>
+</tr>
+</tbody>
+</table></div>
+
+</article></main>
+</body>
+</html>

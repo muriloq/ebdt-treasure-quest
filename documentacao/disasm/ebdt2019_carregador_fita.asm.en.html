@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly source · ebdt2019_carregador_fita.asm · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="../docs/historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="ebdt2019_carregador_fita.asm.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1>Assembly source · ebdt2019_carregador_fita.asm</h1><p><a download href="ebdt2019_carregador_fita.en.asm">Download ASM</a></p><pre class="listing assembly-listing" tabindex="0"><code><span class="line" id="L1"><a href="#L1" aria-label="Line 1">1</a><span class="source-line"><span class="asm-comment">; First program of the EBDT2019 tape. Requires the ZX81 with 32 KiB of RAM.</span></span></span>
+<span class="line" id="L2"><a href="#L2" aria-label="Line 2">2</a><span class="source-line"><span class="asm-comment">; BASIC shuts down the video NMI with FAST before moving the stack.</span></span></span>
+<span class="line" id="L3"><a href="#L3" aria-label="Line 3">3</a><span class="source-line"></span></span>
+<span class="line" id="L4"><a href="#L4" aria-label="Line 4">4</a><span class="source-line">RAMTOP  EQU $4004</span></span>
+<span class="line" id="L5"><a href="#L5" aria-label="Line 5">5</a><span class="source-line">ERR_SP  EQU $4002</span></span>
+<span class="line" id="L6"><a href="#L6" aria-label="Line 6">6</a><span class="source-line">NOVO_TOPO EQU $A000</span></span>
+<span class="line" id="L7"><a href="#L7" aria-label="Line 7">7</a><span class="source-line"></span></span>
+<span class="line" id="L8"><a href="#L8" aria-label="Line 8">8</a><span class="source-line">    OUTPUT &quot;ebdt2019_carregador_fita.p&quot;</span></span>
+<span class="line" id="L9"><a href="#L9" aria-label="Line 9">9</a><span class="source-line">    ORG $4009</span></span>
+<span class="line" id="L10"><a href="#L10" aria-label="Line 10">10</a><span class="source-line">    db 0                    <span class="asm-comment">; VERSN</span></span></span>
+<span class="line" id="L11"><a href="#L11" aria-label="Line 11">11</a><span class="source-line">    dw 20                   <span class="asm-comment">; E_PPC: selected line</span></span></span>
+<span class="line" id="L12"><a href="#L12" aria-label="Line 12">12</a><span class="source-line">    dw tela, tela+1         <span class="asm-comment">; D_FILE, DF_CC</span></span></span>
+<span class="line" id="L13"><a href="#L13" aria-label="Line 13">13</a><span class="source-line">    dw variaveis            <span class="asm-comment">; VARS</span></span></span>
+<span class="line" id="L14"><a href="#L14" aria-label="Line 14">14</a><span class="source-line">    dw 0                    <span class="asm-comment">; DEST</span></span></span>
+<span class="line" id="L15"><a href="#L15" aria-label="Line 15">15</a><span class="source-line">    dw fim, fim-1, 0        <span class="asm-comment">; E_LINE, CH_ADD, X_PTR</span></span></span>
+<span class="line" id="L16"><a href="#L16" aria-label="Line 16">16</a><span class="source-line">    dw fim, fim             <span class="asm-comment">; STKBOT, STKEND</span></span></span>
+<span class="line" id="L17"><a href="#L17" aria-label="Line 17">17</a><span class="source-line">    db 0                    <span class="asm-comment">; BERG</span></span></span>
+<span class="line" id="L18"><a href="#L18" aria-label="Line 18">18</a><span class="source-line">    dw $405D                <span class="asm-comment">; MEM: calculator desktop</span></span></span>
+<span class="line" id="L19"><a href="#L19" aria-label="Line 19">19</a><span class="source-line">    db 0, 2                 <span class="asm-comment">; SPARE1, DF_SZ</span></span></span>
+<span class="line" id="L20"><a href="#L20" aria-label="Line 20">20</a><span class="source-line">    dw 0, $FFFF             <span class="asm-comment">; S_TOP, LAST_K</span></span></span>
+<span class="line" id="L21"><a href="#L21" aria-label="Line 21">21</a><span class="source-line">    db $FF, 55              <span class="asm-comment">; DB_ST, MARGIN</span></span></span>
+<span class="line" id="L22"><a href="#L22" aria-label="Line 22">22</a><span class="source-line">    dw linha_20, 0          <span class="asm-comment">; NXTLIN: self-execution on line 20, OLDPPC</span></span></span>
+<span class="line" id="L23"><a href="#L23" aria-label="Line 23">23</a><span class="source-line">    db 0                    <span class="asm-comment">; FLAGX</span></span></span>
+<span class="line" id="L24"><a href="#L24" aria-label="Line 24">24</a><span class="source-line">    dw 0, $0C8D, 0, $FFFF   <span class="asm-comment">; STRLEN, T_ADDR, SEED, FRAMES</span></span></span>
+<span class="line" id="L25"><a href="#L25" aria-label="Line 25">25</a><span class="source-line">    dw 0                    <span class="asm-comment">; COORDS</span></span></span>
+<span class="line" id="L26"><a href="#L26" aria-label="Line 26">26</a><span class="source-line">    db $BC, $21, $18, $40   <span class="asm-comment">; PR_CC, S_POSN, CDFLAG</span></span></span>
+<span class="line" id="L27"><a href="#L27" aria-label="Line 27">27</a><span class="source-line">    ds $407D - $, 0</span></span>
+<span class="line" id="L28"><a href="#L28" aria-label="Line 28">28</a><span class="source-line"></span></span>
+<span class="line" id="L29"><a href="#L29" aria-label="Line 29">29</a><span class="source-line">    db 0, 10</span></span>
+<span class="line" id="L30"><a href="#L30" aria-label="Line 30">30</a><span class="source-line">    dw linha_20 - texto_rem</span></span>
+<span class="line" id="L31"><a href="#L31" aria-label="Line 31">31</a><span class="source-line">texto_rem:</span></span>
+<span class="line" id="L32"><a href="#L32" aria-label="Line 32">32</a><span class="source-line">    db $EA                  <span class="asm-comment">; REM</span></span></span>
+<span class="line" id="L33"><a href="#L33" aria-label="Line 33">33</a><span class="source-line">mover_pilha:</span></span>
+<span class="line" id="L34"><a href="#L34" aria-label="Line 34">34</a><span class="source-line">    ld hl,(RAMTOP)</span></span>
+<span class="line" id="L35"><a href="#L35" aria-label="Line 35">35</a><span class="source-line">    ld a,h</span></span>
+<span class="line" id="L36"><a href="#L36" aria-label="Line 36">36</a><span class="source-line">    cp high NOVO_TOPO</span></span>
+<span class="line" id="L37"><a href="#L37" aria-label="Line 37">37</a><span class="source-line">    ld bc,0</span></span>
+<span class="line" id="L38"><a href="#L38" aria-label="Line 38">38</a><span class="source-line">    ret nc                  <span class="asm-comment">; Limit already enough, BC = return of USR</span></span></span>
+<span class="line" id="L39"><a href="#L39" aria-label="Line 39">39</a><span class="source-line"></span></span>
+<span class="line" id="L40"><a href="#L40" aria-label="Line 40">40</a><span class="source-line">    or a</span></span>
+<span class="line" id="L41"><a href="#L41" aria-label="Line 41">41</a><span class="source-line">    sbc hl,sp               <span class="asm-comment">; Active battery size, including return</span></span></span>
+<span class="line" id="L42"><a href="#L42" aria-label="Line 42">42</a><span class="source-line">    ld b,h</span></span>
+<span class="line" id="L43"><a href="#L43" aria-label="Line 43">43</a><span class="source-line">    ld c,l</span></span>
+<span class="line" id="L44"><a href="#L44" aria-label="Line 44">44</a><span class="source-line">    ld hl,(RAMTOP)</span></span>
+<span class="line" id="L45"><a href="#L45" aria-label="Line 45">45</a><span class="source-line">    dec hl</span></span>
+<span class="line" id="L46"><a href="#L46" aria-label="Line 46">46</a><span class="source-line">    ld de,NOVO_TOPO-1</span></span>
+<span class="line" id="L47"><a href="#L47" aria-label="Line 47">47</a><span class="source-line">    lddr                    <span class="asm-comment">; Copy from top down and admits overlap</span></span></span>
+<span class="line" id="L48"><a href="#L48" aria-label="Line 48">48</a><span class="source-line">    inc de</span></span>
+<span class="line" id="L49"><a href="#L49" aria-label="Line 49">49</a><span class="source-line">    ex de,hl</span></span>
+<span class="line" id="L50"><a href="#L50" aria-label="Line 50">50</a><span class="source-line">    ld sp,hl</span></span>
+<span class="line" id="L51"><a href="#L51" aria-label="Line 51">51</a><span class="source-line"></span></span>
+<span class="line" id="L52"><a href="#L52" aria-label="Line 52">52</a><span class="source-line">    ld hl,NOVO_TOPO</span></span>
+<span class="line" id="L53"><a href="#L53" aria-label="Line 53">53</a><span class="source-line">    ld de,(RAMTOP)</span></span>
+<span class="line" id="L54"><a href="#L54" aria-label="Line 54">54</a><span class="source-line">    or a</span></span>
+<span class="line" id="L55"><a href="#L55" aria-label="Line 55">55</a><span class="source-line">    sbc hl,de               <span class="asm-comment">; Cell offset</span></span></span>
+<span class="line" id="L56"><a href="#L56" aria-label="Line 56">56</a><span class="source-line">    ld de,(ERR_SP)</span></span>
+<span class="line" id="L57"><a href="#L57" aria-label="Line 57">57</a><span class="source-line">    add hl,de</span></span>
+<span class="line" id="L58"><a href="#L58" aria-label="Line 58">58</a><span class="source-line">    ld (ERR_SP),hl</span></span>
+<span class="line" id="L59"><a href="#L59" aria-label="Line 59">59</a><span class="source-line">    ld hl,NOVO_TOPO</span></span>
+<span class="line" id="L60"><a href="#L60" aria-label="Line 60">60</a><span class="source-line">    ld (RAMTOP),hl</span></span>
+<span class="line" id="L61"><a href="#L61" aria-label="Line 61">61</a><span class="source-line">    ret                     <span class="asm-comment">; Returns to BASIC on new stack, with BC = 0</span></span></span>
+<span class="line" id="L62"><a href="#L62" aria-label="Line 62">62</a><span class="source-line">    db $76</span></span>
+<span class="line" id="L63"><a href="#L63" aria-label="Line 63">63</a><span class="source-line"></span></span>
+<span class="line" id="L64"><a href="#L64" aria-label="Line 64">64</a><span class="source-line">linha_20:</span></span>
+<span class="line" id="L65"><a href="#L65" aria-label="Line 65">65</a><span class="source-line">    db 0, 20</span></span>
+<span class="line" id="L66"><a href="#L66" aria-label="Line 66">66</a><span class="source-line">    dw 2</span></span>
+<span class="line" id="L67"><a href="#L67" aria-label="Line 67">67</a><span class="source-line">    db $E5, $76             <span class="asm-comment">; FAST</span></span></span>
+<span class="line" id="L68"><a href="#L68" aria-label="Line 68">68</a><span class="source-line"></span></span>
+<span class="line" id="L69"><a href="#L69" aria-label="Line 69">69</a><span class="source-line">    db 0, 30</span></span>
+<span class="line" id="L70"><a href="#L70" aria-label="Line 70">70</a><span class="source-line">    dw 14</span></span>
+<span class="line" id="L71"><a href="#L71" aria-label="Line 71">71</a><span class="source-line">    db $F9, $D4             <span class="asm-comment">; RAND USR 16514</span></span></span>
+<span class="line" id="L72"><a href="#L72" aria-label="Line 72">72</a><span class="source-line">    db $1D, $22, $21, $1D, $20</span></span>
+<span class="line" id="L73"><a href="#L73" aria-label="Line 73">73</a><span class="source-line">    db $7E, $8F, $01, $04, $00, $00</span></span>
+<span class="line" id="L74"><a href="#L74" aria-label="Line 74">74</a><span class="source-line">    db $76</span></span>
+<span class="line" id="L75"><a href="#L75" aria-label="Line 75">75</a><span class="source-line">    ASSERT mover_pilha == 16514</span></span>
+<span class="line" id="L76"><a href="#L76" aria-label="Line 76">76</a><span class="source-line"></span></span>
+<span class="line" id="L77"><a href="#L77" aria-label="Line 77">77</a><span class="source-line">    db 0, 40</span></span>
+<span class="line" id="L78"><a href="#L78" aria-label="Line 78">78</a><span class="source-line">    dw 4</span></span>
+<span class="line" id="L79"><a href="#L79" aria-label="Line 79">79</a><span class="source-line">    db $EF, $0B, $0B, $76   <span class="asm-comment">; LOAD &quot;&quot; (the next block is EBDT2019)</span></span></span>
+<span class="line" id="L80"><a href="#L80" aria-label="Line 80">80</a><span class="source-line"></span></span>
+<span class="line" id="L81"><a href="#L81" aria-label="Line 81">81</a><span class="source-line">tela:</span></span>
+<span class="line" id="L82"><a href="#L82" aria-label="Line 82">82</a><span class="source-line">    ds 25, $76</span></span>
+<span class="line" id="L83"><a href="#L83" aria-label="Line 83">83</a><span class="source-line">variaveis:</span></span>
+<span class="line" id="L84"><a href="#L84" aria-label="Line 84">84</a><span class="source-line">    db $80</span></span>
+<span class="line" id="L85"><a href="#L85" aria-label="Line 85">85</a><span class="source-line">fim:</span></span></code></pre>
+</article></main>
+</body>
+</html>

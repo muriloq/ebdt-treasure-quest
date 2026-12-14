@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jacarés, aranha, moeda e medalhão · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../index.html">Página inicial</a>
+<a href="../../../index.html">Documentação</a>
+<a href="../../../docs/historia/README.html">História</a>
+<a href="../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="jacarés-aranha-moeda-e-medalhão">Jacarés, aranha, moeda e medalhão</h1>
+
+<p>Na criatura Jacaré, os quadros 2 e 4 passam a usar verde/amarelo somente a
+partir da linha 20, quatro linhas abaixo da divisão dos quadros 1 e 3.
+Acima dela, a alternância permanece verde/ciano. O Jacaré do Lago usa a mesma
+paleta: divisão na linha 16 com a boca fechada e na linha 20 com a boca aberta.</p>
+
+<p>O Invasor foi conferido em todos os quadros e em movimento: seu primeiro
+plano usa somente magenta e verde. A aranha gigante alterna verde e amarelo
+no corpo e nas patas; o fio conserva sua cor.</p>
+
+<p>A Moeda de Ouro é uma cópia exata da Moeda de Prata, substituindo o cinza
+por amarelo. O Medalhão de Brilhantes tem novamente quatro braços em X,
+com um centro ampliado para um único S recortado de 16 × 10 pixels. Alterna
+cinza e amarelo por linha física e ocupa 24 × 24 pixels visíveis.</p>
+
+<h2 id="execução-e-memória">Execução e memória</h2>
+
+<p>Os visualizadores continuam gerando os pixels ao executar o código 6809.
+O desenho por grupos recolore os jacarés do lago e a aranha no backbuffer,
+substituindo marcadores temporários escritos somente nos pixels do corpo.
+Isso preserva o cenário ao fundo, inclusive quando ele tem as mesmas cores.
+Os marcadores não aparecem na imagem final. As máscaras verdes das criaturas
+numeradas são compartilhadas antes da aplicação das paletas, poupando RAM.</p>
+
+<p>O jogo ocupa 16.376 bytes e o banco alto ocupa 32.336 bytes. A abertura tem
+639 quadros e 7.139 bytes. As compilações anteriores foram preservadas.</p>
+
+<h2 id="conferência">Conferência</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.test_kid_cabelo
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-jacares-tesouros/gerar_esperado.py
+node CoCo/sg24/revisao-jacares-tesouros/test-emulador.mjs
+<span class="nv">PYTHONPATH</span><span class="o">=</span>. <span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python CoCo/sg24/revisao-jacares-tesouros/gerar_previas.py
+</code></pre></div>
+
+<p>Os testes comparam os pixels executados com o fonte, incluindo as 53 poses
+de criaturas, Kid, nado, sete tesouros, jacarés do lago, aranha e carapeba.
+Também conferem meias células, diagonais, bordas, restauração do fundo e
+ausência de alteração no cenário sob os animais, com cinco fundos diferentes.
+As 314 telas e todas as animações foram executadas com o binário candidato.
+As prévias PNG/GIF foram exportadas dessa execução.</p>
+
+<p>A revalidação automática fica em
+<code>rota-coco/paridade-118/validacao-jacares-tesouros</code>; o estado anterior está
+preservado em <code>estado-anterior.json</code>. O supervisor publica o pacote somente
+após aprovar novamente a sequência salva nos dois sistemas.</p>
+
+<h2 id="resultado">Resultado</h2>
+
+<p>A sequência salva completa passou nos dois sistemas: 312 passagens,
+12.331 comandos e chegada à tela 313. A auditoria está em
+<code>rota-coco/paridade-118/auditoria-jacares-tesouros.json</code>. O supervisor publicou
+o <code>port.bin</code>; a fita principal e as prévias também foram atualizadas.
+A fita anterior está preservada em <code>teste_kid-anterior.cas</code>.</p>
+
+</article></main>
+</body>
+</html>

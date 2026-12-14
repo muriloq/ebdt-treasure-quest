@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licenças do jogo, dos emuladores e do acervo · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="../docs/historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="LICENCAS.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="licenças-do-jogo-dos-emuladores-e-do-acervo">Licenças do jogo, dos emuladores e do acervo</h1>
+
+<p>O código de <em>Em Busca dos Tesouros</em> está sob a <strong>GNU GPL v3</strong> (<code>GPL-3.0-only</code>), com crédito a Tadeu Curinga da Silva pelo original e a Murilo Saraiva de Queiroz pelo porte CoCo. <a href="../LICENCA.html">Licença do jogo, downloads gratuitos, fontes e acordo para edições físicas</a>.</p>
+
+<p>As seções abaixo reúnem as licenças dos emuladores e a procedência dos firmwares e demais materiais do acervo.</p>
+
+<h2 id="zx81">ZX81</h2>
+
+<p>O porte web do <a href="https://github.com/SegHaxx/sz81">sz81</a> usa a revisão
+<code>8af7369968146db9e56e436e7640a8c2061c8fdf</code>, sob a GNU GPL versão 2 ou
+posterior. <a href="../../zx81/COPYING.txt">Licença</a> · <a href="../../zx81/sz81-web-source.tar.gz">Código-fonte</a>.</p>
+
+<p>O arquivo de fontes contém a revisão original, a ponte C para o navegador e
+<code>scripts/build.py</code>, que aplica as alterações antes da compilação. A pasta
+<code>ebdt-web/</code> dentro do arquivo contém o HTML, o CSS e o JavaScript da edição
+servida a partir do seletor do EBDT.</p>
+
+<p>O build incorpora as ROMs do diretório <code>upstream/data/</code> do sz81. O firmware
+tem titulares e condições próprios. A permissão divulgada pelo projeto
+<a href="https://groups.google.com/g/comp.sys.sinclair/c/F90HbKTDkRk">Open81</a> deve
+ser examinada para a versão de cada ROM efetivamente incluída.</p>
+
+<p>Conferência dos arquivos montados em <code>/data</code> pelo WASM:</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Arquivo</th>
+  <th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>aszmic.rom</code></td>
+  <td><code>4c0310f3887c4733c8c2466914714e5be100dde617c38a1866e162aad7b1f073</code></td>
+</tr>
+<tr>
+  <td><code>h4thz.rom</code></td>
+  <td><code>617c78cd9302c825a6c5b62dffbeb436b1e32031202006188e3ff3543bb78758</code></td>
+</tr>
+<tr>
+  <td><code>zx80.rom</code></td>
+  <td><code>5a817e71bf3b055493ff20c451887e32fb6522567d630b0c385dfcbb1dc8d416</code></td>
+</tr>
+<tr>
+  <td><code>zx81.rom</code> e <code>zx81.org.rom</code></td>
+  <td><code>14ad84f4243efcd41587ff46ab932d11087043e8d455a1ed2a227b9657828dfa</code></td>
+</tr>
+<tr>
+  <td><code>zx81font.rom</code></td>
+  <td><code>549beb9872ddf278eaa7a0e8ff8836bf0493c67f6b885905e4b9d338531005a4</code></td>
+</tr>
+<tr>
+  <td><code>zx81x2apu.rom</code></td>
+  <td><code>39361663c7bd4511b18e0c1c838784aa620f0f9f6846273659b899217fddddb3</code></td>
+</tr>
+<tr>
+  <td><code>zxnu.rom</code></td>
+  <td><code>dc9a4693a05dea1ed5d9139a0263a3797d20cabc11ccc3522d3d633546cbddbb</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p><code>zx81.rom</code> é o firmware da máquina selecionada para EBdT e Defenda-se.
+O pacote de fontes conserva esses arquivos e as cópias presentes nos recursos
+do aplicativo upstream para macOS.</p>
+
+<h2 id="tandy-coco">Tandy CoCo</h2>
+
+<p>O <a href="https://www.6809.org.uk/xroar/online/about.shtml">XRoar Online</a>, de
+Ciaran Anscomb, usa a GNU GPL versão 3 ou posterior para o emulador.
+<a href="../../coco/COPYING.GPL.txt">Licença</a> · <a href="../../coco/xroar-1.13.1-ebdt-source.tar.gz">Código-fonte</a>.</p>
+
+<p>O pacote contém o snapshot oficial do código XRoar 1.13.1 obtido de
+<code>https://www.6809.org.uk/xroar/online/xroar-snap.tar.gz</code> e os arquivos
+modificados para o EBDT em <code>ebdt-web/</code>. O JavaScript gerado pelo Emscripten
+e o WASM distribuídos aqui vieram do XRoar Online. A adaptação do EBDT foi
+feita na interface HTML/JavaScript.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ROM incluída no pacote local</th>
+  <th>Origem</th>
+  <th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Color BASIC 1.3</td>
+  <td><a href="https://www.6809.org.uk/xroar/online/bas13.rom">bas13.rom</a></td>
+  <td><code>5375b1caef9df815b781d9cd6df81ecdaddd2642b06a01adac521e40f1329751</code></td>
+</tr>
+<tr>
+  <td>Extended Color BASIC 1.1</td>
+  <td><a href="https://www.6809.org.uk/xroar/online/extbas11.rom">extbas11.rom</a></td>
+  <td><code>a18f270d3495d82b9f515de049f46253a623a2d9b1bb226c9ad338508344c5ee</code></td>
+</tr>
+<tr>
+  <td>Disk Extended Color BASIC 1.1 (RS-DOS)</td>
+  <td><a href="https://www.6809.org.uk/xroar/online/disk11.rom">disk11.rom</a></td>
+  <td><code>1c40c5a74e72edaeecc2511fee1aab347eae2c3d5fc6778cb622e3df14d63157</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Essas ROMs são firmware Tandy/Microsoft. A GPL do XRoar não concede
+direitos sobre elas. A hospedagem dos arquivos na origem informa sua
+procedência. A autorização para redistribuição pública dessas cópias
+não foi confirmada. O <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Getting%20Started%20With%20Color%20Basic%20-%20TRS-80%20Color%20Computer%202%20%28Tandy%29.pdf#page=4">manual original do Color BASIC</a>
+identifica o firmware como proprietário.</p>
+
+<h2 id="jogos-música-e-acervo">Jogos, música e acervo</h2>
+
+<ul>
+<li>O jogo ZX81 foi criado por Tadeu Curinga da Silva. A edição histórica do
+site registra que o autor autorizou a distribuição do jogo pela Internet.
+A versão histórica com vidas infinitas é creditada a Cleber J. Barranco.</li>
+<li><em>Defenda-se</em> é de Tadeu Curinga da Silva. A cópia digital de referência é
+de Kelly Abrantes Murta. A autoria e a procedência constam na documentação
+do jogo.</li>
+<li>A trilha do EBdT é de Pedro Pimenta. Os artigos, as digitalizações de
+revistas e cartas e os vídeos mantêm os créditos nas páginas do acervo.
+A licença <a href="https://creativecommons.org/licenses/by-nc-sa/2.5/">CC BY-NC-SA 2.5</a>
+é a indicada pelo site histórico. A situação de cada obra de terceiros
+deve ser verificada com seus titulares antes de republicá-la.</li>
+<li>Os filmes integrais <em>Loading</em> e <em>Especial: Em Busca dos Tesouros</em>
+têm páginas próprias na <a href="https://www.bitnamic.com.br/">Bitnamic</a>.
+O acervo mantém o endereço do fornecedor e os créditos de cada vídeo.</li>
+</ul>
+
+</article></main>
+</body>
+</html>

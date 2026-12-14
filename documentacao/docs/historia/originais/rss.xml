@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<rss version="0.91" >
+
+<channel>
+
+    <title>Em Busca dos Tesouros</title>
+    <description>A site dedicated to one of the coolest games for the ZX-81!</description>
+    <link>http://www.muriloq.com/ebdt</link>
+
+    <item>
+    <title>Initial Release</title>
+    <description>The first version of the page, with some information about "Em Busca dos Tesouros" is available.</description>
+    <link>http://www.muriloq.com/ebdt</link>
+    </item>
+
+    <item>
+    <title>Instructions Manual</title>
+    <description>The contents of the original instruction manual was added to the site (in Brazilian Portuguese)!</description>
+    <link>http://www.muriloq.com/ebdt/ebdt-readme.html</link>
+    </item>
+    
+    <item>
+    <title>16 KB de Alegria</title>
+    <description>O artigo de 2002 em que a recuperação do "Em Busca dos Tesouros" foi mencionada pela primeira vez.</description>
+    <link>http://muriloq.com/ebdt/16kb.html</link>
+    </item>
+    
+    <item>
+    <title>Carta de Abril de 2006, por Murilo Queiroz</title>
+    <description>
+    Primeira carta enviada ao autor do "Em Busca dos Tesouros".
+    </description>
+    <link>http://muriloq.com/ebdt/muriloq-abril-2006.html</link>
+    </item>
+    
+    <item>
+    <title>Carta de Maio de 2006, por Tadeu Curinga da Silva</title>
+    <description>
+    Primeira resposta do autor de "Em Busca dos Tesouros".
+    </description>
+    <link>http://muriloq.com/ebdt/tadeu-maio-2006.html</link>
+    </item>
+ 
+    <item>
+    <title>Seção Novidades</title>
+    <description>
+    Adicionada uma seção com novidades sobre o EBdT, incluindo referências ao jogo na mídia. 
+    </description>
+    <link>http://muriloq.com/ebdt/index.html</link>
+    </item>
+
+    <item>
+    <title>Carta de Setembro de 2006, por Tadeu Curinga da Silva</title>
+    <description>
+    Segunda resposta do autor do "Em Busca dos Tesouros": uma longa carta (25 páginas manuscritas) com curiosidades sobre o desenvolvimento do jogo, detalhes técnicos e muito mais!
+    </description>
+    <link>http://muriloq.com/ebdt/tadeu-setembro-2006.html</link>
+    </item>
+
+    <item>
+    <title>Carta de Janeiro de 2008, por Tadeu Curinga da Silva</title>
+    <description>
+    Coloquei on-line a quarta carta do Tadeu, onde ele descreve o seu primeiro programa em assembly 
+    e comenta sobre o estado de fluxo em que entrava enquanto escrevia o jogo! 
+    Essa carta é uma resposta para o entusiasta Matusalém, de Angra dos Reis (RJ), 
+    que digitalizou as páginas e autorizou a sua publicação aqui.
+    </description>
+    <link>http://muriloq.com/ebdt/tadeu-janeiro-2008.html</link>
+    </item>
+  
+</channel>
+</rss>
+

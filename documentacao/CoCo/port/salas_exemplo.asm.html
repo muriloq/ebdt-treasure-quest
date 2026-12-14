@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonte salas_exemplo.asm · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../../docs/historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="salas_exemplo.asm.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1>Fonte salas_exemplo.asm</h1><p><a download href="salas_exemplo.asm">Baixar ASM</a></p><pre class="listing assembly-listing" tabindex="0"><code><span class="line" id="L1"><a href="#L1" aria-label="Linha 1">1</a><span class="source-line"><span class="asm-comment">; Layouts e máscaras próprios para exercitar o formato.</span></span></span>
+<span class="line" id="L2"><a href="#L2" aria-label="Linha 2">2</a><span class="source-line">registros:</span></span>
+<span class="line" id="L3"><a href="#L3" aria-label="Linha 3">3</a><span class="source-line">              fcb $21,$82,$00,$01,$46,$09,$01,$04,$53,$00</span></span>
+<span class="line" id="L4"><a href="#L4" aria-label="Linha 4">4</a><span class="source-line">              fcb $72,$00,$00,$8A,$50,$26,$82,$C2,$B1,$42</span></span>
+<span class="line" id="L5"><a href="#L5" aria-label="Linha 5">5</a><span class="source-line">              fcb $00,$C3,$00,$E0,$7A,$30,$03,$7C,$32,$00</span></span>
+<span class="line" id="L6"><a href="#L6" aria-label="Linha 6">6</a><span class="source-line">mascaras_piso:</span></span>
+<span class="line" id="L7"><a href="#L7" aria-label="Linha 7">7</a><span class="source-line">              fcb $FF,$FF,$FF,$FF</span></span>
+<span class="line" id="L8"><a href="#L8" aria-label="Linha 8">8</a><span class="source-line">              fcb $FF,$F3,$CF,$FF</span></span>
+<span class="line" id="L9"><a href="#L9" aria-label="Linha 9">9</a><span class="source-line">              fcb $FE,$07,$E0,$7F</span></span>
+<span class="line" id="L10"><a href="#L10" aria-label="Linha 10">10</a><span class="source-line">              fcb $FF,$0F,$F0,$FF</span></span>
+<span class="line" id="L11"><a href="#L11" aria-label="Linha 11">11</a><span class="source-line">posicoes_paredes:</span></span>
+<span class="line" id="L12"><a href="#L12" aria-label="Linha 12">12</a><span class="source-line">              fdb 2374,2394,3910,3930</span></span>
+<span class="line" id="L13"><a href="#L13" aria-label="Linha 13">13</a><span class="source-line">fim_posicoes:</span></span>
+<span class="line" id="L14"><a href="#L14" aria-label="Linha 14">14</a><span class="source-line"></span></span>
+<span class="line" id="L15"><a href="#L15" aria-label="Linha 15">15</a><span class="source-line"><span class="asm-comment">; Máscaras sintéticas 16 × 8. Cada linha tem dois nibbles de forma,</span></span></span>
+<span class="line" id="L16"><a href="#L16" aria-label="Linha 16">16</a><span class="source-line"><span class="asm-comment">; um em cada byte SG24. Zero deixa o cenário aparecer.</span></span></span>
+<span class="line" id="L17"><a href="#L17" aria-label="Linha 17">17</a><span class="source-line">motivos_ceu:</span></span>
+<span class="line" id="L18"><a href="#L18" aria-label="Linha 18">18</a><span class="source-line">              fcb 0,0, 5,10, 15,15, 15,15, 15,15, 5,10, 0,0, 0,0</span></span>
+<span class="line" id="L19"><a href="#L19" aria-label="Linha 19">19</a><span class="source-line">              fcb 5,0, 5,0, 15,10, 15,10, 15,15, 5,15, 0,10, 0,0</span></span>
+<span class="line" id="L20"><a href="#L20" aria-label="Linha 20">20</a><span class="source-line">              fcb 0,10, 5,15, 15,15, 5,15, 5,10, 15,10, 5,0, 0,0</span></span>
+<span class="line" id="L21"><a href="#L21" aria-label="Linha 21">21</a><span class="source-line">              fcb 10,5, 10,5, 15,15, 5,10, 5,10, 15,15, 10,5, 0,0</span></span>
+<span class="line" id="L22"><a href="#L22" aria-label="Linha 22">22</a><span class="source-line">motivos_entidades:</span></span>
+<span class="line" id="L23"><a href="#L23" aria-label="Linha 23">23</a><span class="source-line">              fcb 0,0, 5,10, 5,10, 15,15, 15,15, 5,10, 5,10, 0,0</span></span>
+<span class="line" id="L24"><a href="#L24" aria-label="Linha 24">24</a><span class="source-line">              fcb 5,0, 5,0, 15,10, 15,10, 15,15, 15,15, 10,5, 10,5</span></span>
+<span class="line" id="L25"><a href="#L25" aria-label="Linha 25">25</a><span class="source-line">              fcb 5,10, 15,15, 10,5, 10,5, 15,15, 5,10, 5,10, 0,0</span></span>
+<span class="line" id="L26"><a href="#L26" aria-label="Linha 26">26</a><span class="source-line">              fcb 0,5, 0,15, 5,15, 15,15, 15,10, 15,0, 5,0, 0,0</span></span>
+<span class="line" id="L27"><a href="#L27" aria-label="Linha 27">27</a><span class="source-line">motivo_tesouro:</span></span>
+<span class="line" id="L28"><a href="#L28" aria-label="Linha 28">28</a><span class="source-line">              fcb 5,10, 5,10, 15,15, 10,5, 10,5, 15,15, 5,10, 5,10</span></span>
+<span class="line" id="L29"><a href="#L29" aria-label="Linha 29">29</a><span class="source-line">paleta_tipos:</span></span>
+<span class="line" id="L30"><a href="#L30" aria-label="Linha 30">30</a><span class="source-line">              fcb $80,$90,$B0,$A0,$C0,$D0,$E0,$F0</span></span>
+<span class="line" id="L31"><a href="#L31" aria-label="Linha 31">31</a><span class="source-line">              fcb $C0,$80,$90,$D0,$E0,$B0,$F0,$A0</span></span></code></pre>
+</article></main>
+</body>
+</html>

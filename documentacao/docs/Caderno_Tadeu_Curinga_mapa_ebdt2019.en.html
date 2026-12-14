@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Quest — 2019 notebook and disassembly · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Caderno_Tadeu_Curinga_mapa_ebdt2019.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="em-busca-dos-tesouros--caderno-e-desassemblagem-de-2019">Treasure Quest — 2019 notebook and disassembly</h1>
+
+<p>Comparative reading of pages <a href="1-A.png">1-A</a>, <a href="48-A.png">48-A</a>, <a href="76.png">76</a>, <a href="142-A.png">142-A</a> and <a href="152.png">152</a> with <a href="../golden/ebdt2019_disassembly.en.html">Ghidra listing</a> and bytes of <a href="../golden/ebdt2019.p">snapshot</a>, mapped in <code>0x4009</code>. The code addresses in the tables below are from the 2019 snapshot. The bytes of each screen record are numbered from 1 to 10, as in the notebook.</p>
+
+<p><a href="Comparacao_ebdt2019.en.html">Full comparison with original, AY audio and RAMTOP configuration</a>.
+<a href="catalogo/Catalogo_telas.en.html#2019/tela-001">Interactive catalog with the 314 screens of the 2019 edition</a> · <a href="atlas/Criaturas.en.html">Gallery of the 15 types and the Giant Spider</a></p>
+
+<h2 id="onde-estão-as-tabelas">Where are the tables?</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Structure</th>
+  <th style="text-align:right;">Address in the notebook</th>
+  <th style="text-align:right;">2019 snapshot address</th>
+  <th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Forms of the ground and holes</td>
+  <td style="text-align:right;">27531 (<code>0x6B8B</code>)</td>
+  <td style="text-align:right;">35387 (<code>0x8A3B</code>)</td>
+  <td><code>57EC</code> The routine advances four bytes per shape and uses the bits as a drawing mask.</td>
+</tr>
+<tr>
+  <td>Screen 000</td>
+  <td style="text-align:right;">28040 (<code>0x6D88</code>)</td>
+  <td style="text-align:right;">35896 (<code>0x8C38</code>)</td>
+  <td>Registration immediately prior to loading on startup. The 000/001 numbering follows the notebook convention.</td>
+</tr>
+<tr>
+  <td>Screen 001</td>
+  <td style="text-align:right;">28050 (<code>0x6D92</code>)</td>
+  <td style="text-align:right;">35906 (<code>0x8C42</code>)</td>
+  <td><code>477F–4782</code> record the base on <code>(0x474B)</code>. <code>4ACA–4AD8</code> sum or subtract 10 when changing screen.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>The three data positions are <strong>7856 bytes (<code>0x1EB0</code>) above</strong> The difference of 509 bytes between the floor table and the record 000 is preserved. In the snapshot are 127 four bytes (508 bytes) and a byte between the end of these shapes and the first screen. In the presentation code, the displacements are different.</p>
+
+<p>The giant spider block goes from <code>$7EF2</code> ed <code>$7F50</code>, and the table of the 15 numbered types goes from <code>$7F53</code> ed <code>$829C</code>. <a href="Comparacao_ebdt2019.en.html#dados-preservados">Addresses in both editions</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Registration</th>
+  <th style="text-align:right;">Address</th>
+  <th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>000</td>
+  <td style="text-align:right;"><code>8C38</code></td>
+  <td><code>00 00 00 00 40 0A 06 00 75 00</code></td>
+</tr>
+<tr>
+  <td>001</td>
+  <td style="text-align:right;"><code>8C42</code></td>
+  <td><code>00 00 00 00 41 00 02 00 75 00</code></td>
+</tr>
+<tr>
+  <td>002</td>
+  <td style="text-align:right;"><code>8C4C</code></td>
+  <td><code>00 00 00 00 42 00 03 00 75 00</code></td>
+</tr>
+<tr>
+  <td>Final (313, following the same numbering)</td>
+  <td style="text-align:right;"><code>9872</code></td>
+  <td><code>00 00 00 A0 07 04 12 00 00 00</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>On screen 001, <code>41</code> on byte 5 indicates clouds stopped with pattern 1, <code>02</code> on byte 7 selects the shape of floor 2, and <code>75</code> on byte 9 indicates creature type 5 at position 7 of the lower region. <code>47BE–47DC</code> it goes through the records, clears the collected treasure bit and closes the scan in the first byte 5 that signals the final screen. <code>0x8C42</code>, this record is in <code>0x9872</code>.</p>
+
+<h2 id="como-os-dez-bytes-são-usados">How the ten bytes are used</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Page</th>
+  <th style="text-align:right;">Byte</th>
+  <th>Interpreted note</th>
+  <th>Mailing match in listing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1-A</td>
+  <td style="text-align:right;">1, 2, 9, 10</td>
+  <td>Creatures. Low Nibble is type (1–15, zero = absent) and high nibble is one of the 16 positions. The first two slots are superior and the last two are inferior. The notebook uses as reference the lower left corner of the creature.</td>
+  <td><code>4EEC–4F40</code> Read the four slots. <code>4F50–4F7B</code> separates type and position, selects the drawing from <code>0x7F53</code> and advance two columns by position.</td>
+</tr>
+<tr>
+  <td>1-A</td>
+  <td style="text-align:right;">3</td>
+  <td>High Nibble selects the movement of the two upper and low nibble creatures, the lower ones. Zero means they stand still.</td>
+  <td><code>4F41–4F4E</code> use the entries <code>4F7C</code> and <code>4F84</code> to solve each nibble in the motion table in <code>0x829D</code>.</td>
+</tr>
+<tr>
+  <td>1-A, 48-A</td>
+  <td style="text-align:right;">4</td>
+  <td>Lake: bit 7 indicates presence, bit 6 chooses gray (0) or black (1), bit 5 chooses top (0) or bass (1). Treasure: bit 4 indicates that it has been collected, bit 3 chooses top (0) or low (1) and bits 2–0 indicate type (zero = absent).</td>
+  <td>Lake on <code>508E–50BA</code>. Treasury in <code>515B–5197</code>. Collection saves bit 4 in <code>51C1–51C3</code> and the boot cleans it in <code>47C5–47C7</code>.</td>
+</tr>
+<tr>
+  <td>48-A</td>
+  <td style="text-align:right;">5</td>
+  <td>Bits 7–6: <code>00</code> no clouds, <code>01</code> Stopping clouds, <code>10</code> left rotation, <code>11</code> With clouds, bit 5 chooses the color and bits 4–0 choose one of the 32 patterns.</td>
+  <td><code>552A–5552</code> chooses the pattern in table in <code>0x853B</code>, with 40 bytes by default. <code>556E–5592</code> use bit 5 in the choice of characters. <code>550D–5529</code> select the animation.</td>
+</tr>
+<tr>
+  <td>48-A</td>
+  <td style="text-align:right;">5</td>
+  <td>Without clouds, bits 4–3 give the number of spiders and bits 2–0 choose the vertical position of each one (0 = up, 1 = down). Special cases: <code>04</code> and <code>05</code> are overwhelming walls above and below and <code>07</code> It&#x27;s the final screen of the skull.</td>
+  <td><code>5879–58DD</code> uses bits 4–3 for the amount and tests bit 2, rotating the byte to the next spider. <code>562A–564C</code> treats <code>04/05</code> and <code>573E–575B</code> treats <code>07</code>. Special routines ignore bit 5 in comparison when bits 7–6 are zero. On overwhelming walls, bit 5 chooses color.</td>
+</tr>
+<tr>
+  <td>142-A</td>
+  <td style="text-align:right;">6</td>
+  <td>Bits 7–6: <code>00</code> ground still, <code>01</code> rotation to the right, <code>10</code> left rotation, <code>11</code> marked as not used in the notebook. Bit 5 indicates lift and bit 4 chooses top (0) or lower (1). Bits 3–0 indicate common walls, in the upper left order, upper right, lower left, lower right.</td>
+  <td><code>5424–5485</code> treats rotation and tests bit 7 first (it would have priority in <code>11</code>). <code>523F–526C</code> test the elevator and its position. <code>51E5–5226</code> test the four bits of the walls and draw them.</td>
+</tr>
+<tr>
+  <td>142-A</td>
+  <td style="text-align:right;">7</td>
+  <td>Bit 7 chooses gray (0) or black (1). Bits 6–0 select one of 127 forms. Zero activates the hole that opens and closes.</td>
+  <td><code>57DD–5826</code> draws the fixed shape, with characters <code>88/80</code> according to the color. <code>5381–5418</code> it treats the zero index and updates the hole size.</td>
+</tr>
+<tr>
+  <td>142-A, 152</td>
+  <td style="text-align:right;">8</td>
+  <td>Bits 1–0 give the amount of alligators (0–3). Bit 2 indicates rope and bit 3 indicates carapaba.</td>
+  <td><code>5314–5348</code> reads the amount of alligators, <code>4E2C–4E39</code> test the rope and <code>5496–54BE</code> tests the carapaba and uses the properties of the lake to choose the position and the drawing.</td>
+</tr>
+<tr>
+  <td>152</td>
+  <td style="text-align:right;">8</td>
+  <td>Bit 6 indicates flashing walls. Bit 5 chooses top (0) or bottom (1), and bit 4 chooses two (0) or three (1). Bit 7 indicates flashing hole.</td>
+  <td><code>55B8–55DD</code> tests presence, position and quantity of walls. <code>56FC–573D</code> It tests and animates the blinking hole.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>On page 1-A, the rule <code>JR NC</code> It needs to include equality. <code>CP n</code>, <code>JR C</code> jumps if <code>A &lt; n</code> and <code>JR NC</code> jumps if <code>A &gt;= n</code>, compared without signal. <code>46AF–46B1</code> applies the second rule to <code>CP 0x30</code>.</p>
+
+<h2 id="página-76--transição-da-apresentação-para-o-jogo">Page 76 — Transition from presentation to game</h2>
+
+<p>The notebook gives <strong>18780 (<code>0x495C</code>)</strong> for this passage. <code>2A 0C 40 7C FE 40 28 13</code> appears in <strong>18110 (<code>0x46BE</code>)</strong> on snapshot. <code>0x495C</code> snapshot is the last byte of the instruction <code>LD (0x4738),HL</code> started at <code>0x495A</code>.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>In the notebook</th>
+  <th>Correspondence 2019</th>
+  <th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>LD HL,(16396)</code>, <code>LD A,H</code>, <code>CP $40</code>, <code>JR Z</code></td>
+  <td><code>46BE–46C4</code></td>
+  <td>Read the pointer <code>D_FILE</code> of <code>(0x400C)</code>. The test only compares the high byte with <code>0x40</code>. In the expected flow, this identifies the second page already selected.</td>
+</tr>
+<tr>
+  <td>Saves screen addresses on <code>UM</code> and <code>DOIS</code></td>
+  <td><code>46C6–46CE</code></td>
+  <td>Saves the original pointer on <code>0x4747</code> and the address of the second page, <code>0x4082</code>, <code>0x4749</code>. The second page reuses the RAM occupied by the presentation entry.</td>
+</tr>
+<tr>
+  <td>Fill the second page with line breaks</td>
+  <td><code>46CF–46D7</code></td>
+  <td>There are 25 written by <code>0x76</code>, separated by 33 bytes.</td>
+</tr>
+<tr>
+  <td>Clean 22 lines and prepare the last two</td>
+  <td>Calls <code>46DC → 472A</code> and <code>46DF → 470B</code></td>
+  <td>The first cleans 32 characters in each of the 22 lines. The second fills a line and copies 32 characters from the footer, subtracting <code>0x32</code> of each byte of the table.</td>
+</tr>
+<tr>
+  <td>Counters <code>D/C/B</code> and reading <code>(16421)</code> to decide between game and demonstration</td>
+  <td><code>46E2–4709</code></td>
+  <td>This version calls <code>59F2</code> to see input. If the test indicates no key, the code waits for bit 7 of <code>(0x5B8A)</code>; with this bit on, it goes to <code>4750</code> (demonstration). A key normally follows for <code>474D</code> (real game) There is an additional treatment for <code>A=BF</code> and <code>H=FA</code>.</td>
+</tr>
+<tr>
+  <td>Footer 18839 (<code>0x4997</code>), starting with <code>E7 E6 E5 EB E6 EA B2 CE CE</code></td>
+  <td><code>0x7AA6</code>, loaded in <code>471C</code></td>
+  <td>The nine bytes match the notebook.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Decimal addresses 28040 and 28050 previously consulted remain valid as RAM positions in the snapshot. Bytes found there belong to another region of the file. Likewise, bytes in 19253 (<code>0x4B35</code>) start with <code>11 03 7B</code>, the instruction <code>LD DE,0x7B03</code> the listing, before <code>JR 0x4B47</code>.</p>
+
+</article></main>
+</body>
+</html>

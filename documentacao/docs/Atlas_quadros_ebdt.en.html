@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasure Quest Frame Atlas · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../index.en.html">Home</a>
+<a href="../index.en.html">Documentation</a>
+<a href="historia/README.en.html">History</a>
+<a href="../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="Atlas_quadros_ebdt.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="atlas-de-quadros-de-em-busca-dos-tesouros">Treasure Quest Frame Atlas</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#criaturas">Creatures</a></li>
+<li><a href="#jacar%C3%A9s-do-lago">Lake alligators</a></li>
+<li><a href="#paredes-piscantes">Flashing walls</a></li>
+<li><a href="#aranha-gigante">Giant spider</a></li>
+<li><a href="#peixe-carapeba">Carapeba fish</a></li>
+<li><a href="#protagonista">Protagonist</a></li>
+<li><a href="#tesouros">Treasures</a></li>
+<li><a href="#nuvens-e-c%C3%A9u">Clouds and sky</a></li></ul></details>
+
+<p>A creature changes pose when moving. The atlas gathers these poses so that you can compare the tail, paws and tweezers calmly.</p>
+
+<p>Generate of <code>golden/ebdt.p</code> with <a href="gerar_atlas.py">generate_atlas.py</a>. The graphics of the creatures and the protagonist are also in the 2019 edition. <a href="Comparacao_ebdt2019.en.html#dados-preservados">Addresses in both versions</a>
+Each video cell has 8 × 8 pixels. The strips show the frames from left to right in the order of the tables, on white background.</p>
+
+<p><a href="Guia_grafico_ZX81.en.html">Encoding and drawing guide</a> · <a href="Caderno_Tadeu_Curinga_completo.en.html#índice-de-temas">Notebook index</a> · <a href="../CoCo/sg24/Catalogo_telas.en.html">Catalog of CoCo screens in SG24</a></p>
+
+<h2 id="criaturas">Creatures</h2>
+
+<p>53 frames of 15 types. The sheets
+<a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-093--folha-89">89</a>,
+<a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-094--folha-90">90</a> and
+<a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-095--folha-91">91</a>
+cover the chart.</p>
+
+<p>The spelling follows the <a href="https://teknamic.itch.io/em-busca-dos-tesouros#appendix-b-portuguese-to-english-names">Appendix to the Atari edition</a> When the name is on it. Giant Rolling Stone is the name given to type 02.</p>
+
+<p><a href="atlas/Criaturas.en.html">Gallery of creatures and treasures</a>.</p>
+
+<h3 id="criatura-01">Creature 01</h3>
+
+<p><strong>Rolling Stone</strong></p>
+
+<p><img src="atlas/criatura-01.png" alt="Creature 01, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$5FFF</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$600B</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$6017</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$6023</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-02">Creature 02</h3>
+
+<p><strong>Giant Rolling Stone</strong></p>
+
+<p><img src="atlas/criatura-02.png" alt="Creature 02 in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6032</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6045</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$6058</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$606B</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-03">Creature 03</h3>
+
+<p><strong>Foam</strong></p>
+
+<p><img src="atlas/criatura-03.png" alt="Creature 03 in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6081</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6090</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$609F</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$60AE</code></td>
+  <td>3 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-04">Creature 04</h3>
+
+<p><strong>Jumping Snake</strong></p>
+
+<p><img src="atlas/criatura-04.png" alt="Creature 04, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$60C0</code></td>
+  <td>2 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$60CB</code></td>
+  <td>2 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$60D8</code></td>
+  <td>2 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$60E3</code></td>
+  <td>2 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-05">Creature 05</h3>
+
+<p><strong>Scorpion Pinel</strong></p>
+
+<p><img src="atlas/criatura-05.png" alt="Creature 05, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$60F1</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6104</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$6119</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$612C</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-06">Creature 06</h3>
+
+<p><strong>Alligator Skull Fossil</strong></p>
+
+<p><img src="atlas/criatura-06.png" alt="Creature 06 in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6142</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$614E</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$615A</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$6166</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-07">Creature 07</h3>
+
+<p><strong>Kanibal K. Bection</strong></p>
+
+<p><img src="atlas/criatura-07.png" alt="Creature 07 in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6175</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6184</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$6193</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$61A4</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">5</td>
+  <td><code>$61B3</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">6</td>
+  <td><code>$61C2</code></td>
+  <td>3 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-08">Creature 08</h3>
+
+<p><strong>Alligator</strong></p>
+
+<p><img src="atlas/criatura-08.png" alt="Creature 08, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$61D4</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$61E7</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$61FC</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$620F</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-09">Creature 09</h3>
+
+<p><strong>Space Cachaceiro Invader</strong></p>
+
+<p><img src="atlas/criatura-09.png" alt="Creature 09 in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6225</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6234</code></td>
+  <td>3 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-10">Creature 10</h3>
+
+<p><strong>Crawling Fish</strong></p>
+
+<p><img src="atlas/criatura-10.png" alt="Creature 10 in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6246</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6259</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$626E</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$6281</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-11">Creature 11</h3>
+
+<p><strong>Mysterious Alien</strong></p>
+
+<p><img src="atlas/criatura-11.png" alt="Creature 11, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$6297</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$62A3</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-12">Creature 12</h3>
+
+<p><strong>Celluloid</strong></p>
+
+<p><img src="atlas/criatura-12.png" alt="Creature 12 in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$62B2</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$62BE</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$62CA</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$62D6</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-13">Creature 13</h3>
+
+<p><strong>Flying Pine</strong></p>
+
+<p><img src="atlas/criatura-13.png" alt="Creature 13, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$62E5</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-14">Creature 14</h3>
+
+<p><strong>Mystical Swivel Mask</strong></p>
+
+<p><img src="atlas/criatura-14.png" alt="Creature 14, in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$62FB</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$6307</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td><code>$6313</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td><code>$631F</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="criatura-15">Creature 15</h3>
+
+<p><strong>Venomous tick</strong></p>
+
+<p><img src="atlas/criatura-15.png" alt="Creature 15 in table order" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td><code>$632E</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td><code>$633A</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="jacarés-do-lago">Lake alligators</h2>
+
+<p>Byte 8, bits 1–0, selects up to three alligators designed by their own routine. The frames of the mouth are different from those of the <a href="#criatura-08">Type 08</a>. A <a href="catalogo/Catalogo_telas.en.html#tela-163">screen 163</a> uses the two variants on a screen without water.</p>
+
+<p><img src="atlas/jacare-do-lago.png" alt="Lake alligators in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">First frame</td>
+  <td><code>$581E</code></td>
+  <td>5 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Second table</td>
+  <td><code>$5834</code></td>
+  <td>5 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="paredes-piscantes">Flashing walls</h2>
+
+<p>Each wall stacks three segments of 3 × 2 characters. The routine alternates the two visible phases and uses the third record to erase the wall.</p>
+
+<p><img src="atlas/parede-piscante.png" alt="Flashing walls in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">Phase 1</td>
+  <td><code>$5B1F</code></td>
+  <td>3 × 2</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Phase 2</td>
+  <td><code>$5B27</code></td>
+  <td>3 × 2</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Deleted</td>
+  <td><code>$5B30</code></td>
+  <td>3 × 2</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="aranha-gigante">Giant spider</h2>
+
+<p>The spider uses its own routine from <code>$5F67</code>. The body fixed on <code>$5F22</code> takes up six lines. The game draws two additional lines below the body and alternates the two mouths at each step.</p>
+
+<p>The <a href="atlas/aranha-gigante.gif">GIF</a> follows the 18 steps of <code>$5F4E</code> up to the terminator <code>$C9</code> ed <code>$5F60</code>. The yarn is drawn with the character <code>$85</code>, and the game adds nine lines to the length in the low positions.</p>
+
+<p><img src="atlas/aranha-gigante.png" alt="Giant Spider in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">First mouth</td>
+  <td><code>$5F02</code></td>
+  <td>7 × 8</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Second mouth</td>
+  <td><code>$5F12</code></td>
+  <td>7 × 8</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="peixe-carapeba">Carapeba fish</h2>
+
+<p>The byte 8 bit 3 of the screen indicates the presence of the carapaba. In Byte 4, bit 5 indicates the height of the lake and bit 6 distinguishes the grey lake from black. The two versions of the drawing include the bottom of the lake around the fish.</p>
+
+<p>The <a href="atlas/carapeba.gif">GIF</a> shows the two lakes. The routine moves four lines of 32 characters a column to the left by step, with return to the right edge. The fish keeps the pose. <a href="Guia_grafico_ZX81.en.html#peixe-carapeba">Graphical guide</a></p>
+
+<p><img src="atlas/carapeba.png" alt="Carapeba fish, in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">Grey lake</td>
+  <td><code>$59C4</code></td>
+  <td>9 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Black lake</td>
+  <td><code>$59EA</code></td>
+  <td>9 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="protagonista">Protagonist</h2>
+
+<p><strong>Kid K. Sador</strong></p>
+
+<p>The notebook records these data on the sheets.
+<a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-004-pág-1--o-personagem-os-pulos-e-os-quadros-de-morte">1</a> and
+<a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-005-pág-2--continuação-da-morte-variáveis-e-chamada">2</a>.</p>
+
+<h3 id="voltado-à-direita">Turn right</h3>
+
+<p>The addresses of the walk point to the legs. The fixed top is in <code>$4D93</code>.</p>
+
+<p><img src="atlas/cara-direita.png" alt="Protagonist on the right, in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">Walk 1</td>
+  <td><code>$4D99</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Walk 2</td>
+  <td><code>$4D9F</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Walk 3</td>
+  <td><code>$4DA5</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Rope</td>
+  <td><code>$4DAB</code></td>
+  <td>3 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><img src="atlas/morte-direita.png" alt="Death on the right, in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">MD1</td>
+  <td><code>$4E0C</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">MD2</td>
+  <td><code>$4E1E</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">MD3</td>
+  <td><code>$4E30</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">MD4</td>
+  <td><code>$4E42</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="voltado-à-esquerda">Left turn</h3>
+
+<p>The addresses of the walk point to the legs. The fixed top is in <code>$4DB7</code>.</p>
+
+<p><img src="atlas/cara-esquerda.png" alt="Protagonist on the left, in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">Walk 1</td>
+  <td><code>$4DBD</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Walk 2</td>
+  <td><code>$4DC3</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Walk 3</td>
+  <td><code>$4DC9</code></td>
+  <td>3 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">Rope</td>
+  <td><code>$4DCF</code></td>
+  <td>3 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><img src="atlas/morte-esquerda.png" alt="Death on the left, in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">ME1</td>
+  <td><code>$4E55</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">ME2</td>
+  <td><code>$4E67</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">ME3</td>
+  <td><code>$4E79</code></td>
+  <td>4 × 4</td>
+</tr>
+<tr>
+  <td style="text-align:right;">ME4</td>
+  <td><code>$4E8B</code></td>
+  <td>4 × 4</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="tesouros">Treasures</h2>
+
+<p>The names come from the game’s “Treasure types” screen. Each drawing of the instructions coincides with the frame of the corresponding type. <a href="atlas/Criaturas.en.html#tesouros">Pictures in the gallery</a> · <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-041--folha-38">Sheet 38 of the notebook</a> · <a href="../disasm/ebdt_reconstruido.asm.en.html#L951">Text of the instructions in the original source</a></p>
+
+<p><img src="atlas/tesouros.png" alt="Seven treasures, in the order of the table" /></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th style="text-align:right;">Table</th>
+  <th>RAM Address</th>
+  <th>Character dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1 · Silver coin</td>
+  <td><code>$64AA</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2 · Money bag</td>
+  <td><code>$64B6</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3 · Jewelry chest</td>
+  <td><code>$64C2</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4 · Gold coin</td>
+  <td><code>$64CE</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">5 · Medallion of brilliant</td>
+  <td><code>$64DA</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">6 · Valuable cell</td>
+  <td><code>$64E6</code></td>
+  <td>3 × 3</td>
+</tr>
+<tr>
+  <td style="text-align:right;">7 · Precious Ark</td>
+  <td><code>$64F2</code></td>
+  <td>3 × 3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="nuvens-e-céu">Clouds and sky</h2>
+
+<p>The 32 patterns of 32 × 5 characters are in the table in <code>$668B</code> in the original and <code>$853B</code> in 2019. The notebook identifies them by the number. The gallery shows the two color variants and uses names suggested by the format. <a href="atlas/Criaturas.en.html#ceu">Sky Gallery</a> · <a href="caderno/paginas/folha-063.jpg">Sheet 59 of the notebook</a></p>
+
+</article></main>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia gráfico do ZX81 em Em Busca dos Tesouros · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="Guia_grafico_ZX81.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="guia-gráfico-do-zx81-em-em-busca-dos-tesouros">Guia gráfico do ZX81 em Em Busca dos Tesouros</h1>
+
+<p>Antes de olhar os números, escolha uma criatura e compare duas poses. Cada parte do desenho é formada por caracteres que o ZX81 já sabia mostrar. As tabelas ligam os números aos pequenos blocos que eles desenham na tela.</p>
+
+<p><a href="Atlas_quadros_ebdt.html">Atlas de quadros</a> · <a href="Caderno_Tadeu_Curinga_completo.html">Caderno comentado</a> · <a href="../disasm/ebdt_reconstruido.asm.html">Fonte original reconstruído</a> · <a href="../disasm/ebdt2019_reconstruido.asm.html">Fonte de 2019</a></p>
+
+<h2 id="códigos-de-vídeo-e-unicode">Códigos de vídeo e Unicode</h2>
+
+<p>O <code>DB</code> emite o código de vídeo do ZX81. A representação Unicode fica no comentário. Cada glifo tem 8 × 8 pixels na tabela da ROM em <code>$1E00</code>. O bit 7 inverte todos os pixels. Os PNGs abaixo mostram os pixels do ZX81, inclusive quando a fonte do leitor não tem os glifos do Unicode 13. <a href="https://retroisle.com/sinclair/zx81/Technical/Firmware/ZX81-ROMdisassembly.php">Tabela de caracteres da ROM</a></p>
+
+<h3 id="mosaicos">Mosaicos</h3>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ZX81</th>
+  <th>Unicode</th>
+  <th>Área preta</th>
+  <th>Inverso ZX81</th>
+  <th>Unicode</th>
+  <th>Área preta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>$00</code></td>
+  <td>espaço, <code>␠</code> nos comentários</td>
+  <td>Nenhuma</td>
+  <td><code>$80</code></td>
+  <td><code>█</code></td>
+  <td>Célula inteira</td>
+</tr>
+<tr>
+  <td><code>$01</code></td>
+  <td><code>▘</code></td>
+  <td>Superior esquerda</td>
+  <td><code>$81</code></td>
+  <td><code>▟</code></td>
+  <td>Tudo exceto superior esquerda</td>
+</tr>
+<tr>
+  <td><code>$02</code></td>
+  <td><code>▝</code></td>
+  <td>Superior direita</td>
+  <td><code>$82</code></td>
+  <td><code>▙</code></td>
+  <td>Tudo exceto superior direita</td>
+</tr>
+<tr>
+  <td><code>$03</code></td>
+  <td><code>▀</code></td>
+  <td>Metade superior</td>
+  <td><code>$83</code></td>
+  <td><code>▄</code></td>
+  <td>Metade inferior</td>
+</tr>
+<tr>
+  <td><code>$04</code></td>
+  <td><code>▖</code></td>
+  <td>Inferior esquerda</td>
+  <td><code>$84</code></td>
+  <td><code>▜</code></td>
+  <td>Tudo exceto inferior esquerda</td>
+</tr>
+<tr>
+  <td><code>$05</code></td>
+  <td><code>▌</code></td>
+  <td>Metade esquerda</td>
+  <td><code>$85</code></td>
+  <td><code>▐</code></td>
+  <td>Metade direita</td>
+</tr>
+<tr>
+  <td><code>$06</code></td>
+  <td><code>▞</code></td>
+  <td>Superior direita e inferior esquerda</td>
+  <td><code>$86</code></td>
+  <td><code>▚</code></td>
+  <td>Superior esquerda e inferior direita</td>
+</tr>
+<tr>
+  <td><code>$07</code></td>
+  <td><code>▛</code></td>
+  <td>Tudo exceto inferior direita</td>
+  <td><code>$87</code></td>
+  <td><code>▗</code></td>
+  <td>Inferior direita</td>
+</tr>
+</tbody>
+</table></div>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th><code>$00</code> a <code>$07</code></th>
+  <th><code>$80</code> a <code>$87</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="atlas/mosaicos.png" alt="Oito mosaicos na ordem dos códigos de 00 a 07" /></td>
+  <td><img src="atlas/mosaicos-inversos.png" alt="Oito mosaicos na ordem dos códigos de 80 a 87" /></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="quadriculados">Quadriculados</h3>
+
+<p>O cinza vem da alternância de pixels pretos e brancos. As duas fases ficam visíveis no PNG. Os pontos de código <code>U+1FBxx</code> pertencem ao bloco <em>Symbols for Legacy Computing</em> do Unicode 13. <a href="https://www.unicode.org/charts/PDF/Unicode-13.0/U130-1FB00.pdf">Tabela Unicode 13</a> · <a href="https://chilliant.blogspot.com/2020/07/zx81-characters-in-unicode-130.html">Correspondência proposta por Ian Taylor</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>ZX81</th>
+  <th>Unicode</th>
+  <th>Aparência</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>$08</code></td>
+  <td><code>▒</code> (U+2592)</td>
+  <td>Célula inteira quadriculada</td>
+</tr>
+<tr>
+  <td><code>$09</code></td>
+  <td><code>🮏</code> (U+1FB8F)</td>
+  <td>Branco em cima, quadriculado embaixo</td>
+</tr>
+<tr>
+  <td><code>$0A</code></td>
+  <td><code>🮎</code> (U+1FB8E)</td>
+  <td>Quadriculado em cima, branco embaixo</td>
+</tr>
+<tr>
+  <td><code>$88</code></td>
+  <td><code>🮐</code> (U+1FB90)</td>
+  <td>Quadriculado na fase inversa</td>
+</tr>
+<tr>
+  <td><code>$89</code></td>
+  <td><code>🮑</code> (U+1FB91)</td>
+  <td>Preto em cima, quadriculado inverso embaixo</td>
+</tr>
+<tr>
+  <td><code>$8A</code></td>
+  <td><code>🮒</code> (U+1FB92)</td>
+  <td>Quadriculado inverso em cima, preto embaixo</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><img src="atlas/quadriculados.png" alt="Seis quadriculados na mesma ordem da tabela" /></p>
+
+<h3 id="texto-e-fim-de-linha">Texto e fim de linha</h3>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Conteúdo</th>
+  <th>ZX81</th>
+  <th>Inverso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>0</code> a <code>9</code></td>
+  <td><code>$1C–$25</code></td>
+  <td><code>$9C–$A5</code></td>
+</tr>
+<tr>
+  <td><code>A</code> a <code>Z</code></td>
+  <td><code>$26–$3F</code></td>
+  <td><code>$A6–$BF</code></td>
+</tr>
+<tr>
+  <td>Pontuação</td>
+  <td><code>$0B–$1B</code></td>
+  <td><code>$8B–$9B</code></td>
+</tr>
+<tr>
+  <td>Fim da linha de vídeo</td>
+  <td><code>$76</code></td>
+  <td>—</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Nos comentários, <code>⟨inv:X⟩</code> indica uma letra, um dígito ou um sinal com os pixels invertidos. O texto <code>PONTOS</code> usa estes códigos de vídeo:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nf">db</span><span class="w"> </span><span class="no">$35</span><span class="p">,</span><span class="no">$34</span><span class="p">,</span><span class="no">$33</span><span class="p">,</span><span class="no">$39</span><span class="p">,</span><span class="no">$34</span><span class="p">,</span><span class="no">$38</span><span class="w">  </span><span class="c1">; PONTOS</span>
+</code></pre></div>
+
+<h2 id="como-o-jogo-desenha-os-quadros">Como o jogo desenha os quadros</h2>
+
+<p>A rotina <code>IMPRIME_CARACTERES</code> em <code>$512D</code> lê largura, altura e as células do quadro. Escreve da esquerda para a direita a partir da linha de baixo. Ao terminar a linha, restaura a coluna inicial e soma <code>−33</code> ao destino em <code>$5162</code>. Cada linha do arquivo de vídeo expandido tem 32 células e o separador <code>$76</code>. Essa rotina desenha as criaturas, os tesouros e os quadros de morte. No modo de impressão, ela também escreve espaços <code>$00</code>. <a href="Caderno_Tadeu_Curinga_completo.html#pdf-020--folha-17">Folha 17 do caderno</a></p>
+
+<p>A rotina específica do protagonista em <code>$4F97</code> desenha grupos de duas linhas por três colunas, de cima para baixo, e pula as células <code>$00</code>. Na caminhada, o jogo combina um grupo fixo de cabeça e braço com um dos três grupos de pernas. Na corda, os dois grupos formam uma pose fixa. <a href="Atlas_quadros_ebdt.html#protagonista">Protagonista no atlas</a> · <a href="Caderno_Tadeu_Curinga_completo.html#pdf-018--folha-15">Folha 15 do caderno</a></p>
+
+<h3 id="criatura-4-cobra-pula-pula">Criatura 4, Cobra Pula-Pula</h3>
+
+<p>O quadro <code>$60C0</code> começa com <code>02 04</code> (duas colunas, quatro linhas). As quatro linhas seguem em memória como <code>03 03</code>, <code>07 03</code>, <code>00 84</code> e <code>8B 04</code>, com o controle <code>19</code> após elas. Quando a última linha de bytes vai para o topo, <code>$8B</code> (aspas invertidas) forma os dois pontos claros que parecem olhos. <a href="Atlas_quadros_ebdt.html#criatura-04">Quatro quadros no atlas</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Ordem dos bytes, exibida de cima para baixo</th>
+  <th>Ordem na tela, após subir a cada linha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="atlas/cobra-ordem-dos-bytes.png" alt="Linhas desenhadas na ordem do armazenamento, com os olhos embaixo" /></td>
+  <td><img src="atlas/cobra-ordem-na-tela.png" alt="Linhas na ordem da tela, com os olhos no topo" /></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="aranha-gigante">Aranha Gigante</h3>
+
+<p>O jogo desenha um corpo fixo de 7 × 6 caracteres e acrescenta duas linhas para a boca. Alterna entre as duas bocas a cada passo no fio. Os comentários nos dois fontes mostram essas duas poses completas em Unicode, na ordem em que aparecem na tela. Cada símbolo do desenho representa dois pixels na vertical. <a href="Atlas_quadros_ebdt.html#aranha-gigante">Quadros no atlas</a> · <a href="atlas/Criaturas.html#aranha-gigante">Animação</a> · <a href="Caderno_Tadeu_Curinga_completo.html#pdf-057--folha-53">Folha 53 do caderno</a></p>
+
+<h3 id="peixe-carapeba">Peixe carapeba</h3>
+
+<p>A carapeba é o peixe do lago. O Peixe Rastejante é o tipo 10 da tabela de criaturas. O bit 3 do byte 8 de cada tela ativa a carapeba. Os bits 5 e 6 do byte 4 selecionam a altura e o grafismo do lago. O ponto normal <code>$1B</code> desenha o olho na abertura branca do peixe. <a href="Caderno_Tadeu_Curinga_completo.html#pdf-060--folha-56">Folhas 56 e 57 do caderno</a> · <a href="atlas/Criaturas.html#criatura-10">Peixe Rastejante na galeria</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Dados e rotinas</th>
+  <th>Original</th>
+  <th>2019</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Desenho para o lago cinza</td>
+  <td><code>$59C4</code></td>
+  <td><code>$7D79</code></td>
+</tr>
+<tr>
+  <td>Desenho para o lago preto</td>
+  <td><code>$59EA</code></td>
+  <td><code>$7D9F</code></td>
+</tr>
+<tr>
+  <td>Seleção e desenho</td>
+  <td><code>$5A10</code></td>
+  <td><code>$5496</code></td>
+</tr>
+<tr>
+  <td>Movimento</td>
+  <td><code>$5A3C</code></td>
+  <td><code>$54C2</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Cada desenho tem 9 × 4 caracteres e começa na parte direita do lago. A rotina gira as quatro linhas de 32 caracteres uma coluna à esquerda por passo. Quem sai pela borda esquerda reaparece na direita, completando o ciclo em 32 passos. <a href="Atlas_quadros_ebdt.html#peixe-carapeba">Atlas da carapeba</a> · <a href="catalogo/Catalogo_telas.html#tela-019">Lago cinza, tela 019</a> · <a href="catalogo/Catalogo_telas.html#tela-049">Lago preto, tela 049</a></p>
+
+<h2 id="layout-das-tabelas">Layout das tabelas</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Tabela</th>
+  <th>Intervalo em RAM</th>
+  <th>Formato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Gráficos de criaturas</td>
+  <td><code>$5FFF–$6348</code></td>
+  <td>15 tipos, 53 quadros. Cada quadro contém largura, altura, células e um byte de controle. A dupla <code>$C9, recuo</code> fecha uma sequência. O byte <code>$C8</code> separa os tipos.</td>
+</tr>
+<tr>
+  <td>Aranha Gigante</td>
+  <td><code>$5F02–$5F60</code></td>
+  <td>Duas bocas, corpo fixo e 18 passos no fio até <code>$C9</code>. Em 2019 o bloco fica em <code>$7EF2–$7F50</code>.</td>
+</tr>
+<tr>
+  <td>Movimentos de criaturas</td>
+  <td><code>$6349–$6482</code></td>
+  <td>16 seletores, de 0 a 15. Cada sequência tem passos de um byte e termina em <code>$C9, recuo</code>. Os oito bytes zero que seguem a tabela vão de <code>$6483</code> a <code>$648A</code>.</td>
+</tr>
+<tr>
+  <td>Gráficos de tesouros</td>
+  <td><code>$64AA–$64FD</code></td>
+  <td>Sete registros de 12 bytes. Cada um contém <code>03 03</code>, nove códigos de vídeo e <code>$C9</code> no último byte. A seleção avança 12 bytes por tipo. O <a href="Atlas_quadros_ebdt.html#tesouros">atlas de tesouros</a> associa cada registro ao nome usado no jogo.</td>
+</tr>
+<tr>
+  <td>Paredes piscantes</td>
+  <td><code>$5B1F–$5B38</code></td>
+  <td>Três quadros de 3 × 2 caracteres. As duas fases visíveis invertem a posição dos códigos <code>$08</code> e <code>$80</code>. A terceira usa espaços <code>$00</code>. <a href="Atlas_quadros_ebdt.html#paredes-piscantes">Quadros no atlas</a></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>A contagem após <code>$C9</code> mede quantos bytes o ponteiro recua a partir da posição da própria contagem. No tipo 4, <code>C9 17</code> em <code>$60D6</code> volta a <code>$60C0</code>. A segunda sequência começa em <code>$60D8</code>. Nos seletores de movimento 6 e 7, <code>C9 02</code> retorna apenas ao último passo. Em particular, o trecho da folha 92 em <code>$6388</code> traz <code>DE DE DE DE FF C9 02</code>, cujo laço volta ao <code>FF</code> em <code>$638C</code>. <a href="Caderno_Tadeu_Curinga_completo.html#pdf-093--folha-89">Folhas 89–92 do caderno</a></p>
+
+<p>Os nomes <code>procurar_separador_ret_z</code> (<code>$5431</code>) e <code>procurar_terminador_de_movimento_ret</code> (<code>$5463</code>) lembram os opcodes Z80 de <code>RET Z</code> (<code>$C8</code>) e <code>RET</code> (<code>$C9</code>). Nessas tabelas, o jogo lê os bytes como dados de controle e testa os valores com <code>CP</code>. <a href="../golden/ebdt_disassembly.html">Listagem anotada do Ghidra</a></p>
+
+</article></main>
+</body>
+</html>

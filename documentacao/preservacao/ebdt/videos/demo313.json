@@ -1,0 +1,78 @@
+{
+  "zx81": {
+    "arquivo": "demo313-zx81.mp4",
+    "youtube_id": "tMb0qIvGHZg",
+    "sha256": "39f32e6d57031cdbcc2b1264c70728c7062d36f9193c56417043b0cb971afd33",
+    "duracao_ms": 1851280,
+    "musica_caveira_ms": 121800,
+    "taxa_de_quadros": "50",
+    "capitulos": [
+      {
+        "titulo": "Tela inicial",
+        "inicio_ms": 0,
+        "fim_ms": 123980
+      },
+      {
+        "titulo": "Abertura animada",
+        "inicio_ms": 123980,
+        "fim_ms": 180900
+      },
+      {
+        "titulo": "Instruções",
+        "inicio_ms": 180900,
+        "fim_ms": 193220
+      },
+      {
+        "titulo": "Demo das 313 telas",
+        "inicio_ms": 193220,
+        "fim_ms": 1728960
+      },
+      {
+        "titulo": "Sala da caveira",
+        "inicio_ms": 1728960,
+        "fim_ms": 1851280
+      }
+    ],
+    "emulador": "sz81 / ZON X",
+    "binario": "ebdt2019-demo313.p",
+    "binario_sha256": "6c932955f4446eafaa0e6d4271b9c9e30f5a49efe326b86f394adcede5f53faf"
+  },
+  "coco": {
+    "arquivo": "demo313-coco.mp4",
+    "youtube_id": "UPDKY9c0NVc",
+    "sha256": "601e735067d7d8c99d4e553816bce7200cccd4a894e5e7d6b995fa20e6d32155",
+    "duracao_ms": 1820394,
+    "musica_caveira_ms": 121156,
+    "taxa_de_quadros": "3579545/59736",
+    "capitulos": [
+      {
+        "titulo": "Tela inicial",
+        "inicio_ms": 0,
+        "fim_ms": 144286
+      },
+      {
+        "titulo": "Abertura animada",
+        "inicio_ms": 144286,
+        "fim_ms": 158304
+      },
+      {
+        "titulo": "Instruções",
+        "inicio_ms": 158304,
+        "fim_ms": 185322
+      },
+      {
+        "titulo": "Demo das 313 telas",
+        "inicio_ms": 185322,
+        "fim_ms": 1699238
+      },
+      {
+        "titulo": "Sala da caveira",
+        "inicio_ms": 1699238,
+        "fim_ms": 1820394
+      }
+    ],
+    "emulador": "XRoar 1.13.1 / Tandy CoCo NTSC",
+    "binario": "dist/coco/ebdt-inicio.sna",
+    "binario_sha256": "18a2e1d2d16b8c77ced269d01ea1e0cb93590634221314ad54207ae5a31d63f1"
+  }
+}

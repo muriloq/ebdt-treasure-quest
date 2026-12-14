@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medição de ciclos, FPS e velocidade do jogo · EBDT</title>
+<link rel="stylesheet" href="../../../documentacao.css">
+<link rel="stylesheet" href="../../../navegacao.css">
+<script src="../../../tema.js"></script>
+<script src="../../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../../index.html">Página inicial</a>
+<a href="../../../index.html">Documentação</a>
+<a href="../../../docs/historia/README.html">História</a>
+<a href="../../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="medição-de-ciclos-fps-e-velocidade-do-jogo">Medição de ciclos, FPS e velocidade do jogo</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#preparar-o-xroar">Preparar o XRoar</a></li>
+<li><a href="#compilar-e-medir">Compilar e medir</a></li>
+<li><a href="#refer%C3%AAncia-zx81">Referência ZX81</a></li>
+<li><a href="#contador-e-otimiza%C3%A7%C3%B5es">Contador e otimizações</a></li>
+<li><a href="#teclado-em-jogo-normal">Teclado em jogo normal</a></li></ul></details>
+
+<p><code>profile_xroar.py</code> usa XRoar 1.13.1 com <code>xroar_profile.h</code> ligado ao ponto de início de instrução do MC6809. O GDB remoto só carrega os módulos exatos e inicia/para a execução, em loopback. Não há single-step remoto, substituição de PIA, remoção de esperas ou aceleração do clock virtual. <code>-no-ratelimit</code> acelera a coleta no computador hospedeiro, sem mudar os ticks emulados. O acumulador de 64 bits trata o rollover do relógio de 32 bits do XRoar, que acontece várias vezes durante a demo.</p>
+
+<p>Os custos exclusivos de cada PC vêm do relógio de 14.318.180 Hz. Os CSVs por quadro e por sala registram o tempo efetivo, incluindo desenho, contenção do SAM, áudio, IRQs e esperas. O relatório associa PCs aos símbolos da mesma compilação e verifica os hashes antes de processar os dados. Não se usa o tempo de execução do Ghidra/Java/JavaScript como tempo do CoCo.</p>
+
+<h2 id="preparar-o-xroar">Preparar o XRoar</h2>
+
+<p>Baixe o código oficial de <a href="https://www.6809.org.uk/xroar/dl/xroar-1.13.1.tar.gz">https://www.6809.org.uk/xroar/dl/xroar-1.13.1.tar.gz</a>, extraia para <code>/tmp/ebdt-xroar-source</code> e execute da raiz do EBDT:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.profiling.build_xroar --source /tmp/ebdt-xroar-source
+</code></pre></div>
+
+<p>O script configura e compila <strong>dentro da árvore do XRoar</strong>, não na raiz do jogo. Não precisa instalar o emulador no sistema. Uma ROM mínima de vetores é gerada para cada execução; não depende de uma ROM BASIC externa. O jogo, os PIAs, o vídeo, o SAM e o MC6809 executam normalmente. O ponto inicial é a entrada real do jogo após as instruções; a capa e a intro ficam fora do intervalo medido.</p>
+
+<h2 id="compilar-e-medir">Compilar e medir</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_teste_kid --fps <span class="se">\</span>
+  --lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra <span class="se">\</span>
+  --modulos CoCo/sg24/perfil-desempenho/fps/modulos <span class="se">\</span>
+  --output CoCo/sg24/perfil-desempenho/ebdt-fps.cas
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_teste_kid --ritmo-zx81 <span class="se">\</span>
+  --lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra <span class="se">\</span>
+  --modulos CoCo/sg24/perfil-desempenho/ritmo-final/modulos <span class="se">\</span>
+  --output CoCo/sg24/perfil-desempenho/ebdt-rapido-fps.cas
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.profile_xroar <span class="se">\</span>
+  --modules CoCo/sg24/perfil-desempenho/ritmo-final/modulos <span class="se">\</span>
+  --output CoCo/sg24/perfil-desempenho/ritmo-final --machine cocous
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.profile_xroar <span class="se">\</span>
+  --modules CoCo/sg24/perfil-desempenho/ritmo-final/modulos <span class="se">\</span>
+  --output CoCo/sg24/perfil-desempenho/ritmo-final --machine coco
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.profile_report
+</code></pre></div>
+
+<p><code>cocous</code> é NTSC; <code>coco</code> é PAL. As saídas têm nome temporário por processo e só substituem os relatórios definitivos depois de chegar à sala 313, para não confundir uma execução interrompida com resultados antigos. O cliente GDB precisa de permissão de socket local no ambiente de execução.</p>
+
+<h2 id="referência-zx81">Referência ZX81</h2>
+
+<p><code>zx81/replay313/profile_rom.mjs</code> usa o core SZ81/WebAssembly com ROM, ULA e teclado reais. O tempo é contado em quadros de 65.000 T-states, a 50 Hz; a aceleração do hospedeiro não entra nos resultados. A demo é ativada pelo código no teclado. Não se substitui a rotina de espera do jogo. Para comparar as duas edições, fixe uma cópia do mesmo <code>standalone.html</code> com <code>SZ81_CORE</code>; o relatório recusa misturar cores diferentes.</p>
+
+<div class="codehilite"><pre><span></span><code>cp /home/muriloq/sz81-web/dist/standalone.html /tmp/ebdt-profile-sz81-core.html
+<span class="nv">SZ81_CORE</span><span class="o">=</span>/tmp/ebdt-profile-sz81-core.html <span class="nv">SZ81_TEST_SPEED</span><span class="o">=</span><span class="m">100</span> node zx81/replay313/profile_rom.mjs <span class="se">\</span>
+  zx81/replay313/revisao-pedra-colisao-final/2019/ebdt2019-demo313.p <span class="se">\</span>
+  CoCo/sg24/perfil-desempenho/zx81-2019.json
+<span class="nv">SZ81_CORE</span><span class="o">=</span>/tmp/ebdt-profile-sz81-core.html <span class="nv">SZ81_TEST_SPEED</span><span class="o">=</span><span class="m">100</span> node zx81/replay313/profile_rom.mjs <span class="se">\</span>
+  zx81/replay313/revisao-pedra-colisao-final/2026/ebdt2026.p <span class="se">\</span>
+  CoCo/sg24/perfil-desempenho/zx81-2026.json
+</code></pre></div>
+
+<h2 id="contador-e-otimizações">Contador e otimizações</h2>
+
+<p>Nas duas fitas de diagnóstico, o contador começa visível. <strong>F</strong> alterna entre o FPS e o rótulo PONTOS nas duas páginas de vídeo, sem alterar a pontuação/MURILOQ. Segurar F alterna uma vez; o botão do joystick não alterna o contador. A preferência persiste entre partidas e F também funciona na caveira pausada. Ocultar o contador mantém a coleta de quadros e o relógio ativos.</p>
+
+<ul>
+<li><code>--fps</code>: mantém os quadros intermediários e as cores originais. O contador usa IRQ de VSYNC e relógio independente do número de leituras do PIA; mostra páginas apresentadas por segundo no lugar da palavra PONTOS, preservando a pontuação/MURILOQ e as vidas. Os vetores de áudio são restaurados ao voltar às instruções ou à caveira. O contador congela com a tela final.</li>
+<li><code>--cores-fixas</code>: experimento de paleta fixa por personagem; não reduz a quantidade de VRAM do SG24. Não faz parte da versão rápida final.</li>
+<li><code>--ppm-rapido</code>: substitui a divisão por subtrações repetidas por oito passos binários, sem mudar um byte do fluxo ou a CDF. Testados todos os 8.256 pares acumulado/divisor válidos e a demo completa.</li>
+<li><code>--ritmo-zx81</code>: inclui FPS e PPM rápido; apresenta uma vez por comando, em vez de renderizar também a posição intermediária. Os mesmos relógios lógicos e a mesma física são mantidos. A cadência mínima é de 5 campos PAL ou 6 NTSC (100 ms), podendo ser excedida pelo custo das salas pesadas. O endereço de cada linha dos inimigos avança por soma de 32, em vez de multiplicar linha × 32 a cada desenho/restauração. Testados 8.904 casos de pixels e restauração, com recorte vertical, ambas as bordas, wrap e deslocamento de meia célula.</li>
+</ul>
+
+<p>O diretório de resultados inclui os experimentos intermediários de cadência 120/100 ms e o contador por polling rejeitado. As fitas indicadas para testar são <code>ebdt-fps.cas</code> e <code>ebdt-rapido-fps.cas</code>; o relatório identifica a versão final como <code>ritmo-final</code>. A versão original de produção fica preservada.</p>
+
+<p>Documentação primária: <a href="https://www.6809.org.uk/xroar/doc/xroar.shtml">XRoar/GDB</a>, <a href="https://www.6809.org.uk/dragon/m6809-gdb.shtml">GDB 6809</a>, <a href="https://ghidra.re/ghidra_docs/GhidraClass/Debugger/B2-Emulation.html">emulação p-code do Ghidra</a>.</p>
+
+<p>As fitas finais sem mostrador ficam em <code>CoCo/sg24/versoes-finais/</code>: use <code>--sem-mostrador-fps</code> junto de <code>--ritmo-zx81</code> para manter a cadência rápida sem compilar o texto de FPS nem a tecla F.</p>
+
+<h2 id="teclado-em-jogo-normal">Teclado em jogo normal</h2>
+
+<p>Passe <code>--random-seed 313 --random-fields 20000</code> a <code>CoCo.port.profile_xroar</code>. O teste começa nas instruções e aciona a matriz de teclado do XRoar a cada borda de VSYNC. O relatório registra as leituras que chegam ao jogo, inclusive combinações, e conta as mortes. As sementes usadas na auditoria final são 117, 313 e 2600. Gere uma pasta por semente para preservar os resultados.</p>
+
+<p>Para repetir no ZX81 de 2019, coloque o <code>.p</code> ao lado de <code>symbols.json</code> e execute <code>SZ81_TEST_SPEED=100 EBDT_RANDOM_SEED=313 node zx81/replay313/profile_rom.mjs JOGO.p resultado.json</code>. O SZ81 usa o teclado emulado e a execução falha se algum campo for pulado na geração das entradas.</p>
+
+</article></main>
+</body>
+</html>

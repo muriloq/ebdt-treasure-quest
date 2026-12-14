@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno Tadeu Curinga — notas de trabalho das cinco primeiras folhas · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../../index.html">Página inicial</a>
+<a href="../../index.html">Documentação</a>
+<a href="../historia/README.html">História</a>
+<a href="../../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="Caderno_Tadeu_Curinga_paginas_001-005.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="caderno-tadeu-curinga--notas-de-trabalho-das-cinco-primeiras-folhas">Caderno Tadeu Curinga — notas de trabalho das cinco primeiras folhas</h1>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#pdf-001--capa">PDF 001 — capa</a></li>
+<li><a href="#pdf-002--tabela-de-endere%C3%A7os">PDF 002 — tabela de endereços</a></li>
+<li><a href="#pdf-003-p%C3%A1g-1-a--como-se-formam-as-telas">PDF 003 (pág. 1-A) — como se formam as telas</a></li>
+<li><a href="#pdf-004-p%C3%A1g-1--o-personagem-os-pulos-e-os-quadros-de-morte">PDF 004 (pág. 1) — o personagem, os pulos e os quadros de morte</a></li>
+<li><a href="#pdf-005-p%C3%A1g-2--continua%C3%A7%C3%A3o-da-morte-vari%C3%A1veis-e-chamada">PDF 005 (pág. 2) — continuação da morte, variáveis e chamada</a></li></ul></details>
+
+<p>Para ler as folhas com as imagens originais, abra o <a href="../Caderno_Tadeu_Curinga_completo.html">caderno completo</a> ou comece pela <a href="../Caderno_Tadeu_Curinga_completo.html#pdf-003-pág-1-a--como-se-formam-as-telas">página 1-A</a>. Estas notas registram como a comparação foi feita.</p>
+
+<p>As páginas abaixo estão na ordem do PDF. A numeração manuscrita aparece entre parênteses. Os endereços hexadecimais referem-se à RAM de <a href="../../golden/ebdt.p"><code>ebdt.p</code></a>, carregado em `0x4009). A referência de código é a <a href="../../golden/ebdt_disassembly.html">listagem do Ghidra</a>.</p>
+
+<h2 id="pdf-001--capa">PDF 001 — capa</h2>
+
+<figure class="historical-scan"><a href="paginas/folha-001.jpg"><img src="paginas/folha-001.jpg" alt="Página 1 do caderno manuscrito de Tadeu Curinga" width="1350" height="1800" loading="lazy"></a><figcaption><a href="paginas/folha-001.jpg">Página original</a> · PDF 001</figcaption></figure>
+
+<p>Página de capa.</p>
+
+<h2 id="pdf-002--tabela-de-endereços">PDF 002 — tabela de endereços</h2>
+
+<figure class="historical-scan"><a href="paginas/folha-002.jpg"><img src="paginas/folha-002.jpg" alt="Página 2 do caderno manuscrito de Tadeu Curinga" width="1350" height="1800" loading="lazy"></a><figcaption><a href="paginas/folha-002.jpg">Página original</a> · PDF 002</figcaption></figure>
+
+<p>A folha dá a conversão para o começo de cada faixa de 256 bytes. A coluna direita contém o byte alto do endereço. A sequência vai de <code>0x3F00</code> (16128) a <code>0x4A00</code> (18944). Por exemplo, 16384 é <code>0x4000</code>, 16896 é <code>0x4200</code> e 18688 é <code>0x4900</code>.</p>
+
+<h2 id="pdf-003-pág-1-a--como-se-formam-as-telas">PDF 003 (pág. 1-A) — como se formam as telas</h2>
+
+<figure class="historical-scan"><a href="paginas/folha-003.jpg"><img src="paginas/folha-003.jpg" alt="Página 3 do caderno manuscrito de Tadeu Curinga" width="1350" height="1800" loading="lazy"></a><figcaption><a href="paginas/folha-003.jpg">Página original</a> · PDF 003</figcaption></figure>
+
+<p>Esta é a página já analisada em <a href="../1-A.png">1-A.png</a>. No original, <code>4A29–4A2C</code> inicializa o ponteiro da tela atual em <code>(0x49F8)</code> com <code>0x6D92</code> (28050, tela 001). A tela 000 fica dez bytes antes, em <code>0x6D88</code> (28040). <code>4D71–4D7F</code> altera o ponteiro em dez bytes na passagem entre telas.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Bytes (1 a 10)</th>
+  <th>Interpretação</th>
+  <th>Código do original</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1, 2, 9 e 10</td>
+  <td>Criaturas. Os dois primeiros slots ficam em cima e os dois últimos embaixo. O nibble baixo indica o tipo (zero significa ausente) e o alto, a posição.</td>
+  <td><code>53C0–5414</code> lê os quatro slots. <code>5424–544E</code> separa tipo e posição.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Nibble alto seleciona o movimento das duas criaturas superiores. Nibble baixo seleciona o das duas inferiores. Zero significa movimento parado.</td>
+  <td><code>5415–5420</code> resolve os dois nibbles pelas entradas <code>5450</code> e <code>5458</code>.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Bits 7, 6 e 5 indicam presença, cor e posição do lago. Os bits 4 a 0 são usados pelo tesouro, detalhado na página 48-A.</td>
+  <td><code>5586–55A6</code> lê o byte e testa os três bits do lago.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>A anotação sobre comparação precisa incluir a igualdade em <code>JR NC</code>. Depois de <code>CP</code>, <code>JR C</code> salta se A for menor, e <code>JR NC</code> salta se A for maior ou igual, em comparação sem sinal.</p>
+
+<h2 id="pdf-004-pág-1--o-personagem-os-pulos-e-os-quadros-de-morte">PDF 004 (pág. 1) — o personagem, os pulos e os quadros de morte</h2>
+
+<figure class="historical-scan"><a href="paginas/folha-004.jpg"><img src="paginas/folha-004.jpg" alt="Página 4 do caderno manuscrito de Tadeu Curinga" width="1350" height="1800" loading="lazy"></a><figcaption><a href="paginas/folha-004.jpg">Página original</a> · PDF 004</figcaption></figure>
+
+<p>A anotação “Cara correndo” resume o trecho que testa morte, apaga, movimenta e desenha o personagem. A coluna de bytes nesta folha descreve <strong>dados consultados por esse código</strong>. Todos os <strong>175 bytes</strong> transcritos da folha coincidem com o snapshot em <code>0x4D93–0x4E41</code>.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Endereço</th>
+  <th style="text-align:right;">Bytes</th>
+  <th>Dados e referência no código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>4D93–4DAA</code></td>
+  <td style="text-align:right;">24</td>
+  <td>Personagem para a direita. Um grupo de 6 caracteres para cabeça e braço, seguido por três quadros de pernas de 6 caracteres. <code>4EEC</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4DAB–4DB6</code></td>
+  <td style="text-align:right;">12</td>
+  <td>Personagem pendurado na corda, voltado à direita. <code>4EDD</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4DB7–4DCE</code></td>
+  <td style="text-align:right;">24</td>
+  <td>Personagem voltado à esquerda, com o mesmo formato do grupo da direita. <code>4EF6</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4DCF–4DDA</code></td>
+  <td style="text-align:right;">12</td>
+  <td>Personagem pendurado na corda, voltado à esquerda. <code>4EE7</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4DDB–4DE9</code></td>
+  <td style="text-align:right;">15</td>
+  <td>Trajetória de pulo à direita. <code>4BE9</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4DEA–4DF8</code></td>
+  <td style="text-align:right;">15</td>
+  <td>Trajetória de pulo à esquerda. <code>4BF8</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4DF9–4E0B</code></td>
+  <td style="text-align:right;">19</td>
+  <td>Trajetória de pulo para cima. <code>4C03</code> carrega a base.</td>
+</tr>
+<tr>
+  <td><code>4E0C–4E41</code></td>
+  <td style="text-align:right;">54</td>
+  <td>Três quadros de morte para a direita, de 18 bytes cada, identificados como MD1 a MD3. A escolha de base está em <code>4FFF</code>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Cada trajetória usa pares de bytes. <code>4C15–4C34</code> lê o deslocamento, estende o sinal pelo limiar <code>0x64</code> e grava o segundo byte como índice usado no desenho. <code>C9</code> encerra a trajetória por comparação em <code>4C28</code>. Os dois <code>00</code> que o caderno chama de “NOPs de reserva” são espaço após o terminador na tabela. A folha informa um alcance de cinco colunas para o pulo lateral e menciona a reserva para ampliá-lo.</p>
+
+<h2 id="pdf-005-pág-2--continuação-da-morte-variáveis-e-chamada">PDF 005 (pág. 2) — continuação da morte, variáveis e chamada</h2>
+
+<figure class="historical-scan"><a href="paginas/folha-005.jpg"><img src="paginas/folha-005.jpg" alt="Página 5 do caderno manuscrito de Tadeu Curinga" width="1350" height="1800" loading="lazy"></a><figcaption><a href="paginas/folha-005.jpg">Página original</a> · PDF 005</figcaption></figure>
+
+<p>Os <strong>92 bytes</strong> dos quadros de morte desta folha coincidem com <code>0x4E42–0x4E9D</code>. MD4 encerra a sequência da direita com <code>48</code> em <code>0x4E54</code>. ME1 a ME4 ocupam <code>0x4E55–0x4E9C</code> e o <code>48</code> final está em <code>0x4E9D</code>. <code>4FFA–5007</code> escolhe a sequência pela direção. Depois de desenhar cada quadro, <code>5011–5018</code> testa <code>48</code> e recua 72 bytes, retornando ao primeiro dos quatro quadros de 18 bytes. O conjunto de animação da morte das duas folhas ocupa <code>0x4E0C–0x4E9D</code>.</p>
+
+<p>O quadro de variáveis da folha enumera <strong>15 bytes zerados</strong>. Ele aparece depois dos quadros de morte na página, mas as referências do código apontam para o bloco em <code>0x49E5–0x49F3</code>, que também está zerado no snapshot. Em <code>0x4E9E</code>, logo após os quadros, os bytes começam com <code>03 04</code> e são usados separadamente. A tabela abaixo associa os nomes pela ordem da folha e pelo uso observado. A semântica completa dos estados fica pendente das explicações posteriores do caderno.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Nome no caderno</th>
+  <th>Endereço</th>
+  <th>Uso observado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Endereço</td>
+  <td><code>49E5–49E6</code></td>
+  <td>Ponteiro de leitura da trajetória do pulo em <code>4C06</code>, <code>4C15</code> e <code>4C30</code>.</td>
+</tr>
+<tr>
+  <td>Morte do cara</td>
+  <td><code>49E7–49E8</code></td>
+  <td>Guarda o deslocamento inicial <code>0x012B</code> em <code>4A0C</code>.</td>
+</tr>
+<tr>
+  <td>Zero</td>
+  <td><code>49E9</code></td>
+  <td>Zerado em <code>4A11</code>.</td>
+</tr>
+<tr>
+  <td>Cara</td>
+  <td><code>49EA–49EB</code></td>
+  <td>Posição do personagem na página de tela, inicializada em <code>4A09</code> e lida em <code>4ED3</code>.</td>
+</tr>
+<tr>
+  <td>One, Two, Print, Band. do pulo</td>
+  <td><code>49EC–49EF</code></td>
+  <td>Direção, estado, índice do quadro e indicador de pulo. Exemplos em <code>4ED6–4F08</code> e <code>4C09–4C23</code>.</td>
+</tr>
+<tr>
+  <td>Three</td>
+  <td><code>49F0</code></td>
+  <td>Estado de jogo real ou demonstração, gravado em <code>49FF</code> e testado em <code>4B35</code>.</td>
+</tr>
+<tr>
+  <td>Demonstra, Four</td>
+  <td><code>49F1–49F3</code></td>
+  <td>Ponteiro e byte de estado inicializados em <code>4A1D–4A26</code>.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>No rodapé da folha, <strong>19250 (<code>0x4B32</code>)</strong> contém exatamente <code>CD C3 4E</code>, isto é, <code>CALL 0x4EC3</code>. O alvo prepara o desenho do personagem e entra no fluxo que verifica colisão durante a impressão (<code>4F97–4FBA</code>). A anotação “Começa” marca esse trecho do ciclo do jogo. A execução do snapshot começa em <code>0x4082</code>.</p>
+
+</article></main>
+</body>
+</html>

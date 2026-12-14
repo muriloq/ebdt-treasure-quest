@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licença de Em Busca dos Tesouros · EBDT</title>
+<link rel="stylesheet" href="documentacao.css">
+<link rel="stylesheet" href="navegacao.css">
+<script src="tema.js"></script>
+<script src="leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html">Página inicial</a>
+<a href="index.html">Documentação</a>
+<a href="docs/historia/README.html">História</a>
+<a href="../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="LICENCA.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="licença-de-em-busca-dos-tesouros">Licença de Em Busca dos Tesouros</h1>
+
+<p><strong>Jogo original para ZX81 de Tadeu Curinga da Silva. Porte para Tandy Color Computer de Murilo Saraiva de Queiroz.</strong></p>
+
+<p>O código original do jogo e o código do porte CoCo são disponibilizados sob a <strong>GNU General Public License versão 3</strong> (<code>GPL-3.0-only</code>). Você pode baixar, estudar, modificar e redistribuir o código preservando os créditos e avisos. Ao distribuir um binário coberto pela GPL, inclusive uma modificação ou um porte derivado, ofereça aos destinatários o código-fonte correspondente sob a mesma licença, conforme a seção 6. <a href="LICENSES/GPL-3.0-only.txt">Texto integral da GPL v3</a>.</p>
+
+<h2 id="downloads-e-fontes">Downloads e fontes</h2>
+
+<p><a href="../fontes/ebdt-zx81-fontes.zip">Baixar pacote de fontes do ZX81</a> · <a href="../fontes/ebdt-coco-fontes.zip">Baixar pacote de fontes do CoCo</a></p>
+
+<p>Cada ZIP inclui os fontes, as entradas da compilação, o script de montagem e os hashes SHA-256 dos binários distribuídos. Na edição em inglês, os pacotes e as listagens Assembly trazem os comentários traduzidos.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Versão</th>
+  <th>Binário</th>
+  <th>Fonte e montagem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ZX81 original</td>
+  <td><a href="golden/ebdt.p">Snapshot <code>.p</code></a></td>
+  <td><a href="disasm/ebdt_reconstruido.asm.html">Assembly Z80 anotado</a> · <a href="README.html#montar-e-conferir">Instruções de montagem</a></td>
+</tr>
+<tr>
+  <td>ZX81 2026, sem música</td>
+  <td><a href="ebdt2026.p">Snapshot <code>.p</code></a> · <a href="ebdt2026.tzx">Fita <code>.tzx</code></a></td>
+  <td><a href="zx81/replay313/README2026.html">Fonte, geração e testes</a></td>
+</tr>
+<tr>
+  <td>ZX81 2019 com demo longa</td>
+  <td><a href="ebdt2019-demo313.p">Snapshot <code>.p</code></a> · <a href="ebdt2019-demo313.tzx">Fita <code>.tzx</code></a></td>
+  <td><a href="disasm/ebdt2019_reconstruido.asm.html">Fonte Z80 da edição musical</a> · <a href="zx81/replay313/README.html">Geração da demo</a></td>
+</tr>
+<tr>
+  <td>Tandy CoCo</td>
+  <td><a href="../coco/ebdt.dsk">Disquete <code>.dsk</code></a> · <a href="../coco/ebdt-triangular-pcm.cas">Fita <code>.cas</code></a></td>
+  <td><a href="CoCo/port/visualizador_salas_custom_animadas.asm.html">Fonte do motor 6809</a> · <a href="CoCo/sg24/jogo-triangular-pcm/README.html#como-montar-a-fita">Montagem da fita</a> · <a href="CoCo/sg24/auditoria-dsk/final/README.html">Mídias auditadas</a></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Os downloads do jogo e de seu fonte são gratuitos. Os arquivos que incorporam música, arte ou código de terceiros também estão sujeitos aos termos aplicáveis a esses componentes.</p>
+
+<h2 id="edições-físicas">Edições físicas</h2>
+
+<p>Conforme o acordo com a família de Tadeu, a Bitnamic/Teknamic recebe aviso prévio e tem preferência no lançamento de novas edições físicas oficiais. Mesmo quando houver uma edição comercial, o binário do jogo dessa edição e o código-fonte correspondente continuarão disponíveis gratuitamente no site do projeto sob a mesma licença. A preferência é um compromisso editorial entre as partes do acordo. Os direitos de quem redistribui o código são os da GPL v3.</p>
+
+<h2 id="créditos-e-outros-materiais">Créditos e outros materiais</h2>
+
+<p>O <a href="docs/Do_caderno_ao_jogo.html">caderno manuscrito</a> é preservado como documento histórico. A edição de 2019 credita a adaptação a Kelly Abrantes Murta, a música a Pedro Pimenta e os reprodutores a Charlie Robson e Andy Rea. A <a href="music/README.html">trilha</a>, a <a href="CoCo/abertura/README.html">arte da abertura do CoCo</a>, as contribuições de terceiros, as cartas, as digitalizações e os artigos mantêm seus créditos, licenças ou permissões próprios. A <a href="web-emulators/LICENCAS.html">página de licenças do acervo</a> registra a Creative Commons do site histórico e os termos dos emuladores e das ROMs. <em>Defenda-se</em> e o porte para Atari 2600 têm procedência própria e ficam fora deste aviso de licenciamento.</p>
+
+</article></main>
+</body>
+</html>

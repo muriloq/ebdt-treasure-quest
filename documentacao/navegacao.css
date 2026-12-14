@@ -1,0 +1,207 @@
+:root {
+    color-scheme: light;
+    --site-width: 70rem;
+    --site-gutter: 1rem;
+    --site-bg: #f3f5f0;
+    --site-panel: #fff;
+    --site-code: #edf1e9;
+    --site-text: #19251c;
+    --site-muted: #46554d;
+    --site-border: #aab8af;
+    --site-accent: #315f37;
+    --site-accent-ink: #fff;
+    --site-highlight: #e2edce;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --site-bg: #11151a;
+    --site-panel: #252c33;
+    --site-code: #1c242c;
+    --site-text: #edf2f7;
+    --site-muted: #bdc8d2;
+    --site-border: #53606d;
+    --site-accent: #b0d679;
+    --site-accent-ink: #11151a;
+    --site-highlight: #414c2b;
+}
+
+html:root, body {
+    background-color: var(--site-bg);
+    color: var(--site-text);
+}
+
+body .site-content, body > .site-header {
+    box-sizing: border-box;
+    width: min(var(--site-width), 100% - 2 * var(--site-gutter));
+    max-width: none;
+    margin-inline: auto;
+}
+
+body .site-content {
+    padding-inline: 0;
+}
+
+body.editorial {
+    height: auto;
+    min-height: 100%;
+}
+
+body.editorial > .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+body > .site-header {
+    height: auto;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--site-bg);
+    color: var(--site-text);
+    font: 600 1rem/1.5 system-ui, sans-serif;
+}
+
+.site-header .site-nav {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .5rem 1.2rem;
+    margin: 0;
+    padding: .75rem 0;
+}
+
+.site-header .site-nav a {
+    color: var(--site-accent);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.site-header .site-switches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .3rem 1rem;
+}
+
+.site-header .site-theme,
+.site-header .site-nav .site-language {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.25rem;
+    color: var(--site-text);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.site-header .site-nav .site-language {
+    text-decoration: none;
+}
+
+.site-header .site-theme input,
+.site-header .language-track {
+    box-sizing: border-box;
+    appearance: none;
+    display: grid;
+    place-items: center start;
+    width: 2.4rem;
+    min-height: 0;
+    height: 1.35rem;
+    margin: 0;
+    padding: .12rem;
+    border: 1px solid var(--site-border);
+    border-radius: 1rem;
+    background: var(--site-code);
+    cursor: inherit;
+}
+
+.site-header .site-theme input::before,
+.site-header .language-track::before {
+    content: "";
+    width: .95rem;
+    height: .95rem;
+    border-radius: 50%;
+    background: var(--site-accent);
+}
+
+.site-header .site-theme input:checked,
+.site-header .site-language[aria-checked="true"] .language-track {
+    background: var(--site-highlight);
+}
+
+.site-header .site-theme input:checked::before,
+.site-header .site-language[aria-checked="true"] .language-track::before {
+    justify-self: end;
+}
+
+.site-header .site-nav :is(a, input):focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 3px;
+}
+
+.site-embedded > body > .site-header {
+    display: none;
+}
+
+:root[data-theme] body[data-site-catalog] {
+    --paper: var(--site-bg);
+    --surface: var(--site-panel);
+    --ink: var(--site-text);
+    --muted: var(--site-muted);
+    --border: var(--site-border);
+    --accent: var(--site-accent);
+}
+
+body[data-site-catalog] > header:not(.site-header) {
+    padding: 1rem 0;
+}
+
+body[data-site-catalog] .site-content.wrap {
+    padding-inline: 0;
+}
+
+body[data-site-catalog] #results button[aria-current="true"] {
+    color: var(--site-accent-ink);
+}
+
+@media (max-width: 40rem) {
+    .site-header .site-nav {
+        gap: .4rem .85rem;
+        font-size: .9rem;
+    }
+}
+.video-youtube {
+  display: block;
+  width: min(100%, 640px);
+  height: auto;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  border: 0;
+}
+.video-local {
+    display: block;
+    width: fit-content;
+    margin: .5rem auto 0;
+}
+
+.rotulo-editorial {
+    font: 600 .9rem/1.45 system-ui, sans-serif;
+    color: var(--site-muted);
+}
+
+.nota-de-acervo {
+    padding: .75rem 1rem;
+    border-inline-start: .2rem solid var(--site-accent);
+    background: var(--site-panel);
+    color: var(--site-text);
+}
+
+.nota-de-acervo a {
+    color: var(--site-accent);
+}

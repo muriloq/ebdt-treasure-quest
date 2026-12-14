@@ -1,0 +1,32 @@
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --editorial-dark-surface: #191b20;
+    --editorial-dark-ink: #f1f0ed;
+    --editorial-dark-rule: #737883;
+}
+
+[data-theme="dark"] .fundo-video {
+    background-color: #252830;
+    color: var(--editorial-dark-ink);
+}
+
+[data-theme="dark"] :is(#bg-branco1, #bg-branco2, #bg-branco3, #bg-branco4, #bg-branco5, #bg-branco6, .box-image2, .texto-card, .gray) {
+    background-color: var(--editorial-dark-surface);
+    color: var(--editorial-dark-ink);
+}
+
+[data-theme="dark"] :is(.divisor, .box-image, .pedaco_carta, .fixed-legenda4 .legenda, .video, .texto-card) {
+    border-color: var(--editorial-dark-rule);
+}
+
+[data-theme="dark"] .vue a:any-link {
+    color: #adcfff;
+}
+
+:is(#bg-preto3, #bg-preto5) {
+    color: #f1f0ed;
+}
+
+:is(#bg-preto3, #bg-preto5) a:any-link {
+    color: #adcfff;
+}

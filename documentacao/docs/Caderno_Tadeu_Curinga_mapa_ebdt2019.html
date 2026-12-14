@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Em Busca dos Tesouros — caderno e desassemblagem de 2019 · EBDT</title>
+<link rel="stylesheet" href="../documentacao.css">
+<link rel="stylesheet" href="../navegacao.css">
+<script src="../tema.js"></script>
+<script src="../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Navegação principal"><a href="../../index.html">Página inicial</a>
+<a href="../index.html">Documentação</a>
+<a href="historia/README.html">História</a>
+<a href="../../emuladores/index.html">Emuladores</a>
+<div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="Caderno_Tadeu_Curinga_mapa_ebdt2019.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="em-busca-dos-tesouros--caderno-e-desassemblagem-de-2019">Em Busca dos Tesouros — caderno e desassemblagem de 2019</h1>
+
+<p>Leitura comparada das páginas <a href="1-A.png">1-A</a>, <a href="48-A.png">48-A</a>, <a href="76.png">76</a>, <a href="142-A.png">142-A</a> e <a href="152.png">152</a> com a <a href="../golden/ebdt2019_disassembly.html">listagem do Ghidra</a> e os bytes do <a href="../golden/ebdt2019.p">snapshot</a>, mapeado em <code>0x4009</code>. Os endereços de código nas tabelas abaixo são do snapshot de 2019. Os bytes de cada registro de tela são numerados de 1 a 10, como no caderno.</p>
+
+<p><a href="Comparacao_ebdt2019.html">Comparação completa com o original, áudio AY e configuração de RAMTOP</a>.
+<a href="catalogo/Catalogo_telas.html#2019/tela-001">Catálogo interativo com as 314 telas da edição 2019</a> · <a href="atlas/Criaturas.html">Galeria dos 15 tipos e da Aranha Gigante</a></p>
+
+<h2 id="onde-estão-as-tabelas">Onde estão as tabelas</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Estrutura</th>
+  <th style="text-align:right;">Endereço no caderno</th>
+  <th style="text-align:right;">Endereço no snapshot de 2019</th>
+  <th>Evidência</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Formas do chão e dos buracos</td>
+  <td style="text-align:right;">27531 (<code>0x6B8B</code>)</td>
+  <td style="text-align:right;">35387 (<code>0x8A3B</code>)</td>
+  <td><code>57EC</code> carrega a base. A rotina avança quatro bytes por forma e usa os bits como máscara de desenho.</td>
+</tr>
+<tr>
+  <td>Tela 000</td>
+  <td style="text-align:right;">28040 (<code>0x6D88</code>)</td>
+  <td style="text-align:right;">35896 (<code>0x8C38</code>)</td>
+  <td>Registro imediatamente anterior ao carregado na inicialização. A numeração 000/001 segue a convenção do caderno.</td>
+</tr>
+<tr>
+  <td>Tela 001</td>
+  <td style="text-align:right;">28050 (<code>0x6D92</code>)</td>
+  <td style="text-align:right;">35906 (<code>0x8C42</code>)</td>
+  <td><code>477F–4782</code> grava a base em <code>(0x474B)</code>. <code>4ACA–4AD8</code> soma ou subtrai 10 ao mudar de tela.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>As três posições de dados estão <strong>7856 bytes (<code>0x1EB0</code>) acima</strong> das anotadas. A diferença de 509 bytes entre a tabela de chão e o registro 000 se preserva. No snapshot são 127 formas de quatro bytes (508 bytes) e um byte entre o fim dessas formas e a primeira tela. No código de apresentação, os deslocamentos são diferentes.</p>
+
+<p>O bloco da Aranha Gigante vai de <code>$7EF2</code> a <code>$7F50</code>, e a tabela dos 15 tipos numerados vai de <code>$7F53</code> a <code>$829C</code>. <a href="Comparacao_ebdt2019.html#dados-preservados">Endereços nas duas edições</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Registro</th>
+  <th style="text-align:right;">Endereço</th>
+  <th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>000</td>
+  <td style="text-align:right;"><code>8C38</code></td>
+  <td><code>00 00 00 00 40 0A 06 00 75 00</code></td>
+</tr>
+<tr>
+  <td>001</td>
+  <td style="text-align:right;"><code>8C42</code></td>
+  <td><code>00 00 00 00 41 00 02 00 75 00</code></td>
+</tr>
+<tr>
+  <td>002</td>
+  <td style="text-align:right;"><code>8C4C</code></td>
+  <td><code>00 00 00 00 42 00 03 00 75 00</code></td>
+</tr>
+<tr>
+  <td>Final (313, seguindo a mesma numeração)</td>
+  <td style="text-align:right;"><code>9872</code></td>
+  <td><code>00 00 00 A0 07 04 12 00 00 00</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Na tela 001, <code>41</code> no byte 5 indica nuvens paradas com padrão 1, <code>02</code> no byte 7 seleciona a forma de chão 2, e <code>75</code> no byte 9 indica criatura tipo 5 na posição 7 da região inferior. Na inicialização, <code>47BE–47DC</code> percorre os registros, limpa o bit de tesouro coletado e encerra a varredura no primeiro byte 5 que sinaliza a tela final. A partir de <code>0x8C42</code>, esse registro está em <code>0x9872</code>.</p>
+
+<h2 id="como-os-dez-bytes-são-usados">Como os dez bytes são usados</h2>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Página</th>
+  <th style="text-align:right;">Byte</th>
+  <th>Anotação interpretada</th>
+  <th>Correspondência na listagem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1-A</td>
+  <td style="text-align:right;">1, 2, 9, 10</td>
+  <td>Criaturas. Nibble baixo é o tipo (1–15, zero = ausente) e nibble alto é uma das 16 posições. Os dois primeiros slots são superiores e os dois últimos, inferiores. O caderno usa como referência o canto inferior esquerdo da criatura.</td>
+  <td><code>4EEC–4F40</code> lê os quatro slots. <code>4F50–4F7B</code> separa tipo e posição, seleciona o desenho a partir de <code>0x7F53</code> e avança duas colunas por posição.</td>
+</tr>
+<tr>
+  <td>1-A</td>
+  <td style="text-align:right;">3</td>
+  <td>Nibble alto seleciona o movimento das duas criaturas superiores e nibble baixo, o das inferiores. Zero significa que ficam paradas.</td>
+  <td><code>4F41–4F4E</code> usa as entradas <code>4F7C</code> e <code>4F84</code> para resolver cada nibble na tabela de movimento em <code>0x829D</code>.</td>
+</tr>
+<tr>
+  <td>1-A, 48-A</td>
+  <td style="text-align:right;">4</td>
+  <td>Lago: bit 7 indica presença, bit 6 escolhe cinza (0) ou preto (1), bit 5 escolhe cima (0) ou baixo (1). Tesouro: bit 4 indica que já foi coletado, bit 3 escolhe cima (0) ou baixo (1) e bits 2–0 indicam o tipo (zero = ausente).</td>
+  <td>Lago em <code>508E–50BA</code>. Tesouro em <code>515B–5197</code>. A coleta grava o bit 4 em <code>51C1–51C3</code> e a inicialização o limpa em <code>47C5–47C7</code>.</td>
+</tr>
+<tr>
+  <td>48-A</td>
+  <td style="text-align:right;">5</td>
+  <td>Bits 7–6: <code>00</code> sem nuvens, <code>01</code> nuvens paradas, <code>10</code> rotação à esquerda, <code>11</code> à direita. Com nuvens, bit 5 escolhe a cor e bits 4–0 escolhem um dos 32 padrões.</td>
+  <td><code>552A–5552</code> escolhe o padrão na tabela em <code>0x853B</code>, com 40 bytes por padrão. <code>556E–5592</code> usa o bit 5 na escolha dos caracteres. <code>550D–5529</code> seleciona a animação.</td>
+</tr>
+<tr>
+  <td>48-A</td>
+  <td style="text-align:right;">5</td>
+  <td>Sem nuvens, bits 4–3 dão o número de aranhas e bits 2–0 escolhem a posição vertical de cada uma (0 = cima, 1 = baixo). Casos especiais: <code>04</code> e <code>05</code> são paredes esmagadoras em cima e embaixo e <code>07</code> é a tela final da caveira.</td>
+  <td><code>5879–58DD</code> usa bits 4–3 para a quantidade e testa o bit 2, rotacionando o byte para a aranha seguinte. <code>562A–564C</code> trata <code>04/05</code> e <code>573E–575B</code> trata <code>07</code>. As rotinas especiais ignoram o bit 5 na comparação quando os bits 7–6 são zero. Nas paredes esmagadoras, o bit 5 escolhe a cor.</td>
+</tr>
+<tr>
+  <td>142-A</td>
+  <td style="text-align:right;">6</td>
+  <td>Bits 7–6: <code>00</code> chão parado, <code>01</code> rotação à direita, <code>10</code> rotação à esquerda, <code>11</code> marcado como não usado no caderno. Bit 5 indica elevador e bit 4 escolhe cima (0) ou baixo (1). Bits 3–0 indicam paredes comuns, na ordem superior esquerda, superior direita, inferior esquerda, inferior direita.</td>
+  <td><code>5424–5485</code> trata rotação e testa o bit 7 primeiro (teria prioridade em <code>11</code>). <code>523F–526C</code> testa o elevador e sua posição. <code>51E5–5226</code> testa os quatro bits das paredes e as desenha.</td>
+</tr>
+<tr>
+  <td>142-A</td>
+  <td style="text-align:right;">7</td>
+  <td>Bit 7 escolhe chão cinza (0) ou preto (1). Bits 6–0 selecionam uma das 127 formas. Zero ativa o buraco que abre e fecha.</td>
+  <td><code>57DD–5826</code> desenha a forma fixa, com caracteres <code>88/80</code> conforme a cor. <code>5381–5418</code> trata o índice zero e atualiza o tamanho do buraco.</td>
+</tr>
+<tr>
+  <td>142-A, 152</td>
+  <td style="text-align:right;">8</td>
+  <td>Bits 1–0 dão a quantidade de jacarés (0–3). Bit 2 indica corda e bit 3 indica carapeba.</td>
+  <td><code>5314–5348</code> lê a quantidade de jacarés, <code>4E2C–4E39</code> testa a corda e <code>5496–54BE</code> testa a carapeba e usa as propriedades do lago para escolher a posição e o desenho.</td>
+</tr>
+<tr>
+  <td>152</td>
+  <td style="text-align:right;">8</td>
+  <td>Bit 6 indica paredes piscantes. Bit 5 escolhe cima (0) ou baixo (1), e bit 4 escolhe duas (0) ou três (1). Bit 7 indica buraco piscante.</td>
+  <td><code>55B8–55DD</code> testa presença, posição e quantidade das paredes. <code>56FC–573D</code> testa e anima o buraco piscante.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Na página 1-A, a regra de <code>JR NC</code> precisa incluir a igualdade. Depois de <code>CP n</code>, <code>JR C</code> salta se <code>A &lt; n</code> e <code>JR NC</code> salta se <code>A &gt;= n</code>, em comparação sem sinal. A sequência <code>46AF–46B1</code> aplica a segunda regra a <code>CP 0x30</code>.</p>
+
+<h2 id="página-76--transição-da-apresentação-para-o-jogo">Página 76 — transição da apresentação para o jogo</h2>
+
+<p>O caderno dá <strong>18780 (<code>0x495C</code>)</strong> para esse trecho. A assinatura <code>2A 0C 40 7C FE 40 28 13</code> aparece em <strong>18110 (<code>0x46BE</code>)</strong> no snapshot. Em <code>0x495C</code> do snapshot está o último byte da instrução <code>LD (0x4738),HL</code> iniciada em <code>0x495A</code>.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>No caderno</th>
+  <th>Correspondência em 2019</th>
+  <th>Interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>LD HL,(16396)</code>, <code>LD A,H</code>, <code>CP $40</code>, <code>JR Z</code></td>
+  <td><code>46BE–46C4</code></td>
+  <td>Lê o ponteiro <code>D_FILE</code> de <code>(0x400C)</code>. O teste compara só o byte alto com <code>0x40</code>. No fluxo esperado, isso identifica a segunda página já selecionada.</td>
+</tr>
+<tr>
+  <td>Salva os endereços de tela em <code>UM</code> e <code>DOIS</code></td>
+  <td><code>46C6–46CE</code></td>
+  <td>Grava o ponteiro original em <code>0x4747</code> e o endereço da segunda página, <code>0x4082</code>, em <code>0x4749</code>. A segunda página reaproveita a RAM ocupada pela entrada da apresentação.</td>
+</tr>
+<tr>
+  <td>Preenche a segunda página com quebras de linha</td>
+  <td><code>46CF–46D7</code></td>
+  <td>São 25 escritas de <code>0x76</code>, separadas por 33 bytes.</td>
+</tr>
+<tr>
+  <td>Limpa 22 linhas e prepara as duas últimas</td>
+  <td>Chamadas <code>46DC → 472A</code> e <code>46DF → 470B</code></td>
+  <td>A primeira limpa 32 caracteres em cada uma das 22 linhas. A segunda preenche uma linha e copia 32 caracteres do rodapé, subtraindo <code>0x32</code> de cada byte da tabela.</td>
+</tr>
+<tr>
+  <td>Contadores <code>D/C/B</code> e leitura de <code>(16421)</code> para decidir entre jogo e demonstração</td>
+  <td><code>46E2–4709</code></td>
+  <td>Esta versão chama <code>59F2</code> para consultar entrada. Se o teste indicar ausência de tecla, o código espera pelo bit 7 de <code>(0x5B8A)</code>; com esse bit ligado, segue para <code>4750</code> (demonstração). Uma tecla segue normalmente para <code>474D</code> (jogo real). Há um tratamento adicional para <code>A=BF</code> e <code>H=FA</code>.</td>
+</tr>
+<tr>
+  <td>Rodapé em 18839 (<code>0x4997</code>), começando com <code>E7 E6 E5 EB E6 EA B2 CE CE</code></td>
+  <td><code>0x7AA6</code>, carregado em <code>471C</code></td>
+  <td>Os nove bytes coincidem com o caderno. São dados do rodapé.</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Os endereços decimais 28040 e 28050 consultados anteriormente continuam válidos como posições de RAM no snapshot. Os bytes encontrados lá pertencem a outra região do arquivo. Da mesma forma, os bytes em 19253 (<code>0x4B35</code>) começam com <code>11 03 7B</code>, a instrução <code>LD DE,0x7B03</code> da listagem, antes de <code>JR 0x4B47</code>.</p>
+
+</article></main>
+</body>
+</html>

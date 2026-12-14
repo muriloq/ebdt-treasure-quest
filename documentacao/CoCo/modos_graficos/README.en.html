@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scorpion and the Secret Ways of CoCo · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../../docs/historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="o-escorpião-e-os-modos-secretos-do-coco">The scorpion and the CoCo’s secret graphics modes</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#antes-do-coco-uma-matriz-de-caracteres-do-zx81">Before CoCo, a ZX81 character matrix</a></li>
+<li><a href="#o-mapa-de-v%C3%ADdeo-do-coco-1-e-2">The video map of CoCo 1 and 2</a></li>
+<li><a href="#texto-e-sg4-dois-usos-da-mesma-tela">Text and SG4: two uses of the same screen</a></li>
+<li><a href="#digite-monte-e-execute">Type, mount and run</a></li></ul></details>
+
+<p>Start with the ZX81 Scorpion. The tail, paws and tweezers fit in only 16 characters. In CoCo, the same drawing changes proportion according to video mode. Below, compare the color scorpion of the game with the softest orange contours in PMODE 4. Each example of CoCo runs a small program before showing the picture.</p>
+
+<div class="escorpiao-recursos">
+<link rel="modulepreload" href="cpu6809.mjs">
+<link rel="modulepreload" href="port6809.mjs">
+<link rel="prefetch" href="../sg24/port.bin" id="modos-port">
+<link rel="prefetch" href="modos.json" id="modos-config">
+<link rel="prefetch" href="escorpiao.bin" id="modos-bin">
+<link rel="prefetch" href="../../golden/ebdt.p" id="modos-zx81">
+</div>
+
+<h2 id="antes-do-coco-uma-matriz-de-caracteres-do-zx81">Before CoCo, a ZX81 character matrix</h2>
+
+<figure class="modo-zx81">
+<canvas id="escorpiao-zx81" role="img" aria-label="First painting of the original Scorpion Pinel no ZX81"></canvas>
+<figcaption>Scorpion Pinel, type 05, first frame of the original snapshot in $60F1.</figcaption>
+</figure>
+
+<p>The high tail, the tweezers to the left and the lower paws fit in <strong>4 × 4 characters</strong>. ZX81 uses D_FILE to show the characters of the game. Quadriculate mosaics and inversions suggest tones without needing a colored bitmap. The viewfinder above reads the bytes of <a href="../../golden/ebdt.p"><code>ebdt.p</code></a>. See the poses in <a href="../../docs/atlas/Criaturas.en.html#criatura-05">ZX81 gallery</a>.</p>
+
+<p>The first examples of CoCo keep the ZX81 mosaic drawing. Each character provides four quadrants, forming a grid of <strong>8 × 8 blocks</strong> for the whole figure. Each mode repeats these blocks in its own video grid. In SG24 enters the color sprite of the game of CoCo. PMODE 4 uses a pose with extended claws and curved tail, adapted from the reference image. In each display of CoCo the browser <strong>performs assembly 6809</strong> And it shows the bytes that the program wrote, the colors of the viewers are digital approximations.</p>
+
+<p id="status-escorpiao" role="status" hidden></p>
+
+<noscript>Enable JavaScript to run the examples and draw the viewers.</noscript>
+
+<h2 id="o-mapa-de-vídeo-do-coco-1-e-2">The video map of CoCo 1 and 2</h2>
+
+<p>The <strong>MC6847</strong>, or VDG, interprets the bytes. <strong>MC6883</strong>, or SAM, decides which addresses they come from and for how many lines the same range of RAM is reused. <code>$FF22</code> selects the interpretation of VDG. Write in par/impare of <code>$FFC0</code> ed <code>$FFC5</code> cleans or connects a bit of the SAM video configuration. The two chips can receive different settings. That&#x27;s where SG8, SG12 and SG24 come out. <a href="https://maltedmedia.com/6809/Sheets/Data/MC6847.pdf">MC6847 Handbook</a> · <a href="https://sapr.asvcorp.ru/datasheets/64/04/00000000464.pdf#page=19">SAM Data Sheet, Appendix A</a></p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Mode</th>
+  <th style="text-align:right;">Logical Grid</th>
+  <th>Colors in the active area</th>
+  <th style="text-align:right;">Screen RAM</th>
+  <th>Usual access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Normal and inverse text</td>
+  <td style="text-align:right;">32 × 16 characters</td>
+  <td>2 tones, glyphs of 8 × 12 points</td>
+  <td style="text-align:right;">512 B</td>
+  <td>Color BASIC, <code>PRINT</code> and <code>PRINT@</code></td>
+</tr>
+<tr>
+  <td>SG4</td>
+  <td style="text-align:right;">64 × 32</td>
+  <td>8 colors + black in the frame, one color per cell with four blocks</td>
+  <td style="text-align:right;">512 B</td>
+  <td>Color BASIC, <code>SET</code> and <code>RESET</code></td>
+</tr>
+<tr>
+  <td>SG6</td>
+  <td style="text-align:right;">64 × 48</td>
+  <td>Black and two shades by CSS in the classic CoCo, one color per cell</td>
+  <td style="text-align:right;">512 B</td>
+  <td>Registers, original MC6847</td>
+</tr>
+<tr>
+  <td>SG8</td>
+  <td style="text-align:right;">64 × 64</td>
+  <td>8 colors + black in the frame, one color per horizontal pair</td>
+  <td style="text-align:right;">2.048 B</td>
+  <td>Registers, SAM 2</td>
+</tr>
+<tr>
+  <td>SG12</td>
+  <td style="text-align:right;">64 × 96</td>
+  <td>Ditto</td>
+  <td style="text-align:right;">3.072 B</td>
+  <td>Registers, SAM 4</td>
+</tr>
+<tr>
+  <td>SG24</td>
+  <td style="text-align:right;">64 × 192</td>
+  <td>Ditto</td>
+  <td style="text-align:right;">6.144 B</td>
+  <td>Registers, SAM 6</td>
+</tr>
+<tr>
+  <td>CG1</td>
+  <td style="text-align:right;">64 × 64</td>
+  <td>4 per set</td>
+  <td style="text-align:right;">1,024 B</td>
+  <td>Registers, GM 0</td>
+</tr>
+<tr>
+  <td>RG1</td>
+  <td style="text-align:right;">128 × 64</td>
+  <td>2 per set</td>
+  <td style="text-align:right;">1,024 B</td>
+  <td>Registers, GM 1</td>
+</tr>
+<tr>
+  <td>CG2</td>
+  <td style="text-align:right;">128 × 64</td>
+  <td>4 per set</td>
+  <td style="text-align:right;">2.048 B</td>
+  <td>Registers, GM 2</td>
+</tr>
+<tr>
+  <td>PMODE 0 / RG2</td>
+  <td style="text-align:right;">128 × 96</td>
+  <td>2 per set</td>
+  <td style="text-align:right;">1.536 B</td>
+  <td>Extended Color BASIC</td>
+</tr>
+<tr>
+  <td>PMODE 1 / CG3</td>
+  <td style="text-align:right;">128 × 96</td>
+  <td>4 per set</td>
+  <td style="text-align:right;">3.072 B</td>
+  <td>Extended Color BASIC</td>
+</tr>
+<tr>
+  <td>PMODE 2 / RG3</td>
+  <td style="text-align:right;">128 × 192</td>
+  <td>2 per set</td>
+  <td style="text-align:right;">3.072 B</td>
+  <td>Extended Color BASIC</td>
+</tr>
+<tr>
+  <td>PMODE 3 / CG6</td>
+  <td style="text-align:right;">128 × 192</td>
+  <td>4 per set</td>
+  <td style="text-align:right;">6.144 B</td>
+  <td>Extended Color BASIC</td>
+</tr>
+<tr>
+  <td>PMODE 4 / RG6</td>
+  <td style="text-align:right;">256 × 192</td>
+  <td>2 per set in VDG</td>
+  <td style="text-align:right;">6.144 B</td>
+  <td>Extended Color BASIC</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>BASIC offers low resolution SG4 with <code>SET(X,Y,C)</code>. Extended Color BASIC reserves names <code>PMODE 0</code> ed <code>PMODE 4</code> for five combinations. Other modes can be configured assemblly or with <code>POKE</code> and written directly in the RAM. <code>SCREEN 1,0</code> and <code>SCREEN 1,1</code> choose the color set in Extended Color BASIC. In CG modes the sets are green/yellow/blue/red and white soft/cyan/mature/orange. In RG, dark green/green light or black/white. <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Getting%20Started%20With%20Extended%20Color%20Basic%20%28Tandy%29.pdf#page=89">Manual Getting Started with Extended Color BASIC</a></p>
+
+<p>The cutout of this article is the CoCo 1/2 with SAM, with the original MC6847 as reference. The SG6 input of the chip allows four color choices per set in circuits that separate signals. In the classic CoCo, D7 also selects semigraphic, so it stays at 1 and remains two choices per set. The MC6847T1 of some CoCo 2 offers tiny and text variants with edge and inversion per register. It does not implement SG6 in the same way. The external alphanumeric mode of the classic VDG requires an external generator for an arbitrary source. CoCo 3 has another video chip, the GIME. <a href="https://colorcomputerarchive.com/repo/Documents/Datasheets/MC6847T1%20MOS%20Video%20Display%20Generator%20%28Motorola%29.pdf#page=15">MC6847T1, tables 1–3</a> · <a href="https://www.6809.org.uk/git/xroar.git">Connection between IAP and VDG on XRoar</a></p>
+
+<h2 id="texto-e-sg4-dois-usos-da-mesma-tela">Text and SG4: two uses of the same screen</h2>
+
+<p>On the same text screen, the MC6847 can draw colored letters, signs and mosaics. Bit 7 of each byte chooses how to interpret the cell. With the bit deleted, the VDG uses a font glyph, normal or inverse. With the bit lit, it uses SG4. Bits 6 to 4 define the color and bits 3 to 0 light the upper left, upper right, lower left and lower right quadrants in that order. <strong>4 × 6 points</strong>. <a href="https://commons.wikimedia.org/wiki/File:Coco2bvdg.png">CoCo 2 character set capture</a></p>
+
+<p>The first Scorpion uses the deleted quadrants of SG4 to draw the black silhouette on the green background. <code>=</code> from the source appears in green in the dark body and reproduces the two stripes of the ZX81. <strong>4 × 4</strong> ZX81&#x27;s cell measures <strong>8 × 8</strong>, and CoCo measures <strong>8 × 12</strong>. With this, the drawing retains the width of <strong>32 points</strong> And it&#x27;s over <strong>32 for 48 lines</strong> Height.</p>
+
+<p>The display SG4 next to it uses the same matrix of 4 × 4 cells, with the green body and tail, the yellow tweezers and paws on the black background.</p>
+
+<div class="art-gallery modos">
+<figure><canvas id="texto" role="img" aria-label="Scorpion with text characters and mosaics SG4"></canvas><figcaption>Text + SG4 · 32 × 16 cells <code>EXEC &amp;H4000</code></figcaption></figure>
+<figure><canvas id="sg4" role="img" aria-label="SG4 Scorpion"></canvas><figcaption>SG4 · 64 × 32 <code>EXEC &amp;H4003</code></figcaption></figure>
+</div>
+
+<p>At BASIC, <code>PRINT@P," ";</code> Writes a space, and <code>SET(X,Y,C)</code> lights up an SG4 block. In assembly, the routine copies these bytes to the video RAM. On the third line, <code>$8A</code> leaves the left half green and the right half black. <code>$3D</code> It&#x27;s the equal green sign, <code>$80</code> It&#x27;s a whole black cell and <code>$60</code> is the space with green background used to fill the screen.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="no">$60</span><span class="p">,</span><span class="no">$60</span><span class="p">,</span><span class="no">$8C</span><span class="p">,</span><span class="no">$8D</span><span class="w">   </span><span class="c1">; │██▀▜│</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="no">$8C</span><span class="p">,</span><span class="no">$60</span><span class="p">,</span><span class="no">$87</span><span class="p">,</span><span class="no">$85</span><span class="w">   </span><span class="c1">; │▀█▟▐│</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="no">$8A</span><span class="p">,</span><span class="no">$3D</span><span class="p">,</span><span class="no">$80</span><span class="p">,</span><span class="no">$87</span><span class="w">   </span><span class="c1">; │▌=␠▟│</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="no">$83</span><span class="p">,</span><span class="no">$8A</span><span class="p">,</span><span class="no">$8A</span><span class="p">,</span><span class="no">$60</span><span class="w">   </span><span class="c1">; │▄▌▌█│</span>
+</code></pre></div>
+
+
+
+## SG6, SG8, SG12 and SG24: tightening the SG6 lines changes the four quadrants by **six blocks of 4 × 4 points**. In SG8, SG12 and SG24 the VDG still decodes SG4. The SAM starts to read a new group of 32 bytes every three, two or one video lines. The effective blocks are with **4 × 3**, **4 × 2** and **4 × 1 points**. SG6, SG8 and SG12 fit the ZX81 mosaic into a nominal box of **32 × 32 points**. In SG24, each line of the game sprite can have its own mask and color.
+
+<div class="art-gallery modos">
+<figure><canvas id="sg6" role="img" aria-label="Scorpion in SG6"></canvas><figcaption>SG6 · 64 × 48 <code>EXEC &amp;H4006</code></figcaption></figure>
+<figure><canvas id="sg8" role="img" aria-label="SG8 Scorpion"></canvas><figcaption>SG8 · 64 × 64 <code>EXEC &amp;H4009</code></figcaption></figure>
+<figure><canvas id="sg12" role="img" aria-label="Scorpion at SG12"></canvas><figcaption>SG12 · 64 × 96 <code>EXEC &amp;H400C</code></figcaption></figure>
+<figure><canvas id="sg24" role="img" aria-label="Scorpion at SG24"></canvas><figcaption>SG24 · 64 × 192 <code>EXEC &amp;H400F</code></figcaption></figure>
+</div>
+
+<p>The program uses these configuration pairs to mount the screen:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="no">$10</span><span class="w">    </span><span class="c1">; SG6: SAM 0, GM0 ligado no VDG</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="no">$00</span><span class="w">    </span><span class="c1">; SG8: SAM 2, VDG em SG4</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="no">$00</span><span class="w">    </span><span class="c1">; SG12: SAM 4, VDG em SG4</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="no">$00</span><span class="w">    </span><span class="c1">; SG24: SAM 6, VDG em SG4</span>
+</code></pre></div>
+
+
+
+The display **SG24** performs `INIMIGOS_DESIGN&#x27; of [`kid_enemies.asm`](../port/kid_enemies.asm), with the data of the first pose of the Scorpion Pinel in the same [`port.bin`](../sg24/port.bin) of the gallery. Each byte provides a color and a mask for two blocks of **4 × 1 points** in the active line.
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="nf">jsr</span><span class="w"> </span><span class="no">INIMIGOS_DESENHAR</span><span class="w"></span>
+</code></pre></div>
+
+
+
+The tape includes the bytes that this call produces. In SG6, SG8 and SG12 examples, the generator extracts the quadrants directly from the ZX81 characters and the [designer 6809](drawing.asm) records the resulting matrix in the video memory. ## The three combinations that the PMODE left out CG1 uses **four pixels per byte**, each with two bits. RG1 uses **eight pixels per byte**, each with one bit. Both fit in 1 KiB and have 64 lines. CG2 maintains four colors and folds the width of CG1, passing 32 bytes per line. The three are left with no number in the command `PMODE`.
+
+<div class="art-gallery modos">
+<figure><canvas id="cg1" role="img" aria-label="CG1 Scorpion"></canvas><figcaption>CG1 · 64 × 64, four colors <code>EXEC &amp;H4012</code></figcaption></figure>
+<figure><canvas id="rg1" role="img" aria-label="Scorpion in RG1"></canvas><figcaption>RG1 · 128 × 64, two colors <code>EXEC &amp;H4015</code></figcaption></figure>
+<figure><canvas id="cg2" role="img" aria-label="CG2 Scorpion"></canvas><figcaption>CG2 · 128 × 64, four colors <code>EXEC &amp;H4018</code></figcaption></figure>
+</div>
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="no">$88</span><span class="w">    </span><span class="c1">; CG1</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="no">$98</span><span class="w">    </span><span class="c1">; RG1</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="no">$A8</span><span class="w">    </span><span class="c1">; CG2</span>
+</code></pre></div>
+
+
+
+##PMODE 0 to 3: exchange lines for colors 0 and 1 divide the same grid of 128 × 96. The four-color version doubles the consumption of RAM. 2 and 3 repeat the exchange with 192 lines. The four displays maintain the mosaic of the ZX81 to compare the grid and colors in each mode with the same drawing.
+
+<div class="art-gallery modos">
+<figure><canvas id="pmode0" role="img" aria-label="PMODE Scorpion 0"></canvas><figcaption>PMODE 0 · 128 × 96 <code>EXEC &amp;H401B</code></figcaption></figure>
+<figure><canvas id="pmode1" role="img" aria-label="Scorpion in PMODE 1"></canvas><figcaption>PMODE 1 · 128 × 96 <code>EXEC &amp;H401E</code></figcaption></figure>
+<figure><canvas id="pmode2" role="img" aria-label="Scorpion in PMODE 2"></canvas><figcaption>PMODE 2 · 128 × 192 <code>EXEC &amp;H4021</code></figcaption></figure>
+<figure><canvas id="pmode3" role="img" aria-label="Scorpion in PMODE 3"></canvas><figcaption>PMODE 3 · 128 × 192 <code>EXEC &amp;H4024</code></figcaption></figure>
+</div>
+
+<p>The BASIC equivalent for selecting mode is <code>PMODE 0,1:SCREEN 1,1</code>, swapping 0 for 1, 2 or 3. The graphical extension uses coordinates 0–255 and 0–191 even in the modes that group points. Here the equivalent configuration, in assembly, is:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="no">$B8</span><span class="w">    </span><span class="c1">; PMODE 0</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="no">$C8</span><span class="w">    </span><span class="c1">; PMODE 1</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="no">$D8</span><span class="w">    </span><span class="c1">; PMODE 2</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="no">$E8</span><span class="w">    </span><span class="c1">; PMODE 3</span>
+</code></pre></div>
+
+
+
+## PMODE 4: the color that appears only in the sign Now are **256 × 192 points, 1 bit per point**. The two images below use the same silhouette of **32 × 29 points**, extracted from the reference image. Each pair of **2 × 1 points** occupies half the width of an SG24 block of **4 × 1**. In NTSC composed, repetitions of `01` and `10` create components that the television interprets as two phases of color. The second display uses pairs `10` in **Orange scorpion** and `00` in **black background**. Choose **recorded bits** to see the monochromatic patterns or **Inverse phase** to see the same figure in blue. The color depends on the modulator, phase and monitor. This trick also appears in the [openture of the game](.../Abertura/README.md).
+
+<div class="art-gallery modos">
+<figure><canvas id="pmode4" role="img" aria-label="PMODE 4 Scorpion monochrome"></canvas><figcaption>PMODE 4 · monochrome contour <code>EXEC &amp;H4027</code></figcaption></figure>
+<figure><canvas id="pmode4ntsc" role="img" aria-label="PMODE 4 Scorpion with NTSC artifacts"></canvas><figcaption>PMODE 4 · data with artifacts <code>EXEC &amp;H402A</code></figcaption><label for="sinal">Signal</label> <select id="sinal"><option value="composto">NTSC Compound</option><option value="fase-inversa">Inverse phase</option><option value="bits">Saved Bits</option></select></figure>
+</div>
+
+<div class="codehilite"><pre><span></span><code><span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="no">$F8</span><span class="w">             </span><span class="c1">; SAM 6, RG6 e CSS 1</span>
+<span class="w">        </span><span class="nf">fcb</span><span class="w"> </span><span class="no">$00</span><span class="p">,</span><span class="no">$AA</span><span class="w">          </span><span class="c1">; quatro pares pretos 00 e quatro pares laranja 10</span>
+</code></pre></div>
+
+<h2 id="digite-monte-e-execute">Type, mount and run</h2>
+
+<p>Download <a href="escorpiao.cas"><code>escorpiao.cas</code></a>, mount the tape on XRoar or CoCo and type <code>CLOADM "ESCORP"</code>. Then use the <code>EXEC &amp;H…</code> next to each viewfinder. For example:</p>
+
+<div class="codehilite"><pre><span></span><code><span class="vg">CLOADM</span><span class="w"> </span><span class="s2">&quot;ESCORP&quot;</span>
+<span class="vg">EXEC</span><span class="w"> </span><span class="o">&amp;</span><span class="vg">H400F</span>
+</code></pre></div>
+
+<p>Code loads from <code>$4000</code>, use the video page in <code>$2000</code> and requires 32 KiB of RAM. Each entry draws the Scorpion and holds the image until you press and drop <strong>Space</strong>. Then the program restores the text screen and returns to BASIC.</p>
+
+<p>All addresses call the same <a href="desenhar.asm.en.html">designer 6809</a>. The loop below is the part that records the picture. <code>X</code> points to the bytes of sprite, <code>Y</code> for destination and <code>B</code> contains the number of bytes of the track. <code>Y</code> until the next track at the end of each line.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nl">byte:</span><span class="w">   </span><span class="nf">lda</span><span class="w"> </span><span class="p">,</span><span class="no">x</span><span class="err">+</span><span class="w"></span>
+<span class="w">        </span><span class="nf">sta</span><span class="w"> </span><span class="p">,</span><span class="no">y</span><span class="err">+</span><span class="w"></span>
+<span class="w">        </span><span class="nf">decb</span><span class="w"></span>
+<span class="w">        </span><span class="nf">bne</span><span class="w"> </span><span class="no">byte</span><span class="w"></span>
+</code></pre></div>
+
+<p>No <a href="escorpiao.asm.en.html">assembly complete</a>, bytes remain in the directives <code>fcb</code>. Comments show the shape of each mosaic in Unicode, with quadrants in SG4 and sextants in SG6. In SG8, SG12 and SG24, the comment shows the mask of the VDG cell, of which each band uses a half. The colors remain encoded in the bytes. <a href="escorpiao.bin">Binary used in browser</a> · <a href="gerar.py">Art and tape generator</a>.</p>
+
+<p>To regenerate, execute <code>python3 -m CoCo.modos_graficos.gerar</code> at the root with Node 24 and the project Ghidra mount. To use LWASM, pass <code>--assembler /caminho/lwasm</code>. Then turn around <code>python3 web-emulators/gerar_documentacao.py</code> to update the site.</p>
+
+<script type="module" src="visualizar.mjs"></script>
+
+</article></main>
+</body>
+</html>

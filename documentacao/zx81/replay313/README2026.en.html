@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBDT2026 — ZX81 with 16 KiB · EBDT</title>
+<link rel="stylesheet" href="../../documentacao.css">
+<link rel="stylesheet" href="../../navegacao.css">
+<script src="../../tema.js"></script>
+<script src="../../leitor-digitalizacoes.js" defer></script>
+</head>
+<body>
+<header class="site-header"><nav class="site-nav" aria-label="Main navigation"><a href="../../../index.en.html">Home</a>
+<a href="../../index.en.html">Documentation</a>
+<a href="../../docs/historia/README.en.html">History</a>
+<a href="../../../emuladores/index.en.html">Emulators</a>
+<div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README2026.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
+<main class="reader site-content"><article>
+<h1 id="ebdt2026--zx81-com-16-kib">EBDT2026 — ZX81 with 16 KiB</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#usar">Use</a></li>
+<li><a href="#modelo-de-compress%C3%A3o">Compression model</a></li>
+<li><a href="#intro-e-deflate-em-fast">Intro and DEFLATE in FAST</a></li>
+<li><a href="#gerar-e-validar">Generate and validate</a></li>
+<li><a href="#teste-pela-rom-e-teclado-reais">Test by real ROM and keyboard</a></li></ul></details>
+
+<p>This edition puts the match of 313 rooms in the same amount of memory used by the original game. Keeps the opening and wheel without music. See below how the commands were compressed to fit.</p>
+
+<p><a href="../../LICENCA.en.html">GPL v3 license of game code, credits and free downloads</a>.</p>
+
+<p><a href="build2026.py">2026 Edition Generator</a> · <a href="../../CoCo/port/replay_313.json">Route used in the demo</a>.</p>
+
+<p><code>ebdt2026.p</code> part of the original game without audio. Keeps the presentation, instructions, graphics, all rooms and 697 commands of the old demo. Adds the complete demo with the 12,963 commands of the final route.</p>
+
+<p>The file has <strong>16,247 bytes</strong>, loaded in <code>$4009–$7F7F</code>. The physical limit remains <code>$8000</code>, with standard RAMTOP. It does not require the expansion of 32 KiB.
+<code>$7F80–$7FFF</code> serves as a temporary space for BASIC when evaluating <code>RAND USR</code>. Permanent data from this area is installed after intro, in FAST. The stack starts in <code>$7FFE</code>; the last permanent data ends in <code>$7FBF</code>, reserving 62 bytes between the data and the start of the stack.</p>
+
+<h2 id="usar">Use</h2>
+
+<p>Configure the emulator as ZX81 with 16 KiB and load
+<a href="../../ebdt2026.p">ebdt2026.p</a> or retread the <a href="../../ebdt2026.tzx">TZX tape</a>
+From the beginning, during the intro, <strong>Space</strong>, <strong>I</strong>, <strong>D</strong> or <code>0</code> jump to the instructions after the release of the key. In the instructions, type <strong>7, 8, 6, 5, 7, 8, 6, 5, Space</strong>, releasing each key. <code>0</code> also confirms. The score begins to show
+<strong>MURILOQ</strong>. <code>I</code> returns to the instructions and Space starts a manual match. Diagonals do not count as code directions. Interfaces that emulate these keys also work; this variant does not add the ZXpand driver 2019. Directions do not start a match while you enter the code. Space without the complete code starts the manual game. The code also works during the match. The code accepts these keys with or without SHIFT, including combinations of ZX81 and SHIFT cursor kept in between directions. Space also confirms with the last direction still pressed. The test checks <strong>MURILOQ on both pages</strong>
+after confirmation, in addition to checking the selected mode.</p>
+
+<p>In the final skull, the image remains still until a new space drive or <code>0</code>/emulated button. The drive kept on arrival is ignored. After confirmation and release, the game clears the demo and partial code and returns to the instructions. This routine replaces the original wait/animation at the same address, without increasing the RAM consumption.</p>
+
+<h2 id="modelo-de-compressão">Compression model</h2>
+
+<p>The alternative has been implemented <strong>order 1 static</strong> Do
+<a href="../../docs/Compactacao_da_demo.en.html">compression study</a>, with entropic coding <strong>16-bit rANS</strong>. Each command uses the previous command as context. The model is fixed: does not allocate the thousands of adaptive PPM contexts of order 8.</p>
+
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Content</th>
+  <th style="text-align:right;">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Full demo flow</td>
+  <td style="text-align:right;">1.117</td>
+</tr>
+<tr>
+  <td>Shared model, seven contexts and six boundaries per context</td>
+  <td style="text-align:right;">42</td>
+</tr>
+<tr>
+  <td>Flow of the 697 old demo commands</td>
+  <td style="text-align:right;">48</td>
+</tr>
+<tr>
+  <td>RANS reader, normalization, reading of fragments and state</td>
+  <td style="text-align:right;">182</td>
+</tr>
+<tr>
+  <td>Two code activation code and demo control</td>
+  <td style="text-align:right;">329</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>Flow sizes are recalculated in <code>build2026/build.json</code> The correction of the crushing walls occupies 108 bytes, including the direction adjustment of the jumps, in the area released by the intro. The collision test includes the complete cycle of death and return to the game, as well as open passages and swimming.</p>
+
+<p>The playback decodes one command at a time, directly to BC. There is no buffer with the 12,963 commands, nor with the 2,227 bytes of the RLE representation. The flow is distributed into nine fragments in the free areas. The probability table is shared by the two demonstrations. Missing transitions from the two sequences receive zero frequency; the last symbol maintains positive frequency so that the limits fall into one byte.</p>
+
+<p>After the last saved command, the old demo restarts its sequence. Do not continue reading the bytes of graphics that come after the triples in the original snapshot. All commands and lengths of the saved snippet are preserved.</p>
+
+<h2 id="intro-e-deflate-em-fast">Intro and DEFLATE in FAST</h2>
+
+<p>During the intro, creature data, stage masks and rooms are in three fixed DEFLATE blocks. The presentation does not use this data. This creates temporary space to store the installer and the routines that will enter the place of the intro code after it is finished.</p>
+
+<p>At the end of the intro:</p>
+
+<ol>
+<li>The bootstrap in <code>$403C</code> Call FAST and copy the inflater to the intro area.</li>
+<li>Install the routines and permanent fragments in the free areas.</li>
+<li>Restores exactly the three data blocks. To avoid overlapping with output, temporarily use the normal video page for the entry of the creature block. The other two blocks have margins of 8 and 32 bytes. The generator checks the readings and writing of each DEFLATE symbol; the two current streams require only one byte to protect the unread input.</li>
+<li>Reconstitutes the spaces and the 25 enders of the video page, restores IX and calls SLOW before showing the original instructions.</li>
+</ol>
+
+<p>Inflater occupies memory that then turns the second video page. The shared routines in <code>$43EB–$4409</code>, <code>$450A–$4529</code> and <code>$48D4–$492E</code>, as well as the text of the instructions, remain available. The 16 floor masks that are not referenced by any room yield part of their area to the new data. No sprite or room record used by the game is deleted.</p>
+
+<p>The temporary shortcut reader stays on the block break reserved to the loader, in <code>$6FC3–$7011</code>, while the data from the rooms are still compacted. It is claimed in the restoration of this data. Waiting for the intro to consult the keyboard between groups of 256 iterations, keeping the cadence close to the original.</p>
+
+<p>The driver also temporarily stays in DEFLATE to make room for this late copy of the last 64 bytes. The file ends in E_LINE <code>$7F80</code>, although the data installed later reach the <code>$7FBF</code>. This avoids error <code>4/2</code>
+on the BASIC line calling USR, keeping RAMTOP <code>$8000</code>.</p>
+
+<p>Row 0 REM includes the old SAVE header line. Line 2,
+<code>RAND USR 16514</code>, The charger doesn&#x27;t increase RAMTOP.</p>
+
+<h2 id="gerar-e-validar">Generate and validate</h2>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/build2026.py
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python zx81/replay313/test.py --edition <span class="m">2026</span>
+</code></pre></div>
+
+<p>The results are in <code>zx81/replay313/build2026/</code>. Build also generates a TZX tape from a block, to <code>LOAD ""</code>, no RAM expansion charger.</p>
+
+<p>The test runs the Z80: Original Intro, DEFLATE in FAST, comparison of restored data, return to SLOW, activation code, interruptions and commands of the two demos. The complete replay follows the actual logic of collisions and transitions, comparing each command with the route saved to Room 313. Registers the smallest position of the stack and verifies that the execution did not write above <code>$7FFF</code>.</p>
+
+<p>The test emulation simulates the border calls of ROM FAST, SLOW and CLS, accelerating busy waits. It does not emulate the ULA or analog tape loading; the image and cadence conference in EightyOne or hardware remains a separate step.</p>
+
+<h2 id="teste-pela-rom-e-teclado-reais">Test by real ROM and keyboard</h2>
+
+<p>In addition to the Z80 test, <code>test_manual_rom.mjs</code> uses the complete SZ81 core, including ROM, video, interruptions and keyboard. The setting of 2026 is16KiB, RAMTOP8000, M1NOT off. The test loads the.p by BASIC, skips the intro, starts manually, walks and jumps and requires that the nine lives be preserved.</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nv">SZ81_TEST_SPEED</span><span class="o">=</span><span class="m">20</span> node zx81/replay313/test_manual_rom.mjs zx81/replay313/build2026/ebdt2026.p
+</code></pre></div>
+
+<p><code>SZ81_CORE</code> can point to the <code>standalone.html</code> from a local sz81-web compilation. Default is <code>/home/muriloq/sz81-web/dist/standalone.html</code>. The report records the hashes of the core and the program actually executed.</p>
+
+<p><strong>I</strong> also returns from manual match to instructions; release I and press Space to start another match. The game continues to fit in 16 KiB.</p>
+
+<p>The code of infinite lives is the same as the code of CoCo: <strong>7, 7, 6, 6, 5, 8, 5, 8, Space</strong> (or <code>0</code>), releasing each key. Works on instructions and during departure; <strong>I</strong> Disable the mode and return to the instructions. The dots continue to work and the counter remains at 9 after death. Demo code 313 has not changed. The version continues to require only 16 KiB.</p>
+
+<p>In the Konami review, controls/movement of <code>$4B70–$4D5A</code> Also stay in DEFLATE during the intro. This block already contains the jump corrections and the bytes of the demo that reuse their unexecuted snippets. <code>$4D62</code> is stored outside of this destination and restored after expansion. The test checks the block and byte margin a byte before SLOW. <code>$405D–$407A</code> and the header <code>$407D–$4081</code> only receive permanent data after entering USR; <code>$407B/$407C</code> The stack and reserve of 62 bytes have not changed.</p>
+
+</article></main>
+</body>
+</html>
