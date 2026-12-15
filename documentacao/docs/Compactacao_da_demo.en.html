@@ -45,7 +45,7 @@
 
 <p>The route uses seven commands: neutral, left, right, low, jump and jump with each of the two directions. Low releases the Kid from the string based on the direction he is already turned to. The sequence can save the next side movement as a separate command. Three bits are enough to encode this alphabet. <a href="../disasm/ebdt_reconstruido.asm.en.html#L1680">Release on ZX81</a> · <a href="../CoCo/port/movimento_kid.inc#L236">CoCo release</a></p>
 
-<p>The current CoCo format saves two bytes per record, one for the input mask and one for the duration of 1 to 255 steps. The full flow has 1,830 records. With 3 bits for the command and 5 for <code>duração − 1</code>, each record occupies a byte and covers from 1 to 32 steps. There are 36 sequences of the same command above 32 steps. Split them gives 1,887 records. The original ZX81 holds triples <code>C, B, duração</code> with the raw reading of the keyboard. <a href="../CoCo/port/buscar_rota.py#L141">Route Encoder</a> · <a href="../CoCo/port/gerar_teste_kid.py#L35">ZX81 format converter</a></p>
+<p>The current CoCo format saves two bytes per record, one for the input mask and one for the duration of 1 to 255 steps. The full flow has 1,830 records. With 3 bits for the command and 5 for <code>duração − 1</code>, each record occupies a byte and covers from 1 to 32 steps. There are 36 sequences of the same command above 32 steps. Split them gives 1,887 records. The original ZX81 holds triples <code>C, B, duração</code> with the raw reading of the keyboard. <a href="../CoCo/port/buscar_rota.py#L141">Route Encoder</a> · <a href="../CoCo/port/gerar_fita.py#L35">ZX81 format converter</a></p>
 
 <div class="table-scroll" tabindex="0"><table>
 <thead>

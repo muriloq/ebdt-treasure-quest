@@ -17,7 +17,8 @@
 <div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
 <main class="reader site-content"><article>
 <h1 id="demonstração-de-em-busca-dos-tesouros-em-sg24">Demonstração de Em Busca dos Tesouros em SG24</h1>
-<details class="toc"><summary>Nesta página</summary><ul><li><a href="#apresenta%C3%A7%C3%A3o-e-instru%C3%A7%C3%B5es">Apresentação e instruções</a></li>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#montar-a-fita-jog%C3%A1vel">Montar a fita jogável</a></li>
+<li><a href="#apresenta%C3%A7%C3%A3o-e-instru%C3%A7%C3%B5es">Apresentação e instruções</a></li>
 <li><a href="#m%C3%BAsica-e-efeitos">Música e efeitos</a></li>
 <li><a href="#sequ%C3%AAncia-e-v%C3%ADdeo">Sequência e vídeo</a></li>
 <li><a href="#regenerar">Regenerar</a></li></ul></details>
@@ -27,6 +28,17 @@
 <p><a href="demonstracao_com_musica.cas">Fita com música e efeitos (64 KiB)</a> · <a href="demonstracao.cas">Fita silenciosa (32 KiB)</a> · <a href="demonstracao.asm.html">Fonte 6809</a> · <a href="gerar_port.py">Gerador da fita</a></p>
 
 <p>Jogo original de Tadeu Curinga da Silva. Porte CoCo de Murilo Saraiva de Queiroz. <a href="../../LICENCA.html">Licença GPL v3 do código e downloads gratuitos</a>.</p>
+
+<h2 id="montar-a-fita-jogável">Montar a fita jogável</h2>
+
+<p>Execute o comando abaixo na raiz do repositório para consultar as opções do gerador da edição jogável.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_fita --help
+</code></pre></div>
+
+<p>O gerador grava a fita em <code>--output</code>. Use <code>--modulos</code> para exportar os binários e símbolos 6809. Ele procura LWASM no PATH. Para usar Ghidra 12.2 com JDK 25, indique o adaptador incluído com <code>--lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra</code>.</p>
+
+<p>Os pacotes de fontes incluem o script de montagem de cada edição. Em português, rode <code>./montar-coco.sh</code>. Em inglês, rode <code>./build.sh</code>. Os dois geram também o disquete RS-DOS.</p>
 
 <p>Para carregar a edição com backbuffer direto em um CoCo 1 ou 2 com <strong>64 KiB</strong>, monte a <a href="demonstracao_backbuffer_direto_com_musica_cload_run.cas">fita com lançador BASIC</a> desde o início e digite os dois comandos abaixo. O lançador carrega e executa os dois arquivos em sequência.</p>
 
@@ -162,7 +174,7 @@ as duas etapas de carga, a capa e a preservação das notas e amostras dos
 efeitos no emulador 6809:</p>
 
 <div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m unittest CoCo.port.test_deflate CoCo.port.test_replay
-<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_teste_kid <span class="se">\</span>
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_fita <span class="se">\</span>
   --lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra <span class="se">\</span>
   --modulos CoCo/sg24/revisao-caveira-pausa/modulos <span class="se">\</span>
   --output CoCo/sg24/revisao-caveira-pausa/ebdt-deflate.cas
@@ -208,9 +220,9 @@ somente os mosaicos alterados.</li>
 jogo em SG24. Use o mesmo procedimento de carga com <code>CLOAD</code> e <code>RUN</code>.
 Para gerar cada uma a partir da raiz do repositório:</p>
 
-<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida
-python3 -m CoCo.port.gerar_teste_kid --abertura texto
-python3 -m CoCo.port.gerar_teste_kid --abertura pmode3
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_fita --abertura sg12-rapida
+python3 -m CoCo.port.gerar_fita --abertura texto
+python3 -m CoCo.port.gerar_fita --abertura pmode3
 </code></pre></div>
 
 <h3 id="instruções-e-controles">Instruções e controles</h3>
@@ -387,7 +399,7 @@ o salto começa a partir do apoio do quadro exibido.</p>
 <p>Para montar a variante, execute na raiz do projeto.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_kid_sg24
-python3 -m CoCo.port.gerar_teste_kid
+python3 -m CoCo.port.gerar_fita
 </code></pre></div>
 
 <h3 id="visualizador-de-registros-de-sala">Visualizador de registros de sala</h3>
@@ -539,7 +551,7 @@ usado para gerar a fita e execute o buscador com o JDK compatível com
 sua instalação do Ghidra. A opção <code>--lwasm</code> indica o executável do
 montador quando ele está fora do PATH.</p>
 
-<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida <span class="se">\</span>
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_fita --abertura sg12-rapida <span class="se">\</span>
   --modulos /tmp/ebdt-modulos --output /tmp/ebdt-rota.cas
 python3 -m CoCo.port.buscar_rota --ghidra /caminho/ghidra <span class="se">\</span>
   --java /caminho/jdk/bin/java --modulos /tmp/ebdt-modulos <span class="se">\</span>

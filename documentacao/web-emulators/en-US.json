@@ -1,4 +1,11 @@
 {
+  "Montar a fita jogável": "Build the playable tape",
+  "Execute o comando abaixo na raiz do repositório para consultar as opções do gerador da edição jogável.": "Run this command from the repository root to see the playable tape build options.",
+  "O gerador grava a fita em": "The generator writes the tape to",
+  "para exportar os binários e símbolos 6809. Ele procura LWASM no PATH. Para usar Ghidra 12.2 com JDK 25, indique o adaptador incluído com": "to export the 6809 binaries and symbols. The generator looks for LWASM on PATH. To use Ghidra 12.2 with JDK 25, select the included adapter with",
+  "Os pacotes de fontes incluem o script de montagem de cada edição. Em português, rode": "The source packages include a build script for each edition. For the Portuguese release, run",
+  ". Em inglês, rode": ". For the English release, run",
+  ". Os dois geram também o disquete RS-DOS.": ". Both scripts also produce an RS-DOS disk image.",
   "Código-fonte 6809 anotado do CoCo": "Annotated CoCo 6809 source",
   "Créditos e licença do código": "Credits and source code license",
   "Galeria de capas do CoCo": "CoCo cover gallery",

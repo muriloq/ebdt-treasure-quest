@@ -17,7 +17,8 @@
 <div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
 <main class="reader site-content"><article>
 <h1 id="demonstração-de-em-busca-dos-tesouros-em-sg24">Treasure Quest demo in SG24</h1>
-<details class="toc"><summary>On this page</summary><ul><li><a href="#apresenta%C3%A7%C3%A3o-e-instru%C3%A7%C3%B5es">Presentation and instructions</a></li>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#montar-a-fita-jog%C3%A1vel">Build the playable tape</a></li>
+<li><a href="#apresenta%C3%A7%C3%A3o-e-instru%C3%A7%C3%B5es">Presentation and instructions</a></li>
 <li><a href="#m%C3%BAsica-e-efeitos">Music and sound effects</a></li>
 <li><a href="#sequ%C3%AAncia-e-v%C3%ADdeo">Sequence and video</a></li>
 <li><a href="#regenerar">Regenerate</a></li></ul></details>
@@ -27,6 +28,17 @@
 <p><a href="demonstracao_com_musica.cas">Tape with music and effects (64 KiB)</a> · <a href="demonstracao.cas">Silent tape (32 KiB)</a> · <a href="demonstracao.asm.en.html">Source 6809</a> · <a href="gerar_port.py">Tape Generator</a></p>
 
 <p>Original game by Tadeu Curinga da Silva. CoCo port by Murilo Saraiva de Queiroz. <a href="../../LICENCA.en.html">GPL v3 license code and free downloads</a>.</p>
+
+<h2 id="montar-a-fita-jogável">Build the playable tape</h2>
+
+<p>Run this command from the repository root to see the playable tape build options.</p>
+
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_fita --help
+</code></pre></div>
+
+<p>The generator writes the tape to <code>--output</code>. Use <code>--modulos</code> to export the 6809 binaries and symbols. The generator looks for LWASM on PATH. To use Ghidra 12.2 with JDK 25, select the included adapter with <code>--lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra</code>.</p>
+
+<p>The source packages include a build script for each edition. For the Portuguese release, run <code>./montar-coco.sh</code>. For the English release, run <code>./build.sh</code>. Both scripts also produce an RS-DOS disk image.</p>
 
 <p>To load the edition with direct backbuffer in a CoCo 1 or 2 with <strong>64 KiB</strong>, mount a <a href="demonstracao_backbuffer_direto_com_musica_cload_run.cas">tape with BASIC launcher</a> from the beginning and type the two commands below. The launcher loads and executes the two files in sequence.</p>
 
@@ -117,7 +129,7 @@ node CoCo/port/test_pedra_117.mjs CoCo/sg24/revisao-pedra-colisao-final
 <p>With the two replays and the final pause, the high module occupies 32,419 bytes in RAM and 10,744 bytes in the tape; the warning cover occupies 3,548 bytes compressed. The full tape has 39,186 bytes and is also in <code>../../ebdt-deflate.cas</code>. The previous tape is in <code>../sg24/revisao-caveira-pausa/anterior/ebdt-deflate.cas</code>. To reconstruct and check the flows, the two addresses of BASIC, the two loading steps, the cover and the preservation of notes and samples of the effects on the emulator 6809:</p>
 
 <div class="codehilite"><pre><span></span><code><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m unittest CoCo.port.test_deflate CoCo.port.test_replay
-<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_teste_kid <span class="se">\</span>
+<span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span> .venv/bin/python -m CoCo.port.gerar_fita <span class="se">\</span>
   --lwasm CoCo/port/ferramentas/ghidra/lwasm-ghidra <span class="se">\</span>
   --modulos CoCo/sg24/revisao-caveira-pausa/modulos <span class="se">\</span>
   --output CoCo/sg24/revisao-caveira-pausa/ebdt-deflate.cas
@@ -141,9 +153,9 @@ node CoCo/port/test_final_tesouros.mjs CoCo/sg24/revisao-caveira-pausa
 
 <p>The three tapes move from the cover to the animated opening and then to the game in SG24. Use the same load procedure with <code>CLOAD</code> and <code>RUN</code>. To generate each one from the repository root:</p>
 
-<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida
-python3 -m CoCo.port.gerar_teste_kid --abertura texto
-python3 -m CoCo.port.gerar_teste_kid --abertura pmode3
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_fita --abertura sg12-rapida
+python3 -m CoCo.port.gerar_fita --abertura texto
+python3 -m CoCo.port.gerar_fita --abertura pmode3
 </code></pre></div>
 
 <h3 id="instruções-e-controles">Instructions and controls</h3>
@@ -190,7 +202,7 @@ The spider cycle uses the 18 steps of the ZX81. The carapaba fish rotates across
 <p>To mount the variant, run at the project root.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_kid_sg24
-python3 -m CoCo.port.gerar_teste_kid
+python3 -m CoCo.port.gerar_fita
 </code></pre></div>
 
 <h3 id="visualizador-de-registros-de-sala">Room record viewer</h3>
@@ -338,7 +350,7 @@ python3 -m CoCo.port.gerar_port --musica --efeitos <span class="s2">&quot;</span
 
 <p>Python coordinates the search and Ghidra headless executes the 6809 engine of the playable tape. From the repository root, export the modules with the assembler used to build the tape and run the searcher with JDK compatible with your Ghidra installation. The option <code>--lwasm</code> indicates the assembler executable when it is outside the PATH.</p>
 
-<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida <span class="se">\</span>
+<div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_fita --abertura sg12-rapida <span class="se">\</span>
   --modulos /tmp/ebdt-modulos --output /tmp/ebdt-rota.cas
 python3 -m CoCo.port.buscar_rota --ghidra /caminho/ghidra <span class="se">\</span>
   --java /caminho/jdk/bin/java --modulos /tmp/ebdt-modulos <span class="se">\</span>

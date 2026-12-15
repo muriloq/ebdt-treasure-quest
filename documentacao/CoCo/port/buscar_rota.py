@@ -856,7 +856,7 @@ def main():
     java_home = os.environ.get("JAVA_HOME")
     default_java = str(Path(java_home) / "bin/java") if java_home else "java"
     parser.add_argument("--java", default=default_java, help="executável do JDK")
-    parser.add_argument("--modulos", type=Path, required=True, help="diretório exportado por gerar_teste_kid")
+    parser.add_argument("--modulos", type=Path, required=True, help="diretório exportado por gerar_fita")
     parser.add_argument("--saida", type=Path, default=Path("rota-coco"))
     parser.add_argument("--largura", type=int, default=8, help="candidatos por passo")
     parser.add_argument("--workers", type=int, default=1, help="emuladores do Ghidra em paralelo")
