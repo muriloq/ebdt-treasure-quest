@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Graphical opening of CoCo · EBDT</title>
+<title>CoCo title screen · EBDT</title>
 <link rel="stylesheet" href="../../documentacao.css">
 <link rel="stylesheet" href="../../navegacao.css">
 <script src="../../tema.js"></script>
@@ -16,17 +16,42 @@
 <a href="../../../emuladores/index.en.html">Emulators</a>
 <div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
 <main class="reader site-content"><article>
-<h1 id="abertura-gráfica-do-coco">Graphical opening of CoCo</h1>
-<details class="toc"><summary>On this page</summary><ul><li><a href="#fontes-e-resultados-preservados">Preserved sources and results</a></li>
+<h1 id="abertura-gráfica-do-coco">CoCo title screen</h1>
+<details class="toc"><summary>On this page</summary><ul><li><a href="#capa-wobblemode">Wobblemode cover</a></li>
+<li><a href="#vers%C3%B5es-anteriores-em-pmode-4">Earlier PMODE 4 versions</a></li>
 <li><a href="#galeria-de-vers%C3%B5es">Version Gallery</a></li>
 <li><a href="#reprodu%C3%A7%C3%A3o">Reproduction</a></li>
-<li><a href="#capa-wobblemode">Wobblemode cover</a></li></ul></details>
+<li><a href="#como-carregar-e-reproduzir-a-edi%C3%A7%C3%A3o-wobblemode">Loading and rebuilding the Wobblemode edition</a></li></ul></details>
 
-<p>Open the illustration in the original size. Then proceed by clipping, sky editing and white borders and the black and white version. In the last step, alternating dot patterns gain colors when they pass the video signal. On the screen used in the game, the alien appears in blue.</p>
+<p>The gallery shows the Portuguese and English title screens for the CoCo port, with the source PNGs and their Wobblemode previews. Select an image to open the 256 × 192 PNG.</p>
 
-<p>This is the initial screen of the CoCo, in PMODE 4 and with 256 × 192 pixels. The edition of the ZX81 has its own BITNAMIC screen. After the initial screen, the two versions feature the animated sequence “And Micro Systems present...”.</p>
+<h2 id="capa-wobblemode">Wobblemode cover</h2>
 
-<h2 id="fontes-e-resultados-preservados">Preserved sources and results</h2>
+<h3 id="em-busca-dos-tesouros--português">Em Busca dos Tesouros · Portuguese</h3>
+
+<div class="art-gallery">
+<figure><a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png"><img src="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png" alt="Portuguese artwork for Em Busca dos Tesouros" width="256" height="192"></a><figcaption>Portuguese source artwork</figcaption></figure>
+<figure><a href="ebdt-wobblemode.png"><img src="ebdt-wobblemode.png" alt="Portuguese cover converted to Wobblemode" width="256" height="192"></a><figcaption>Portuguese Wobblemode preview</figcaption></figure>
+</div>
+
+<h3 id="treasure-quest--inglês">Treasure Quest · English</h3>
+
+<div class="art-gallery">
+<figure><a href="../english/cover.png"><img src="../english/cover.png" alt="English artwork for Treasure Quest" width="256" height="192"></a><figcaption>English source artwork</figcaption></figure>
+<figure><a href="../english/cover-preview.png"><img src="../english/cover-preview.png" alt="English cover converted to Wobblemode" width="256" height="192"></a><figcaption>English Wobblemode preview</figcaption></figure>
+</div>
+
+<p>The reference artwork is by Bitnamic. The English cover adapts the composition and redraws the title and figures. The previews show a linear-light average of the two video fields. On a CoCo, the result depends on the monitor and how it displays the alternating fields.</p>
+
+<p>Simon Jonassen developed the display technique, and John Christopher developed the converter. Both fields read the same 6,144-byte buffer with a one-scanline vertical offset between them. The converter uses MC6847 glyphs and SG4 blocks to approximate the image colors and reduce brightness differences between fields. <a href="wobblemode-writeup-v7.pdf">Wobblemode paper by Simon Jonassen and John Christopher (PDF)</a></p>
+
+<p><a href="../../../coco/index.en.html">Play on CoCo</a> · <a href="ebdt-wobblemode.dsk">Game disk image (.dsk)</a> · <a href="ebdt-wobblemode.cas">Game cassette image (.cas)</a> · <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.bmp">Portuguese BMP input</a></p>
+
+<h2 id="versões-anteriores-em-pmode-4">Earlier PMODE 4 versions</h2>
+
+<p>The PMODE 4 builds used a 256 × 192 screen and composite video color artifacts. The ZX81 edition has its own BITNAMIC screen. After the cover, the game plays the animated “And Micro Sistemas present…” sequence.</p>
+
+<h3 id="fontes-e-resultados-preservados">Preserved sources and results</h3>
 
 <ul>
 <li><code>../../docs/ebdt-256x192.png</code>: Original image in high resolution, kept in large size.</li>
@@ -37,7 +62,7 @@
 <li><code>ebdt-white-borders.raw</code>: bitmap PMODE 4 final of this edition, 6,144 bytes.</li>
 </ul>
 
-<p>The full game uses <a href="ebdt-alien-azul.raw"><code>ebdt-alien-azul.raw</code></a>, converted without dithering from <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">RGB edition with green vines</a>. The bitmap of white borders is preserved as a variant for reproduction and comparison. The large reference image is <code>docs/ebdt-256x192.png</code>.</p>
+<p>One PMODE 4 version uses <a href="ebdt-alien-azul.raw"><code>ebdt-alien-azul.raw</code></a>, converted without dithering from <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">RGB edition with green vines</a>. The white-border bitmap is preserved for reproduction and comparison.</p>
 
 <h2 id="galeria-de-versões">Version Gallery</h2>
 
@@ -76,22 +101,18 @@
 
 <h2 id="reprodução">Reproduction</h2>
 
-<p>With Pillow and NumPy installed, run <a href="gerar-pmode4.sh"><code>./gerar-pmode4.sh</code></a> to generate the bitmap of 6,144 bytes and the two previews of the opening used in the game. To reproduce the variant of white borders, run:</p>
+<p>With Pillow and NumPy installed, run <a href="gerar-pmode4.sh"><code>./gerar-pmode4.sh</code></a> to generate the 6,144-byte bitmap and both PMODE 4 cover previews. To reproduce the white-border version, run:</p>
 
 <div class="codehilite"><pre><span></span><code>python img2pmode4_blocks.py ebdt-256x192-cropped-white-sky-borders.png -o coco
 </code></pre></div>
 
 <p>The converter also produces previews of the patterns, luminance and the estimated mixture for this variant.</p>
 
-<h2 id="capa-wobblemode">Wobblemode cover</h2>
-
-<p><a href="../../../coco/index.en.html">Play on CoCo</a> · <a href="ebdt-wobblemode.dsk">Game disk image (.dsk)</a> · <a href="ebdt-wobblemode.cas">Game cassette image (.cas)</a> · <a href="ebdt-wobblemode.png">Preview of the blended fields</a> · <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.bmp">BMP input</a></p>
+<h2 id="como-carregar-e-reproduzir-a-edição-wobblemode">Loading and rebuilding the Wobblemode edition</h2>
 
 <p>Use a 64 KiB CoCo. For the disk image, select the RS-DOS cartridge in XRoar, insert the image into the first drive, and type <code>RUN"EBDT"</code>. For the cassette image, type <code>CLOAD</code> followed by <code>RUN</code>.</p>
 
-<p>The <code>--capa wobblemode</code> uses revision <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">with green vines</a>, first converted to a 24-bit RGB BMP. It uses the technique by Simon Jonassen and John Christopher, described in the <a href="wobblemode-writeup-v7.pdf">Wobblemode paper</a>. The two fields read the same 6,144-byte buffer with a one-line offset. The converter uses MC6847 glyphs and SG4 blocks to approximate the image colors and reduce brightness differences between fields.</p>
-
-<p>The file <code>mc6847-font.bin</code> contains the glyph table <code>font_6847</code> from <a href="https://www.6809.org.uk/xroar/">XRoar</a>. <code>ebdt-wobblemode.png</code> shows the linear-light average of the two fields calculated by the converter. Some glyphs differ on the MC6847T1. The appearance on a monitor depends on display persistence and how the fields are presented.</p>
+<p>The file <code>mc6847-font.bin</code> contains the glyph table <code>font_6847</code> from <a href="https://www.6809.org.uk/xroar/">XRoar</a>. Some glyphs differ on the MC6847T1.</p>
 
 <p>The cover plays the port&#x27;s original soundtrack and keeps the Space, joystick button, and sound controls. The silent animated intro begins when the music ends or the player skips ahead. The score restarts on the instruction screens. The third page shows the CoCo edition credits.</p>
 

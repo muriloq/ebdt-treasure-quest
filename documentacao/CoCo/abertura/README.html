@@ -17,16 +17,41 @@
 <div class="site-switches"><label class="site-theme"><span>Tema claro</span><input type="checkbox" role="switch" aria-label="Tema escuro" data-site-theme><span>Tema escuro</span></label><a class="site-language" data-site-language role="switch" aria-checked="false" aria-label="Idioma inglês (EUA)" hreflang="en-US" href="README.en.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
 <main class="reader site-content"><article>
 <h1 id="abertura-gráfica-do-coco">Abertura gráfica do CoCo</h1>
-<details class="toc"><summary>Nesta página</summary><ul><li><a href="#fontes-e-resultados-preservados">Fontes e resultados preservados</a></li>
+<details class="toc"><summary>Nesta página</summary><ul><li><a href="#capa-wobblemode">Capa Wobblemode</a></li>
+<li><a href="#vers%C3%B5es-anteriores-em-pmode-4">Versões anteriores em PMODE 4</a></li>
 <li><a href="#galeria-de-vers%C3%B5es">Galeria de versões</a></li>
 <li><a href="#reprodu%C3%A7%C3%A3o">Reprodução</a></li>
-<li><a href="#capa-wobblemode">Capa Wobblemode</a></li></ul></details>
+<li><a href="#como-carregar-e-reproduzir-a-edi%C3%A7%C3%A3o-wobblemode">Como carregar e reproduzir a edição Wobblemode</a></li></ul></details>
 
-<p>Abra a ilustração no tamanho original. Depois, avance pelo recorte, pela edição de céu e bordas brancas e pela versão em preto e branco. Na última etapa, padrões alternados de pontos ganham cores quando passam pelo sinal de vídeo. Na tela usada no jogo, o alien aparece em azul.</p>
+<p>A galeria reúne as capas em português e em inglês do porte CoCo, com os PNGs usados como entrada e as prévias de cada conversão para Wobblemode. Clique nas imagens para abrir os PNGs de 256 × 192 pixels.</p>
 
-<p>Essa é a tela inicial do CoCo, em PMODE 4 e com 256 × 192 pixels. A edição do ZX81 tem sua própria tela BITNAMIC. Depois da tela inicial, as duas versões apresentam a sequência animada “E micro sistemas apresentam…”.</p>
+<h2 id="capa-wobblemode">Capa Wobblemode</h2>
 
-<h2 id="fontes-e-resultados-preservados">Fontes e resultados preservados</h2>
+<h3 id="em-busca-dos-tesouros--português">Em Busca dos Tesouros · Português</h3>
+
+<div class="art-gallery">
+<figure><a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png"><img src="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png" alt="Arte em português de Em Busca dos Tesouros" width="256" height="192"></a><figcaption>Arte em português antes da conversão</figcaption></figure>
+<figure><a href="ebdt-wobblemode.png"><img src="ebdt-wobblemode.png" alt="Capa em português convertida para Wobblemode" width="256" height="192"></a><figcaption>Prévia Wobblemode em português</figcaption></figure>
+</div>
+
+<h3 id="treasure-quest--inglês">Treasure Quest · Inglês</h3>
+
+<div class="art-gallery">
+<figure><a href="../english/cover.png"><img src="../english/cover.png" alt="Arte em inglês de Treasure Quest" width="256" height="192"></a><figcaption>Arte em inglês antes da conversão</figcaption></figure>
+<figure><a href="../english/cover-preview.png"><img src="../english/cover-preview.png" alt="Capa em inglês convertida para Wobblemode" width="256" height="192"></a><figcaption>Prévia Wobblemode em inglês</figcaption></figure>
+</div>
+
+<p>A arte de referência é da Bitnamic. A capa inglesa adapta a composição e redesenha o título e as figuras. As prévias mostram a média dos dois campos de vídeo em luz linear. No CoCo, a aparência depende do monitor e de como ele exibe os campos alternados.</p>
+
+<p>Simon Jonassen desenvolveu a técnica de exibição, e John Christopher desenvolveu o conversor. Os dois campos leem o mesmo buffer de 6.144 bytes, com um deslocamento vertical de uma linha a cada campo. O conversor usa os glifos do MC6847 e os blocos SG4 para aproximar as cores da imagem e reduzir a diferença de brilho entre os campos. <a href="wobblemode-writeup-v7.pdf">Artigo de Simon Jonassen e John Christopher sobre Wobblemode (PDF)</a></p>
+
+<p><a href="../../../coco/index.html">Jogar no CoCo</a> · <a href="ebdt-wobblemode.dsk">Disquete do jogo (.dsk)</a> · <a href="ebdt-wobblemode.cas">Fita do jogo (.cas)</a> · <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.bmp">Entrada BMP em português</a></p>
+
+<h2 id="versões-anteriores-em-pmode-4">Versões anteriores em PMODE 4</h2>
+
+<p>Os testes em PMODE 4 usavam uma tela de 256 × 192 pixels e artefatos de cor no sinal de vídeo composto. A edição do ZX81 tem sua própria tela BITNAMIC. Depois da capa, o jogo apresenta a sequência animada “E micro sistemas apresentam…”.</p>
+
+<h3 id="fontes-e-resultados-preservados">Fontes e resultados preservados</h3>
 
 <ul>
 <li><code>../../docs/ebdt-256x192.png</code>: imagem original em alta resolução, mantida em tamanho grande.</li>
@@ -37,7 +62,7 @@
 <li><code>ebdt-white-borders.raw</code>: bitmap PMODE 4 final dessa edição, 6.144 bytes.</li>
 </ul>
 
-<p>O jogo completo usa <a href="ebdt-alien-azul.raw"><code>ebdt-alien-azul.raw</code></a>, convertido sem dithering a partir da <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">edição RGB com cipós verdes</a>. O bitmap de bordas brancas fica preservado como variante para reprodução e comparação. A imagem grande de referência é <code>docs/ebdt-256x192.png</code>.</p>
+<p>Uma das versões em PMODE 4 usa <a href="ebdt-alien-azul.raw"><code>ebdt-alien-azul.raw</code></a>, convertido sem dithering a partir da <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">edição RGB com cipós verdes</a>. O bitmap de bordas brancas fica preservado como variante para reprodução e comparação.</p>
 
 <h2 id="galeria-de-versões">Galeria de versões</h2>
 
@@ -76,22 +101,18 @@
 
 <h2 id="reprodução">Reprodução</h2>
 
-<p>Com Pillow e NumPy instalados, execute <a href="gerar-pmode4.sh"><code>./gerar-pmode4.sh</code></a> para gerar o bitmap de 6.144 bytes e as duas prévias da abertura usada no jogo. Para reproduzir a variante de bordas brancas, execute:</p>
+<p>Com Pillow e NumPy instalados, execute <a href="gerar-pmode4.sh"><code>./gerar-pmode4.sh</code></a> para gerar o bitmap de 6.144 bytes e as duas prévias da capa em PMODE 4. Para reproduzir a variante de bordas brancas, execute:</p>
 
 <div class="codehilite"><pre><span></span><code>python img2pmode4_blocks.py ebdt-256x192-cropped-white-sky-borders.png -o coco
 </code></pre></div>
 
 <p>O conversor também produz prévias dos padrões, da luminância e da mistura estimada para essa variante.</p>
 
-<h2 id="capa-wobblemode">Capa Wobblemode</h2>
-
-<p><a href="../../../coco/index.html">Jogar no CoCo</a> · <a href="ebdt-wobblemode.dsk">Disquete do jogo (.dsk)</a> · <a href="ebdt-wobblemode.cas">Fita do jogo (.cas)</a> · <a href="ebdt-wobblemode.png">Prévia da mistura dos campos</a> · <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.bmp">Entrada BMP</a></p>
+<h2 id="como-carregar-e-reproduzir-a-edição-wobblemode">Como carregar e reproduzir a edição Wobblemode</h2>
 
 <p>Use um CoCo de 64 KiB. Para o disquete, selecione o cartucho RS-DOS no XRoar, insira a imagem na primeira unidade e digite <code>RUN"EBDT"</code>. Para a fita, use <code>CLOAD</code> seguido de <code>RUN</code>.</p>
 
-<p>A opção <code>--capa wobblemode</code> usa a revisão <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">com cipós verdes</a>, convertida primeiro para BMP RGB de 24 bits. Ela aplica a técnica de Simon Jonassen e John Christopher, descrita no <a href="wobblemode-writeup-v7.pdf">artigo sobre Wobblemode</a>. Os dois campos leem o mesmo buffer de 6.144 bytes, com um deslocamento de uma linha entre eles. O conversor usa os glifos do MC6847 e os blocos SG4 para aproximar as cores da imagem e reduzir a diferença de brilho entre os campos.</p>
-
-<p>O arquivo <code>mc6847-font.bin</code> contém a tabela de glifos <code>font_6847</code> do emulador <a href="https://www.6809.org.uk/xroar/">XRoar</a>. <code>ebdt-wobblemode.png</code> mostra a média em luz linear dos dois campos calculados pelo conversor. Alguns glifos mudam no MC6847T1. O aspecto em uma tela de vídeo depende da persistência do monitor e de como ele exibe os campos.</p>
+<p>O arquivo <code>mc6847-font.bin</code> contém a tabela de glifos <code>font_6847</code> do emulador <a href="https://www.6809.org.uk/xroar/">XRoar</a>. Alguns glifos mudam no MC6847T1.</p>
 
 <p>A capa usa a trilha original do porte e os mesmos controles para Espaço, botão do joystick e som. Quando a música acaba ou o jogador pede para avançar, começa a abertura animada silenciosa. A trilha recomeça nas instruções. A terceira página mostra os créditos da edição CoCo.</p>
 
