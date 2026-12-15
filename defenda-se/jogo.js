@@ -56,7 +56,9 @@ async function load(restart = false) {
     if (restart) setPaused(false);
     status.textContent = siteText('Carregando o jogo…', 'Loading the game…');
     status.hidden = false;
-    if (!call('load_p', program)) throw new Error('O ZX81 recusou o arquivo do jogo.');
+    if (!call('load_p', program)) {
+      throw new Error(siteText('O ZX81 recusou o arquivo do jogo.', 'The ZX81 could not load the game file.'));
+    }
     if (!restart) {
       machine.callMain([]);
       requestAnimationFrame(render);

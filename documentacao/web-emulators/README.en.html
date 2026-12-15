@@ -42,13 +42,13 @@
 
 <p>The website edition uses the Wobblemode cover and shows the credits on the third instruction page. <a href="../CoCo/abertura/wobblemode-writeup-v7.pdf">Wobblemode paper (PDF)</a></p>
 
-<p><a href="../../coco/ebdt.dsk">Download diskette (.dsk)</a> · <a href="../../coco/ebdt-triangular-pcm.cas">Download tape (cas)</a> · <a href="../../fontes/ebdt-coco-fontes.en.zip">Download the CoCo source package</a></p>
+<p><a href="../../coco/treasure-quest.dsk">Download diskette (.dsk)</a> · <a href="../../coco/treasure-quest.cas">Download tape (cas)</a> · <a href="../../fontes/ebdt-coco-fontes.en.zip">Download the CoCo source package</a></p>
 
 <h3 id="carregar-o-disquete-no-xroar">Load floppy disk on XRoar</h3>
 
-<p>Select <strong>Tandy CoCo (NTSC)</strong> with 64 KiB. <strong>Hardware → Cartridge</strong>, choice <strong>RS-DOS</strong> and execute <strong>Hardware → Hard Reset</strong>. A ROM Disk BASIC 1.1 (<code>disk11.rom</code>) must be in the XRoar ROM path. Open <strong>File → Floppy/hard disks</strong> (<strong>Ctrl+D</strong>) and mount <code>ebdt.dsk</code> on the first drive, which Disk BASIC calls <strong>drive 0</strong>. On screen. <strong>DISK EXTENDED COLOR BASIC</strong>, type <code>RUN"EBDT"</code> and press <strong>Enter</strong>. The command. <code>DIR</code> lists the disk files.</p>
+<p>Select <strong>Tandy CoCo (NTSC)</strong> with 64 KiB. <strong>Hardware → Cartridge</strong>, choice <strong>RS-DOS</strong> and execute <strong>Hardware → Hard Reset</strong>. A ROM Disk BASIC 1.1 (<code>disk11.rom</code>) must be in the XRoar ROM path. Open <strong>File → Floppy/hard disks</strong> (<strong>Ctrl+D</strong>) and mount <code>treasure-quest.dsk</code> on the first drive, which Disk BASIC calls <strong>drive 0</strong>. On screen. <strong>DISK EXTENDED COLOR BASIC</strong>, type <code>RUN"EBDT"</code> and press <strong>Enter</strong>. The command. <code>DIR</code> lists the disk files.</p>
 
-<div class="codehilite"><pre><span></span><code>xroar -m cocous -ram <span class="m">64</span> -machine-cart rsdos -load-fd0 ebdt.dsk
+<div class="codehilite"><pre><span></span><code>xroar -m cocous -ram <span class="m">64</span> -machine-cart rsdos -load-fd0 treasure-quest.dsk
 </code></pre></div>
 
 <p>Option <strong>Run</strong> XRoar for a DSK image tries to run <code>DOS</code>. This floppy uses Disk BASIC file system and starts with <code>RUN"EBDT"</code>. <a href="https://www.6809.org.uk/xroar/doc/xroar.shtml">XRoar Handbook</a></p>
@@ -59,7 +59,7 @@
 
 <p>The disk builder preserves the game, audio, and cover data. The launcher loads those files in Disk BASIC before handing memory over to the game. To reproduce the published tape and disk, extract the source package and run the script from that directory. The script uses <code>carregar_som.bin</code> from the same cassette build.</p>
 
-<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/caminho/ghidra_12.2_PUBLIC ./montar-coco.sh
+<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/path/to/ghidra_12.2_PUBLIC ./build.sh
 </code></pre></div>
 
 <p>Files <code>xroar.js</code>, <code>xroar.wasm</code>, <code>xroar-wasm.html</code>, <code>software.js</code> and BASIC ROMs were obtained from the official distribution of <a href="https://www.6809.org.uk/xroar/online/">XRoar Online</a>. The XRoar emulator is GPL; see <a href="https://www.6809.org.uk/git/xroar.git">official repository</a> and <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL license</a>. The tape contains the game with triangular waves and PCM percussion.</p>
@@ -87,11 +87,8 @@ below the player opens the MP4 recording.</p>
 
 <h2 id="documentação-no-site">Documentation on the site</h2>
 
-<p>Use o seletor <strong>PT-BR / EN-US</strong> ao lado do tema para abrir a mesma página
-em outro idioma. As duas edições usam os mesmos jogos e recursos de mídia.
-O gerador publica os textos em inglês a partir de
-<a href="en-US.json"><code>en-US.json</code></a>. Imagens digitalizadas e listagens de código são
-exibidas no formato em que foram preservadas.</p>
+<p>Use the <strong>PT-BR / EN-US</strong> switch next to the theme control to open the same page in the other language. Both editions use the same games and media. The site generator reads the English translations from
+<a href="en-US.json"><code>en-US.json</code></a>. Scans and code listings are displayed in their preserved formats.</p>
 
 <p>Pages use the Markdown files from the repository and are served on
 <a href="../index.en.html"><code>dist/documentacao/</code></a>. To regenerate catalogs and pages after editing fonts, use Python with <code>markdown2</code>:</p>

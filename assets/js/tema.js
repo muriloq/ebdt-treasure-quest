@@ -24,6 +24,12 @@
     if (language) {
       const alternate = new URL(language.href);
       alternate.search = location.search;
+      const disk = alternate.searchParams.get('disk0');
+      if (alternate.pathname.endsWith('/xroar-wasm.en.html') && disk === 'ebdt.dsk') {
+        alternate.searchParams.set('disk0', 'treasure-quest.dsk');
+      } else if (alternate.pathname.endsWith('/xroar-wasm.html') && disk === 'treasure-quest.dsk') {
+        alternate.searchParams.set('disk0', 'ebdt.dsk');
+      }
       language.href = alternate.href + location.hash;
       language.addEventListener('click', () => {
         language.href = alternate.href + location.hash;

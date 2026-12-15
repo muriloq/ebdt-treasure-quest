@@ -20,7 +20,7 @@
 
 <p>Listen to the music of the current edition on the cover, instructions and final room. During the match, listen to the effects when jumping or picking up a treasure. The page gathers the floppy disk, tape and assembly details.</p>
 
-<p><a href="../../../../coco/index.en.html">Play on CoCo</a> · <a href="../../../../coco/ebdt.dsk">Download diskette (.dsk)</a> · <a href="../../../../coco/ebdt-triangular-pcm.cas">Download tape (cas)</a> · <a href="../../../../fontes/ebdt-coco-fontes.en.zip">Download the CoCo source package</a> · <a href="../../../web-emulators/README.en.html#coco">Loading instructions</a></p>
+<p><a href="../../../../coco/index.en.html">Play on CoCo</a> · <a href="../../../../coco/treasure-quest.dsk">Download diskette (.dsk)</a> · <a href="../../../../coco/treasure-quest.cas">Download tape (cas)</a> · <a href="../../../../fontes/ebdt-coco-fontes.en.zip">Download the CoCo source package</a> · <a href="../../../web-emulators/README.en.html#coco">Loading instructions</a></p>
 
 <p>Original game of Tadeu Curinga da Silva. Porte CoCo de Murilo Saraiva de Queiroz. The downloads are free. <a href="../../../LICENCA.en.html">Code v3 GPL license, fonts and agreement for physical editions</a>.</p>
 
@@ -44,7 +44,7 @@
 
 <p>The cassette and disk available on the website feature the <a href="../../abertura/README.en.html#capa-wobblemode">capa Wobblemode</a> and a third instruction page with the credits. Extract the source package and run the script from the extracted directory with Ghidra 12.2 and JDK 25. The script builds both media images and checks their SHA-256 hashes.</p>
 
-<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/caminho/ghidra_12.2_PUBLIC ./montar-coco.sh
+<div class="codehilite"><pre><span></span><code><span class="nv">GHIDRA_HOME</span><span class="o">=</span>/path/to/ghidra_12.2_PUBLIC ./build.sh
 </code></pre></div>
 
 <p>Validation of the previous version of the alien change: real CAS load and complete intro on XRoar, whole demo up to room 313 in NTSC and PAL, music in instructions and skull, decoding, notes, percussion, effects, S key, return of final screen and collision with the stone in room 117. Evidence and hashes are in <code>entrega.json</code>.</p>
