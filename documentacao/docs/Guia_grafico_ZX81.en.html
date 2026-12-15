@@ -110,8 +110,8 @@
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
-  <th><code>$00</code> ed <code>$07</code></th>
-  <th><code>$80</code> ed <code>$87</code></th>
+  <th><code>$00</code> to <code>$07</code></th>
+  <th><code>$80</code> to <code>$87</code></th>
 </tr>
 </thead>
 <tbody>
@@ -182,12 +182,12 @@
 </thead>
 <tbody>
 <tr>
-  <td><code>0</code> ed <code>9</code></td>
+  <td><code>0</code> to <code>9</code></td>
   <td><code>$1C–$25</code></td>
   <td><code>$9C–$A5</code></td>
 </tr>
 <tr>
-  <td><code>A</code> ed <code>Z</code></td>
+  <td><code>A</code> to <code>Z</code></td>
   <td><code>$26–$3F</code></td>
   <td><code>$A6–$BF</code></td>
 </tr>
@@ -211,7 +211,7 @@
 
 <h2 id="como-o-jogo-desenha-os-quadros">How the game draws the pictures</h2>
 
-<p>Routine <code>IMPRIME_CARACTERES</code> ed <code>$512D</code> reads width, height and cells of the frame. Writes from left to right from the bottom line. When finishing the line, restores the initial column and sum <code>−33</code> the destination in <code>$5162</code>. Each line of the expanded video file has 32 cells and the separator <code>$76</code>. This routine draws creatures, treasures and death pictures. In print mode, it also writes spaces <code>$00</code>. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-020--folha-17">Sheet 17 of the notebook</a></p>
+<p>Routine <code>IMPRIME_CARACTERES</code> in <code>$512D</code> reads width, height and cells of the frame. Writes from left to right from the bottom line. When finishing the line, restores the initial column and sum <code>−33</code> the destination in <code>$5162</code>. Each line of the expanded video file has 32 cells and the separator <code>$76</code>. This routine draws creatures, treasures and death pictures. In print mode, it also writes spaces <code>$00</code>. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-020--folha-17">Sheet 17 of the notebook</a></p>
 
 <p>The specific routine of the protagonist in <code>$4F97</code> draws groups of two lines by three columns, from top to bottom, and jumps the cells <code>$00</code>. In the walk, the game combines a fixed group of head and arm with one of the three groups of legs. On the rope, the two groups form a fixed pose. <a href="Atlas_quadros_ebdt.en.html#protagonista">Atlas protagonist</a> · <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-018--folha-15">Sheet 15 of the notebook</a></p>
 
@@ -300,7 +300,7 @@
 <tr>
   <td>Movements of creatures</td>
   <td><code>$6349–$6482</code></td>
-  <td>16 selectors, from 0 to 15. Each sequence has steps of a byte and ends in <code>$C9, recuo</code>. The eight zero bytes following the table go from <code>$6483</code> ed <code>$648A</code>.</td>
+  <td>16 selectors, from 0 to 15. Each sequence has steps of a byte and ends in <code>$C9, recuo</code>. The eight zero bytes following the table go from <code>$6483</code> to <code>$648A</code>.</td>
 </tr>
 <tr>
   <td>Treasure Charts</td>
@@ -315,7 +315,7 @@
 </tbody>
 </table></div>
 
-<p>The count after <code>$C9</code> measures how many bytes the pointer backs from the position of the count itself. <code>C9 17</code> ed <code>$60D6</code> return to <code>$60C0</code>. The second sequence begins in <code>$60D8</code>. On motion selectors 6 and 7, <code>C9 02</code> returns only to the last step. In particular, the section of sheet 92 in <code>$6388</code> Brings <code>DE DE DE DE FF C9 02</code>, whose bond returns to the <code>FF</code> ed <code>$638C</code>. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-093--folha-89">Sheets 89–92 of the notebook</a></p>
+<p>The count after <code>$C9</code> measures how many bytes the pointer backs from the position of the count itself. <code>C9 17</code> in <code>$60D6</code> return to <code>$60C0</code>. The second sequence begins in <code>$60D8</code>. On motion selectors 6 and 7, <code>C9 02</code> returns only to the last step. In particular, the section of sheet 92 in <code>$6388</code> Brings <code>DE DE DE DE FF C9 02</code>, whose bond returns to the <code>FF</code> in <code>$638C</code>. <a href="Caderno_Tadeu_Curinga_completo.en.html#pdf-093--folha-89">Sheets 89–92 of the notebook</a></p>
 
 <p>Names <code>procurar_separador_ret_z</code> (<code>$5431</code>) and <code>procurar_terminador_de_movimento_ret</code> (<code>$5463</code>) remember the Z80 opcodes of <code>RET Z</code> (<code>$C8</code>) and <code>RET</code> (<code>$C9</code>). In these tables, the game reads the bytes as control data and tests the values with <code>CP</code>. <a href="../golden/ebdt_disassembly.en.html">Annotated Ghidra List</a></p>
 

@@ -57,8 +57,8 @@
 </tr>
 <tr>
   <td>Input BASIC Line</td>
-  <td style="text-align:right;"><code>2 RAND USR 16514</code> ed <code>$7AA7</code></td>
-  <td style="text-align:right;"><code>20 RAND USR 23050</code> ed <code>$9883</code></td>
+  <td style="text-align:right;"><code>2 RAND USR 16514</code> in <code>$7AA7</code></td>
+  <td style="text-align:right;"><code>20 RAND USR 23050</code> in <code>$9883</code></td>
 </tr>
 <tr>
   <td>Input of BASIC into machine code</td>
@@ -98,7 +98,7 @@ python3 docs/gerar_fita_zx81.py reassembled/ebdt2019_reconstruido.p <span class=
 <span class="vg">NEW</span>
 </code></pre></div>
 
-<p><code>RAMTOP</code> is a 16-bit system variable in <code>$4004–$4005</code> (16388–16389). <code>POKE</code> define <code>RAMTOP=$A000</code>. O <code>NEW</code> restarts the BASIC organization and places the stack below that limit. This leaves 24 KiB in the range of <code>$4000</code> ed <code>$9FFF</code>, with 1,649 bytes between <code>E_LINE=$998F</code> and the exclusive limit <code>$A000</code>. RAMTOP bytes are before <code>$4009</code>, therefore the adjustment is made on the machine that will load the game. <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ZX81%20Basic%20Programming.pdf#page=170">Manual Sinclair ZX81 BASIC Programming, Chapter 26</a></p>
+<p><code>RAMTOP</code> is a 16-bit system variable in <code>$4004–$4005</code> (16388–16389). <code>POKE</code> define <code>RAMTOP=$A000</code>. O <code>NEW</code> restarts the BASIC organization and places the stack below that limit. This leaves 24 KiB in the range of <code>$4000</code> to <code>$9FFF</code>, with 1,649 bytes between <code>E_LINE=$998F</code> and the exclusive limit <code>$A000</code>. RAMTOP bytes are before <code>$4009</code>, therefore the adjustment is made on the machine that will load the game. <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ZX81%20Basic%20Programming.pdf#page=170">Manual Sinclair ZX81 BASIC Programming, Chapter 26</a></p>
 
 <p>After <code>NEW</code>, mount the tape in a ZX81 emulator that reads TZX blocks <code>$19</code>. Run <code>LOAD ""</code> and start playing the tape if the emulator does not start it automatically. The name recorded on the tape is <code>EBDT2019</code>, without extension, then <code>LOAD "EBDT2019"</code> also selects the program. <a href="../reassembled/ebdt2019_reconstruido.tzx">2019 TZX Tape</a> · <a href="https://k1.spdns.de/Vintage/Sinclair/80/Sinclair%20ZX81/ZX81%20Basic%20Programming.pdf#page=112">Manual of the ZX81, Chapter 16</a></p>
 
@@ -222,7 +222,7 @@ python3 docs/gerar_fita_zx81.py reassembled/ebdt2019_reconstruido.p <span class=
 </tbody>
 </table></div>
 
-<p>The two pairs of ports correspond to the ZON-X interface compatible with ZXpand. The call per frame chooses one of the two players. The song plays on the presentation, at the end of the game, and on the final screen. The entry in play or demo changes to the effects. The player header contains <code>VTII PT3 PLAYER R.7</code>. The line <code>16000 REM</code> ed <code>$9895</code> credited the 2019 version to Kelly Abrantes Murta, the song to Pedro Pimenta, the effects player to Charlie Robson and the music player to Andy Rea. <a href="https://github.com/charlierobson/ZXpand-Vitamins/wiki/ZXpand---Online-Manual#sound-hardware">ZXpand manual, sound hardware</a></p>
+<p>The two pairs of ports correspond to the ZON-X interface compatible with ZXpand. The call per frame chooses one of the two players. The song plays on the presentation, at the end of the game, and on the final screen. The entry in play or demo changes to the effects. The player header contains <code>VTII PT3 PLAYER R.7</code>. The line <code>16000 REM</code> in <code>$9895</code> credited the 2019 version to Kelly Abrantes Murta, the song to Pedro Pimenta, the effects player to Charlie Robson and the music player to Andy Rea. <a href="https://github.com/charlierobson/ZXpand-Vitamins/wiki/ZXpand---Online-Manual#sound-hardware">ZXpand manual, sound hardware</a></p>
 
 <p>The effects directory starts at <code>$6F84</code>. Each word contains a offset relative to the address of the high byte itself. These are the results of reading the directory and the calls in the game:</p>
 
@@ -317,7 +317,7 @@ python3 docs/gerar_fita_zx81.py reassembled/ebdt2019_reconstruido.p <span class=
 
 <p>To listen, drag the file <code>Em_Busca_dos_Tesouros_2019.mid</code> to the player page and click <strong>Play</strong>. The site informs that it reads and plays the file locally in the browser. <a href="https://neuralanalog.com/play-midi-file-online">Player MIDI online from Neural Analog</a></p>
 
-<p>The Ghdra script <a href="../music/DumpPt3Ay.java">DumpPt3Ay.java</a> records the 14 bytes of the AY of each frame in <a href="../music/ay.txt">ay.txt</a>. To regenerate and check the MIDI with this capture, run from the project root.</p>
+<p>The Ghidra script <a href="../music/DumpPt3Ay.java">DumpPt3Ay.java</a> records the 14 bytes of the AY of each frame in <a href="../music/ay.txt">ay.txt</a>. To regenerate and check the MIDI with this capture, run from the project root.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 music/to_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
 python3 music/verify_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
@@ -326,7 +326,7 @@ python3 music/verify_midi.py music/ay.txt music/Em_Busca_dos_Tesouros_2019.mid
 <h2 id="outras-diferenças">Other differences</h2>
 
 <ul>
-<li><strong>Join by joystick.</strong> In 2019, <code>$59FC</code> sends <code>$A0</code> ed <code>$E007</code>, Wait and read back through the same door. <code>$59A6</code> translates joystick for keyboard combinations and records <code>LAST_K</code> ed <code>$4025</code>. At the corresponding point, the original in <code>$4B70</code> Just read it. <code>LAST_K</code>. <a href="https://www.rwapsoftware.co.uk/DOC/ZXpand%20Manual.pdf">ZXpand manual, joystick read command</a></li>
+<li><strong>Join by joystick.</strong> In 2019, <code>$59FC</code> sends <code>$A0</code> to <code>$E007</code>, Wait and read back through the same door. <code>$59A6</code> translates joystick for keyboard combinations and records <code>LAST_K</code> in <code>$4025</code>. At the corresponding point, the original in <code>$4B70</code> Just read it. <code>LAST_K</code>. <a href="https://www.rwapsoftware.co.uk/DOC/ZXpand%20Manual.pdf">ZXpand manual, joystick read command</a></li>
 <li><strong>Opening and times.</strong> The video file saved in the original is a blank screen. The 2019 one contains a 793 byte image with the logo and date inside the line <code>0 REM</code>. Opening includes key tests to advance and change the durations of various animations. At the demo entry, the original waits three counters in <code>$4980–$4993</code>. in 2019, <code>$46E2–$4709</code> waits for an input or bit 7 of the PT3 state. The game end and the final screen also use this state. Death changes the number of blinks from 15 to 4 and drawing calls of animation from 11 to 7, with the same frame data.</li>
 <li><strong>Unlimited way of life.</strong> The test in <code>$46E5–$46EC</code> requires <code>A=$BF</code> and <code>H=$FA</code>. The following excerpt replaces the last glyph of the footer with an inverted asterisk and writes <code>18 01</code> on calls in <code>$4C8A</code> and <code>$4C92</code>- That one. <code>JR +1</code> skips the remaining byte of each original instruction and avoids decrementing lives on both video pages. The combination of keys that produces these values is confirmed in the emulator.</li>
 </ul>

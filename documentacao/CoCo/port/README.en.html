@@ -16,9 +16,9 @@
 <a href="../../../emuladores/index.en.html">Emulators</a>
 <div class="site-switches"><label class="site-theme"><span>Light mode</span><input type="checkbox" role="switch" aria-label="Dark mode" data-site-theme><span>Dark mode</span></label><a class="site-language" data-site-language role="switch" aria-checked="true" aria-label="US English" hreflang="pt-BR" href="README.html"><span lang="pt-BR">PT-BR</span><span class="language-track" aria-hidden="true"></span><span lang="en-US">EN-US</span></a></div></nav></header>
 <main class="reader site-content"><article>
-<h1 id="demonstração-de-em-busca-dos-tesouros-em-sg24">Treasure Quest Demo at SG24</h1>
+<h1 id="demonstração-de-em-busca-dos-tesouros-em-sg24">Treasure Quest demo in SG24</h1>
 <details class="toc"><summary>On this page</summary><ul><li><a href="#apresenta%C3%A7%C3%A3o-e-instru%C3%A7%C3%B5es">Presentation and instructions</a></li>
-<li><a href="#m%C3%BAsica-e-efeitos">Music and effects</a></li>
+<li><a href="#m%C3%BAsica-e-efeitos">Music and sound effects</a></li>
 <li><a href="#sequ%C3%AAncia-e-v%C3%ADdeo">Sequence and video</a></li>
 <li><a href="#regenerar">Regenerate</a></li></ul></details>
 
@@ -26,7 +26,7 @@
 
 <p><a href="demonstracao_com_musica.cas">Tape with music and effects (64 KiB)</a> · <a href="demonstracao.cas">Silent tape (32 KiB)</a> · <a href="demonstracao.asm.en.html">Source 6809</a> · <a href="gerar_port.py">Tape Generator</a></p>
 
-<p>Original game of Tadeu Curinga da Silva. Porte CoCo de Murilo Saraiva de Queiroz. <a href="../../LICENCA.en.html">GPL v3 license code and free downloads</a>.</p>
+<p>Original game by Tadeu Curinga da Silva. CoCo port by Murilo Saraiva de Queiroz. <a href="../../LICENCA.en.html">GPL v3 license code and free downloads</a>.</p>
 
 <p>To load the edition with direct backbuffer in a CoCo 1 or 2 with <strong>64 KiB</strong>, mount a <a href="demonstracao_backbuffer_direto_com_musica_cload_run.cas">tape with BASIC launcher</a> from the beginning and type the two commands below. The launcher loads and executes the two files in sequence.</p>
 
@@ -34,9 +34,9 @@
 <span class="kr">RUN</span>
 </code></pre></div>
 
-<p>The test tape with rounded corners uses the same commands. The 4 × 1 clippings soften the creatures and contours of the pine, silver coin and money bag. The Kid and the crawling fish use the silhouettes prior to rounding. The demo with direct backbuffer uses the sprites of the <a href="../sg24/criaturas/Criaturas.en.html">gallery SG24</a> and admits more than 256 mosaics.</p>
+<p>The test tape with rounded corners uses the same commands. The 4 × 1 cuts round off the creatures and the outlines of the pine tree, silver coin, and money bag. Kid and the crawling fish retain their earlier silhouettes. The demo that draws directly to the back buffer uses sprites from the <a href="../sg24/criaturas/Criaturas.en.html">gallery SG24</a> and admits more than 256 mosaics.</p>
 
-<p>The direct-written edition on the backbuffer contains the musical opening, the two instruction pages and demo with sound effects. Use a CoCo 1 or 2 with <strong>64 KiB</strong>. Click the first file and run it to store the opening in the high RAM. When BASIC returns, keep the tape in the current position and load and run the second file. <a href="demonstracao_backbuffer_direto_com_musica.cas">Full tape with direct backbuffer</a></p>
+<p>The edition that draws directly to the back buffer contains the musical opening, the two instruction pages and demo with sound effects. Use a CoCo 1 or 2 with <strong>64 KiB</strong>. Click the first file and run it to store the opening in the high RAM. When BASIC returns, keep the tape in the current position and load and run the second file. <a href="demonstracao_backbuffer_direto_com_musica.cas">Full tape with direct backbuffer</a></p>
 
 <div class="codehilite"><pre><span></span><code><span class="vg">CLOADM</span><span class="w"> </span><span class="s2">&quot;EBDTFX1&quot;</span>
 <span class="vg">EXEC</span>
@@ -44,17 +44,17 @@
 <span class="vg">EXEC</span>
 </code></pre></div>
 
-<p>Conventional tapes use a single <code>CLOADM</code> followed by <code>EXEC</code>. The conventional silent tape requires at least 32 KiB and the musical requires 64 KiB.</p>
+<p>The conventional tapes use a single <code>CLOADM</code> followed by <code>EXEC</code>. The conventional silent tape requires at least 32 KiB and the musical requires 64 KiB.</p>
 
-<p>Editing with track and effects during demo uses the same load sequence in a 64 KiB CoCo, with the files <code>EBDTINT</code> and <code>EBDTDIR</code>. The program resumes the music when entering the demo and returns to the beginning of the score when it is finished. The audio interruption mixes the track in reduced volume with up to two effects on the DAC. <a href="demonstracao_backbuffer_direto_trilha_e_efeitos.cas">Tape with track and effects on demo</a></p>
+<p>The edition with music and effects during the demo uses the same load sequence in a 64 KiB CoCo, with the files <code>EBDTINT</code> and <code>EBDTDIR</code>. The program resumes the music when entering the demo and returns to the beginning of the score when it is finished. The audio interruption mixes the track in reduced volume with up to two effects on the DAC. <a href="demonstracao_backbuffer_direto_trilha_e_efeitos.cas">Tape with track and effects on demo</a></p>
 
-<p>Editing only with track during demo uses the same load in two steps. Files on tape are called <code>TRILHA1</code> and <code>TRILHA2</code>. The interruption executes the original synthesizer with the volume and cadence of the opening, including the percussion of the score. The audio module of this tape does not contain the player or the game effects bank. <a href="demonstracao_backbuffer_direto_so_trilha.cas">Tape only with track in the demo</a></p>
+<p>The edition with music only during the demo uses the same load in two steps. Files on tape are called <code>TRILHA1</code> and <code>TRILHA2</code>. The interruption executes the original synthesizer with the volume and cadence of the opening, including the percussion of the score. The audio module of this tape does not contain the player or the game effects bank. <a href="demonstracao_backbuffer_direto_so_trilha.cas">Tape only with track in the demo</a></p>
 
 <h2 id="apresentação-e-instruções">Presentation and instructions</h2>
 
-<p>The three tapes begin with the presentation of the ZX81, including the opening of the curtains, the signs, the Kid&#x27;s walk and the credits. The capture follows the original routine from <code>$4082</code>. In the CoCo, the stage scene and the title use SG12, with red curtains and large yellow letters. The phrase “AND MICRO SYSTEMS” uses the VDG alphanumeric font, with green letters on dark background. During the vertical scroll, the signs go up together in steps of 12 pixels. Each line of the phrase disappears whole when it reaches the top edge. When the final credits enter, the program changes in the VSYNC to the 128 × 192 monochrome mode. The two modes reuse the same two pages of 3 KiB. For each frame, the generator part of the image of the hidden page and sends only the mosaics that change. At the end, it passes to SG24. In the presentation, the two modes reuse the same two pages of 3 KiB. For each frame, the generator starts from the image of the hidden page and sends only the mosaics that change. <strong>Space</strong> open the instructions and <strong>D</strong> The demo starts. <a href="https://www.bighole.nl/pub/mirror/homepage.ntlworld.com/kryten_droid/coco/coco_tm_s3.htm">VDG manual and video modes</a></p>
+<p>The three tapes begin with the presentation of the ZX81, including the opening of the curtains, the signs, the Kid&#x27;s walk and the credits. The capture follows the original routine starting at <code>$4082</code>. In the CoCo, the stage scene and the title use SG12, with red curtains and large yellow letters. The phrase “AND MICRO SYSTEMS” uses the VDG alphanumeric font, with green letters on dark background. During the vertical scroll, the signs go up together in steps of 12 pixels. Each line of the phrase disappears whole when it reaches the top edge. When the final credits enter, the program changes in the VSYNC to the 128 × 192 monochrome mode. The two modes reuse the same two pages of 3 KiB. For each frame, the generator part of the image of the hidden page and sends only the mosaics that change. At the end, it passes to SG24. In the presentation, the two modes reuse the same two pages of 3 KiB. For each frame, the generator starts from the image of the hidden page and sends only the mosaics that change. <strong>Space</strong> open the instructions and <strong>D</strong> The demo starts. <a href="https://www.bighole.nl/pub/mirror/homepage.ntlworld.com/kryten_droid/coco/coco_tm_s3.htm">VDG manual and video modes</a></p>
 
-<p>The instructions use two SG24 pages. The first brings “JOYSTICK OR TECLATE” and the first three treasures. The second opens directly with the remaining four treasures. A horizontal line of a pixel separates the drawings, which appear next to the names and values in points. <strong>Space switches between pages</strong> and <strong>D begins the demo of any page</strong>. Automatic switch occurs after about 12 seconds in NTSC or 14.4 seconds in PAL. On the silent tape, the demo starts at the end of the wait on the second page.</p>
+<p>The instructions use two SG24 pages. The first shows “JOYSTICK OR KEYBOARD” and the first three treasures. The second opens directly with the remaining four treasures. A one-pixel horizontal line separates the drawings, which appear next to the names and values in points. <strong>Space switches between pages</strong> and <strong>D begins the demo of any page</strong>. Automatic switch occurs after about 12 seconds in NTSC or 14.4 seconds in PAL. On the silent tape, the demo starts at the end of the wait on the second page.</p>
 
 <p>In “END OF GAME”, the key <strong>I</strong> and the end of the wait return to the first page of the instructions. Use the CoCo RESET to return to BASIC.</p>
 
@@ -62,23 +62,23 @@
 
 <p>In the game, medallion and precious ark now use the vertical origin without adding four lines. Their collecting masks accompany the correction; the other five treasures retain the previous position and masks. The review is in <code>../sg24/revisao-caveira-pausa/</code>, with tests of rendering, pause and replay.</p>
 
-<h2 id="música-e-efeitos">Music and effects</h2>
+<h2 id="música-e-efeitos">Music and sound effects</h2>
 
 <p><a href="../sg24/jogo-triangular-pcm/README.en.html">In the current edition of the game</a>, melodies use triangular waves and percussion uses PCM samples. The experimental tape described below uses the other combination of square waves with percussion by noise.</p>
 
-<p>This tape uses the <a href="../../music/Em_Busca_dos_Tesouros_2019.mid">MIDI of Pedro Pimenta edition 2019</a>. Conversion saves the 6.048 steps of the range of 2 min 01 s, including tuning variations. CoCo synthesizes the three melodic voices with square waves and percussion with noise. <a href="musica.asm.en.html">breeder 6809</a> uses the HSYNC to feed the internal CAD to about 5.2 kHz, following the technique described in the article. <a href="https://cocotownretro.wordpress.com/2024/03/19/4-voice-music-player-from-the-asm-sound-series/">4-voice music player, Coco Town</a></p>
+<p>This tape uses the <a href="../../music/Em_Busca_dos_Tesouros_2019.mid">MIDI of Pedro Pimenta edition 2019</a>. Conversion saves the 6.048 steps of the range of 2 min 1 sec, including tuning variations. CoCo synthesizes the three melodic voices with square waves and percussion with noise. <a href="musica.asm.en.html">breeder 6809</a> uses the HSYNC to feed the internal DAC to about 5.2 kHz, following the technique described in the article. <a href="https://cocotownretro.wordpress.com/2024/03/19/4-voice-music-player-from-the-asm-sound-series/">4-voice music player, Coco Town</a></p>
 
-<p>The song follows the presentation. After a brief pause to change video mode and draw the instructions, it returns from the same point. By pressing D or reaching the end of the track in the instructions, the program closes the song and starts the demo.</p>
+<p>The music plays during the intro. It resumes from the same point after a brief pause to change video modes and draw the instructions. Pressing D or reaching the end of the track stops the music and starts the demo.</p>
 
-<p>During the demo, DAC touches the effects of the 2019 edition, converted from the AYFX snapshot bank. <a href="efeitos.asm.en.html">effect breeder</a> mixes up to two effects in a gust of about 1.8 ms per field and advances the sound frames at 50 Hz. The 6809 returns to the animation between the gusts. <a href="efeitos-demonstracao.tsv">capture of the shots</a> was aligned by frame and screen with the original sequence. The intermediate frame of the elevator or hole conserves the already active effect. The clicks of the end accompany the lines of the message. <a href="../../docs/Comparacao_ebdt2019.en.html#música-e-efeitos-ay">Bank and routines of the 2019 edition</a></p>
+<p>During the demo, the DAC plays the 2019 edition’s sound effects, converted from the snapshot’s AYFX sound bank. The <a href="efeitos.asm.en.html">sound effects player</a> mixes up to two effects in a burst of about 1.8 ms per field and advances the sound frames at 50 Hz. The 6809 returns to the animation between bursts. <a href="efeitos-demonstracao.tsv">capture of the shots</a> was aligned by frame and screen with the original sequence. The intermediate frame of the elevator or hole conserves the already active effect. The clicks of the end accompany the lines of the message. <a href="../../docs/Comparacao_ebdt2019.en.html#música-e-efeitos-ay">Bank and routines of the 2019 edition</a></p>
 
 <p>In the NTSC cycle test, the normal cadence frames were about 9.8 FPS with effects.</p>
 
-<p>The tapes carry up <code>$7BFF</code>, leaving room for Color BASIC stack and strings during <code>CLOADM</code> and <code>EXEC</code>. After receiving control, the charger copies the program to <code>$4000</code> with masked interruptions. The program displays a black page in <code>$3E00</code> before copying the presentation module to <code>$0400</code>. In the conventional musical version, decompacts the score and the player in <code>$8000</code> during this wait. In the version with direct backbuffer, the first file saves the opening in <code>$9000</code>. The second selects the RAM map before copying the program above <code>$8000</code>, recovers the opening and reuses its temporary area by unpacking audio in <code>$8B00</code>. The opening alternates between <code>$2400</code> and <code>$3400</code>. Instructions and demo retrieve SG24 pages from <code>$0400</code> and <code>$2400</code>. <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Getting%20Started%20With%20Color%20Basic%20%281984%20Edition%29%20%28Tandy%29.pdf">Color BASIC Manual</a></p>
+<p>The tapes load up to <code>$7BFF</code>, leaving room for Color BASIC stack and strings during <code>CLOADM</code> and <code>EXEC</code>. After receiving control, the loader copies the program to <code>$4000</code> with masked interruptions. The program displays a black page in <code>$3E00</code> before copying the presentation module to <code>$0400</code>. In the conventional musical version, decompacts the score and the player in <code>$8000</code> during this wait. In the version with direct backbuffer, the first file saves the opening in <code>$9000</code>. The second selects the RAM map before copying the program above <code>$8000</code>, recovers the opening and reuses its temporary area by unpacking audio in <code>$8B00</code>. The opening alternates between <code>$2400</code> and <code>$3400</code>. Instructions and demo retrieve SG24 pages from <code>$0400</code> and <code>$2400</code>. <a href="https://colorcomputerarchive.com/repo/Documents/Manuals/Hardware/Getting%20Started%20With%20Color%20Basic%20%281984%20Edition%29%20%28Tandy%29.pdf">Color BASIC Manual</a></p>
 
 <h2 id="sequência-e-vídeo">Sequence and video</h2>
 
-<p>Ghira executes the sequence of saved commands in <a href="../../golden/ebdt.p">original ZX81 snapshot</a>, from <code>$49FD</code>. The capture preserves the 688 steps on the screens 001 to 018, the blinks, the death spin, the scoreboard and the final messages. CoCo plays 798 frames, counting the intermediates of the screens 006, 012 and 015. The normal cadence is six video fields per step, about 10 frames per second in NTSC. The death sequence and the texts use their own display times.</p>
+<p>Ghidra runs the recorded input sequence from the <a href="../../golden/ebdt.p">original ZX81 snapshot</a>, from <code>$49FD</code>. The capture preserves the 688 steps on the screens 001 to 018, the blinks, the death spin, the scoreboard and the final messages. CoCo plays 798 frames, counting the intermediates of the screens 006, 012 and 015. The normal cadence is six video fields per step, about 10 frames per second in NTSC. The death sequence and the texts use their own display times.</p>
 
 <p>On screen 006, each edge of the hole advances 4 pixels per frame during opening and closing. The Kid and the platform descend together on screen 012 and climb together on 015, in steps of four lines. The platform remains yellow and visible at both ends, including in the range above the scoreboard. The rod has a wide cell (8 pixels), it is centered under the platform and alternates yellow and orange with each physical line.</p>
 
@@ -86,7 +86,7 @@
 
 <p>6809 keeps two pages of 6,144 bytes in <code>$0400</code> and <code>$2400</code>. In the experimental edition, each frame brings the mosaics of 8 × 8 that change in relation to the content that page had when it was last displayed. Thus, the frame is drawn once in the backbuffer; in the VSYNC, the SAM starts showing this page. The first frame is copied to the two pages to initialize the history. The original tapes maintain the previous routine, which applies the delta to the two pages. The smaller delta should leave more time for the sound effects, but the actual rate and audio output need to be evaluated in XRoar or CoCo. The opening and instructions play the track, and the demo uses the effects of the 2019 edition. In this edition, the audio module is in XRoar or Coco. <code>$8B00</code> to give space to demo data. Uniform color mosaics keep a single byte and use a shared copy routine. The most frequent mosaics with variation between lines have 6809 routines generated with immediate values. <a href="https://colorcomputerarchive.com/repo/Documents/Datasheets/MC6883%20Synchronous%20Address%20Multiplexer%20%28Motorola%29.pdf">Sam Technical Manual</a></p>
 
-<p>On the silent tape, the two pages of instructions use <code>$2400</code>. During the exchange, a black screen appears briefly while the next page is drawn in full. The test in Ghidra emulator 6809 simulated the reload of the SAM address, compared the 6,144 bytes of the pages and frames and verified the return by I and by timeout.</p>
+<p>On the silent tape, the two pages of instructions use <code>$2400</code>. During the exchange, a black screen appears briefly while the next page is drawn in full. The test in Ghidra’s 6809 emulator simulated the reload of the SAM address, compared the 6,144 bytes of the pages and frames and verified the return by I and by timeout.</p>
 
 <h2 id="regenerar">Regenerate</h2>
 
@@ -127,7 +127,7 @@ node CoCo/port/test_replay_313.mjs CoCo/sg24/revisao-caveira-pausa
 node CoCo/port/test_final_tesouros.mjs CoCo/sg24/revisao-caveira-pausa
 </code></pre></div>
 
-<p>The mounting adapter requires Ghidra/JDK; an installed LWASM can also be specified in <code>--lwasm</code> and in the variable <code>LWASM</code> These tests check data and execution of 6809, without simulating the actual time of the recorder, video IRQs or the analog quality of the audio.</p>
+<p>The assembler adapter requires Ghidra/JDK; an installed LWASM can also be specified in <code>--lwasm</code> and in the variable <code>LWASM</code> These tests check data and execution of 6809, without simulating the actual time of the recorder, video IRQs or the analog quality of the audio.</p>
 
 <p>In the playable aperture, the decompressor prepares entire deltas in the LZSS window. The drawing runs through the delta directly and reuses the address of the consecutive mosaics. The opening advances with each page change in the VSYNC, with a field per frame in the dice. The stage uses mosaics compiled in 6809, including the Kid&#x27;s sign and walk. The walk uses the poses of the game adapted to the SG12 line height. The initial edges are filled with rows and columns. The 44 curtains mosaics are compiled before the animation begins and have fixed entries up to the vertical scroll. In the scroll, the game moves the inner bands of the hidden page and applies the remaining deltas, preserving the frame.</p>
 
@@ -167,12 +167,12 @@ python3 -m CoCo.port.gerar_teste_kid --abertura pmode3
 
 <p>On the flashing walls, each fixed position of 8×8 alternates between solid and hashed to each frame presented during the closed phase. Then the panels disappear and the passage is free, as in the ZX81. The timing already used in the CoCo has been preserved: 14-step cycles closed and 14 open. Drawing and collision use the same phase.</p>
 
-<p>The viewer mounts the rooms of the ten bytes table and draws the scenario and the Kid on the hidden page SG24. Jump trajectories come from version ZX81 2019. The drop starts in two rows per step and accelerates according to a table. Contact with the mask of a treasure collects the item and sum of 1,000 to 7,000 points, according to the type. The collection lasts until the end of the match.</p>
+<p>The viewer builds each room from its 10-byte record and draws the scenario and the Kid on the hidden page SG24. Jump trajectories come from version ZX81 2019. The drop starts in two rows per step and accelerates according to a table. Contact with the mask of a treasure collects the item and sum of 1,000 to 7,000 points, according to the type. The collection lasts until the end of the match.</p>
 
-<p>The Kid loses a life when he falls into the water or even the second floor on the ground, or when he touches a wall or the body of a giant spider. <strong>←</strong> and <strong>→</strong> They move the Kid in the water without changing height. The stroke uses three poses for each side and conserves the horizontal half step. <a href="../sg24/criaturas/kid-nadando.png">Swim tables at SG24</a>
+<p>Kid loses a life when he falls into the water or from the upper floor to the ground, or when he touches a wall or the body of a giant spider. <strong>←</strong> and <strong>→</strong> They move the Kid in the water without changing height. The stroke uses three poses for each side and conserves the horizontal half step. <a href="../sg24/criaturas/kid-nadando.png">Swim tables at SG24</a>
 The spider cycle uses the 18 steps of the ZX81. The carapaba fish rotates across the lake one column per step. The Kid can step on the alligator’s eye or over his closed mouth. If it is on the mouth when it opens, he loses a life. The four slots in the room select between the 15 types of creatures and the 16 moving sequences of the ZX81. Each pair of slots shares the selector of his track. The collision uses the original cells of the Kid’s frames and the creature. Empty or equal cells allow the passage. The Kid has orange hair of two lines in the walk, rope, intermediate and swim. In the death animation, only the frames 1 and 3 have the range of 4 × 2 pixels; the frames 2 and 4 run out of orange hair. In the fourth frame of each direction, the eye is a line below. The equivalent compiled lines and the swim heads are shared to keep the charts within the memory banks.</p>
 
-<p>Death uses the original ZX81&#x27;s 15 winks and 11 spinning frames. With remaining lives, the Kid reappears near the entrance to the room. In the last life the original message appears <strong>END OF GAME</strong> in SG24 letters about the scenario. Press <strong>I</strong> to see the controls or other key to start over. The obstacle counters stop during the death animation and the message. The elevator leaves as soon as the Kid steps on it, both on the floor below and on the top. As in the ZX81, the Kid can adjust the lateral position during the trip. In CoCo, the displacement is limited to the three columns of the platform, which pulls on the other floor. The edges of the span support. A long fall of the second floor remains fatal when it finishes on the platform on the floor below.</p>
+<p>The death animation uses the original ZX81’s 15 flashes and 11 spinning frames. With remaining lives, the Kid reappears near the entrance to the room. In the last life the original message appears <strong>END OF GAME</strong> in SG24 letters about the scenario. Press <strong>I</strong> to see the controls or other key to start over. The obstacle counters stop during the death animation and the message. The elevator leaves as soon as the Kid steps on it, both on the floor below and on the top. As in the ZX81, the Kid can adjust the lateral position during the trip. In CoCo, the displacement is limited to the three columns of the platform, which pulls on the other floor. The edges of the span support. A long fall of the second floor remains fatal when it finishes on the platform on the floor below.</p>
 
 <p>In the rooms with swivel floor, the upper floor mask advances one column by logical step towards the record and returns to the other edge. The SG24 band and the collision wear the same mask, including in room 045.</p>
 
@@ -193,7 +193,7 @@ The spider cycle uses the 18 steps of the ZX81. The carapaba fish rotates across
 python3 -m CoCo.port.gerar_teste_kid
 </code></pre></div>
 
-<h3 id="visualizador-de-registros-de-sala">Room Log Viewer</h3>
+<h3 id="visualizador-de-registros-de-sala">Room record viewer</h3>
 
 <h4 id="sprites-compilados-a-partir-de-png">Sprites compiled from PNG</h4>
 
@@ -236,7 +236,7 @@ python3 -m CoCo.port.gerar_teste_kid
 
 <p>The three records and the test graphics masks remain in <a href="salas_exemplo.asm.en.html">rooms<em>example.asm</a>. To use your table, edit <a href="tabela_salas.asm.en.html">table</em>rooms.asm</a> and mount with <code>SALAS_PERSONALIZADAS=1</code>. Each record has ten bytes; <code>registros:</code> start table and <code>fim_registros:</code> end. The viewer calculates the amount by the difference between these labels, keeping circular navigation. The shared SG24 masks remain in <a href="arte_salas.asm.en.html">art<em>rooms.asm</a>. The basic example mount is in <a href="visualizador_salas_custom.cas">viewer</em>_custom.cas</a>.</p>
 
-<p>A <a href="visualizador_salas_custom_animadas.cas">custom tape with animation</a> reads the records of <code>tabela_salas.asm</code> in the order of the file. It uses all indexed frames of the present creatures, with 6809 routines of SG24 banks. Each top is fixed and uses the 40 lines of the selected variant by the log. The room is drawn on the hidden page before switching in VSYNC. Use <strong>←</strong>, <strong>→</strong> or <strong>Space</strong> to navigate and <strong>↓</strong> to go back to the first room.</p>
+<p>A <a href="visualizador_salas_custom_animadas.cas">custom tape with animation</a> reads the records of <code>tabela_salas.asm</code> in the order of the file. It uses all indexed frames of the present creatures, with 6809 routines of SG24 banks. Each top is fixed and uses the 40 lines of the variant specified by the record. The room is drawn on the hidden page before switching in VSYNC. Use <strong>←</strong>, <strong>→</strong> or <strong>Space</strong> to navigate and <strong>↓</strong> to go back to the first room.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_salas_aleatorias --animar <span class="se">\</span>
   --tabela-personalizada CoCo/port/tabela_salas.asm <span class="se">\</span>
@@ -266,9 +266,9 @@ python3 -m CoCo.port.gerar_teste_kid
 python3 -c <span class="s1">&#39;from pathlib import Path; from CoCo.demo.gerar_demo import make_cassette; Path(&quot;CoCo/port/visualizar_salas.cas&quot;).write_bytes(make_cassette(Path(&quot;/tmp/visualizar_salas.bin&quot;).read_bytes()))&#39;</span>
 </code></pre></div>
 
-<h3 id="quadros-sg24-independentes">Independent SG24 tables</h3>
+<h3 id="quadros-sg24-independentes">Standalone SG24 frames</h3>
 
-<p>The generator accepts own images in raw SG24 or PNG. A gross SG24 frame has 32 bytes per physical line and 192 lines, totaling 6,144 bytes. For PNG, use 256 × 192 pixels or an entire magnification. The import uses GraphicsMagick (<code>gm</code>), the SG24 palette and glyphs recognized by the renderer. It accuses the first cell incompatible with the format.</p>
+<p>The generator accepts own images in raw SG24 or PNG. A raw SG24 frame has 32 bytes per physical line and 192 lines, totaling 6,144 bytes. For PNG, use 256 × 192 pixels or an entire magnification. The import uses GraphicsMagick (<code>gm</code>), the SG24 palette and glyphs recognized by the renderer. It accuses the first cell incompatible with the format.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port --quadros-independentes sala-a.sg24 sala-b.sg24 --output quadros.bin
 </code></pre></div>
@@ -277,7 +277,7 @@ python3 -c <span class="s1">&#39;from pathlib import Path; from CoCo.demo.gerar_
 
 <p>The <a href="ler_quadros_sg24.asm.en.html">reader 6809</a> loads a frame per index. Pass the start and exclusive end of the package in <code>X</code> and <code>Y</code>, the index from zero to <code>D</code> and the hidden page in <code>U</code>. The package needs to be contiguously RAM and separated from the target page and stack. The offsets of the selected frame need to fit in 16 bits in this setting. The reader returns with clean carry in case of success. If the carrier is turned on, keep the current page visible, as the hidden page may contain a partial frame.</p>
 
-<p>Add <code>--fita-visualizador</code> to generate a navigable tape. <a href="visualizar_quadros_sg24.cas">example tape</a> it has three synthetic frames. <code>CLOADM</code> and <code>EXEC</code>. <strong>←</strong> Come back, come back. <strong>→</strong> or <strong>Space</strong> progresses, and <strong>↓</strong> Go back to the first frame. Navigation turns around at both ends of the list.</p>
+<p>Add <code>--fita-visualizador</code> to generate a tape with frame navigation. <a href="visualizar_quadros_sg24.cas">example tape</a> it has three synthetic frames. <code>CLOADM</code> and <code>EXEC</code>. <strong>←</strong> Come back, come back. <strong>→</strong> or <strong>Space</strong> progresses, and <strong>↓</strong> Go back to the first frame. Navigation turns around at both ends of the list.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port --quadros-independentes sala-a.sg24 sala-b.sg24 <span class="se">\</span>
   --fita-visualizador --output visualizar.cas
@@ -293,7 +293,7 @@ python3 -c <span class="s1">&#39;from pathlib import Path; from CoCo.demo.gerar_
 
 <h3 id="fitas-da-demonstração">Demonstration tapes</h3>
 
-<p>Run at the project root with Python 3 and the LWASM mount.</p>
+<p>Run at the project root with Python 3 and the LWASM assembler.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_port
 python3 -m CoCo.port.gerar_port --musica
@@ -303,7 +303,7 @@ python3 -m CoCo.port.gerar_port --musica --backbuffer-direto --musica-na-demo
 python3 -m CoCo.port.gerar_port --musica --backbuffer-direto --musica-na-demo --sem-efeitos
 </code></pre></div>
 
-<p>Generator reads the <a href="demonstracao-zx81.bin.gz">compacted capture</a>. The commands below redo the capture with the <a href="CapturarDemonstracao.java">Ghdra script</a> from the root of the project.</p>
+<p>Generator reads the <a href="demonstracao-zx81.bin.gz">compacted capture</a>. The commands below redo the capture with the <a href="CapturarDemonstracao.java">Ghidra script</a> from the root of the project.</p>
 
 <div class="codehilite"><pre><span></span><code><span class="nv">capture_dir</span><span class="o">=</span><span class="k">$(</span>mktemp -d<span class="k">)</span>
 analyzeHeadless <span class="s2">&quot;</span><span class="nv">$capture_dir</span><span class="s2">&quot;</span> captura -import <span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/golden/ebdt.p&quot;</span> <span class="se">\</span>
@@ -336,7 +336,7 @@ python3 -m CoCo.port.gerar_port --musica --efeitos <span class="s2">&quot;</span
 
 <h3 id="busca-da-rota-até-a-caveira">Route search to the skull</h3>
 
-<p>Python coordinates the search and Ghdra headless executes the 6809 engine of the playable tape. From the repository root, export the modules with the mount used to generate the tape and run the searcher with JDK compatible with your Ghdra installation. The option <code>--lwasm</code> indicates the assembler executable when it is outside the PATH.</p>
+<p>Python coordinates the search and Ghidra headless executes the 6809 engine of the playable tape. From the repository root, export the modules with the assembler used to build the tape and run the searcher with JDK compatible with your Ghidra installation. The option <code>--lwasm</code> indicates the assembler executable when it is outside the PATH.</p>
 
 <div class="codehilite"><pre><span></span><code>python3 -m CoCo.port.gerar_teste_kid --abertura sg12-rapida <span class="se">\</span>
   --modulos /tmp/ebdt-modulos --output /tmp/ebdt-rota.cas
@@ -363,7 +363,7 @@ python3 -m CoCo.port.buscar_rota --ghidra /caminho/ghidra <span class="se">\</sp
 
 <p>If the search limit in ZX81 is exhausted, the validator returns code 3. The supervisor automatically expands the state limit (×4) and the command limit, restarts the script and resumes the checkpoint without waiting for changes in CoCo. The port diagnosis only applies after there is a proven solution in ZX81. The option <code>--tentar-salto-direcional SALA</code> allows performing an experiment explicitly requested: before repeating a failed test, test direction+jump near that step, first in ZX81 and then in CoCo. The approved prefix remains unchangeable. The option is not used by default.</p>
 
-<p>Validation ends on arrival at screen 313: there are 312 passages to the skull. In ZX81, the final routine restarts the game without another normal keyboard reading; the backend recognizes the entry of the final animation after drawing the screen. Audit of checkspoints and hashes can be repeated with
+<p>Validation ends on arrival at screen 313: there are 312 passages to the skull. In ZX81, the final routine restarts the game without another normal keyboard reading; the backend recognizes the entry of the final animation after drawing the screen. Audit of checkpoints and hashes can be repeated with
 <code>PYTHONDONTWRITEBYTECODE=1 .venv/bin/python rota-coco/paridade-118/auditar_conclusao.py --exigir-completa</code>.</p>
 
 <p>The striped palettes of the creatures are applied by physical line by 6809; the frame descriptor exports their size to the standalone viewers. The adjustments of the death hair (12 × 2) and the treasures 4 and 5 are documented in <a href="../sg24/revisao-paletas/README.en.html">Review palettes</a>, along with the catches executed and the commands to repeat the pixel conference.</p>

@@ -67,7 +67,7 @@
 </tbody>
 </table></div>
 
-<p>Na <a href="76.png">page 76</a>, the sequence begins with <code>LD HL,(0x400C)</code> and includes pointers <code>UM</code> ed <code>0x49F4</code> and <code>DOIS</code> ed <code>0x49F6</code>, calls to clean and mount the second page and wait with counters in D, C and B. <code>0x4986</code>, code reads <code>(0x4025)</code>. The key leads to <code>0x49FA</code> And the end of the wait leads to <code>0x49FD</code>. The footer routine loads your table in <code>0x49C9</code>.</p>
+<p>Na <a href="76.png">page 76</a>, the sequence begins with <code>LD HL,(0x400C)</code> and includes pointers <code>UM</code> in <code>0x49F4</code> and <code>DOIS</code> in <code>0x49F6</code>, calls to clean and mount the second page and wait with counters in D, C and B. <code>0x4986</code>, code reads <code>(0x4025)</code>. The key leads to <code>0x49FA</code> And the end of the wait leads to <code>0x49FD</code>. The footer routine loads your table in <code>0x49C9</code>.</p>
 
 <p>In <code>0x4A29–0x4A2C</code>, the original initializes the current screen pointer in <code>(0x49F8)</code> with <code>0x6D92</code>. In <code>0x4D71–0x4D7F</code>, The screen change goes ten bytes. <code>0x5E7E</code> uses byte 7 of the record and loads the floor table in <code>0x5E8D</code>.</p>
 

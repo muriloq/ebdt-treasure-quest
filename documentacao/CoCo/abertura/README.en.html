@@ -89,7 +89,7 @@
 
 <p>Use a 64 KiB CoCo. For the disk image, select the RS-DOS cartridge in XRoar, insert the image into the first drive, and type <code>RUN"EBDT"</code>. For the cassette image, type <code>CLOAD</code> followed by <code>RUN</code>.</p>
 
-<p>Option <code>--capa wobblemode</code> uses revision <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">with green vines</a>, first converted to a 24-bit RGB BMP. It uses the technique by Simon Jonassen and John Christopher, described in the <a href="wobblemode-writeup-v7.pdf">Wobblemode paper</a>. The two fields read the same 6,144-byte buffer with a one-line offset. The converter uses MC6847 glyphs and SG4 blocks to approximate the image colors and reduce brightness differences between fields.</p>
+<p>The <code>--capa wobblemode</code> uses revision <a href="revisao-personagens/cipos-verdes/ebdt_cipos_rgb.png">with green vines</a>, first converted to a 24-bit RGB BMP. It uses the technique by Simon Jonassen and John Christopher, described in the <a href="wobblemode-writeup-v7.pdf">Wobblemode paper</a>. The two fields read the same 6,144-byte buffer with a one-line offset. The converter uses MC6847 glyphs and SG4 blocks to approximate the image colors and reduce brightness differences between fields.</p>
 
 <p>The file <code>mc6847-font.bin</code> contains the glyph table <code>font_6847</code> from <a href="https://www.6809.org.uk/xroar/">XRoar</a>. <code>ebdt-wobblemode.png</code> shows the linear-light average of the two fields calculated by the converter. Some glyphs differ on the MC6847T1. The appearance on a monitor depends on display persistence and how the fields are presented.</p>
 

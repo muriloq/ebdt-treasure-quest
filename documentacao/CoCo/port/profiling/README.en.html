@@ -89,9 +89,9 @@
 
 <h2 id="teclado-em-jogo-normal">Keyboard in normal play</h2>
 
-<p>Pass <code>--random-seed 313 --random-fields 20000</code> ed <code>CoCo.port.profile_xroar</code>. The test starts in the instructions and triggers the XRoar keyboard matrix at each edge of VSYNC. The report records the readings that come to the game, including combinations, and counts the deaths. The seeds used in the final audit are 117, 313 and 2600. Generates a seed folder to preserve the results.</p>
+<p>Pass <code>--random-seed 313 --random-fields 20000</code> to <code>CoCo.port.profile_xroar</code>. The test starts in the instructions and triggers the XRoar keyboard matrix at each edge of VSYNC. The report records the readings that come to the game, including combinations, and counts the deaths. The seeds used in the final audit are 117, 313 and 2600. Generates a seed folder to preserve the results.</p>
 
-<p>To repeat in the ZX81 2019, place the <code>.p</code> next to <code>symbols.json</code> and execute <code>SZ81_TEST_SPEED=100 EBDT_RANDOM_SEED=313 node zx81/replay313/profile_rom.mjs JOGO.p resultado.json</code>. The SZ81 uses the emulated keyboard and the execution fails if any field is skipped in the generation of the inputs.</p>
+<p>To repeat in the ZX81 2019, place the <code>.p</code> next to <code>symbols.json</code> and choose <code>SZ81_TEST_SPEED=100 EBDT_RANDOM_SEED=313 node zx81/replay313/profile_rom.mjs JOGO.p resultado.json</code>. The SZ81 uses the emulated keyboard and the execution fails if any field is skipped in the generation of the inputs.</p>
 
 </article></main>
 </body>
