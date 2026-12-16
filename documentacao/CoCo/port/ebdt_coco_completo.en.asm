@@ -1,31 +1,33 @@
 ; Treasure Quest for the Tandy Color Computer 1/2 with 64 KiB
-; Portuguese edition with Wobblemode cover art and triangle-wave/PCM audio
+; English edition with Wobblemode cover art and triangle-wave/PCM audio.
 ; SPDX-FileCopyrightText: Murilo Saraiva de Queiroz
 ; SPDX-License-Identifier: GPL-3.0-only
 ; Original game by Tadeu Curinga da Silva. CoCo port by Murilo Saraiva de Queiroz.
-; Music by Pedro Pimenta. Artwork by Bitnamic. Wobblemode by Simon Jonassen and John Christopher.
+; Music by Pedro Pimenta. Cover adapted from artwork by Bitnamic / Teknamic.
+; The opening cover uses Wobblemode: display technique by Simon Jonassen,
+; image converter by John Christopher.
 ; Game and port code under the GNU General Public License, version 3.
 ; See LICENCA.md for music, artwork, and other contributors' credits and terms.
 ;
 ; SOURCE MAP
-;   Loading   MODULO_CARGA_SOM, MODULO_CARGA_JOGO, MODULO_CARGA_DISCO
-;   Cover     MODULO_CAPA, MODULO_BITMAP
-;   Intro     MODULO_INTRO, MODULO_ABERTURA, MODULO_FAIXAS
-;   Game      MODULO_JOGO
-;   Services  MODULO_AUDIO (sound, menus, replay, scenery, and enemies)
+;   Loading   MODULE_AUDIO_LOADER, MODULE_GAME_LOADER, MODULE_DISK_LOADER
+;   Cover     MODULE_COVER, MODULE_BITMAP
+;   Intro     MODULE_INTRO_CONTROLLER, MODULE_INTRO_DATA, MODULE_INTRO_BANDS
+;   Game      MODULE_GAME
+;   Services  MODULE_AUDIO (sound, menus, replay, scenery, and enemies)
 ;
 ; GRAPHICS INDEX
-;   Kid and treasures  kid_poses, kid_poses_meio, kid_poses_morte, kid_tesouros_demo
-;   Creatures          inimigos_quadros → inimigo_pose_N → inimigos_linhas
-;   Lake creatures     jacare_lago_fechado, jacare_lago_aberto, aranha_pose_fechada,
-;                    aranha_pose_aberta, animais_linhas_compiladas
-;   Fish and swimming  inimigo_carapeba_cinza, kid_nado_cabecas, kid_nado_corpos
-;   Intro              intro_compilar_sprite generates routines in the RAM cache
+;   Kid and treasures  kid_poses, kid_half_cell_poses, kid_death_poses, demo_kid_treasures
+;   Creatures          enemy_frames → enemy_pose_N → enemy_scanlines
+;   Lake creatures     lake_crocodile_closed, lake_crocodile_open, spider_pose_closed,
+;                    spider_pose_open, compiled_animal_scanlines
+;   Fish and swimming  enemy_mojarra_on_cyan, kid_swim_heads, kid_swim_bodies
+;   Intro              intro_compile_sprite generates routines in the RAM cache
 ;
 ; AUDIO INDEX
-;   Music          musica_irq.inc, musica_player.inc, musica_pcm.inc
-;   Score          tabela_vozes, voz_dados_0 through voz_dados_3
-;   Effects        efeitos.asm, tabela_efeitos, efeito_irq_linha
+;   Music           High-RAM IRQ, tracker and PCM routines in MODULE_AUDIO.
+;   Score          voice_table, voice_data_0 through voice_data_3
+;   Effects        efeitos.asm, effect_table, effect_irq_scanline
 ;   Writable code  see SELF-MODIFYING operands and the gameplay IRQ
 ;
 ; EXECUTION FLOW
@@ -51,36 +53,28 @@
 ; Code that patches its immediate operands or generates routines at runtime
 ; requires writable RAM. The audio and video routines have their own timing.
 ;
-; BUILD
-;   Select one MODULO_* per assembler invocation. Origins overlap because
-;   the modules are loaded into RAM at different stages.
-;   From the repository root with Ghidra 12.2 and JDK 25:
-;   GHIDRA_HOME=/path/to/ghidra_12.2_PUBLIC python3 -m CoCo.port.montar_fonte_unico --output /tmp/ebdt-coco-completo
-;   Edition data is stored in FCB/FDB directives. Python compresses the modules and
-;   packages them as CAS/DSK files. See LICENCA.md and LICENSES/GPL-3.0-only.txt.
-;
-; GENERATED FILE. Edit the modules in CoCo/port and regenerate with:
-;   python3 -m CoCo.port.gerar_fonte_unico
-;   Use --check to compare the result against this file.
+; ASSEMBLY
+; Build one MODULE_* at a time. The modules share RAM at different stages.
+; Example with LWASM:
+;   lwasm --6809 --format=raw --define=MODULE_GAME=1 --output=kid.bin treasure_quest.asm
+; The English build uses the bitmap, text and animation from CoCo/english.
+; Regenerate from the repository root with:
+;   python3 -m CoCo.port.gerar_fonte_unico --english
 
 ; ========================================================================
-; MODULO_CARGA_SOM
+; MODULE_AUDIO_LOADER
 ; Unpacks audio and cover art on the first cassette EXEC.
-    ifdef MODULO_CARGA_SOM
+    ifdef MODULE_AUDIO_LOADER
 ; First EXEC: Audio/DEFLATE cover. Second EXEC: LZSS game.
-
-; --- Cassette entry and cover reconstruction ---
-; Saves the BASIC context, maps high RAM, and inflates the DEFLATE streams.
-; The final strip of the cover passes through $2000 to preserve BASIC at $1E01.
                org $2D00          ; the temporary cover area ends at $2CFF
-KID_CARGA_DESTINO equ $8000
+KID_LOAD_DESTINATION equ $8000
                pshs cc,a,b,x,y,u
                orcc #$50
                sta $FFDF
-               ldx #kid_audio_compactado
-               ldu #KID_CARGA_DESTINO
+               ldx #kid_audio_packed
+               ldu #KID_LOAD_DESTINATION
                ldd ,x++
-               addd #KID_CARGA_DESTINO
+               addd #KID_LOAD_DESTINATION
                tfr d,y
                bsr kid_inflate
                ; Also preserve the BASIC launcher when it starts at $1E01.
@@ -88,7 +82,7 @@ KID_CARGA_DESTINO equ $8000
                pshs x
                ldx #$1E00
                ldu #$2B00
-               bsr kid_copiar_512
+               bsr kid_copy_512
                puls x
                leax 2,x          ; jump the compacted cover size
                ldu #$0800
@@ -97,36 +91,32 @@ KID_CARGA_DESTINO equ $8000
                pshs x
                ldx #$1E00
                ldu #$2000
-               bsr kid_copiar_512 ; save the last track without occupying BASIC
+               bsr kid_copy_512 ; save the last track without occupying BASIC
                ldx #$2B00
                ldu #$1E00
-               bsr kid_copiar_512
+               bsr kid_copy_512
                puls x
                ldu #$2200
-               bsr kid_copiar_capa
+               bsr kid_copy_cover
                sta $FFDE
                puls cc,a,b,x,y,u,pc
 
-
-; --- Loader copy routines ---
-; X = source, U = destination. The fixed block copies 256 words.
-; When copying the cover, Y receives the byte length from the header at X.
-kid_copiar_512:
+kid_copy_512:
                ldy #256
-kid_copiar_512_word:
+kid_copy_512_word:
                ldd ,x++
                std ,u++
                leay -1,y
-               bne kid_copiar_512_word
+               bne kid_copy_512_word
                rts
 
-kid_copiar_capa:
+kid_copy_cover:
                ldy ,x++
-kid_copiar_capa_byte:
+kid_copy_cover_byte:
                lda ,x+
                sta ,u+
                leay -1,y
-               bne kid_copiar_capa_byte
+               bne kid_copy_cover_byte
                rts
 
 ; --- kid_inflate.inc ---
@@ -615,127 +605,119 @@ inf_distance_base:
 inf_distance_extra:
               fcb 0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6
               fcb 7,7,8,8,9,9,10,10,11,11,12,12,13,13
-kid_audio_compactado:
+kid_audio_packed:
     endc
 
 ; ========================================================================
-; MODULO_CARGA_JOGO
+; MODULE_GAME_LOADER
 ; Unpacks the game engine at $4000.
-    ifdef MODULO_CARGA_JOGO
+    ifdef MODULE_GAME_LOADER
 ; First EXEC: Audio/DEFLATE cover. Second EXEC: LZSS game.
                org $0400
-KID_CARGA_DESTINO equ $4000
+KID_LOAD_DESTINATION equ $4000
                lds #$0400
                orcc #$50
                sta $FFDF
-               ldx #kid_audio_compactado
-               ldu #KID_CARGA_DESTINO
+               ldx #kid_audio_packed
+               ldu #KID_LOAD_DESTINATION
                ldd ,x++
-               addd #KID_CARGA_DESTINO
+               addd #KID_LOAD_DESTINATION
                tfr d,y
-               bsr kid_descompactar
-               jmp KID_CARGA_DESTINO
+               bsr kid_decompress
+               jmp KID_LOAD_DESTINATION
 
 ; --- kid_descompactar.inc ---
 ; X = flow, U = destination, Y = exclusive end. Returns X after flow.
-kid_descompactar:
-               sty kid_lz_fim
-kid_lz_grupo:
+kid_decompress:
+               sty kid_lz_end
+kid_lz_group:
                lda ,x+
-               sta kid_lz_controle
+               sta kid_lz_control
                lda #8
                sta kid_lz_bits
 kid_lz_token:
-               lsr kid_lz_controle
-               bcs kid_lz_referencia
+               lsr kid_lz_control
+               bcs kid_lz_reference
                lda ,x+
                sta ,u+
-               bra kid_lz_avancar
-kid_lz_referencia:
+               bra kid_lz_advance
+kid_lz_reference:
                ldd ,x++
                pshs a
                lsra
                lsra
                lsra
                adda #3
-               sta kid_lz_repeticoes
+               sta kid_lz_repeats
                puls a
                ora #$F8
                leay d,u
-kid_lz_copiar:
+kid_lz_copy:
                lda ,y+
                sta ,u+
-               dec kid_lz_repeticoes
-               bne kid_lz_copiar
-kid_lz_avancar:
-               cmpu kid_lz_fim
-               beq kid_lz_pronto
+               dec kid_lz_repeats
+               bne kid_lz_copy
+kid_lz_advance:
+               cmpu kid_lz_end
+               beq kid_lz_ready
                dec kid_lz_bits
                bne kid_lz_token
-               bra kid_lz_grupo
-kid_lz_pronto:
+               bra kid_lz_group
+kid_lz_ready:
                rts
 
-kid_lz_fim:
+kid_lz_end:
                fdb 0
-kid_lz_controle:
+kid_lz_control:
                fcb 0
 kid_lz_bits:
                fcb 0
-kid_lz_repeticoes:
+kid_lz_repeats:
                fcb 0
-kid_audio_compactado:
+kid_audio_packed:
     endc
 
 ; ========================================================================
-; MODULO_CARGA_DISCO
+; MODULE_DISK_LOADER
 ; Installs the blocks loaded by Disk BASIC.
-    ifdef MODULO_CARGA_DISCO
+    ifdef MODULE_DISK_LOADER
 ; DECB file entry points. Loaded by Disk BASIC at $7C00.
                org $7c00
-               bra copiar_audio
-               bra iniciar_jogo
-RAM_TESTE      equ $2FFF
-CAPA_ENTRADA_DISCO equ $2206
+               bra copy_audio
+               bra start_game
+RAM_TEST      equ $2FFF
 
-
-; --- First DECB stage ---
-; The MOTOR and DADOS blocks arrive at $3000. The RAM probe
-; sets $2FFF when high RAM is present and restores the bytes it checked.
-copiar_audio:
+copy_audio:
                pshs cc,a,b,x,y,u
                orcc #$50
                sta $ffdf
                ; Test the high RAM without leaving changes, including if it
                ; mirror $0000 on a machine with less than 64 KiB.
-               clr RAM_TESTE
+               clr RAM_TEST
                lda $8000
                ldb $0000
                pshs a,b
                com $8000
                cmpa $8000
-               beq sem_ram_alta
+               beq without_ram_high
                cmpb $0000
-               bne sem_ram_alta
-               inc RAM_TESTE
-sem_ram_alta:
+               bne without_ram_high
+               inc RAM_TEST
+without_ram_high:
                puls a,b
                sta $8000
                stb $0000
-               tst RAM_TESTE
-               beq voltar_basico
+               tst RAM_TEST
+               beq return_basic
                ldx #$3000
                ldu ,x++
                ldy ,x++
-               bsr copiar
-voltar_basico:
+               bsr copy
+return_basic:
                sta $ffde
                puls cc,a,b,x,y,u,pc
 
-
-; --- Second DECB stage ---
-; Stops the drive motor, installs the cover and intro, and jumps to the bootstrap.
-iniciar_jogo:
+start_game:
                orcc #$50
                clr $ff40         ; Stop the RS-DOS engine before leaving BASIC.
                lds #$0400
@@ -745,168 +727,156 @@ iniciar_jogo:
                ldx #$0e00
                ldu #$05e0
                ldy #$1800
-               bsr copiar
+               bsr copy
                ldx $27f8         ; Cover assists, stored after audio.
                ldy $27fa
                ldu #$2200
-               bsr copiar
-               ldd #CAPA_ENTRADA_DISCO ; Cover entry that's already on VRAM.
+               bsr copy
+               ldd #$2206         ; Cover entry that's already on VRAM.
                std $2201
                ldu $27fc
                pshs u
                ldy $27fe
                ldx #$2800
-               bsr copiar        ; Down, preserving the overlapping origin.
+               bsr copy        ; Down, preserving the overlapping origin.
                puls x
                jmp ,x
 
-
-; --- Linear DECB copy ---
-; X = source, U = destination, Y = byte count, greater than zero.
-; Returns X and U past the block and Y cleared. Copies from low to high addresses.
-copiar:
+copy:
                lda ,x+
                sta ,u+
                leay -1,y
-               bne copiar
+               bne copy
                rts
     endc
 
 ; ========================================================================
-; MODULO_CAPA
+; MODULE_COVER
 ; Displays the Wobblemode cover and plays the soundtrack.
-    ifdef MODULO_CAPA
-
-; --- Audio, RESET, and buffer dependencies ---
+    ifdef MODULE_COVER
 ; Transient module, copied by the first tape charger.
-SOM_INICIO    equ $8000
-SOM_CONTINUAR equ $8003
-SOM_TECLADO   equ $800F
-SOM_CAMPO_CAPA equ $8009         ; advance without restarting the score
-INTRO_BOTAO   equ $7C2A
+SOUND_START    equ $8000
+SOUND_CONTINUE equ $8003
+SOUND_KEYBOARD   equ $800F
+SOUND_FIELD_COVER equ $8009         ; advance without restarting the score
+INTRO_BUTTON   equ $7C2A
 RST_FLAG      equ $0071
-RST_BASICO    equ $0072
+RST_BASIC    equ $0072
 RST_RAM       equ $FFFE
-som_tocando   equ $0317
-som_ciclos    equ $0318
-som_hs_capa   equ $0340          ; 6 for NTSC, 5 for PAL
-som_amostras  equ $0341
-CAPA_PIXELS   equ $05E0
+sound_playing   equ $0317
+sound_cycles    equ $0318
+sound_hs_cover   equ $0340          ; 6 for NTSC, 5 for PAL
+sound_samples  equ $0341
+COVER_PIXELS   equ $05E0
 
-
-; --- Cover vectors ---
-; $2200 copies the bitmap from tape. Disk loading enters $2206 with the bitmap already copied.
-; $2203 blanks the display. The code saves and restores the RESET vectors.
               org $2200
               setdp $03
-              jmp kid_capa
-              jmp kid_capa_preto
-              jmp kid_capa_configurar  ; $2206: disk loading has already copied the bitmap to VRAM
-kid_capa:
+              jmp kid_cover
+              jmp kid_cover_black
+              jmp kid_cover_configure  ; $2206: disk loading has already copied the bitmap to VRAM
+kid_cover:
               ; The first charge has already expanded the cover without touching the audio.
               ; The final band is at $2000 to preserve BASIC at $1E01.
               ldx #$0800
-              ldu #CAPA_PIXELS
-kid_capa_copiar:
+              ldu #COVER_PIXELS
+kid_cover_copy:
               ldd ,x++
               std ,u++
               cmpx #$1E00
-              bne kid_capa_copiar
+              bne kid_cover_copy
               ldx #$2000
-kid_capa_copiar_fim:
+kid_cover_copy_end:
               ldd ,x++
               std ,u++
               cmpx #$2200
-              bne kid_capa_copiar_fim
-kid_capa_configurar:
-              ldx #CAPA_PIXELS+$1800
+              bne kid_cover_copy_end
+kid_cover_configure:
+              ldx #COVER_PIXELS+$1800
               ldd #$8080             ; guard scanline shown in the shifted field
-kid_capa_guarda:
+kid_cover_guard:
               std ,x++
-              cmpx #CAPA_PIXELS+$1820
-              bne kid_capa_guarda
-              sts capa_pilha
+              cmpx #COVER_PIXELS+$1820
+              bne kid_cover_guard
+              sts cover_stack
               lda RST_FLAG
-              sta capa_flag_anterior
-              ldd RST_BASICO
-              std capa_basico_anterior
+              sta cover_flag_previous
+              ldd RST_BASIC
+              std cover_basic_previous
               ldd RST_RAM
-              std capa_ram_anterior
-              ldd #kid_capa_reset
-              std RST_BASICO
+              std cover_ram_previous
+              ldd #kid_cover_reset
+              std RST_BASIC
               std RST_RAM
               lda #$55
               sta RST_FLAG
-
-; --- Display entry and cover soundtrack ---
-kid_capa_exibir:
-              jsr kid_capa_campo
-              jsr mostra_base
-              jsr kid_capa_campo
-              jsr mostra_modo
-              jsr SOM_INICIO
+kid_cover_show:
+              jsr kid_cover_field
+              jsr show_base
+              jsr kid_cover_field
+              jsr show_mode
+              jsr SOUND_START
               lda #$7F
               sta $FF02
-              jsr SOM_CONTINUAR
-              ; SOM_INICIO returns after the rising edge of FS.
+              jsr SOUND_CONTINUE
+              ; SOUND_START returns after the rising edge of FS.
               ; Reach the falling edge with the regular IRQ enabled.
-              clr capa_fase
+              clr cover_phase
               ldb #$34
               stb $FF03
               lda $FF02
               lda #64
-              ldb <som_hs_capa
+              ldb <sound_hs_cover
               cmpb #6
-              beq capa_inicio_ntsc
+              beq cover_start_ntsc
               adda #8
-capa_inicio_ntsc:
-              jsr capa_marcar_amostra
-kid_capa_esperar:
-              bsr kid_capa_teclado
-              bne kid_capa_esperar
-kid_capa_soltar:
-              tst <som_ciclos
-              bne kid_capa_sair
-              bsr kid_capa_teclado
-              beq kid_capa_soltar
-kid_capa_sair:
-              lda capa_flag_anterior
+cover_start_ntsc:
+              jsr cover_mark_sample
+kid_cover_wait:
+              bsr kid_cover_keyboard
+              bne kid_cover_wait
+kid_cover_release:
+              tst <sound_cycles
+              bne kid_cover_exit
+              bsr kid_cover_keyboard
+              beq kid_cover_release
+kid_cover_exit:
+              lda cover_flag_previous
               sta RST_FLAG
-              ldd capa_basico_anterior
-              std RST_BASICO
-              ldd capa_ram_anterior
+              ldd cover_basic_previous
+              std RST_BASIC
+              ldd cover_ram_previous
               std RST_RAM
-              bra kid_capa_preto
+              bra kid_cover_black
 
-kid_capa_teclado:
-              jsr capa_wobble_campo
-              jsr SOM_CAMPO_CAPA
-              tst <som_ciclos
-              bne kid_capa_botao
-              jsr INTRO_BOTAO
-              bne kid_capa_botao
-              jsr SOM_TECLADO
+kid_cover_keyboard:
+              jsr cover_wobble_field
+              jsr SOUND_FIELD_COVER
+              tst <sound_cycles
+              bne kid_cover_button
+              jsr INTRO_BUTTON
+              bne kid_cover_button
+              jsr SOUND_KEYBOARD
               bita #8
               rts
-kid_capa_botao:
+kid_cover_button:
               clra
               rts
 
 ; The text page 2000 is between the opening and the cover program.
-kid_capa_preto:
+kid_cover_black:
               ldx #$2000
               ldd #$8080
-kid_capa_limpar:
+kid_cover_clear:
               std ,x++
               std ,x++
               std ,x++
               std ,x++
               cmpx #$2200
-              bne kid_capa_limpar
+              bne kid_cover_clear
               lda #$36
               sta $FF03
               lda $FF02
-              bsr kid_capa_campo
+              bsr kid_cover_field
               sta $FFC6
               sta $FFC8
               sta $FFCA
@@ -914,7 +884,7 @@ kid_capa_limpar:
               sta $FFCF
               sta $FFD0
               sta $FFD2
-              bsr kid_capa_campo
+              bsr kid_cover_field
               sta $FFC0
               sta $FFC2
               sta $FFC4
@@ -923,27 +893,25 @@ kid_capa_limpar:
               sta $FF22
               rts
 
-kid_capa_campo:
+kid_cover_field:
               tst $FF03
-              bpl kid_capa_campo
+              bpl kid_cover_field
               lda $FF02
               rts
 
-
-; --- RESET during the cover ---
 ; BASIC warm start requires a NOP at the entry point stored at $0072.
 ; The input also serves the CPU vector if the SAM keeps the mapped RAM.
-kid_capa_reset:
+kid_cover_reset:
               nop
               orcc #$50
-              lds capa_pilha
+              lds cover_stack
               lda #3
               tfr a,dp
               sta $FFDA           ; SAM: 64 KiB, bottom seat at zero
               sta $FFDD
               sta $FFD4
               sta $FFDF           ; Enable the high RAM that contains the track
-              clr <som_tocando
+              clr <sound_playing
               ; Restore the direction registers of the two PIAs.
               clr $FF01
               clr $FF03
@@ -960,88 +928,84 @@ kid_capa_reset:
               lda #$34
               sta $FF21
               sta $FF23           ; silence the DAC while the video is redone
-              jsr kid_capa_preto
+              jsr kid_cover_black
 
-              jmp kid_capa_exibir
+              jmp kid_cover_show
 
-
-; --- Field alternation and SAM timing ---
 ; SAM synchronization based on Simon Jonassen's kernel.
 ; The IRQ synthesizes samples every three HS pulses. Count the final edges
 ; with the IRQ masked to write V2 on scanlines 70/71 (120/121 in PAL).
-capa_wobble_campo:
+cover_wobble_field:
               clrb
-              lda <som_hs_capa
+              lda <sound_hs_cover
               cmpa #6
-              beq capa_linhas_ntsc
+              beq cover_lines_ntsc
               ldb #2
-capa_linhas_ntsc:
-              com capa_fase
-              bne capa_alvo
+cover_lines_ntsc:
+              com cover_phase
+              bne cover_target
               incb
-capa_alvo:
-              lda capa_proxima
-capa_esperar_amostra:
-              cmpa <som_amostras
-              bne capa_esperar_amostra
+cover_target:
+              lda cover_next
+cover_wait_sample:
+              cmpa <sound_samples
+              bne cover_wait_sample
               orcc #$10
               lda $FF02             ; wait for a new FS edge
-              jsr kid_capa_campo
+              jsr kid_cover_field
               sta $FFC4             ; V2=0, SAM mode 2
-              lda <som_amostras
+              lda <sound_samples
               adda #23
               bitb #2
-              beq capa_amostras_ntsc
+              beq cover_samples_ntsc
               adda #16
-capa_amostras_ntsc:
+cover_samples_ntsc:
               tst $FF00             ; discard the HS pulse at FS and retain the DAC phase
               andcc #$EF
-capa_amostras_vblank:
-              cmpa <som_amostras
-              bne capa_amostras_vblank
+cover_samples_vblank:
+              cmpa <sound_samples
+              bne cover_samples_vblank
               orcc #$10
               tstb
-              beq capa_hs_final
-capa_esperar_hs:
+              beq cover_hs_final
+cover_wait_hs:
               tst $FF01
-              bpl capa_esperar_hs
+              bpl cover_wait_hs
               lda $FF00
               decb
-              bne capa_esperar_hs
-capa_hs_final:
+              bne cover_wait_hs
+cover_hs_final:
               tst $FF01
-              bpl capa_hs_final
-capa_sam_ativo:
+              bpl cover_hs_final
+cover_sam_active:
               sta $FFC5             ; V2=1, SAM mode 6
               lda #62               ; let the IRQ play until just before the next FS
-              bsr capa_marcar_amostra
+              bsr cover_mark_sample
               andcc #$EF
               rts
 
-capa_marcar_amostra:
-              adda <som_amostras
-              sta capa_proxima
+cover_mark_sample:
+              adda <sound_samples
+              sta cover_next
               rts
-capa_proxima:
+cover_next:
               fcb 0
 
-
-; --- Temporary state and saved vectors ---
-capa_fase:
+cover_phase:
               fcb 0
-capa_flag_anterior:
+cover_flag_previous:
               fcb 0
-capa_basico_anterior:
+cover_basic_previous:
               fdb 0
-capa_ram_anterior:
+cover_ram_previous:
               fdb 0
-capa_pilha:
+cover_stack:
               fdb 0
 
 ; --- ../../mostra.asm ---
 
 ; F0–F6 select the base in 512 bytes units.
-mostra_base:
+show_base:
         sta     $FFC7           ; $0600, base above the stack
         sta     $FFC9           ; $0400, page A
         sta     $FFD0
@@ -1051,7 +1015,7 @@ mostra_base:
         sta     $FFD2
         rts
 
-mostra_modo:
+show_mode:
         sta     $FFC0           ; SAM 6, 32 bytes per line
         sta     $FFC3
         sta     $FFC5
@@ -1065,484 +1029,475 @@ mostra_modo:
     endc
 
 ; ========================================================================
-; MODULO_BITMAP
+; MODULE_BITMAP
 ; Wobblemode buffer, 6,144 bytes.
-    ifdef MODULO_BITMAP
+    ifdef MODULE_BITMAP
     org $0000
-bitmap_wobblemode:
+wobblemode_bitmap:
 ; Scanlines 000 through 015.
-    fcb $80,$80,$80,$D1,$80,$D1,$B3,$F3,$80,$80,$80,$80,$80,$80,$80,$80
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
-    fcb $80,$80,$80,$D1,$80,$D1,$B3,$F3,$80,$80,$80,$80,$80,$80,$80,$80
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
-    fcb $80,$80,$80,$D1,$80,$D1,$B3,$F3,$80,$80,$80,$80,$80,$80,$80,$80
-    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$F8,$80,$80,$80,$80,$80
-    fcb $80,$80,$80,$D1,$80,$D1,$B3,$F3,$80,$80,$80,$80,$D4,$80,$BC,$80
-    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$0A,$F8,$80,$80,$80,$80,$80
-    fcb $80,$80,$80,$D1,$80,$D1,$B3,$F3,$80,$BC,$F4,$F8,$F4,$F8,$DC,$B4
-    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$98,$80,$80,$80,$80,$80
-    fcb $80,$80,$80,$D1,$80,$D1,$B3,$F3,$35,$DC,$F4,$F8,$60,$5A,$60,$F4
-    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$95,$4A,$80,$80,$80,$80,$80
-    fcb $80,$F7,$FA,$D1,$80,$D1,$B3,$F3,$9B,$60,$95,$9A,$2A,$4A,$60,$60
-    fcb $FA,$80,$80,$80,$80,$80,$80,$80,$80,$95,$9A,$80,$80,$80,$80,$80
-    fcb $80,$91,$60,$F1,$80,$60,$D3,$D3,$60,$93,$4C,$F2,$2A,$2A,$7B,$60
-    fcb $FA,$80,$80,$80,$80,$80,$80,$80,$80,$60,$5D,$80,$80,$80,$80,$80
-    fcb $80,$60,$93,$91,$F2,$93,$60,$60,$93,$60,$4C,$92,$23,$60,$7A,$5D
-    fcb $92,$80,$80,$F3,$80,$80,$F1,$80,$80,$93,$93,$80,$80,$80,$80,$80
-    fcb $80,$91,$60,$46,$42,$60,$60,$93,$60,$49,$60,$F2,$00,$93,$6E,$F3
-    fcb $F2,$80,$F1,$60,$F2,$80,$91,$F2,$80,$60,$60,$80,$80,$80,$80,$80
-    fcb $80,$5F,$60,$91,$F2,$93,$93,$5F,$93,$70,$5C,$92,$02,$5F,$6E,$F3
-    fcb $F2,$80,$91,$60,$F2,$80,$5F,$92,$F5,$93,$93,$80,$80,$80,$80,$80
-    fcb $80,$F3,$91,$40,$F3,$40,$40,$93,$40,$FA,$D3,$F2,$40,$5F,$91,$F3
-    fcb $A1,$80,$60,$60,$92,$80,$93,$40,$F5,$40,$40,$80,$80,$80,$80,$80
-    fcb $80,$9A,$40,$9D,$D7,$9F,$9A,$40,$97,$FA,$40,$9A,$DF,$FF,$40,$40
-    fcb $FA,$80,$60,$60,$FA,$D4,$40,$9F,$F5,$9F,$9F,$BA,$80,$80,$80,$80
-    fcb $80,$40,$9C,$40,$FC,$40,$40,$9C,$40,$FA,$40,$F8,$40,$F8,$FC,$FC
-    fcb $FA,$80,$60,$60,$98,$F4,$9C,$40,$60,$40,$40,$80,$80,$80,$80,$80
-    fcb $80,$98,$40,$9C,$D4,$9C,$98,$47,$94,$D4,$40,$F8,$FC,$AC,$F8,$F4
-    fcb $A8,$B4,$60,$60,$40,$F4,$40,$9C,$60,$9C,$98,$80,$80,$80,$80,$80
-    fcb $80,$5F,$9C,$5F,$F4,$5F,$74,$47,$66,$4C,$98,$F8,$F4,$80,$A4,$A8
-    fcb $80,$B4,$60,$60,$98,$94,$9C,$5F,$60,$5F,$4A,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B8,$80
+    fcb $80,$0F,$B4,$B8,$80,$FC,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$1F,$80,$80,$80,$B4,$80,$80,$26,$80,$1D,$5F,$0A
+    fcb $0C,$0F,$94,$98,$F4,$5F,$98,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$24,$F4,$5A,$80,$24,$60,$80,$94,$B8,$94,$9C,$F4
+    fcb $F8,$9C,$60,$60,$94,$9C,$98,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$20,$7B,$60,$94,$60,$F8,$60,$9C,$80,$60,$FA,$60,$60,$94
+    fcb $F8,$60,$9C,$9C,$F4,$60,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$93,$9F,$9E,$60,$9F,$9A,$9F,$60,$80,$9F,$FA,$9F,$9D,$43
+    fcb $6A,$9F,$60,$60,$95,$9E,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$60,$60,$5D,$93,$6E,$79,$60,$7D,$B1,$60,$6A,$60,$2B,$91
+    fcb $6A,$5D,$93,$91,$6C,$F2,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$93,$93,$92,$60,$6E,$92,$93,$80,$D1,$7A,$63,$93,$21,$60
+    fcb $80,$92,$5D,$60,$91,$7D,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$F1,$60,$60,$5C,$93,$91,$74,$5C,$1B,$F1,$7B,$40,$60,$F2,$91
+    fcb $F1,$5C,$5C,$93,$46,$93,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$D1,$93,$93,$92,$5F,$F1,$92,$93,$9A,$95,$70,$92,$93,$5D,$5F
+    fcb $D1,$92,$93,$5F,$91,$5F,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$F1,$40,$40,$F3,$93,$9D,$40,$40,$9A,$95,$93,$F2,$40,$93,$93
+    fcb $F1,$40,$40,$92,$40,$5F,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$95,$40,$9B,$D4,$40,$9D,$FF,$9F,$9A,$95,$40,$9A,$91,$40,$40
+    fcb $95,$9A,$9F,$FA,$95,$FA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$F4,$FC,$40,$F4,$9C,$40,$94,$40,$F8,$40,$9C,$9A,$FC,$9C,$9C
+    fcb $40,$40,$40,$98,$40,$80,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$F4,$94,$98,$D4,$40,$98,$F4,$40,$B4,$9C,$5B,$9A,$DC,$40,$40
+    fcb $9C,$98,$9C,$98,$9C,$FC,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$1F,$F4,$4A,$F4,$9C,$4A,$94,$98,$05,$5F,$5B,$41,$5F,$9C,$9C
+    fcb $5F,$42,$47,$5F,$5F,$5F,$F8,$80,$80,$F1,$80,$80,$80,$80,$80,$80
 ; Scanlines 016 through 031.
-    fcb $80,$9C,$60,$9C,$0A,$9C,$74,$42,$9C,$FC,$F8,$F8,$80,$AC,$A8,$A4
-    fcb $A8,$D4,$60,$9C,$4A,$4C,$60,$9C,$60,$9C,$F8,$80,$80,$80,$80,$80
-    fcb $B4,$60,$9C,$60,$F4,$60,$60,$F8,$60,$4A,$F8,$A4,$A4,$80,$A4,$80
-    fcb $80,$F4,$9C,$60,$9C,$94,$9C,$60,$9C,$60,$4A,$80,$80,$80,$80,$80
-    fcb $F1,$9E,$60,$9F,$95,$43,$49,$60,$5A,$9A,$AC,$AB,$A1,$A8,$80,$80
-    fcb $A8,$95,$60,$60,$60,$60,$60,$9F,$60,$9F,$9B,$80,$80,$80,$80,$80
-    fcb $D1,$7D,$93,$60,$F1,$60,$7A,$43,$F2,$F2,$A3,$80,$80,$A8,$80,$80
-    fcb $A8,$F1,$93,$7A,$93,$91,$93,$60,$93,$60,$60,$B2,$80,$80,$80,$80
-    fcb $F1,$F2,$60,$5D,$91,$F3,$60,$F1,$F2,$A1,$80,$80,$80,$A8,$80,$80
-    fcb $A8,$91,$60,$F3,$60,$60,$60,$60,$60,$93,$93,$F2,$80,$80,$80,$80
-    fcb $1C,$57,$68,$24,$F1,$5C,$60,$A3,$A1,$A2,$A2,$80,$80,$A8,$80,$80
-    fcb $A8,$F1,$60,$6E,$93,$60,$93,$F3,$93,$60,$60,$92,$80,$80,$80,$80
-    fcb $F1,$54,$7B,$5C,$91,$92,$05,$80,$A2,$A1,$80,$80,$80,$A8,$80,$80
-    fcb $A8,$91,$60,$91,$5F,$46,$5F,$F1,$5F,$93,$93,$5C,$80,$80,$80,$80
-    fcb $D1,$54,$FB,$92,$F1,$F2,$05,$A3,$80,$B1,$80,$80,$B1,$A8,$80,$80
-    fcb $A8,$40,$60,$40,$93,$91,$5F,$F1,$93,$40,$40,$93,$80,$80,$80,$80
-    fcb $F5,$54,$FB,$FB,$F1,$F2,$A3,$A8,$A2,$F5,$80,$80,$9C,$D8,$80,$80
-    fcb $D4,$9F,$9F,$9F,$40,$40,$9F,$BF,$40,$40,$9F,$60,$BA,$80,$80,$80
-    fcb $80,$F8,$FB,$B8,$80,$AC,$AC,$B2,$A2,$F5,$80,$F4,$40,$F8,$F4,$B8
-    fcb $F4,$40,$40,$40,$9C,$94,$40,$BF,$9C,$40,$5F,$60,$F8,$80,$80,$80
-    fcb $80,$AC,$AC,$A4,$80,$80,$80,$B2,$A2,$94,$B8,$94,$9C,$98,$94,$F8
-    fcb $94,$9C,$9C,$9C,$40,$40,$9C,$BF,$40,$40,$5F,$60,$F8,$80,$80,$80
-    fcb $80,$80,$80,$A8,$80,$AC,$80,$B2,$B4,$60,$B8,$94,$5F,$98,$4C,$F8
-    fcb $5F,$5F,$5F,$5F,$9C,$94,$5F,$BF,$9C,$FC,$5F,$60,$F8,$80,$80,$80
-    fcb $80,$AC,$AC,$A4,$80,$80,$80,$B2,$80,$60,$FA,$60,$9C,$4A,$94,$F8
-    fcb $94,$9C,$9C,$9C,$60,$60,$9C,$FC,$60,$5D,$FC,$60,$4A,$80,$80,$80
-    fcb $80,$80,$80,$80,$80,$A4,$80,$B2,$F4,$60,$FA,$9C,$60,$9C,$60,$D8
-    fcb $60,$60,$60,$60,$9C,$94,$60,$7B,$60,$F8,$FC,$60,$FC,$80,$80,$80
-    fcb $80,$80,$80,$80,$80,$F5,$F7,$B2,$95,$60,$FA,$60,$9F,$60,$97,$6A
-    fcb $95,$9F,$9F,$9F,$60,$FF,$9F,$60,$60,$FE,$F5,$60,$60,$80,$80,$80
-    fcb $80,$80,$80,$80,$80,$F5,$60,$F2,$60,$93,$6A,$93,$60,$93,$60,$F2
-    fcb $60,$60,$60,$60,$93,$7B,$60,$60,$60,$7E,$B3,$60,$60,$80,$80,$80
+    fcb $80,$A4,$94,$9A,$94,$60,$9C,$94,$60,$4A,$9C,$94,$9C,$9C,$4A,$60
+    fcb $9C,$67,$64,$98,$9C,$9C,$F8,$80,$80,$F1,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$94,$9A,$F4,$9C,$60,$94,$9C,$98,$60,$F4,$60,$60,$98,$94
+    fcb $60,$F4,$F8,$7D,$60,$60,$B8,$80,$80,$F1,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$43,$9A,$95,$7E,$9F,$43,$60,$73,$9E,$95,$6A,$9F,$FA,$F5
+    fcb $FE,$F4,$A4,$F8,$9C,$FC,$B8,$80,$80,$F1,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$91,$F2,$95,$92,$60,$91,$93,$7E,$7D,$F1,$20,$7D,$A1,$B1
+    fcb $B2,$F4,$A2,$F8,$9C,$20,$B8,$80,$3D,$6D,$F2,$80,$80,$80,$80,$80
+    fcb $80,$80,$60,$92,$95,$92,$60,$45,$60,$F2,$B2,$9C,$A3,$20,$A2,$80
+    fcb $A1,$F4,$80,$F8,$9C,$20,$B8,$24,$60,$93,$F2,$80,$80,$80,$80,$80
+    fcb $80,$80,$91,$F2,$95,$F2,$24,$3A,$B3,$80,$A1,$9C,$B8,$A3,$80,$80
+    fcb $A2,$F4,$80,$F8,$F3,$F2,$B8,$60,$93,$60,$F2,$80,$80,$80,$80,$80
+    fcb $80,$80,$5F,$F2,$46,$B2,$2E,$80,$80,$A3,$A2,$9C,$B8,$80,$80,$80
+    fcb $F1,$45,$BA,$F1,$5F,$5F,$F1,$93,$5F,$93,$F2,$80,$80,$80,$80,$80
+    fcb $80,$80,$93,$F2,$F1,$80,$A1,$B1,$B2,$80,$B4,$9C,$B8,$B1,$F2,$F1
+    fcb $40,$45,$BA,$91,$93,$93,$F1,$40,$93,$40,$92,$80,$80,$80,$80,$80
+    fcb $80,$80,$40,$A8,$F2,$AA,$80,$9D,$40,$80,$B4,$9C,$B8,$9D,$9A,$40
+    fcb $9F,$9F,$BA,$40,$40,$40,$FF,$9F,$40,$9F,$FA,$80,$80,$80,$80,$80
+    fcb $80,$80,$F8,$80,$A4,$80,$F4,$40,$9C,$F8,$D4,$40,$B8,$40,$F8,$9C
+    fcb $40,$40,$BA,$9C,$9C,$9C,$9C,$40,$9C,$40,$98,$80,$80,$80,$80,$80
+    fcb $80,$80,$B8,$A8,$80,$80,$94,$9C,$40,$98,$F4,$9C,$B8,$9C,$98,$40
+    fcb $9C,$9C,$FC,$40,$40,$4A,$40,$9C,$40,$9C,$F8,$80,$80,$80,$80,$80
+    fcb $80,$80,$A4,$80,$80,$80,$5F,$5F,$9C,$98,$94,$5F,$B8,$5F,$47,$9C
+    fcb $5F,$5D,$94,$9C,$FC,$4A,$94,$5F,$9C,$5F,$F8,$80,$80,$80,$80,$80
+    fcb $80,$80,$A8,$80,$80,$F4,$9C,$9C,$60,$4A,$94,$9C,$B8,$9C,$5D,$60
+    fcb $98,$BC,$5B,$60,$F8,$05,$4C,$9C,$60,$F8,$BC,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$94,$60,$6D,$9C,$9C,$45,$60,$BC,$60,$74,$9C
+    fcb $FC,$BC,$94,$9C,$BC,$FC,$94,$60,$9C,$BF,$B8,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$60,$9F,$6D,$60,$60,$95,$4A,$F1,$9F,$70,$60
+    fcb $FB,$5D,$43,$60,$FA,$B7,$F5,$FD,$60,$BF,$BE,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$93,$60,$F3,$93,$93,$60,$92,$D1,$60,$72,$93
+    fcb $60,$5D,$91,$93,$60,$80,$39,$52,$93,$BF,$20,$80,$80,$80,$80,$80
 ; Scanlines 032 through 047.
-    fcb $80,$80,$80,$80,$80,$F5,$93,$92,$93,$60,$6A,$60,$93,$60,$93,$D2
-    fcb $91,$93,$93,$93,$60,$74,$60,$60,$60,$F2,$F1,$60,$60,$80,$80,$80
-    fcb $80,$80,$80,$80,$80,$91,$60,$5C,$60,$60,$64,$93,$60,$93,$60,$F2
-    fcb $46,$60,$60,$60,$93,$5C,$60,$60,$60,$5D,$F3,$60,$60,$80,$80,$80
-    fcb $80,$80,$80,$45,$F2,$5F,$93,$60,$93,$60,$40,$5F,$F3,$5F,$93,$D2
-    fcb $91,$93,$93,$93,$60,$5F,$60,$60,$60,$F3,$5F,$60,$60,$80,$80,$80
-    fcb $80,$80,$40,$93,$F2,$93,$40,$60,$40,$F2,$40,$5F,$F3,$93,$40,$F2
-    fcb $91,$40,$40,$74,$60,$5F,$60,$60,$60,$40,$5F,$60,$60,$80,$80,$80
-    fcb $80,$F5,$9F,$40,$60,$40,$9F,$60,$40,$FB,$95,$5F,$BD,$40,$9F,$DA
-    fcb $40,$9F,$9F,$74,$60,$5F,$60,$60,$60,$FF,$5F,$60,$60,$BA,$80,$80
-    fcb $80,$94,$40,$9C,$60,$9C,$40,$60,$40,$FC,$40,$98,$F4,$9C,$40,$F8
-    fcb $94,$4A,$7A,$74,$60,$5F,$FC,$60,$60,$FF,$5F,$60,$60,$BA,$80,$80
-    fcb $80,$40,$40,$40,$60,$60,$40,$60,$9C,$40,$94,$60,$FC,$40,$9C,$98
-    fcb $40,$4A,$7A,$74,$60,$5F,$FC,$60,$60,$F8,$5F,$60,$60,$BA,$80,$80
-    fcb $80,$94,$9C,$9C,$60,$60,$FC,$60,$5F,$9C,$60,$60,$94,$9C,$5F,$5F
-    fcb $9C,$4A,$7A,$74,$60,$5F,$F4,$60,$60,$BC,$FC,$60,$60,$BA,$80,$80
-    fcb $80,$60,$60,$60,$60,$60,$FC,$60,$9C,$60,$60,$60,$60,$60,$9C,$9C
-    fcb $6C,$60,$7A,$69,$60,$FC,$BF,$60,$60,$BC,$60,$60,$60,$80,$80,$80
-    fcb $80,$9C,$9C,$60,$60,$9C,$F8,$9C,$60,$9C,$9C,$60,$60,$9C,$60,$60
-    fcb $6C,$4A,$45,$F8,$FD,$4A,$BF,$60,$FA,$B5,$F4,$60,$60,$80,$80,$80
-    fcb $80,$60,$60,$FF,$60,$60,$60,$60,$9F,$60,$60,$9F,$60,$60,$9E,$9C
-    fcb $6C,$FE,$F5,$FE,$FD,$FA,$BF,$FF,$FA,$B5,$FF,$60,$FA,$80,$80,$80
-    fcb $80,$F3,$93,$B3,$60,$93,$F3,$91,$60,$93,$93,$60,$93,$93,$B3,$B1
-    fcb $2D,$B3,$43,$5D,$FD,$FA,$BF,$F1,$B2,$B5,$F1,$60,$FA,$80,$80,$80
-    fcb $80,$F3,$60,$F2,$93,$60,$60,$F1,$93,$60,$60,$93,$60,$60,$D1,$7D
-    fcb $D3,$24,$F1,$F2,$B3,$FA,$B1,$B2,$80,$B5,$F3,$60,$80,$80,$80,$80
-    fcb $80,$F1,$93,$FF,$60,$93,$FF,$B1,$60,$93,$93,$60,$93,$92,$F3,$D3
-    fcb $60,$D2,$60,$F2,$B3,$B2,$80,$B3,$80,$20,$F1,$F3,$80,$80,$80,$80
-    fcb $80,$F1,$60,$FF,$93,$5F,$FF,$80,$60,$5F,$5F,$93,$5C,$F3,$D2,$B3
-    fcb $A3,$B2,$FF,$F2,$1F,$80,$80,$80,$80,$B1,$BB,$F2,$80,$80,$80,$80
-    fcb $80,$D1,$60,$FF,$40,$93,$FF,$80,$60,$93,$5F,$40,$92,$F2,$BB,$80
-    fcb $00,$B4,$FF,$80,$B1,$80,$80,$80,$80,$80,$BB,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$80,$60,$60,$B3,$60,$60,$93,$5D,$F1,$93,$6A,$60
+    fcb $93,$92,$F1,$60,$93,$F2,$B1,$91,$60,$B2,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$F1,$93,$92,$B3,$93,$93,$60,$92,$1C,$60,$7A,$93
+    fcb $60,$60,$F1,$93,$60,$92,$B1,$7B,$93,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$F1,$5F,$F3,$B2,$5F,$5F,$93,$5F,$F1,$93,$5B,$5F
+    fcb $60,$92,$B1,$5F,$93,$5C,$B1,$95,$5F,$B2,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$91,$93,$F2,$80,$91,$93,$40,$92,$91,$40,$91,$93
+    fcb $93,$F3,$B1,$5F,$40,$93,$80,$95,$93,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$F5,$40,$FB,$80,$40,$40,$9F,$40,$F5,$9F,$40,$40
+    fcb $40,$FA,$80,$FD,$9F,$40,$B2,$95,$5F,$B2,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$94,$9C,$BC,$80,$9C,$40,$40,$98,$94,$40,$94,$9C
+    fcb $FC,$BC,$B4,$BC,$40,$9C,$FA,$95,$5F,$B8,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$94,$40,$B8,$40,$40,$40,$9C,$FC,$94,$9C,$40,$5F
+    fcb $BC,$FC,$94,$F8,$94,$40,$FA,$40,$5F,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$5F,$9C,$B8,$9C,$9C,$98,$5F,$98,$5F,$60,$94,$5F
+    fcb $FC,$5F,$4C,$60,$60,$9C,$FA,$94,$5F,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$94,$60,$F4,$60,$60,$74,$9C,$4A,$9C,$60,$60,$9C
+    fcb $60,$9C,$94,$60,$60,$60,$FA,$60,$4A,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$60,$9C,$B8,$9C,$9C,$42,$60,$9C,$60,$5A,$60,$60
+    fcb $60,$60,$60,$9C,$9C,$9C,$FA,$9C,$60,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$95,$60,$B6,$60,$60,$6A,$9F,$60,$9F,$4A,$9F,$9F
+    fcb $9F,$4A,$97,$60,$60,$60,$FA,$60,$9A,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$60,$93,$6D,$93,$93,$F3,$60,$93,$60,$F3,$60,$60
+    fcb $60,$F2,$60,$93,$93,$60,$FA,$93,$60,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$91,$60,$7D,$60,$60,$B3,$93,$60,$93,$F3,$01,$3D
+    fcb $F3,$F2,$91,$60,$60,$69,$B2,$60,$92,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$60,$93,$93,$93,$93,$B3,$60,$93,$60,$B3,$3A,$80
+    fcb $20,$39,$60,$93,$93,$5D,$B2,$93,$60,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$91,$5F,$5F,$5F,$5F,$F2,$60,$5F,$92,$B3,$D1,$45
+    fcb $D3,$D2,$F3,$5F,$5F,$F3,$B2,$5F,$F3,$80,$80,$80,$80,$80,$80,$80
+    fcb $80,$80,$80,$80,$91,$93,$93,$93,$93,$92,$FF,$93,$F3,$F2,$C1,$C3
+    fcb $40,$F2,$F3,$FF,$FF,$F3,$B1,$FF,$B3,$80,$80,$80,$80,$80,$80,$80
 ; Scanlines 048 through 063.
-    fcb $80,$F5,$60,$FF,$9F,$40,$FF,$80,$9D,$40,$5F,$40,$FA,$FF,$BB,$BF
-    fcb $00,$B4,$FF,$80,$80,$80,$80,$80,$80,$80,$BB,$80,$80,$FC,$F8,$80
-    fcb $80,$94,$60,$FF,$40,$40,$60,$F4,$40,$9C,$FC,$40,$FA,$B8,$BC,$80
-    fcb $00,$D4,$F8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$EC,$A8,$80
-    fcb $80,$F4,$60,$FF,$9C,$40,$60,$40,$9C,$60,$F8,$40,$FA,$BC,$00,$BC
-    fcb $FC,$FC,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$40,$F8,$80
-    fcb $80,$94,$60,$FF,$5F,$9C,$60,$9C,$60,$60,$F8,$FC,$FA,$B4,$BC,$20
-    fcb $D4,$DC,$E2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B4,$EC,$E8,$80
-    fcb $80,$94,$60,$FA,$9C,$60,$60,$60,$60,$60,$F8,$F4,$FA,$20,$20,$20
-    fcb $BC,$FC,$E2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$4C,$FC,$80
-    fcb $80,$C4,$60,$FA,$60,$9C,$60,$60,$60,$60,$BA,$B4,$BC,$B4,$B8,$20
-    fcb $D2,$D4,$E2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$E4,$EC,$EC,$80
-    fcb $80,$95,$60,$FA,$9F,$60,$60,$60,$60,$FF,$BA,$80,$F1,$13,$B2,$C1
-    fcb $D2,$F5,$E2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$04,$73,$67,$80
-    fcb $80,$95,$60,$FA,$60,$93,$60,$60,$60,$F2,$80,$80,$1D,$BF,$20,$B7
-    fcb $C2,$B3,$92,$80,$80,$80,$80,$80,$80,$80,$80,$80,$E1,$7E,$E2,$80
-    fcb $80,$45,$F3,$FA,$91,$60,$60,$60,$60,$B3,$80,$80,$B1,$BF,$B3,$B7
-    fcb $C1,$B1,$C2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$49,$E2,$1D,$80
-    fcb $80,$F1,$F3,$FA,$F1,$60,$60,$F3,$F3,$B2,$80,$80,$B1,$BF,$B3,$B7
-    fcb $C1,$D2,$C1,$80,$80,$80,$80,$80,$80,$80,$80,$80,$01,$F3,$F2,$80
-    fcb $80,$07,$B3,$80,$1C,$60,$60,$F3,$F2,$80,$80,$80,$B3,$BF,$B3,$B7
-    fcb $B7,$C2,$F3,$45,$80,$80,$80,$80,$80,$80,$80,$80,$F3,$F1,$F3,$80
-    fcb $80,$B1,$B2,$80,$80,$F1,$F3,$B2,$00,$80,$80,$80,$00,$BF,$00,$B7
-    fcb $B7,$F3,$B1,$D3,$80,$80,$80,$80,$80,$80,$80,$80,$E1,$FB,$F3,$80
-    fcb $80,$80,$80,$80,$80,$F1,$B7,$80,$80,$80,$80,$80,$B5,$BF,$00,$B7
-    fcb $B7,$C1,$BF,$BB,$80,$80,$80,$80,$80,$80,$80,$80,$FF,$FB,$B7,$80
-    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B5,$B4,$B8,$B7
-    fcb $BC,$BC,$BF,$BC,$80,$80,$80,$80,$80,$80,$80,$80,$B8,$FB,$BC,$80
-    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$00,$B4,$BC,$00
-    fcb $B4,$BC,$BF,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$BC,$FB,$FC,$80
+    fcb $80,$80,$80,$80,$F5,$40,$40,$40,$40,$FA,$FF,$40,$FA,$BA,$CA,$BC
+    fcb $D3,$B1,$F5,$FF,$FF,$BF,$80,$FF,$FF,$80,$80,$80,$80,$EC,$F8,$80
+    fcb $80,$80,$80,$80,$F5,$9C,$9C,$40,$9C,$FA,$FF,$BC,$BC,$BC,$BC,$00
+    fcb $BC,$F4,$B4,$FF,$FF,$F8,$80,$FF,$F8,$80,$80,$80,$80,$40,$A8,$80
+    fcb $80,$80,$80,$80,$F5,$40,$40,$FC,$5F,$BC,$F4,$FC,$F8,$D4,$BC,$BC
+    fcb $D4,$B4,$D2,$FF,$FF,$00,$80,$FF,$00,$80,$80,$80,$B4,$EC,$F8,$80
+    fcb $80,$80,$80,$80,$B4,$FC,$FF,$FC,$5F,$BC,$F4,$FC,$BC,$B4,$BC,$20
+    fcb $FC,$C8,$D2,$B4,$B8,$A8,$80,$B8,$80,$80,$80,$80,$A4,$5B,$E8,$80
+    fcb $80,$80,$80,$80,$B4,$FC,$FF,$FC,$4A,$F8,$80,$BC,$B8,$B4,$BC,$20
+    fcb $80,$1E,$D2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$EC,$F8,$80
+    fcb $80,$80,$80,$80,$80,$FC,$FF,$BC,$FF,$B8,$80,$80,$B4,$B4,$20,$A4
+    fcb $B4,$C4,$D2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$E4,$40,$EC,$80
+    fcb $80,$80,$80,$80,$80,$BD,$FF,$F8,$FF,$B8,$80,$AC,$A8,$BD,$BA,$F5
+    fcb $C2,$6A,$D2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$04,$EF,$67,$80
+    fcb $80,$80,$80,$80,$80,$BD,$B3,$80,$B3,$80,$80,$80,$B1,$BF,$B1,$B3
+    fcb $79,$B1,$C2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$E3,$7E,$E2,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$B3,$80,$80,$80,$B1,$BF,$B3,$B3
+    fcb $C1,$B3,$24,$80,$80,$80,$80,$80,$80,$80,$80,$80,$02,$E2,$1D,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$3A,$80,$80,$80,$B3,$BF,$B3,$B3
+    fcb $91,$D2,$C1,$20,$80,$80,$80,$80,$80,$80,$80,$80,$54,$B3,$B3,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B3,$BF,$B3,$B3
+    fcb $B3,$C2,$F3,$C3,$80,$80,$80,$80,$80,$80,$80,$80,$E1,$F1,$40,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B2,$BF,$B8,$B3
+    fcb $B3,$F3,$00,$F3,$80,$80,$80,$80,$80,$80,$80,$80,$F3,$F3,$B3,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B5,$BF,$B8,$B5
+    fcb $B5,$D1,$BF,$BC,$80,$80,$80,$80,$80,$80,$80,$80,$EF,$BB,$F5,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B5,$B4,$B8,$B5
+    fcb $BC,$BC,$BF,$BC,$80,$80,$80,$80,$80,$80,$80,$80,$F8,$F8,$B8,$80
+    fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$00,$BC,$BC,$B8
+    fcb $00,$BC,$BF,$BC,$80,$80,$80,$80,$80,$80,$80,$80,$BC,$F8,$FC,$80
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$BC,$BC,$BC,$F8
     fcb $B8,$BC,$BF,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$1B,$F8,$80
 ; Scanlines 064 through 079.
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B4,$BC,$BC,$F8
     fcb $B8,$BC,$BF,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$FC,$D8,$B8,$80
-    fcb $3D,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$BC,$BC,$F4,$4A
-    fcb $20,$B4,$BF,$80,$80,$80,$80,$80,$80,$80,$80,$80,$03,$BC,$B8,$80
+    fcb $3D,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$BC,$BC,$F4,$60
+    fcb $20,$B4,$BF,$80,$80,$80,$80,$80,$80,$80,$80,$A8,$03,$BC,$B8,$80
     fcb $CB,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B6,$B8,$33,$FD
-    fcb $20,$80,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$FA,$80,$B5,$B8,$80
-    fcb $2A,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$20,$B1,$3A,$39
-    fcb $B1,$20,$B8,$20,$80,$80,$80,$80,$80,$80,$B1,$B2,$B1,$1D,$B2,$80
-    fcb $C3,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B3,$20,$2E,$F1
-    fcb $B3,$20,$B1,$D2,$80,$80,$80,$80,$80,$80,$1D,$09,$1D,$F1,$03,$80
-    fcb $17,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B1,$B3,$B2,$2E,$B3
-    fcb $F2,$B1,$B3,$F3,$80,$80,$80,$80,$80,$80,$B1,$B3,$F1,$B3,$60,$A2
-    fcb $42,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D1,$B1,$1F,$F3,$B2
-    fcb $F2,$B2,$B2,$80,$80,$80,$80,$80,$80,$80,$B1,$3B,$F1,$F2,$F1,$FA
-    fcb $93,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B1,$B3,$B3,$40,$C8
-    fcb $F2,$00,$B2,$00,$80,$80,$80,$80,$80,$80,$F1,$B3,$B1,$F3,$B1,$FA
-    fcb $EF,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D5,$00,$BE,$FA,$C8
-    fcb $FF,$BA,$00,$00,$80,$80,$80,$80,$80,$80,$B4,$F2,$F1,$BF,$BA,$FA
-    fcb $9C,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B4,$00,$00,$40,$C8
-    fcb $FF,$B4,$00,$80,$80,$80,$80,$80,$80,$80,$80,$FC,$FC,$F4,$80,$FA
-    fcb $EC,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D4,$00,$F8,$C8
-    fcb $4A,$B4,$00,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$F8,$BC,$80,$B8
-    fcb $98,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$C4,$BC,$41,$C8
-    fcb $4A,$80,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$F8,$80,$80,$D8
-    fcb $25,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$07,$4F,$CC,$65
-    fcb $F8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$F8,$80,$80,$FA
-    fcb $02,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$3B,$D8,$67,$4E
-    fcb $5A,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$A1,$80,$0A,$FA
-    fcb $E2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$04,$6A,$CF,$DA
-    fcb $4A,$DA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$A1,$DF,$FA,$FA
-    fcb $D2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$2A,$03,$7B,$6A
-    fcb $F2,$6A,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$F1,$B2,$80,$B3
+    fcb $20,$80,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$FA,$A8,$B5,$B8,$80
+    fcb $2A,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$20,$B1,$3A,$FD
+    fcb $B1,$80,$B8,$80,$80,$80,$80,$80,$80,$80,$B1,$B2,$B1,$1D,$B2,$80
+    fcb $C3,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B3,$B2,$2E,$FD
+    fcb $B3,$B1,$B1,$7D,$80,$80,$80,$80,$80,$80,$1D,$09,$1D,$F1,$03,$80
+    fcb $D3,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B3,$B2,$2E,$B3
+    fcb $F2,$B1,$B3,$D3,$80,$80,$80,$80,$80,$80,$80,$B3,$F1,$B3,$60,$A2
+    fcb $42,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B1,$B1,$1F,$F3,$B2
+    fcb $F2,$BA,$B3,$05,$80,$80,$80,$80,$80,$80,$F1,$14,$F1,$F2,$F1,$FA
+    fcb $83,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D1,$B3,$B3,$40,$C8
+    fcb $F2,$BA,$B3,$B3,$80,$80,$80,$80,$80,$80,$B1,$B2,$B1,$B3,$B1,$FA
+    fcb $EF,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B5,$B9,$BE,$FA,$C8
+    fcb $FF,$BA,$00,$B8,$80,$80,$80,$80,$80,$80,$B4,$BB,$F1,$F7,$BA,$FA
+    fcb $8C,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$00,$40,$C8
+    fcb $FF,$B4,$00,$80,$80,$80,$80,$80,$80,$80,$80,$FC,$FC,$F7,$80,$FA
+    fcb $EC,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D4,$B4,$F8,$C8
+    fcb $6F,$B4,$00,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$F8,$BC,$80,$B8
+    fcb $D8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$C4,$A8,$41,$D8
+    fcb $6F,$80,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$F4,$F8,$80,$80,$D8
+    fcb $25,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$27,$4F,$49,$65
+    fcb $6F,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B4,$F8,$80,$B4,$FA
+    fcb $AC,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$28,$D8,$67,$DC
+    fcb $6F,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$B8,$D4,$0A,$FA
+    fcb $D7,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$04,$6A,$CF,$6A
+    fcb $4A,$DA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D1,$DF,$FE,$FA
+    fcb $B3,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$2A,$0F,$7B,$6A
+    fcb $F2,$6A,$20,$80,$80,$80,$80,$80,$80,$80,$80,$80,$E1,$B2,$80,$21
 ; Scanlines 080 through 095.
-    fcb $B3,$80,$80,$A1,$80,$80,$80,$80,$80,$80,$80,$80,$3A,$6A,$C3,$D2
-    fcb $74,$D2,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$29,$80,$24,$80
-    fcb $80,$80,$80,$D1,$80,$80,$80,$80,$80,$80,$80,$80,$09,$2E,$60,$64
-    fcb $F2,$F2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D1,$C3,$A2
-    fcb $B3,$80,$80,$D1,$80,$80,$80,$80,$80,$80,$80,$80,$F5,$74,$60,$D3
-    fcb $92,$D2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$45,$42,$C3,$92
-    fcb $D3,$80,$80,$D3,$D2,$80,$80,$80,$80,$80,$80,$80,$F5,$74,$60,$40
-    fcb $FA,$F2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$C3,$E2
-    fcb $CA,$80,$80,$AF,$EA,$80,$80,$80,$80,$F4,$80,$80,$F5,$74,$60,$40
-    fcb $FA,$DA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$CE,$DE
-    fcb $DC,$80,$80,$DC,$88,$80,$80,$80,$80,$DC,$98,$80,$F5,$74,$60,$F4
-    fcb $40,$BA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$C8,$FC
-    fcb $E4,$B8,$D4,$AC,$E8,$80,$80,$80,$80,$40,$CC,$D8,$80,$FC,$F8,$40
-    fcb $DC,$BA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$CC,$DC
-    fcb $9C,$D8,$A4,$D4,$8C,$80,$80,$80,$B4,$DC,$45,$1D,$80,$F4,$4A,$DC
-    fcb $60,$BA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$C8,$FC
-    fcb $CC,$E8,$D4,$D4,$EC,$80,$80,$80,$D4,$67,$DC,$DC,$A8,$F4,$F8,$5D
-    fcb $60,$BA,$80,$D4,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$C8,$CC,$DC
-    fcb $25,$88,$AC,$AC,$8C,$80,$80,$80,$0A,$84,$67,$69,$75,$F4,$4A,$C4
-    fcb $F4,$BA,$80,$E4,$A8,$80,$80,$80,$80,$80,$80,$80,$CF,$CC,$C8,$FC
-    fcb $33,$EA,$DA,$D5,$EF,$B2,$80,$80,$0A,$E5,$95,$9B,$B7,$01,$FA,$C4
-    fcb $66,$BA,$80,$03,$B8,$80,$80,$80,$80,$80,$80,$80,$CF,$CB,$CE,$DF
-    fcb $D3,$82,$DA,$A3,$83,$D2,$80,$80,$D1,$81,$7B,$60,$D2,$B3,$5D,$B1
-    fcb $6C,$BA,$80,$F2,$B8,$80,$80,$80,$80,$80,$80,$80,$CF,$CB,$C3,$F3
-    fcb $3A,$3A,$A3,$80,$E3,$E2,$80,$80,$30,$E1,$D3,$93,$B3,$B3,$5D,$F2
-    fcb $F1,$BA,$80,$3A,$2E,$80,$80,$80,$80,$80,$80,$80,$CF,$CB,$42,$D3
-    fcb $2C,$D3,$80,$A3,$83,$82,$80,$80,$D3,$25,$B3,$60,$D2,$28,$60,$F2
-    fcb $46,$BA,$80,$3A,$A2,$80,$80,$80,$80,$80,$80,$80,$CF,$C2,$D3,$F3
-    fcb $CA,$E3,$A3,$80,$E3,$E2,$80,$80,$51,$91,$D3,$1B,$B3,$B3,$F3,$F3
-    fcb $F1,$80,$F5,$2E,$D4,$80,$80,$80,$80,$80,$80,$80,$6E,$D3,$B3,$D3
-    fcb $CA,$D3,$80,$A3,$83,$DA,$80,$B1,$C2,$E3,$F3,$B3,$D2,$B3,$40,$B3
-    fcb $40,$80,$F5,$B3,$D4,$80,$80,$80,$80,$80,$80,$80,$D3,$B3,$D3,$B3
+    fcb $A1,$80,$80,$A1,$80,$80,$80,$80,$80,$80,$80,$80,$3A,$05,$C3,$D2
+    fcb $74,$D2,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$29,$20,$24,$21
+    fcb $B1,$80,$80,$D1,$80,$80,$80,$80,$80,$80,$D1,$80,$09,$F3,$60,$64
+    fcb $FA,$F2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D1,$C3,$80
+    fcb $A3,$80,$80,$D1,$B2,$80,$80,$80,$80,$80,$80,$80,$F5,$74,$60,$42
+    fcb $FA,$D2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D1,$42,$C3,$E2
+    fcb $92,$80,$80,$DF,$D2,$80,$80,$80,$80,$80,$80,$80,$F5,$74,$60,$F3
+    fcb $FA,$F2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$C2,$82
+    fcb $EE,$80,$80,$DF,$EA,$80,$80,$80,$80,$DC,$80,$D1,$F5,$74,$60,$40
+    fcb $FA,$DA,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$CB,$EE
+    fcb $DC,$80,$A4,$DF,$88,$80,$80,$80,$80,$EC,$C8,$D1,$F5,$74,$FC,$F4
+    fcb $40,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$CC,$DC
+    fcb $B4,$B8,$D4,$D4,$E8,$80,$80,$80,$80,$8C,$CC,$D8,$80,$FC,$40,$40
+    fcb $DC,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$C8,$FC
+    fcb $CC,$D8,$D4,$D4,$8C,$80,$80,$80,$B4,$5B,$BC,$FC,$80,$F4,$F8,$DC
+    fcb $60,$B8,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$CF,$CC,$DC
+    fcb $CC,$E8,$AC,$AC,$EC,$80,$80,$80,$D4,$DC,$DC,$DC,$1F,$F4,$4A,$5D
+    fcb $60,$F8,$80,$D4,$80,$80,$80,$80,$80,$80,$80,$80,$CF,$C8,$C8,$BC
+    fcb $1A,$88,$DC,$D4,$8C,$80,$80,$80,$0A,$67,$67,$69,$67,$F4,$F8,$C4
+    fcb $F4,$20,$80,$24,$A8,$80,$80,$80,$80,$80,$80,$80,$CF,$CC,$CC,$DC
+    fcb $D7,$CA,$DA,$AF,$EF,$B2,$80,$80,$0A,$D5,$95,$9B,$DE,$01,$5D,$C4
+    fcb $67,$FA,$80,$FA,$D8,$80,$80,$80,$80,$80,$80,$80,$CF,$CB,$CA,$FF
+    fcb $3B,$D3,$DA,$D1,$83,$D2,$80,$80,$D1,$7B,$58,$60,$B3,$B3,$5D,$B2
+    fcb $6C,$B2,$80,$FA,$D8,$80,$80,$80,$80,$80,$80,$80,$CF,$C2,$C3,$D3
+    fcb $D3,$D3,$A3,$A3,$E3,$E2,$80,$80,$13,$D1,$D3,$93,$D2,$B3,$5D,$F2
+    fcb $F1,$B2,$80,$3A,$D2,$80,$80,$80,$80,$80,$80,$80,$CF,$C3,$42,$F3
+    fcb $20,$09,$80,$80,$83,$82,$80,$80,$0B,$25,$B3,$60,$B3,$28,$60,$F2
+    fcb $46,$B2,$80,$2E,$E2,$80,$80,$80,$80,$80,$80,$80,$CF,$C2,$D3,$D3
+    fcb $CA,$D3,$A3,$A3,$C1,$E2,$80,$80,$C2,$D3,$D3,$30,$D2,$B3,$F3,$F3
+    fcb $F1,$80,$F5,$3B,$DC,$80,$80,$80,$80,$80,$80,$80,$C1,$D3,$1D,$F3
+    fcb $CA,$D3,$80,$D1,$DF,$DA,$80,$B1,$92,$B3,$E3,$A3,$B3,$B3,$40,$B3
+    fcb $40,$80,$F5,$FF,$DC,$80,$80,$80,$80,$80,$80,$80,$D2,$B3,$D3,$D3
 ; Scanlines 096 through 111.
-    fcb $CA,$C5,$80,$D5,$E7,$DA,$80,$DD,$FA,$DB,$CA,$DF,$BF,$F5,$F5,$FB
-    fcb $FF,$80,$F5,$FF,$D4,$80,$80,$80,$80,$80,$80,$80,$D5,$CC,$CE,$D7
-    fcb $DC,$DC,$80,$A4,$DC,$AC,$80,$EC,$FA,$B8,$CC,$BC,$D8,$F5,$F5,$FC
-    fcb $40,$80,$F5,$FF,$EC,$80,$80,$80,$80,$80,$80,$80,$D5,$9C,$C8,$BC
-    fcb $BC,$C4,$80,$D4,$AC,$DC,$80,$DC,$FA,$D8,$C4,$DC,$BC,$BC,$BC,$4C
-    fcb $F8,$80,$F5,$F8,$D8,$80,$80,$80,$80,$80,$80,$80,$DC,$8C,$9C,$D8
-    fcb $D4,$8C,$AC,$D4,$DC,$AC,$80,$42,$FA,$BC,$C4,$FC,$A8,$BC,$B8,$4C
-    fcb $F8,$80,$80,$F5,$D1,$80,$80,$80,$80,$80,$80,$80,$DC,$DC,$DC,$FC
-    fcb $DA,$EC,$D8,$D4,$AC,$D4,$80,$DC,$4A,$DC,$B1,$C8,$B5,$0A,$F8,$14
-    fcb $80,$80,$80,$F5,$D1,$80,$80,$80,$80,$80,$80,$80,$D8,$DC,$20,$DC
-    fcb $DA,$8C,$E8,$D4,$DC,$AC,$D4,$75,$FC,$BC,$B1,$DC,$B5,$BC,$27,$B2
-    fcb $80,$80,$A4,$F5,$D1,$80,$80,$80,$80,$80,$80,$B4,$3E,$D4,$DB,$20
-    fcb $DA,$EF,$8A,$AF,$EB,$D4,$C1,$B5,$4A,$80,$B1,$3D,$B5,$F5,$FD,$B2
-    fcb $80,$80,$80,$F5,$D1,$80,$80,$80,$80,$80,$80,$D5,$DF,$D4,$DB,$20
-    fcb $80,$83,$E2,$D1,$83,$D4,$D3,$A2,$F2,$80,$20,$80,$B5,$B3,$F3,$F3
-    fcb $80,$80,$A1,$33,$1D,$80,$80,$80,$80,$80,$80,$3E,$E1,$F2,$DB,$D3
-    fcb $80,$E3,$82,$A3,$E3,$D4,$E2,$80,$F2,$B1,$B1,$80,$B3,$B1,$B3,$F3
-    fcb $2E,$80,$80,$F1,$1D,$80,$80,$80,$80,$D1,$D2,$D1,$D2,$D2,$D1,$D2
-    fcb $80,$83,$E2,$D1,$83,$D4,$D2,$A6,$80,$1C,$B2,$B1,$B1,$34,$F2,$B3
-    fcb $1B,$80,$80,$B1,$A1,$80,$80,$80,$B1,$C1,$C2,$D1,$A2,$A3,$80,$D1
-    fcb $80,$E3,$82,$A3,$E3,$A3,$80,$A6,$80,$1C,$B3,$D1,$B3,$B1,$F3,$00
-    fcb $D3,$80,$80,$80,$34,$80,$80,$80,$D3,$D3,$14,$D1,$D2,$45,$B3,$A1
-    fcb $80,$83,$A3,$D1,$83,$D2,$80,$A6,$80,$F1,$B2,$B3,$BD,$F1,$F3,$FE
-    fcb $C1,$80,$A1,$80,$A1,$80,$80,$D1,$F2,$B3,$F2,$A3,$A3,$CF,$D3,$D1
-    fcb $80,$EF,$DB,$A3,$EF,$EA,$80,$A6,$AA,$B5,$BB,$DF,$BD,$B5,$F5,$FE
-    fcb $DF,$C8,$D5,$80,$80,$80,$80,$E5,$80,$DF,$DA,$DF,$D8,$CF,$EF,$AF
-    fcb $80,$8C,$DC,$AC,$8C,$88,$80,$A6,$AA,$B5,$BC,$BC,$DC,$B5,$FC,$F8
-    fcb $BC,$C8,$BC,$80,$80,$80,$80,$D4,$A8,$BC,$F8,$AC,$AC,$CF,$8C,$DC
-    fcb $A8,$EC,$C8,$80,$EC,$E8,$80,$80,$80,$80,$20,$DC,$FC,$BC,$BC,$F8
-    fcb $D8,$DC,$D8,$80,$80,$80,$80,$B4,$BC,$DC,$DC,$D8,$DA,$CF,$EC,$B8
-    fcb $B8,$DC,$8C,$A4,$8C,$DC,$80,$80,$80,$F4,$20,$BC,$DC,$D8,$F8,$80
-    fcb $BC,$EC,$1E,$80,$80,$80,$80,$D1,$DC,$65,$BC,$D8,$DA,$CF,$DC,$D8
+    fcb $CA,$C5,$80,$AF,$DF,$DA,$80,$DD,$FA,$DB,$9A,$FF,$DA,$F5,$F5,$F9
+    fcb $FF,$80,$F5,$FF,$DC,$80,$80,$80,$80,$80,$80,$80,$D5,$CC,$CA,$B7
+    fcb $DC,$DC,$80,$D4,$DF,$AC,$80,$EC,$FA,$F8,$EC,$DC,$BC,$F5,$F5,$FC
+    fcb $40,$80,$F5,$FF,$EC,$80,$80,$80,$80,$80,$80,$80,$D5,$9C,$CC,$A8
+    fcb $D4,$C4,$80,$D4,$AC,$DC,$80,$DC,$FA,$D8,$94,$EC,$D8,$BC,$BC,$5F
+    fcb $F8,$80,$F5,$F8,$D8,$80,$80,$80,$80,$80,$80,$80,$84,$8C,$98,$F8
+    fcb $A4,$DC,$AC,$D4,$DF,$AC,$80,$42,$FA,$BC,$E4,$8C,$BC,$BC,$B8,$5F
+    fcb $F8,$80,$80,$F4,$80,$80,$80,$80,$80,$80,$80,$80,$DC,$DC,$DC,$DC
+    fcb $DA,$67,$D8,$D4,$DF,$D4,$80,$5B,$4A,$DC,$B1,$EC,$20,$0A,$F8,$B2
+    fcb $80,$80,$80,$F4,$80,$80,$80,$80,$80,$80,$80,$80,$D8,$DC,$80,$BC
+    fcb $DA,$DC,$E8,$D4,$DF,$AC,$D4,$A8,$FC,$BC,$B1,$DC,$B5,$BF,$27,$B2
+    fcb $80,$80,$A4,$F4,$80,$80,$80,$80,$80,$80,$80,$B4,$D8,$84,$D8,$D1
+    fcb $DA,$CA,$8A,$AF,$DF,$D4,$C1,$6A,$4A,$80,$B1,$27,$B5,$BF,$F5,$B2
+    fcb $80,$80,$80,$1A,$0A,$80,$80,$80,$80,$80,$80,$D5,$C5,$D6,$DF,$D1
+    fcb $A1,$D3,$E2,$D1,$DF,$A3,$D3,$A2,$F2,$80,$B3,$80,$B5,$09,$F3,$F3
+    fcb $80,$80,$A1,$F1,$F2,$80,$80,$80,$80,$80,$80,$3E,$D3,$E2,$D1,$D2
+    fcb $80,$3A,$82,$A3,$DF,$80,$E2,$20,$F2,$B1,$21,$80,$B3,$B3,$B3,$F3
+    fcb $2E,$80,$80,$F1,$1D,$80,$80,$80,$80,$D1,$92,$D1,$A2,$D2,$80,$D3
+    fcb $80,$D3,$E2,$D1,$C2,$A3,$D2,$A2,$80,$B1,$B3,$B3,$B1,$34,$F2,$B3
+    fcb $1B,$80,$80,$80,$A1,$80,$80,$80,$A1,$6E,$C2,$D1,$D2,$80,$20,$A1
+    fcb $80,$C1,$DA,$A3,$83,$D2,$80,$A2,$80,$1C,$F2,$D3,$B3,$B5,$B3,$00
+    fcb $D3,$80,$80,$80,$34,$80,$80,$80,$5B,$D3,$00,$D1,$A2,$45,$D3,$D1
+    fcb $80,$DF,$DA,$D1,$E3,$A2,$80,$A2,$80,$F1,$B3,$B3,$F1,$B5,$F3,$FE
+    fcb $C1,$80,$D1,$80,$A1,$80,$80,$A1,$D2,$E1,$D2,$D1,$A1,$CF,$E3,$A3
+    fcb $80,$DF,$DA,$AF,$8F,$DA,$80,$D4,$AA,$B5,$BE,$DF,$D8,$B5,$F5,$FE
+    fcb $DF,$C8,$E1,$80,$80,$80,$80,$F5,$B2,$85,$FA,$DF,$DE,$CF,$8F,$DD
+    fcb $80,$DF,$C8,$D4,$EC,$DA,$80,$A4,$80,$80,$B8,$FC,$FC,$B5,$FC,$F8
+    fcb $BC,$C8,$AC,$80,$80,$80,$80,$D4,$B2,$EC,$DC,$DF,$AC,$CF,$EC,$B8
+    fcb $80,$DF,$C8,$AC,$8C,$DA,$80,$80,$80,$B4,$B4,$DC,$DC,$BC,$BC,$F8
+    fcb $D8,$DC,$F8,$80,$80,$80,$80,$B4,$BC,$DC,$F8,$D8,$D8,$CF,$8C,$DC
+    fcb $AC,$D4,$DC,$80,$EC,$DC,$80,$80,$80,$F4,$1F,$BC,$FC,$A8,$F8,$20
+    fcb $BC,$EC,$DC,$80,$80,$80,$80,$D1,$D8,$C8,$DC,$D8,$0C,$CF,$EC,$B8
 ; Scanlines 112 through 127.
-    fcb $D8,$DC,$EC,$80,$EC,$21,$80,$80,$80,$27,$20,$D8,$FC,$21,$F8,$80
-    fcb $D4,$DC,$1E,$A8,$80,$80,$80,$D1,$25,$C8,$DC,$A8,$DA,$CD,$BC,$B8
-    fcb $B8,$C4,$8C,$80,$8C,$AC,$80,$0A,$80,$22,$BC,$BC,$0A,$A4,$FC,$B4
-    fcb $F4,$BC,$34,$80,$80,$80,$80,$D1,$C8,$4D,$FC,$D8,$DA,$CD,$DC,$DC
-    fcb $80,$DF,$ED,$80,$ED,$D8,$80,$A5,$80,$BF,$B3,$DF,$16,$D2,$3D,$3B
-    fcb $D5,$DD,$43,$80,$80,$80,$80,$D1,$CC,$AC,$DF,$AF,$DA,$CD,$79,$D3
-    fcb $D2,$C1,$D3,$A3,$D3,$A3,$80,$B1,$80,$2C,$A1,$6A,$20,$09,$24,$20
-    fcb $B3,$F1,$2A,$80,$80,$80,$80,$B1,$B3,$AC,$A3,$D3,$A3,$CD,$C2,$20
-    fcb $D2,$81,$D3,$D2,$34,$D1,$80,$A1,$80,$B3,$B3,$A2,$3E,$D3,$80,$20
-    fcb $D3,$D1,$60,$F2,$80,$80,$80,$80,$D1,$7D,$2E,$E1,$D2,$5C,$C2,$D3
-    fcb $D2,$E1,$D3,$E2,$D3,$A3,$80,$1C,$A3,$B1,$D1,$20,$F2,$E2,$20,$B2
-    fcb $B3,$B1,$91,$B1,$80,$80,$80,$80,$C3,$C2,$D3,$81,$A2,$CF,$C2,$20
-    fcb $80,$81,$D3,$82,$A3,$D1,$80,$1C,$D3,$B1,$B3,$B1,$2E,$82,$A3,$1F
-    fcb $D2,$D1,$5F,$F2,$80,$80,$80,$80,$05,$45,$B2,$E1,$B1,$CF,$C2,$D3
-    fcb $80,$A3,$E2,$E2,$D1,$A3,$80,$80,$D3,$A2,$80,$BB,$A8,$E2,$B3,$1F
-    fcb $B3,$B1,$F1,$A2,$80,$80,$80,$80,$C1,$D3,$D3,$81,$D3,$CF,$D2,$80
-    fcb $DA,$D5,$D7,$8A,$A5,$D5,$80,$80,$D5,$DA,$B6,$BB,$A8,$82,$D5,$F8
-    fcb $D2,$A5,$FF,$FA,$80,$80,$80,$80,$CB,$C2,$F2,$E5,$E5,$CF,$CA,$80
-    fcb $DA,$80,$B4,$AC,$80,$A4,$80,$80,$AC,$80,$B6,$BB,$BC,$B4,$BC,$80
-    fcb $80,$20,$D4,$00,$80,$80,$80,$80,$00,$B4,$AC,$DC,$DC,$CF,$CA,$B8
-    fcb $E8,$80,$D4,$DC,$80,$80,$D8,$80,$80,$80,$B6,$80,$A4,$AC,$D4,$80
-    fcb $80,$20,$BC,$B8,$80,$80,$80,$80,$D4,$CF,$F8,$AC,$E4,$CF,$CA,$D8
-    fcb $D8,$80,$BC,$08,$80,$80,$AC,$80,$AC,$C8,$BC,$B4,$1B,$BC,$BC,$80
-    fcb $80,$20,$A8,$80,$80,$80,$80,$80,$C5,$CF,$D8,$DC,$DC,$CF,$DC,$B8
-    fcb $80,$80,$DC,$DC,$80,$80,$DC,$A4,$F4,$C8,$B3,$D4,$DC,$D4,$A8,$80
-    fcb $80,$20,$20,$28,$80,$80,$80,$80,$C5,$CF,$0C,$0C,$C4,$CF,$FC,$D8
-    fcb $B8,$B4,$BC,$BC,$80,$80,$D4,$A8,$C4,$60,$B3,$BC,$EC,$BC,$BC,$80
-    fcb $80,$80,$20,$A8,$80,$80,$80,$80,$C5,$CF,$D8,$DC,$DC,$CF,$D8,$B8
-    fcb $DA,$D7,$DF,$DC,$DA,$80,$DD,$A4,$95,$DF,$B3,$DC,$DD,$DF,$DA,$80
-    fcb $80,$80,$20,$BA,$80,$80,$80,$80,$C5,$CF,$03,$DA,$C5,$CF,$CA,$D8
-    fcb $F2,$B1,$B3,$D3,$A3,$80,$D3,$A3,$02,$60,$D2,$DC,$B1,$B3,$B2,$80
-    fcb $80,$80,$20,$80,$80,$80,$80,$80,$C5,$CF,$D2,$D3,$3B,$C1,$6A,$20
+    fcb $A1,$DC,$DC,$A4,$8C,$21,$80,$80,$80,$27,$28,$DC,$F8,$29,$F8,$20
+    fcb $D4,$DC,$1E,$A8,$80,$80,$80,$D1,$EC,$65,$FC,$AC,$DA,$CF,$D4,$D8
+    fcb $A1,$C4,$C4,$80,$EC,$DC,$80,$A4,$80,$02,$BC,$BC,$0A,$A4,$FC,$09
+    fcb $F4,$BC,$34,$80,$80,$80,$80,$D1,$9C,$DC,$DC,$D8,$DA,$CF,$DC,$B8
+    fcb $A1,$DD,$DF,$80,$DF,$AC,$80,$B5,$80,$F5,$BB,$DF,$16,$D2,$3D,$3B
+    fcb $D7,$DF,$43,$80,$80,$80,$80,$D1,$EC,$BC,$BF,$AB,$DA,$C5,$42,$DF
+    fcb $D2,$C1,$DF,$A3,$DF,$A3,$80,$A1,$80,$2C,$D1,$6A,$30,$B3,$20,$3A
+    fcb $B3,$B3,$2A,$80,$80,$80,$80,$B1,$B2,$BC,$D1,$D3,$DA,$C5,$C2,$B2
+    fcb $D2,$81,$DF,$82,$DF,$D1,$80,$20,$80,$B3,$B3,$A2,$63,$D3,$80,$B2
+    fcb $D3,$D1,$60,$F2,$80,$80,$80,$80,$D1,$5D,$2E,$E1,$A2,$24,$C2,$D3
+    fcb $D2,$E1,$DF,$E2,$D1,$A3,$80,$A1,$D2,$B1,$D1,$20,$2E,$E2,$20,$20
+    fcb $B3,$B1,$0F,$B3,$80,$80,$80,$80,$C3,$C2,$D3,$81,$80,$CF,$C2,$80
+    fcb $B8,$81,$DF,$82,$A3,$D1,$80,$1C,$D3,$B1,$B3,$B1,$3B,$82,$A2,$B2
+    fcb $D2,$D1,$5F,$F2,$80,$80,$80,$80,$05,$D3,$A1,$C1,$A3,$CF,$C2,$D1
+    fcb $B8,$A3,$D2,$E2,$D1,$A3,$80,$80,$D3,$D2,$80,$BB,$3B,$E2,$B3,$B8
+    fcb $B3,$B1,$F1,$D2,$80,$80,$80,$80,$D3,$40,$D3,$D1,$B1,$CF,$92,$80
+    fcb $B8,$D5,$D7,$8E,$A1,$D5,$80,$80,$D5,$D2,$B6,$BB,$D8,$82,$DF,$B8
+    fcb $B4,$A5,$FF,$FA,$80,$80,$80,$80,$C9,$C2,$B2,$DF,$DF,$CF,$CE,$80
+    fcb $D8,$80,$D7,$AC,$AC,$AC,$A8,$80,$AC,$D2,$B6,$BB,$BC,$B4,$BC,$B8
+    fcb $80,$20,$D4,$D8,$80,$80,$80,$80,$B4,$B4,$D4,$DF,$F4,$CD,$C8,$B8
+    fcb $F8,$80,$00,$D4,$80,$80,$D8,$80,$80,$D2,$F4,$00,$A4,$D8,$D4,$80
+    fcb $80,$20,$F4,$BC,$80,$80,$80,$80,$D4,$CF,$D8,$DF,$DC,$CD,$C8,$D8
+    fcb $AC,$B4,$DC,$08,$80,$AC,$DC,$A4,$AC,$C8,$BC,$A4,$1B,$BC,$B4,$80
+    fcb $80,$20,$B8,$80,$80,$80,$80,$80,$C5,$CF,$F8,$DF,$E4,$CD,$DC,$B8
+    fcb $80,$D4,$BC,$DC,$80,$80,$DC,$80,$94,$C8,$B3,$F4,$DC,$D4,$BC,$80
+    fcb $80,$20,$A8,$28,$80,$80,$80,$80,$C5,$CF,$D8,$0C,$DC,$CD,$BC,$D8
+    fcb $80,$B4,$DC,$DC,$A4,$AC,$DC,$AC,$C4,$C4,$B3,$DC,$EC,$BC,$D8,$80
+    fcb $80,$80,$20,$A8,$80,$80,$80,$80,$C5,$CF,$F8,$DC,$C4,$CD,$C8,$B8
+    fcb $FA,$D7,$BF,$A4,$DA,$A3,$D5,$DA,$95,$60,$B3,$EC,$DD,$DF,$BB,$80
+    fcb $80,$80,$AF,$BA,$80,$80,$80,$80,$C5,$CF,$DA,$DB,$DF,$CD,$42,$B4
+    fcb $D2,$B1,$D3,$D3,$A3,$80,$D3,$A3,$02,$D3,$D2,$EC,$B1,$B3,$A2,$80
+    fcb $80,$80,$20,$80,$80,$80,$80,$80,$C5,$CF,$B2,$D2,$09,$C3,$C2,$B4
 ; Scanlines 128 through 143.
-    fcb $D2,$D3,$D3,$B3,$D2,$80,$D1,$D2,$3D,$F3,$F2,$20,$80,$A3,$80,$80
-    fcb $A1,$B3,$80,$80,$80,$80,$80,$80,$C5,$CF,$D1,$A3,$D3,$C1,$C2,$20
-    fcb $B2,$20,$B3,$D3,$D2,$80,$D3,$A2,$F1,$F3,$B1,$B3,$B3,$B1,$80,$80
-    fcb $3B,$D3,$80,$80,$80,$80,$80,$80,$C5,$C2,$D3,$D3,$E3,$C1,$C2,$A3
-    fcb $D3,$D3,$D3,$B3,$D2,$80,$A3,$D2,$00,$F3,$B1,$B3,$F1,$A1,$80,$80
-    fcb $D3,$B3,$B2,$80,$80,$80,$80,$80,$C5,$C2,$A1,$A3,$83,$C3,$C2,$B2
-    fcb $DA,$00,$B3,$D3,$D2,$80,$D3,$A2,$F3,$FE,$BB,$00,$B2,$B3,$80,$80
-    fcb $F3,$D2,$D2,$80,$80,$80,$80,$80,$C5,$D3,$D3,$D1,$E3,$C2,$C2,$A3
-    fcb $DA,$DF,$DF,$BF,$DF,$80,$AF,$D5,$F8,$FE,$BB,$00,$B1,$A1,$80,$80
-    fcb $CA,$FA,$BA,$80,$80,$80,$80,$80,$C5,$DC,$DD,$A7,$8F,$CF,$DF,$BA
-    fcb $DA,$80,$B4,$DC,$AC,$80,$D4,$F4,$B4,$F8,$00,$00,$D8,$A1,$80,$80
-    fcb $DC,$DC,$A8,$80,$80,$80,$80,$80,$D4,$DC,$DD,$D4,$EC,$CF,$E8,$AC
-    fcb $CA,$80,$DC,$BC,$DC,$80,$AC,$D4,$F8,$F4,$00,$AC,$CC,$C8,$80,$80
-    fcb $E8,$C8,$B8,$80,$80,$80,$80,$80,$D4,$DC,$DD,$AC,$8C,$CF,$DC,$B8
-    fcb $CA,$02,$1F,$D8,$BC,$80,$D4,$F4,$D8,$80,$A4,$5B,$94,$C8,$98,$80
-    fcb $98,$CC,$80,$80,$80,$80,$80,$0A,$D4,$8C,$B8,$A1,$EC,$CF,$C8,$AC
-    fcb $CA,$9C,$D4,$20,$DC,$80,$A4,$D4,$BC,$BC,$B4,$C4,$E4,$54,$CC,$80
-    fcb $E8,$C4,$80,$80,$80,$80,$80,$D4,$DD,$9C,$DC,$A1,$8C,$CF,$C8,$BC
-    fcb $CA,$CF,$B8,$80,$BC,$80,$B8,$F4,$BC,$80,$D4,$DC,$D4,$C5,$CC,$D8
-    fcb $D8,$D4,$B8,$80,$80,$80,$80,$1A,$DD,$CF,$B8,$A1,$EC,$CF,$4D,$AC
-    fcb $CA,$CF,$DA,$80,$DB,$D3,$DA,$AA,$32,$BE,$BF,$2A,$BF,$C5,$C4,$CA
-    fcb $2C,$F6,$80,$80,$80,$80,$80,$D5,$DD,$CF,$DA,$A1,$DE,$C5,$DB,$BF
-    fcb $CA,$7B,$6A,$80,$B3,$B3,$DA,$B1,$D3,$B1,$D3,$2C,$D3,$3B,$D3,$CA
-    fcb $0B,$D3,$80,$80,$80,$80,$80,$09,$D3,$2D,$F2,$D1,$6A,$D2,$B3,$D3
-    fcb $7A,$C2,$C3,$E2,$D3,$D1,$B3,$A2,$F3,$B2,$B3,$82,$B3,$D3,$B3,$3A
-    fcb $2E,$01,$80,$80,$80,$80,$80,$D1,$25,$7D,$D2,$A1,$C1,$C2,$A1,$B3
-    fcb $C3,$D2,$C3,$92,$B3,$34,$D3,$80,$D2,$B1,$D2,$E2,$D3,$2E,$D1,$C1
-    fcb $23,$D3,$80,$80,$80,$80,$80,$3B,$C5,$CF,$B2,$D1,$1C,$CF,$D2,$A1
-    fcb $CA,$F2,$C3,$E2,$D3,$D3,$B3,$80,$B3,$B2,$B3,$92,$B3,$82,$B1,$E3
-    fcb $D1,$00,$80,$80,$80,$80,$80,$D2,$C5,$CF,$D2,$A1,$C1,$CF,$C2,$B1
-    fcb $CA,$D2,$C5,$D3,$B1,$B3,$D3,$80,$80,$00,$D3,$A2,$B8,$E2,$D3,$83
-    fcb $E1,$E2,$80,$80,$80,$80,$80,$E2,$C5,$CF,$F2,$D1,$D1,$CF,$C2,$D1
+    fcb $2C,$D3,$B3,$B3,$D2,$80,$D1,$D2,$3D,$60,$F2,$20,$80,$D2,$20,$80
+    fcb $A1,$B3,$20,$80,$80,$80,$80,$80,$C5,$CF,$D3,$D3,$D3,$C1,$C2,$B3
+    fcb $28,$20,$D3,$D3,$D2,$80,$D3,$A3,$21,$F3,$B3,$B3,$F2,$B3,$80,$80
+    fcb $39,$D3,$80,$80,$80,$80,$80,$80,$C5,$C2,$D3,$A3,$65,$5B,$63,$D3
+    fcb $DA,$D3,$B3,$B2,$D2,$80,$A3,$D2,$00,$F3,$B1,$B3,$F1,$A1,$80,$80
+    fcb $D3,$B3,$80,$80,$80,$80,$80,$80,$C5,$C2,$D3,$D3,$D3,$C3,$C2,$B3
+    fcb $DA,$00,$D3,$D3,$D2,$80,$D3,$A2,$B3,$FA,$B1,$00,$B3,$B3,$80,$80
+    fcb $E3,$A3,$A2,$80,$80,$80,$80,$80,$C5,$81,$D1,$A3,$E3,$C2,$C2,$D3
+    fcb $DA,$DF,$DC,$F5,$DF,$80,$AF,$D4,$D2,$FA,$F2,$80,$80,$D1,$80,$80
+    fcb $DF,$EC,$BA,$80,$80,$80,$80,$80,$C5,$DA,$DF,$D5,$8F,$CF,$DF,$BF
+    fcb $DA,$80,$B4,$DC,$AC,$AC,$D4,$F4,$F4,$FC,$B8,$00,$D8,$D1,$80,$80
+    fcb $C8,$8C,$D8,$80,$80,$80,$80,$80,$D4,$DC,$DF,$AC,$EC,$CF,$FC,$DC
+    fcb $CA,$80,$DC,$BC,$D4,$80,$AC,$D4,$B8,$D4,$00,$AC,$CC,$C8,$80,$80
+    fcb $C8,$EC,$B8,$80,$80,$80,$80,$80,$D4,$DC,$A4,$D4,$8C,$CF,$DC,$BC
+    fcb $CA,$00,$1F,$D8,$DC,$80,$D4,$F4,$D8,$F4,$A4,$5B,$DC,$C8,$C8,$80
+    fcb $DC,$9C,$80,$80,$80,$80,$80,$0A,$84,$8C,$DC,$A8,$EC,$CF,$C8,$DC
+    fcb $CA,$CF,$D4,$80,$DC,$80,$A4,$D4,$B8,$B8,$BC,$C4,$BC,$D4,$CC,$80
+    fcb $C8,$C4,$80,$80,$80,$80,$80,$D4,$D4,$9C,$B8,$D1,$8C,$CF,$62,$BC
+    fcb $CA,$CF,$B8,$80,$DC,$A8,$B8,$F4,$F4,$B4,$D4,$DC,$D4,$C5,$CC,$D8
+    fcb $05,$D4,$B8,$80,$80,$80,$80,$1A,$DF,$CF,$D8,$D1,$EC,$CF,$C8,$DC
+    fcb $CA,$CF,$DA,$80,$BB,$0A,$DA,$AA,$D7,$BA,$BF,$2A,$BF,$C5,$D7,$CA
+    fcb $3B,$E2,$D8,$80,$80,$80,$80,$D5,$DF,$CF,$BA,$D1,$DE,$C5,$DF,$BF
+    fcb $CA,$7B,$6A,$D3,$D3,$D3,$B2,$B1,$12,$B1,$D3,$2C,$D3,$3B,$F3,$CA
+    fcb $2C,$D3,$80,$80,$80,$80,$80,$09,$D1,$7D,$D2,$A3,$A3,$B3,$B3,$D3
+    fcb $6A,$C2,$C3,$E2,$B3,$B1,$D3,$A2,$F3,$B2,$B3,$05,$B3,$D3,$D3,$2A
+    fcb $A3,$01,$80,$80,$80,$80,$80,$D1,$D2,$2E,$B2,$D1,$D3,$C2,$80,$B3
+    fcb $C3,$D2,$C3,$92,$D3,$D1,$B3,$80,$D2,$B1,$D2,$C2,$D3,$2E,$B3,$91
+    fcb $3A,$D3,$80,$80,$80,$80,$80,$3B,$C5,$CF,$80,$A3,$C1,$CF,$D2,$D1
+    fcb $CA,$F2,$C3,$E2,$B1,$F1,$D3,$80,$B3,$BA,$B3,$D2,$B3,$82,$A1,$E3
+    fcb $3B,$00,$80,$80,$80,$80,$80,$D2,$C5,$CF,$D2,$D1,$D3,$CF,$C2,$B1
+    fcb $CA,$D2,$C5,$D3,$D3,$D3,$B3,$80,$80,$BA,$D3,$B2,$80,$E2,$D3,$83
+    fcb $E1,$E2,$80,$80,$80,$80,$80,$E2,$C5,$CF,$F2,$A3,$C1,$CF,$C3,$A3
 ; Scanlines 144 through 159.
-    fcb $CA,$80,$C5,$BA,$DF,$DF,$BF,$80,$B1,$BA,$BF,$DC,$B8,$C4,$CA,$EF
-    fcb $DF,$8A,$80,$80,$80,$80,$80,$8A,$C5,$CF,$AA,$A5,$C5,$CF,$CF,$BF
-    fcb $CA,$80,$DC,$DC,$00,$BC,$DC,$B8,$B4,$BA,$DC,$BC,$D8,$C4,$DC,$DC
-    fcb $BC,$E8,$80,$80,$80,$80,$80,$E8,$C5,$CF,$D8,$80,$94,$CF,$C8,$DC
-    fcb $FC,$B8,$E8,$B8,$DC,$DC,$BC,$D8,$80,$80,$BC,$DC,$BC,$C4,$FC,$FC
-    fcb $DC,$88,$80,$80,$80,$80,$80,$88,$C5,$CF,$F8,$80,$C4,$CF,$CC,$00
-    fcb $D8,$D8,$D8,$0C,$1F,$BC,$DC,$B8,$80,$80,$D4,$FC,$C4,$CC,$DC,$DC
-    fcb $FC,$E8,$80,$80,$80,$80,$80,$E8,$C5,$CF,$D8,$80,$94,$CF,$C8,$D4
-    fcb $36,$F8,$34,$0C,$DC,$DC,$BC,$D8,$80,$80,$B4,$DC,$C4,$C8,$BC,$BC
-    fcb $DC,$88,$80,$80,$80,$80,$A4,$D8,$C5,$CF,$E8,$80,$C5,$CF,$CC,$80
-    fcb $DC,$CA,$C4,$A8,$20,$20,$DC,$BC,$80,$A4,$B2,$BC,$94,$D4,$DC,$DC
-    fcb $BC,$CA,$80,$80,$80,$80,$D5,$AC,$C5,$C8,$88,$AC,$C5,$CF,$CA,$D8
-    fcb $6A,$CA,$2A,$BB,$DF,$D8,$BD,$DF,$80,$33,$B2,$80,$E5,$BF,$FF,$6A
-    fcb $DF,$CA,$80,$80,$80,$80,$D5,$D8,$C5,$CF,$EA,$A1,$C5,$CF,$CA,$D4
-    fcb $D3,$C3,$C3,$D3,$80,$D2,$D1,$B3,$80,$D1,$D2,$80,$91,$D1,$D3,$1D
-    fcb $B3,$CA,$80,$80,$80,$80,$D5,$A3,$C5,$CF,$D2,$80,$C5,$CF,$D3,$D2
-    fcb $09,$C1,$C3,$6C,$80,$80,$B1,$D3,$20,$1A,$B3,$D1,$E3,$B3,$B3,$C1
-    fcb $D3,$CA,$80,$80,$80,$80,$D5,$80,$C5,$CF,$B2,$80,$C5,$CF,$D3,$1A
-    fcb $09,$D1,$C3,$CF,$09,$80,$D1,$B3,$D2,$D3,$D3,$E1,$81,$D3,$D3,$39
-    fcb $B3,$C3,$A2,$80,$80,$80,$D5,$A1,$17,$D2,$B1,$D2,$C5,$CF,$D2,$D2
-    fcb $D3,$3B,$C1,$CF,$C3,$80,$1F,$D3,$D1,$E3,$B3,$D1,$E1,$B3,$B3,$D3
-    fcb $D3,$C2,$D2,$80,$80,$80,$D3,$80,$D1,$45,$D1,$51,$C5,$CF,$D3,$F2
-    fcb $C2,$D3,$C1,$CF,$C3,$C2,$80,$B3,$E1,$D3,$D2,$E2,$81,$D2,$D2,$E2
-    fcb $E3,$C3,$A2,$80,$80,$80,$A3,$A1,$C5,$C3,$40,$51,$81,$CA,$D2,$D2
-    fcb $CF,$B3,$DF,$CF,$DF,$FA,$80,$DB,$95,$BF,$A6,$DA,$ED,$BF,$B6,$92
-    fcb $85,$CA,$8E,$80,$80,$80,$DF,$A4,$C5,$9F,$CA,$FF,$E5,$CA,$DF,$FA
-    fcb $C8,$B3,$F4,$CF,$40,$D8,$80,$80,$EC,$D8,$D4,$A8,$98,$DC,$A4,$B8
-    fcb $E4,$CA,$EC,$80,$80,$80,$D8,$B1,$C5,$EC,$40,$FF,$D4,$DF,$C4,$D8
-    fcb $CF,$B3,$D4,$C4,$DC,$B8,$80,$A4,$8C,$B8,$E4,$D4,$E8,$BC,$80,$D1
-    fcb $DC,$CA,$8C,$80,$80,$80,$D8,$B1,$C5,$8C,$FC,$FF,$BC,$DF,$DC,$F8
-    fcb $CF,$B8,$B4,$40,$67,$D8,$80,$94,$EC,$D4,$DC,$C4,$80,$DC,$80,$D1
-    fcb $84,$CA,$E4,$A8,$80,$A4,$AC,$B1,$C5,$5D,$FC,$F4,$C4,$DF,$CF,$D8
+    fcb $CA,$B2,$C5,$BA,$00,$BF,$DF,$80,$B1,$BA,$FF,$AC,$80,$C4,$CA,$EF
+    fcb $81,$8A,$80,$80,$80,$80,$80,$8A,$C5,$CF,$DA,$D5,$95,$CF,$CE,$FA
+    fcb $CA,$B8,$DC,$D4,$DC,$DC,$BC,$00,$B4,$BA,$DC,$BC,$B8,$C4,$DC,$DC
+    fcb $BC,$E8,$80,$80,$80,$80,$80,$E8,$C5,$CF,$F8,$AC,$C4,$CF,$C8,$DC
+    fcb $FC,$D8,$E8,$00,$00,$BC,$DC,$D8,$80,$80,$BC,$DC,$D8,$C4,$FC,$BC
+    fcb $DC,$88,$80,$80,$80,$80,$80,$88,$C5,$CF,$D8,$80,$94,$CF,$CC,$BC
+    fcb $B4,$E8,$D8,$D4,$DC,$DC,$BC,$B8,$80,$80,$D4,$FC,$C4,$CC,$DC,$DC
+    fcb $EC,$E8,$80,$80,$80,$80,$80,$E8,$C5,$CF,$E8,$80,$C5,$CF,$C8,$D4
+    fcb $09,$98,$34,$0C,$20,$B4,$DC,$D8,$A8,$80,$B4,$DC,$C4,$C8,$FC,$BC
+    fcb $DC,$88,$80,$80,$80,$80,$A4,$88,$C5,$CF,$88,$AC,$C5,$CF,$CC,$D8
+    fcb $F8,$CB,$C4,$F2,$DC,$DC,$BC,$BC,$80,$A4,$B2,$BC,$94,$1C,$DC,$DC
+    fcb $BC,$CB,$80,$80,$80,$80,$D5,$AC,$C5,$C8,$E8,$80,$C5,$CF,$CA,$D8
+    fcb $6A,$CB,$2A,$F2,$D3,$20,$DC,$DF,$80,$33,$B2,$80,$E5,$DF,$FF,$6A
+    fcb $DF,$CB,$80,$80,$80,$80,$D5,$D9,$C5,$CF,$9A,$AD,$C5,$CF,$CA,$D3
+    fcb $D1,$CB,$C3,$D3,$80,$D2,$D1,$B3,$80,$D1,$D2,$80,$91,$B3,$D3,$D1
+    fcb $B3,$C2,$80,$80,$80,$80,$D5,$A3,$C5,$CF,$E2,$80,$C5,$CF,$D3,$20
+    fcb $09,$C1,$C3,$42,$80,$80,$B1,$D3,$80,$E3,$F3,$D1,$E3,$D3,$F3,$29
+    fcb $D1,$C2,$80,$80,$80,$80,$D5,$D1,$C5,$CF,$D2,$80,$C5,$CF,$D3,$1A
+    fcb $09,$80,$C3,$CF,$09,$80,$D1,$B3,$D2,$83,$D3,$E1,$81,$B3,$D3,$C1
+    fcb $B3,$C2,$A2,$80,$80,$80,$D3,$A3,$D1,$F2,$B1,$D2,$C5,$CF,$3A,$D2
+    fcb $D3,$30,$C1,$CF,$93,$D2,$80,$D3,$D1,$E3,$B3,$D1,$E1,$D2,$B3,$00
+    fcb $D3,$C3,$D2,$80,$80,$80,$D3,$80,$B1,$D3,$D1,$C2,$91,$CF,$D3,$E2
+    fcb $C2,$A3,$C1,$CF,$C3,$C2,$80,$B3,$E1,$D3,$D2,$E2,$81,$F2,$D2,$E2
+    fcb $F3,$C2,$A2,$80,$80,$80,$A3,$A1,$C5,$C3,$F3,$40,$E1,$CA,$D2,$82
+    fcb $CB,$01,$F2,$CF,$DF,$FA,$80,$DB,$95,$FB,$A6,$DA,$ED,$DE,$B6,$9A
+    fcb $DF,$CB,$DF,$80,$80,$80,$DB,$80,$C5,$9F,$CA,$FF,$D7,$CA,$DF,$EA
+    fcb $CC,$01,$F4,$CF,$40,$D8,$80,$80,$EC,$D8,$D4,$A8,$98,$BC,$D4,$A8
+    fcb $FC,$CB,$DF,$80,$80,$80,$DC,$80,$C5,$EC,$40,$FF,$BC,$DC,$C4,$88
+    fcb $C8,$01,$D4,$C4,$DC,$B8,$80,$B4,$8C,$B8,$E4,$D4,$E8,$DC,$B4,$D1
+    fcb $DC,$CB,$DF,$80,$80,$A4,$D8,$80,$C5,$8C,$FC,$FF,$D4,$DC,$DC,$E8
+    fcb $CF,$01,$B4,$C4,$67,$26,$80,$D4,$EC,$D4,$DC,$C4,$80,$FC,$80,$D1
+    fcb $DC,$CB,$C4,$DB,$80,$D4,$DC,$80,$C5,$EC,$FC,$F4,$67,$DC,$4A,$DC
 ; Scanlines 160 through 175.
-    fcb $CF,$D8,$80,$DC,$CC,$C8,$3A,$C4,$DC,$E4,$E8,$07,$80,$BC,$80,$D1
-    fcb $DF,$98,$D4,$DA,$80,$D4,$D8,$B1,$C5,$CC,$FC,$80,$67,$DF,$CF,$F8
-    fcb $CF,$C8,$80,$29,$CC,$C8,$EC,$67,$BC,$DC,$D8,$C8,$80,$DC,$80,$D1
-    fcb $DF,$DC,$A4,$DA,$80,$A4,$AC,$B1,$1A,$C8,$FA,$B5,$67,$DF,$CF,$D8
-    fcb $CF,$DB,$80,$C5,$3D,$98,$9C,$DD,$DE,$EA,$AB,$9A,$80,$BC,$A5,$D1
-    fcb $DF,$DB,$80,$DA,$80,$D5,$DA,$B1,$DC,$CF,$FA,$B5,$5E,$DF,$CF,$FA
-    fcb $CF,$4A,$80,$3E,$2C,$B2,$B2,$B1,$B3,$82,$52,$A2,$80,$80,$80,$A2
-    fcb $DF,$D2,$A2,$A3,$80,$A1,$A2,$D1,$B1,$C2,$B2,$A2,$81,$C1,$CF,$D2
-    fcb $CF,$C1,$80,$80,$D3,$D2,$80,$D1,$D2,$E2,$C1,$80,$80,$80,$80,$D1
-    fcb $81,$D3,$D2,$D3,$80,$80,$D2,$B3,$A1,$C3,$09,$A1,$34,$C1,$CF,$F2
-    fcb $CF,$C1,$2E,$80,$06,$B3,$80,$B1,$B2,$D2,$24,$80,$A2,$80,$A2,$80
-    fcb $D3,$82,$A3,$A3,$80,$80,$A2,$D2,$20,$C2,$A3,$F1,$49,$C1,$CF,$D2
-    fcb $CF,$D1,$92,$80,$B1,$E4,$80,$D1,$A2,$A2,$24,$80,$80,$80,$80,$80
-    fcb $D1,$82,$D2,$D1,$80,$80,$D1,$B2,$80,$CF,$30,$D1,$F2,$C1,$CF,$F2
-    fcb $CF,$B1,$C2,$80,$D8,$E4,$80,$B1,$B2,$80,$80,$A1,$80,$80,$80,$D5
-    fcb $DF,$D3,$A1,$A1,$80,$80,$B1,$D2,$B3,$CF,$B3,$B1,$F2,$D3,$CF,$D2
-    fcb $CA,$D8,$9E,$80,$D8,$E4,$80,$D5,$AB,$80,$80,$80,$80,$80,$80,$D5
-    fcb $DF,$DE,$A4,$D1,$AA,$80,$D5,$DC,$DF,$CF,$DF,$C4,$B1,$CF,$CE,$FA
-    fcb $C4,$F8,$EC,$B8,$00,$84,$80,$B4,$BC,$80,$80,$80,$80,$80,$80,$D5
-    fcb $DF,$DE,$80,$AC,$80,$80,$B4,$BC,$F4,$C4,$F8,$C4,$BC,$CF,$C8,$D8
-    fcb $C4,$DC,$94,$D8,$DC,$E4,$80,$A4,$A8,$80,$80,$A8,$80,$80,$D8,$D5
-    fcb $DF,$DE,$D8,$00,$AC,$A8,$D4,$DC,$D4,$CC,$D8,$FC,$B8,$CF,$C8,$F8
-    fcb $CC,$5B,$C4,$27,$1F,$D4,$80,$80,$80,$80,$80,$80,$80,$80,$80,$20
-    fcb $DF,$DE,$1F,$DC,$DC,$D8,$20,$B8,$A4,$C4,$1F,$C8,$65,$CF,$CC,$D8
-    fcb $CC,$DC,$94,$C8,$DC,$1B,$80,$80,$80,$80,$80,$80,$80,$80,$80,$20
-    fcb $D4,$DE,$DC,$DC,$D8,$D8,$20,$D8,$34,$C8,$24,$4A,$B8,$CF,$65,$F8
-    fcb $CC,$63,$AC,$98,$20,$E8,$80,$A8,$80,$80,$D8,$80,$80,$80,$80,$20
-    fcb $DC,$DE,$20,$D8,$A8,$A8,$80,$BC,$60,$F8,$C4,$2A,$64,$D4,$DC,$AC
-    fcb $C7,$DB,$FA,$A8,$DA,$8A,$80,$80,$80,$80,$CA,$80,$80,$80,$80,$A4
-    fcb $05,$DF,$DA,$AF,$A3,$A2,$80,$B6,$FF,$DD,$64,$43,$C5,$C2,$E4,$33
-    fcb $C7,$6C,$D2,$A8,$80,$E2,$A1,$80,$D2,$80,$B2,$80,$80,$80,$80,$A4
-    fcb $C3,$DF,$20,$D3,$D3,$D2,$80,$D2,$FF,$C1,$5C,$F3,$C5,$C3,$C3,$D3
+    fcb $CF,$E8,$80,$40,$CC,$C8,$3A,$C4,$DC,$E4,$E8,$27,$80,$DC,$80,$D1
+    fcb $8C,$CB,$D4,$DB,$80,$A4,$AC,$80,$0D,$9C,$FC,$80,$DC,$D4,$CC,$E8
+    fcb $CF,$98,$80,$1A,$CC,$C8,$DC,$DC,$BC,$DC,$D8,$C8,$80,$BC,$80,$D1
+    fcb $DF,$DC,$80,$DB,$80,$D4,$D8,$80,$DC,$C8,$FA,$B4,$67,$DF,$C8,$88
+    fcb $CF,$CB,$80,$C5,$27,$98,$C4,$ED,$DE,$EA,$AB,$9A,$80,$D4,$A4,$D1
+    fcb $DF,$8A,$80,$DB,$80,$A5,$AF,$A8,$30,$CF,$FA,$DC,$49,$DF,$CE,$EA
+    fcb $CF,$2A,$80,$3E,$2C,$B2,$B2,$D1,$B3,$82,$52,$A2,$80,$80,$A1,$A2
+    fcb $81,$D2,$A3,$03,$80,$D1,$D2,$A8,$A1,$C2,$FA,$DC,$C1,$C1,$C3,$82
+    fcb $CF,$C1,$2E,$80,$D3,$D2,$80,$B1,$D2,$E2,$C1,$80,$80,$80,$80,$D1
+    fcb $83,$D3,$D2,$D3,$80,$A2,$A2,$D1,$20,$C3,$09,$A2,$30,$C1,$C2,$E2
+    fcb $CF,$C1,$D2,$80,$06,$20,$80,$D1,$B2,$D2,$29,$80,$A2,$80,$D2,$80
+    fcb $DF,$82,$A3,$A3,$80,$A1,$D2,$D2,$80,$C2,$A1,$D1,$92,$C1,$C3,$82
+    fcb $CF,$1C,$C2,$80,$D8,$D4,$80,$B1,$14,$B2,$29,$80,$80,$80,$D1,$80
+    fcb $DF,$82,$D2,$D1,$80,$A2,$D1,$B2,$80,$5C,$30,$B1,$F2,$C1,$C2,$E2
+    fcb $CF,$A8,$C2,$D1,$D8,$D4,$80,$D1,$A2,$A2,$A2,$A1,$80,$80,$B1,$D5
+    fcb $DF,$DF,$A1,$A1,$80,$80,$B1,$D2,$F1,$C3,$B3,$C4,$F2,$D3,$C3,$82
+    fcb $CA,$A8,$9E,$80,$D8,$D4,$80,$B5,$BF,$80,$80,$A4,$80,$80,$D5,$D5
+    fcb $DF,$DF,$A4,$D5,$A2,$A2,$D5,$D4,$DF,$CD,$DF,$C4,$B3,$CF,$CA,$EA
+    fcb $D4,$F8,$EC,$B8,$80,$E4,$80,$D4,$AC,$A8,$80,$A8,$80,$80,$00,$DC
+    fcb $DF,$8C,$D8,$80,$A2,$A2,$D5,$D4,$B4,$C4,$E8,$C4,$BC,$CF,$CA,$88
+    fcb $C4,$DC,$94,$D8,$DC,$94,$80,$B4,$B8,$80,$80,$80,$80,$80,$D8,$D4
+    fcb $8C,$8C,$D8,$80,$B4,$B8,$B4,$D8,$D4,$CC,$D8,$FC,$DC,$CF,$DC,$E8
+    fcb $CC,$5B,$C4,$27,$1F,$27,$80,$80,$80,$80,$80,$A8,$80,$80,$80,$1F
+    fcb $DC,$8C,$D8,$DC,$DC,$D8,$D4,$0C,$0A,$67,$34,$C8,$65,$CF,$CC,$DC
+    fcb $C4,$DC,$D4,$C8,$DC,$1B,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D4
+    fcb $D4,$8C,$DC,$DC,$DC,$D8,$D8,$D8,$D4,$C8,$24,$4A,$F8,$CF,$65,$F8
+    fcb $CC,$63,$BC,$98,$80,$E8,$80,$A8,$80,$80,$D8,$80,$80,$80,$80,$20
+    fcb $DC,$8C,$DA,$D8,$A8,$A8,$80,$F4,$4A,$05,$C4,$22,$64,$DC,$DC,$AC
+    fcb $C5,$DB,$DA,$A8,$DA,$8A,$80,$80,$80,$80,$CA,$80,$80,$80,$80,$B1
+    fcb $2B,$DF,$DA,$AF,$A3,$DA,$80,$DA,$FF,$DD,$64,$43,$C5,$C3,$BC,$32
+    fcb $C3,$7B,$F2,$A8,$80,$E2,$A1,$80,$D2,$80,$D2,$80,$80,$80,$80,$80
+    fcb $C3,$DF,$80,$D3,$D3,$DA,$80,$20,$FF,$C1,$64,$6C,$C5,$C3,$6D,$D3
 ; Scanlines 176 through 191.
-    fcb $C7,$D3,$B3,$A8,$D2,$D2,$80,$D1,$80,$80,$80,$D1,$80,$80,$80,$A4
-    fcb $C1,$DF,$D2,$E3,$A3,$A2,$80,$20,$F1,$C1,$5C,$6C,$3D,$3D,$C3,$B3
-    fcb $C7,$51,$D1,$C2,$B1,$B2,$A2,$20,$D2,$80,$80,$80,$D2,$80,$80,$A4
-    fcb $C1,$40,$D2,$83,$20,$D2,$80,$20,$B1,$49,$5C,$F2,$05,$C2,$80,$D3
-    fcb $C7,$CA,$41,$41,$D3,$80,$80,$D3,$80,$A2,$80,$D1,$1F,$80,$80,$D1
-    fcb $C1,$C2,$D2,$E3,$D3,$A3,$80,$D1,$80,$F2,$F3,$F2,$CF,$C3,$45,$B3
-    fcb $C7,$CA,$C3,$D3,$B1,$80,$80,$00,$D2,$80,$80,$80,$D3,$80,$80,$F2
-    fcb $C1,$92,$B2,$83,$D3,$D3,$A2,$80,$B1,$FF,$F2,$B2,$CF,$D1,$C3,$D3
-    fcb $CB,$CA,$9A,$FF,$DA,$80,$D1,$DF,$D8,$AA,$80,$D5,$D4,$DA,$80,$D2
-    fcb $B2,$EA,$DA,$E3,$DD,$ED,$DA,$80,$F5,$FF,$B8,$F5,$CF,$CE,$D8,$FD
-    fcb $CC,$CA,$A8,$DC,$00,$80,$D1,$00,$80,$80,$80,$00,$D8,$80,$80,$B4
-    fcb $B2,$D8,$1F,$A4,$DD,$8C,$A8,$B8,$FC,$F4,$F4,$A8,$40,$CE,$CC,$DC
-    fcb $CC,$CA,$E4,$E8,$D8,$80,$A8,$D4,$D8,$A8,$80,$D4,$D4,$D8,$B4,$C4
-    fcb $BC,$B8,$1F,$1F,$DD,$EC,$D8,$DC,$C8,$F4,$C4,$FA,$DC,$CE,$CC,$FC
-    fcb $CC,$CA,$84,$88,$80,$80,$80,$80,$80,$80,$0A,$1F,$80,$1F,$B4,$F4
-    fcb $DC,$D8,$1F,$1F,$AC,$DC,$AC,$C4,$4A,$80,$FC,$FA,$BC,$C4,$CC,$DC
-    fcb $CC,$CA,$E4,$1B,$D8,$80,$80,$D4,$D8,$80,$80,$D4,$80,$DC,$80,$D4
-    fcb $60,$B8,$B3,$D4,$DC,$AC,$DC,$F4,$F8,$0D,$05,$FA,$80,$C4,$CC,$FC
-    fcb $CC,$CA,$1A,$1B,$80,$A7,$80,$80,$20,$80,$80,$80,$80,$20,$80,$1F
-    fcb $DC,$80,$B3,$F4,$FC,$DC,$AC,$20,$F8,$23,$F8,$FA,$D8,$C4,$CB,$DC
-    fcb $CB,$CA,$D4,$80,$D8,$A7,$80,$80,$DF,$80,$80,$80,$80,$DC,$D8,$0B
-    fcb $3D,$27,$B3,$D7,$DF,$AD,$DF,$AA,$80,$03,$D8,$FA,$B8,$D1,$CB,$BF
-    fcb $CB,$CA,$D4,$80,$D2,$A2,$80,$80,$80,$80,$80,$80,$80,$D3,$D8,$6A
-    fcb $41,$3B,$D3,$F3,$E3,$D3,$D2,$80,$80,$B2,$B1,$FA,$20,$F1,$C2,$D3
-    fcb $CB,$74,$D4,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D8,$A3
-    fcb $A3,$D1,$B3,$D3,$83,$F3,$A3,$A3,$80,$B2,$B1,$FA,$20,$D1,$C2,$B3
-    fcb $CB,$C2,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$D2,$20
-    fcb $09,$3C,$A2,$24,$E3,$D3,$D3,$D2,$D2,$B2,$F1,$D1,$20,$B1,$D3,$D3
-    fcb $CB,$C2,$D2,$80,$80,$80,$D1,$80,$80,$80,$80,$80,$80,$80,$80,$F1
-    fcb $F3,$D1,$D3,$D3,$D3,$B3,$D3,$A2,$D2,$80,$B1,$80,$20,$80,$F3,$F2
-    fcb $CB,$D3,$F2,$80,$80,$A3,$D3,$D2,$80,$80,$80,$80,$80,$80,$D2,$F3
-    fcb $40,$B3,$F3,$40,$F3,$D3,$D3,$80,$80,$80,$80,$80,$20,$B1,$D3,$D3
+    fcb $6C,$7A,$B1,$B2,$D2,$D2,$80,$D1,$80,$80,$20,$D1,$80,$80,$80,$80
+    fcb $C1,$DF,$DA,$D3,$A3,$A2,$80,$D2,$F1,$C1,$5C,$6C,$D1,$3D,$C3,$B3
+    fcb $C3,$CA,$D1,$D3,$B1,$B2,$A2,$D1,$D2,$80,$20,$80,$D2,$80,$80,$B1
+    fcb $C1,$40,$DA,$2C,$D1,$D2,$80,$20,$B1,$49,$5C,$F3,$05,$C3,$A2,$D2
+    fcb $C3,$CA,$5C,$41,$D3,$80,$80,$D2,$80,$A2,$20,$D1,$1F,$80,$80,$D1
+    fcb $C1,$C2,$DA,$D3,$D3,$DF,$A2,$D1,$80,$F2,$F3,$F2,$C3,$C3,$45,$B3
+    fcb $C3,$CA,$C3,$D3,$B1,$80,$80,$D1,$D2,$80,$0A,$80,$D3,$80,$80,$D2
+    fcb $C1,$92,$DA,$D3,$D3,$DF,$DA,$80,$B1,$FF,$F2,$00,$C3,$D1,$D3,$D1
+    fcb $CA,$CA,$9A,$EF,$DB,$80,$D5,$DE,$80,$AA,$0A,$D1,$D5,$DA,$80,$F2
+    fcb $B2,$EA,$DA,$A7,$DD,$DF,$DA,$80,$F5,$FF,$B8,$F5,$CD,$CE,$D8,$FD
+    fcb $CC,$CA,$A8,$88,$B4,$80,$A8,$00,$D8,$80,$0A,$D4,$D8,$DA,$80,$F4
+    fcb $B2,$D8,$DA,$80,$DD,$DF,$DA,$B8,$FC,$F4,$C4,$D8,$FC,$CE,$CC,$DC
+    fcb $C8,$CA,$E4,$E8,$D8,$80,$80,$D4,$80,$A8,$0A,$D4,$D4,$80,$B4,$C4
+    fcb $BC,$BC,$B3,$80,$DD,$DF,$AC,$C4,$C8,$B4,$C4,$FA,$DC,$CE,$CC,$FC
+    fcb $CC,$CA,$84,$D8,$80,$80,$A8,$80,$D8,$80,$0A,$D4,$80,$D8,$B4,$F4
+    fcb $DC,$D8,$B3,$1F,$A4,$AC,$DC,$C4,$4A,$0A,$FC,$FA,$20,$C4,$CC,$DC
+    fcb $C8,$CA,$0A,$1B,$D8,$80,$80,$D4,$20,$80,$80,$D4,$80,$DC,$80,$21
+    fcb $60,$B8,$B3,$D4,$DC,$DC,$AC,$F4,$F8,$0D,$05,$FA,$20,$C4,$CC,$FC
+    fcb $CF,$CA,$3F,$1B,$80,$A7,$80,$80,$DC,$80,$80,$80,$80,$20,$D8,$1F
+    fcb $DC,$09,$B3,$F4,$F8,$DC,$DC,$A8,$B8,$02,$F8,$FA,$D8,$DC,$CA,$DC
+    fcb $CF,$CA,$D4,$80,$D8,$A7,$80,$80,$D3,$80,$80,$80,$80,$DC,$80,$0B
+    fcb $3D,$09,$B3,$D7,$FF,$AD,$D7,$D8,$80,$03,$D8,$FA,$B8,$D1,$CA,$FE
+    fcb $CF,$CA,$D4,$80,$D2,$80,$80,$80,$80,$80,$80,$80,$80,$D3,$80,$6A
+    fcb $41,$D3,$D3,$F3,$D3,$D2,$D2,$A2,$80,$B2,$B3,$FA,$B8,$F1,$C3,$D3
+    fcb $CF,$C3,$D4,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$A3
+    fcb $A3,$09,$20,$D3,$D3,$5D,$A3,$D2,$80,$80,$B1,$FA,$20,$D1,$C2,$09
+    fcb $CF,$74,$B2,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    fcb $09,$34,$D2,$E1,$F3,$D3,$D3,$D3,$80,$F2,$F1,$B3,$D2,$B1,$2E,$D3
+    fcb $CF,$D3,$D2,$80,$80,$80,$D1,$80,$80,$80,$80,$80,$80,$80,$D2,$F1
+    fcb $B3,$D1,$F3,$D3,$D3,$B3,$D3,$A2,$D2,$80,$B1,$D1,$80,$D1,$D3,$F2
+    fcb $CF,$C2,$F2,$80,$80,$D1,$D3,$D2,$80,$80,$80,$80,$80,$80,$80,$F3
+    fcb $40,$F2,$D3,$F3,$F3,$D2,$D3,$80,$80,$80,$80,$80,$80,$B1,$F3,$D3
     end
     endc
 
 ; ========================================================================
-; MODULO_INTRO
+; MODULE_INTRO_CONTROLLER
 ; Chains the cover, animated intro, and game.
-    ifdef MODULO_INTRO
+    ifdef MODULE_INTRO_CONTROLLER
 ; Runs in high RAM while the opening uses $0400-$3FFF.
-MUSICA         equ 1
+MUSIC         equ 1
 PIA_ROWS       equ $FF00
 PIA_LINE       equ $FF01
 PIA_COLUMNS    equ $FF02
 PIA_FIELD      equ $FF03
 VIDEO_B        equ $2400
-CAPA_ENTRADA   equ $2200
-VIDEO_INTRO_PRETO equ $8051
-SOM_IRQ_ENTRADA equ $804B
-SOM_PAUSAR     equ $8006
-SOM_CAMPO      equ $8054
-SOM_MEIO       equ $800C
-SOM_TECLADO    equ $800F
-EFEITOS_CAMPO  equ $801B
+SOUND_PAUSE     equ $8006
+SOUND_FIELD      equ $8054
+SOUND_HALF       equ $800C
+SOUND_KEYBOARD    equ $800F
+EFFECTS_FIELD  equ $801B
 
-
-; --- Intro direct page and work areas ---
-fluxo         equ $0307
-historia      equ $0309
-restantes     equ $030D
-controle      equ $030E
+stream         equ $0307
+story      equ $0309
+remaining     equ $030D
+control      equ $030E
 bits          equ $030F
-espaco        equ $0312
-som_presente  equ $0315
-teclas_som    equ $0316
-som_tocando   equ $0317
+space        equ $0312
+sound_present  equ $0315
+keys_sound    equ $0316
+sound_playing   equ $0317
 kid_joystick  equ $031F
-efeitos_ativos equ $031A
-atalho_intro  equ $0364
-intro_celula  equ $0358
-intro_fundo   equ $035E
-intro_modo    equ $0361
-intro_tecla   equ $0360
-intro_destino equ $0365
-intro_ao_vsync equ $0367
-intro_repetidos equ $0369
-intro_atlas_baixo equ $036A
-intro_atlas_alto equ $036B
+effects_active equ $031A
+shortcut_intro  equ $0364
+intro_cell  equ $0358
+intro_background   equ $035E
+intro_mode    equ $0361
+intro_key   equ $0360
+intro_destination equ $0365
+intro_on_vsync equ $0367
+intro_repeated equ $0369
+intro_atlas_lower equ $036A
+intro_atlas_high equ $036B
 intro_atlas_extra equ $036C
-intro_fixos    equ $036D
-intro_plano    equ $0363
-intro_leitura equ $030B
-GLIFOS_BAIXOS equ $3000
-GLIFOS_ALTOS  equ $0140
-JANELA_INTRO  equ $2000
+intro_fixed    equ $036D
+intro_plane    equ $0363
+intro_input_read equ $030B
+GLYPHS_LOW equ $3000
+GLYPHS_UPPER  equ $0140
+WINDOW_INTRO  equ $2000
 SPRITES_INTRO equ $7400
 
-
-; --- Vectors used by the intro renderer ---
-; The JMPs correspond to INTRO_* in MODULO_ABERTURA.
-; The entry point sets DP, installs the IRQ, and runs the cover, intro, and game in sequence.
               org $7C00
               setdp $03
-              jmp kid_intro_inicio
-              jmp preparar_fluxo
-              jmp ler_byte
-              jmp esperar_campo
-              jmp ler_tecla_d
-              jmp campo_confirmado
-              jmp sincronizar_troca
-              jmp ajustar_base
-              jmp intro_pintar_mosaico
-              jmp intro_posicionar
-              jmp intro_preparar_quadro
-              jmp intro_salvar_quadro
-              jmp intro_expandir_atlas
-              jmp intro_fixar_cortinas
-              jmp intro_ler_botao
-kid_intro_inicio:
+              jmp kid_intro_start
+              jmp prepare_stream
+              jmp read_byte
+              jmp wait_field
+              jmp read_key_d
+              jmp field_confirmed
+              jmp synchronize_swap
+              jmp adjust_base
+              jmp intro_paint_tile
+              jmp intro_position
+              jmp intro_prepare_frame
+              jmp intro_save_frame
+              jmp intro_expand_atlas
+              jmp intro_pin_curtains
+              jmp intro_read_button
+kid_intro_start:
               lds #$0400
               lda #3
               tfr a,dp
@@ -1551,55 +1506,53 @@ kid_intro_inicio:
               sta PIA_LINE
               lda #$7F
               sta PIA_COLUMNS
-              clr <espaco
-              clr <efeitos_ativos
-              clr <som_tocando
+              clr <space
+              clr <effects_active
+              clr <sound_playing
               clr <kid_joystick
               lda #1
-              sta <som_presente
-              ; Install the music IRQ. Write the JMP opcodes at
-              ; $010C/$FEF7, their operands at $010D/$FEF8, and the CPU
-              ; IRQ vector at $FFF8. The handler is in the audio vector table.
+              sta <sound_present
+              ; The vector points to the IRQ within the musical module.
               lda #$7E
               sta $010C
               sta $FEF7
-              ldd #SOM_IRQ_ENTRADA
+              ldd #$804B
               std $010D
               std $FEF8
               std $FFF8
-              jsr CAPA_ENTRADA    ; cover music plays until Space, the joystick button, or the end of the track
+              jsr $2200           ; cover music plays until Space, the joystick button, or the end of the track
               clr $0071           ; After the cover, RESET starts the BASIC cold.
-              jsr SOM_PAUSAR      ; the animated opening only uses video synchronization
+              jsr SOUND_PAUSE      ; the animated opening only uses video synchronization
               ldx #$2400
               ldy $23FE
               ldu #$0400
-              bsr kid_intro_copiar
+              bsr kid_intro_copy
               ldx #SPRITES_INTRO+31
               lda #$FF
-intro_limpar_cache:
+intro_clear_cache:
               sta ,x
               leax 32,x
               cmpx #$7C1F
-              bne intro_limpar_cache
+              bne intro_clear_cache
               jsr $0400
-              sta <atalho_intro
+              sta <shortcut_intro
 
-              jsr VIDEO_INTRO_PRETO           ; remove the opening before preparing $3E00
+              jsr $8051           ; remove the opening before preparing $3E00
 
               ldx #$4000
               ldy ,x++
               ldu #$0400
-              bsr kid_intro_copiar
+              bsr kid_intro_copy
               jmp $0400
 
 ; The packer rounds the two modules to multiples of eight bytes.
-kid_intro_copiar:
+kid_intro_copy:
               leay ,y
-              beq kid_intro_copiar_fim
+              beq kid_intro_copy_end
               tfr y,d
               bitb #7
-              bne kid_intro_copiar_fim
-kid_intro_copiar_bloco:
+              bne kid_intro_copy_end
+kid_intro_copy_block:
               ldd ,x++
               std ,u++
               ldd ,x++
@@ -1609,310 +1562,306 @@ kid_intro_copiar_bloco:
               ldd ,x++
               std ,u++
               leay -8,y
-              bne kid_intro_copiar_bloco
-kid_intro_copiar_fim:
+              bne kid_intro_copy_block
+kid_intro_copy_end:
               rts
 
 ; --- intro_teclado.inc ---
-ler_tecla_d:
+read_key_d:
               ; The D line also meets the joystick button. Check
               ; That she's high before she selects the column from D.
-              tst <som_tocando
-              beq ler_d_linha_direta
-              lda <teclas_som
-              bra testar_linha_d
-ler_d_linha_direta:
+              tst <sound_playing
+              beq read_d_line_direct
+              lda <keys_sound
+              bra test_line_d
+read_d_line_direct:
               lda PIA_ROWS
-testar_linha_d:
+test_line_d:
               ora #$FE
               cmpa #$FF
-              beq selecionar_d
+              beq select_d
               tsta
               rts
-selecionar_d:
+select_d:
               lda #$EF         ; D: column 4, row 0, low level.
               sta PIA_COLUMNS
-              tst <som_tocando
-              beq ler_d_direto
-              jsr SOM_TECLADO
-              bra testar_d
-ler_d_direto:
+              tst <sound_playing
+              beq read_d_direct
+              jsr SOUND_KEYBOARD
+              bra test_d
+read_d_direct:
               lda PIA_ROWS
-testar_d:
+test_d:
               ldb #$7F
               stb PIA_COLUMNS  ; Restore the Space column.
               bita #1
               rts
 
 ; --- intro_video.inc ---
-ajustar_base:
+adjust_base:
               ; A contains the video base in 512 bytes units.
               ldx #$FFC6
               ldb #7
-ajustar_bit_base:
+adjust_bit_base:
               lsra
-              bcc limpar_bit_base
+              bcc clear_bit_base
               sta 1,x
-              bra avancar_bit_base
-limpar_bit_base:
+              bra advance_bit_base
+clear_bit_base:
               sta ,x
-avancar_bit_base:
+advance_bit_base:
               leax 2,x
               decb
-              bne ajustar_bit_base
+              bne adjust_bit_base
               rts
-sincronizar_troca:
+synchronize_swap:
               lda PIA_COLUMNS
-              bsr esperar_campo
-              tst <som_tocando
-              bne meio_com_som
-              bra esperar_meio_campo
-meio_com_som:
-              jmp SOM_MEIO
+              bsr wait_field
+              tst <sound_playing
+              bne half_with_sound
+              bra wait_half_field
+half_with_sound:
+              jmp SOUND_HALF
 
-esperar_campo:
+wait_field:
               tst PIA_FIELD
-              bpl esperar_campo
-campo_confirmado:
+              bpl wait_field
+field_confirmed:
               lda PIA_COLUMNS
-              tst <som_tocando
-              bne campo_com_som
-              tst <efeitos_ativos
-              bne campo_com_efeitos
+              tst <sound_playing
+              bne field_with_sound
+              tst <effects_active
+              bne field_with_effects
               rts
-campo_com_som:
-              jmp SOM_CAMPO
+field_with_sound:
+              jmp SOUND_FIELD
 
-campo_com_efeitos:
-              jmp EFEITOS_CAMPO
+field_with_effects:
+              jmp EFFECTS_FIELD
 
-esperar_meio_campo:
+wait_half_field:
               lda PIA_ROWS
               ldb #96
-esperar_linha:
+wait_line:
               tst PIA_LINE
-              bpl esperar_linha
+              bpl wait_line
               lda PIA_ROWS
               decb
-              bne esperar_linha
+              bne wait_line
               rts
 
 
-intro_ler_botao:
+intro_read_button:
               ; With all the high columns, rows 0 and 1 are from the buttons.
               ldb #$FF
               stb PIA_COLUMNS
-              tst <som_tocando
-              beq intro_botao_direto
-              jsr SOM_TECLADO
-              bra intro_botao_colunas
-intro_botao_direto:
+              tst <sound_playing
+              beq intro_button_direct
+              jsr SOUND_KEYBOARD
+              bra intro_button_columns
+intro_button_direct:
               lda PIA_ROWS
-intro_botao_colunas:
+intro_button_columns:
               ldb #$7F
               stb PIA_COLUMNS
               coma
               anda #3
-              beq intro_sem_botao
+              beq intro_without_button
               sta <kid_joystick
-intro_sem_botao:
+intro_without_button:
               rts
 
-
-; --- Incremental delta decompression ---
 ; Decodes an entire reference in the window.
 ; bytes ready, and the common loop copies with two pointers in registers.
-preparar_fluxo:
-              std <fluxo
-              ldd #JANELA_INTRO
-              std <historia
-              std <intro_leitura
+prepare_stream:
+              std <stream
+              ldd #WINDOW_INTRO
+              std <story
+              std <intro_input_read
               clr <bits
               rts
 
-ler_byte:
-              ldx <intro_leitura
-              cmpx <historia
-              bne intro_ler_pronto
+read_byte:
+              ldx <intro_input_read
+              cmpx <story
+              bne intro_read_ready
               bsr intro_token
-              ldx <intro_leitura
-intro_ler_pronto:
+              ldx <intro_input_read
+intro_read_ready:
               lda ,x+
               cmpx #VIDEO_B
-              bne intro_byte_pronto
-              ldx #JANELA_INTRO
-intro_byte_pronto:
-              stx <intro_leitura
+              bne intro_byte_ready
+              ldx #WINDOW_INTRO
+intro_byte_ready:
+              stx <intro_input_read
               tsta
               rts
 
 intro_token:
-              ldx <fluxo
+              ldx <stream
               tst <bits
-              bne intro_bits_prontos
+              bne intro_bits_ready
               lda ,x+
-              sta <controle
+              sta <control
               lda #8
               sta <bits
-intro_bits_prontos:
+intro_bits_ready:
               dec <bits
-              lsr <controle
-              bcs intro_referencia
+              lsr <control
+              bcs intro_reference
               lda ,x+
-              stx <fluxo
-              ldx <historia
+              stx <stream
+              ldx <story
               sta ,x+
               cmpx #VIDEO_B
-              bne intro_literal_pronto
-              ldx #JANELA_INTRO
-intro_literal_pronto:
-              stx <historia
+              bne intro_literal_ready
+              ldx #WINDOW_INTRO
+intro_literal_ready:
+              stx <story
               rts
 
-intro_referencia:
+intro_reference:
               ldd ,x++
-              stx <fluxo
+              stx <stream
               pshs y,a
               lsra
               lsra
               lsra
               adda #3
-              sta <restantes
+              sta <remaining
               puls a
               anda #3
-              addd <historia
+              addd <story
               cmpa #$24
-              bcs intro_origem_pronta
+              bcs intro_origin_ready
               suba #4
-intro_origem_pronta:
+intro_origin_ready:
               tfr d,y
-              ldx <historia
-              ldb <restantes
+              ldx <story
+              ldb <remaining
               cmpx #VIDEO_B-34
-              bcc intro_copiar_com_volta
+              bcc intro_copy_with_wrap
               cmpy #VIDEO_B-34
-              bcc intro_copiar_com_volta
-intro_copiar_direto:
+              bcc intro_copy_with_wrap
+intro_copy_direct:
               lda ,y+
               sta ,x+
               decb
-              bne intro_copiar_direto
-              bra intro_referencia_pronta
-intro_copiar_com_volta:
+              bne intro_copy_direct
+              bra intro_reference_ready
+intro_copy_with_wrap:
               lda ,y+
               cmpy #VIDEO_B
-              bne intro_gravar_referencia
-              ldy #JANELA_INTRO
-intro_gravar_referencia:
+              bne intro_write_reference
+              ldy #WINDOW_INTRO
+intro_write_reference:
               sta ,x+
               cmpx #VIDEO_B
-              bne intro_contar_referencia
-              ldx #JANELA_INTRO
-intro_contar_referencia:
+              bne intro_count_reference
+              ldx #WINDOW_INTRO
+intro_count_reference:
               decb
-              bne intro_copiar_com_volta
-intro_referencia_pronta:
-              stx <historia
+              bne intro_copy_with_wrap
+intro_reference_ready:
+              stx <story
               puls y,pc
 
 ; The generator aligns the deltas so that no one crosses the end of the window.
 ; Produce until there is an entire picture available to the U reader.
-intro_preparar_quadro:
-              ldd <historia
-              subd <intro_leitura
+intro_prepare_frame:
+              ldd <story
+              subd <intro_input_read
               bita #3
-              bne intro_quadro_pronto
+              bne intro_frame_ready
               jsr intro_token
               tst PIA_FIELD
-              bpl intro_preparar_quadro
-              jsr [intro_ao_vsync]
-              bra intro_preparar_quadro
-intro_quadro_pronto:
-              ldu <intro_leitura
+              bpl intro_prepare_frame
+              jsr [intro_on_vsync]
+              bra intro_prepare_frame
+intro_frame_ready:
+              ldu <intro_input_read
               lda ,u+
               cmpa #$FF
-              bne intro_duracao_pronta
-              ldd #JANELA_INTRO
-              std <intro_leitura
-              bra intro_preparar_quadro
-intro_duracao_pronta:
+              bne intro_duration_ready
+              ldd #WINDOW_INTRO
+              std <intro_input_read
+              bra intro_prepare_frame
+intro_duration_ready:
               tsta
               rts
 
-intro_salvar_quadro:
+intro_save_frame:
               cmpu #VIDEO_B
-              bne intro_gravar_cursor
-              ldu #JANELA_INTRO
-intro_gravar_cursor:
-              stu <intro_leitura
+              bne intro_write_cursor
+              ldu #WINDOW_INTRO
+intro_write_cursor:
+              stu <intro_input_read
               rts
 
-
-; --- Tile atlas in RAM ---
-intro_expandir_atlas:
+intro_expand_atlas:
               tfr d,x
               lda ,x+
-              sta <intro_repetidos
+              sta <intro_repeated
               ldd ,x++
-              std <intro_atlas_baixo
+              std <intro_atlas_lower
               ldd ,x++
               std <intro_atlas_extra
               tfr x,d
-              jsr preparar_fluxo
-              clr <intro_plano
-intro_expandir_plano:
+              jsr prepare_stream
+              clr <intro_plane
+intro_expand_plane:
               clra
-              ldb <intro_atlas_baixo
+              ldb <intro_atlas_lower
               tfr d,y
-              ldu #GLIFOS_BAIXOS
-              bsr intro_expandir_banco
-              tst <intro_tecla
-              bne intro_atlas_pronto
+              ldu #GLYPHS_LOW
+              bsr intro_expand_bank
+              tst <intro_key
+              bne intro_atlas_ready
               clra
-              ldb <intro_atlas_alto
-              beq intro_expandir_extra
+              ldb <intro_atlas_high
+              beq intro_expand_extra
               tfr d,y
-              ldu #GLIFOS_ALTOS
-              bsr intro_expandir_banco
-              tst <intro_tecla
-              bne intro_atlas_pronto
-intro_expandir_extra:
+              ldu #GLYPHS_UPPER
+              bsr intro_expand_bank
+              tst <intro_key
+              bne intro_atlas_ready
+intro_expand_extra:
               clra
               ldb <intro_atlas_extra
-              beq intro_proximo_plano
+              beq intro_next_plane
               tfr d,y
               ldu #$0000
-              bsr intro_expandir_banco
-              tst <intro_tecla
-              bne intro_atlas_pronto
-intro_proximo_plano:
-              inc <intro_plano
-              lda <intro_plano
+              bsr intro_expand_bank
+              tst <intro_key
+              bne intro_atlas_ready
+intro_next_plane:
+              inc <intro_plane
+              lda <intro_plane
               cmpa #8
-              bne intro_expandir_plano
-intro_atlas_pronto:
+              bne intro_expand_plane
+intro_atlas_ready:
               rts
-intro_expandir_banco:
-              lda <intro_plano
+intro_expand_bank:
+              lda <intro_plane
               leau a,u
-intro_expandir_glifos:
-              jsr ler_byte
+intro_expand_glyphs:
+              jsr read_byte
               sta ,u
               leau 8,u
               tst PIA_FIELD
-              bpl intro_proximo_glifo
-              jsr [intro_ao_vsync]
-              tst <intro_tecla
-              bne intro_glifos_prontos
-intro_proximo_glifo:
+              bpl intro_next_glyph
+              jsr [intro_on_vsync]
+              tst <intro_key
+              bne intro_glyphs_ready
+intro_next_glyph:
               leay -1,y
-              bne intro_expandir_glifos
-intro_glifos_prontos:
+              bne intro_expand_glyphs
+intro_glyphs_ready:
               rts
 
 ; Recalculate the address only after a jump.
 ; advance by the address already stored, with adjustment on the edge of the line.
-intro_posicionar:
+intro_position:
               pshs b
               andb #$F0
               lslb
@@ -1921,46 +1870,44 @@ intro_posicionar:
               rola
               lslb
               rola
-              adda <intro_fundo
+              adda <intro_background
               tfr d,x
               puls b
               andb #$0F
-              tst <intro_modo
-              bne intro_posicionar_x
+              tst <intro_mode
+              bne intro_position_x
               lslb
-intro_posicionar_x:
+intro_position_x:
               abx
-              stx <intro_destino
+              stx <intro_destination
               rts
 
 ; A = Atlas index, Y = Mosaic address.
-intro_atlas_mosaico:
+intro_atlas_tile:
               ldb #8
               mul
-              ldy #GLIFOS_BAIXOS
+              ldy #GLYPHS_LOW
               cmpa #4
-              bcs intro_mosaico_endereco
+              bcs intro_tile_address
               cmpd #184*8
-              bcc intro_mosaico_extra
+              bcc intro_tile_extra
               suba #4
-              ldy #GLIFOS_ALTOS
-intro_mosaico_endereco:
+              ldy #GLYPHS_UPPER
+intro_tile_address:
               leay d,y
               rts
-intro_mosaico_extra:
+intro_tile_extra:
               subd #184*8
               tfr d,y
               rts
 
-
-; --- Backbuffer rendering and generated routines ---
-intro_pintar_mosaico:
-              tst <intro_modo
-              beq intro_mosaico_compilado
-              cmpa <intro_repetidos
-              bcs intro_repetido_mono
-              bsr intro_atlas_mosaico
-              ldx <intro_destino
+intro_paint_tile:
+              tst <intro_mode
+              beq intro_tile_compiled
+              cmpa <intro_repeated
+              bcs intro_repeated_mono
+              bsr intro_atlas_tile
+              ldx <intro_destination
               ldd ,y++
               sta ,x
               stb 16,x
@@ -1973,11 +1920,11 @@ intro_pintar_mosaico:
               ldd ,y
               sta 96,x
               stb 112,x
-              bra intro_mosaico_avancar_mono
-intro_repetido_mono:
-              bsr intro_atlas_mosaico
+              bra intro_tile_advance_mono
+intro_repeated_mono:
+              bsr intro_atlas_tile
               ldd ,y
-              ldx <intro_destino
+              ldx <intro_destination
               sta ,x
               stb 16,x
               sta 32,x
@@ -1986,74 +1933,71 @@ intro_repetido_mono:
               stb 80,x
               sta 96,x
               stb 112,x
-intro_mosaico_avancar_mono:
+intro_tile_advance_mono:
               leax 1,x
               ldb #112
-              bra intro_mosaico_avancar
+              bra intro_tile_advance
 
 ; Fixed entrances to the curtain, followed by the cache of the other mosaics.
-intro_fixar_cortinas:
-              tst <intro_tecla
-              bne intro_cortinas_prontas
+intro_pin_curtains:
+              tst <intro_key
+              bne intro_curtains_ready
               clra
-intro_fixar_sprite:
+intro_pin_sprite:
               pshs a
-              bsr intro_endereco_fixo
+              bsr intro_address_fixed
               lda ,s
-              bsr intro_compilar_sprite
+              bsr intro_compile_sprite
               puls a
               inca
-              cmpa <intro_fixos
-              bcs intro_fixar_sprite
-intro_cortinas_prontas:
+              cmpa <intro_fixed
+              bcs intro_pin_sprite
+intro_curtains_ready:
               rts
 
-intro_mosaico_compilado:
-              cmpa <intro_fixos
-              bcc intro_mosaico_cache
-              bsr intro_endereco_fixo
-              bra intro_executar_sprite
+intro_tile_compiled:
+              cmpa <intro_fixed
+              bcc intro_tile_cache
+              bsr intro_address_fixed
+              bra intro_execute_sprite
 
-intro_endereco_fixo:
+intro_address_fixed:
               ldb #32
               mul
               addd #SPRITES_INTRO
               tfr d,y
               rts
 
-intro_mosaico_cache:
+intro_tile_cache:
               pshs a
               ldb #32
               mul
-              tst <intro_fixos
-              beq intro_cache_livre
+              tst <intro_fixed
+              beq intro_cache_free
               anda #1
               adda #6
-              bra intro_endereco_pronto
-intro_cache_livre:
+              bra intro_address_ready
+intro_cache_free:
               anda #7
-intro_endereco_pronto:
+intro_address_ready:
               addd #SPRITES_INTRO
               tfr d,y
               puls a
               cmpa 31,y
-              beq intro_executar_sprite
-              bsr intro_compilar_sprite
-              bra intro_executar_sprite
+              beq intro_execute_sprite
+              bsr intro_compile_sprite
+              bra intro_execute_sprite
 
-; --- Compile intro tiles in RAM ---
-; A = atlas index. Y = 32-byte cache slot. Copies the
-; 24-byte template and patches its four operands with the tile image.
-intro_compilar_sprite:
+intro_compile_sprite:
               sta 31,y
               pshs a,y,u
               tfr y,u
-              ldx #intro_modelo_sprite
+              ldx #intro_template_sprite
               ldy #24
-              jsr kid_intro_copiar
+              jsr kid_intro_copy
               puls a,y
               tfr y,x
-              jsr intro_atlas_mosaico
+              jsr intro_atlas_tile
               ldd ,y++
               std 1,x
               ldd ,y++
@@ -2065,33 +2009,31 @@ intro_compilar_sprite:
               tfr x,y
               puls u
               rts
-intro_executar_sprite:
-              ldx <intro_destino
+intro_execute_sprite:
+              ldx <intro_destination
               jsr ,y
               leax 2,x
               ldb #96
 
-intro_mosaico_avancar:
-              inc <intro_celula+1
-              bne intro_mosaico_coluna
-              inc <intro_celula
-intro_mosaico_coluna:
-              lda <intro_celula+1
+intro_tile_advance:
+              inc <intro_cell+1
+              bne intro_tile_column
+              inc <intro_cell
+intro_tile_column:
+              lda <intro_cell+1
               bita #$0F
-              bne intro_mosaico_pronto
+              bne intro_tile_ready
               abx
-intro_mosaico_pronto:
-              stx <intro_destino
+intro_tile_ready:
+              stx <intro_destination
               tst PIA_FIELD
-              bmi intro_mosaico_vsync
+              bmi intro_tile_vsync
               rts
-intro_mosaico_vsync:
-              jmp [intro_ao_vsync]
-
-; --- Instruction template for the sprite cache ---
+intro_tile_vsync:
+              jmp [intro_on_vsync]
 ; Copied template for sprite RAM. The four immediate operands
 ; are filled with the bytes of the art before the first execution.
-intro_modelo_sprite:
+intro_template_sprite:
               ldd #$8080
               std ,x
               ldd #$8080
@@ -2105,9 +2047,9 @@ intro_modelo_sprite:
     endc
 
 ; ========================================================================
-; MODULO_ABERTURA
+; MODULE_INTRO_DATA
 ; SG12 stage, credits, and animation deltas.
-    ifdef MODULO_ABERTURA
+    ifdef MODULE_INTRO_DATA
 ; The module occupies the future demo page A. The two 3 KiB pages
 ; serve the stage in SG12 and monochromatic credits.
 PIA_ROWS      equ $FF00
@@ -2115,71 +2057,67 @@ PIA_FIELD     equ $FF03
 VDG_MODE      equ $FF22
 VIDEO_INTRO_A equ $2400
 VIDEO_INTRO_B equ $3400
-VIDEO_TAMANHO equ 16*192
-GLIFOS_BAIXOS equ $3000          ; 128 mosaics of eight bytes
-GLIFOS_ALTOS  equ $0140          ; 56 mosaics below the direct page
+VIDEO_SIZE equ 16*192
+GLYPHS_LOW equ $3000          ; 128 mosaics of eight bytes
+GLYPHS_UPPER  equ $0140          ; 56 mosaics below the direct page
 SAM_INTRO_A   equ $FFCC
 SAM_INTRO_B   equ $FFCD
 
-
-; --- Interface with MODULO_INTRO and MODULO_FAIXAS ---
-INTRO_FLUXO   equ $7C03
+INTRO_STREAM   equ $7C03
 INTRO_BYTE    equ $7C06
-INTRO_CAMPO   equ $7C09
-INTRO_TECLA_D equ $7C0C
+INTRO_FIELD   equ $7C09
+INTRO_KEY_D equ $7C0C
 INTRO_ACK     equ $7C0F
-INTRO_SINC    equ $7C12
+INTRO_SYNC    equ $7C12
 INTRO_BASE    equ $7C15
-INTRO_PINTAR  equ $7C18
-INTRO_POSICAO equ $7C1B
-INTRO_LER_QUADRO equ $7C1E
-INTRO_SALVAR  equ $7C21
-intro_expandir_atlas equ $7C24
-INTRO_CORTINAS equ $7C27
-INTRO_BOTAO   equ $7C2A
-INTRO_FAIXAS  equ $7300
-SOM_INICIO    equ $8000
-SOM_CONTINUAR equ SOM_INICIO+3
-SOM_TECLADO   equ SOM_INICIO+15
+INTRO_PAINT  equ $7C18
+INTRO_POSITION_VECTOR equ $7C1B
+INTRO_READ_FRAME equ $7C1E
+INTRO_SAVE  equ $7C21
+intro_expand_atlas equ $7C24
+INTRO_CURTAINS equ $7C27
+INTRO_BUTTON   equ $7C2A
+INTRO_BANDS  equ $7300
+SOUND_START    equ $8000
+SOUND_CONTINUE equ SOUND_START+3
+SOUND_KEYBOARD   equ SOUND_START+15
 
-som_presente  equ $0315
-som_tocando   equ $0317
-espaco        equ $0312
-intro_celula  equ $0358
-intro_tempo   equ $035A
-intro_conta   equ $035B
-intro_glifo   equ $035C
-intro_fundo   equ $035E
-intro_proximo equ $035F
-intro_tecla   equ $0360
-intro_modo    equ $0361           ; 0 for SG12, 1 for monochrome
-intro_limpezas equ $0362
-intro_plano   equ $0363
-intro_destino equ $0365
-intro_ao_vsync equ $0367
-intro_repetidos equ $0369
-intro_atlas_baixo equ $036A
-intro_atlas_alto equ $036B
+sound_present  equ $0315
+sound_playing   equ $0317
+space        equ $0312
+intro_cell  equ $0358
+intro_time   equ $035A
+intro_count   equ $035B
+intro_glyph   equ $035C
+intro_background   equ $035E
+intro_next equ $035F
+intro_key   equ $0360
+intro_mode    equ $0361           ; 0 for SG12, 1 for monochrome
+intro_clears equ $0362
+intro_plane   equ $0363
+intro_destination equ $0365
+intro_on_vsync equ $0367
+intro_repeated equ $0369
+intro_atlas_lower equ $036A
+intro_atlas_high equ $036B
 intro_atlas_extra equ $036C
 
-
-; --- SG12 entry and initialization of both pages ---
               org $0400
               setdp $03
-apresentacao:
-              ldd #intro_campo_durante_desenho
-              std <intro_ao_vsync
-              clr <intro_tecla
-              clr <intro_modo
-              clr <intro_limpezas
+presentation:
+              ldd #intro_field_during_drawing
+              std <intro_on_vsync
+              clr <intro_key
+              clr <intro_mode
+              clr <intro_clears
               lda #1
-              sta <intro_tempo
+              sta <intro_time
               ldd #VIDEO_INTRO_A
-              jsr intro_limpar_pagina
-              jsr INTRO_SINC
+              jsr intro_clear_page
+              jsr INTRO_SYNC
               lda #VIDEO_INTRO_A/$0200
               jsr INTRO_BASE
-              jsr INTRO_CAMPO
+              jsr INTRO_FIELD
               sta $FFC0        ; SAM mode 4, SG12
               sta $FFC2
               sta $FFC5
@@ -2187,154 +2125,150 @@ apresentacao:
               anda #7
               sta VDG_MODE
               ldd #VIDEO_INTRO_B
-              jsr intro_limpar_pagina
+              jsr intro_clear_page
               lda #$34
-              sta <intro_fundo
-              ldd #glifos_cor
-              jsr intro_expandir_atlas
-              jsr INTRO_CORTINAS
+              sta <intro_background
+              ldd #glyphs_color
+              jsr intro_expand_atlas
+              jsr INTRO_CURTAINS
 
               ; The cover track has already been paused by the charger.
-              ldd #dados_cor
-              jsr INTRO_FLUXO
+              ldd #data_color
+              jsr INTRO_STREAM
 
-
-; --- Frame decoding and mode switching ---
-; The stream supplies deltas for the hidden page. Page flips
-; and the switch from SG12 to monochrome are synchronized to field boundaries.
-intro_quadro:
-              jsr INTRO_LER_QUADRO
-              sta <intro_proximo
-              bne intro_novo_delta
-              tst <intro_modo
-              lbne intro_esperar
+intro_frame:
+              jsr INTRO_READ_FRAME
+              sta <intro_next
+              bne intro_new_delta
+              tst <intro_mode
+              lbne intro_wait
               ; Change the atlas while the stage is still visible.
-              inc <intro_modo
+              inc <intro_mode
               lda #2
-              sta <intro_limpezas
-              ldd #glifos_mono
-              jsr intro_expandir_atlas
-              ldd #dados_mono
-              jsr INTRO_FLUXO
-              bra intro_quadro
+              sta <intro_clears
+              ldd #glyphs_mono
+              jsr intro_expand_atlas
+              ldd #data_mono
+              jsr INTRO_STREAM
+              bra intro_frame
 
-intro_novo_delta:
-              tst <intro_tecla
-              bne intro_esperar
-              tst <intro_limpezas
-              beq intro_zerar_delta
+intro_new_delta:
+              tst <intro_key
+              bne intro_wait
+              tst <intro_clears
+              beq intro_zero_delta
               ; Before the first mono deltas, clean each hidden page.
-              lda <intro_fundo
+              lda <intro_background
               clrb
               pshs u
-              jsr intro_limpar_pagina
+              jsr intro_clear_page
               puls u
-              dec <intro_limpezas
-              tst <intro_tecla
-              bne intro_esperar
-intro_zerar_delta:
-              clr <intro_celula
-              clr <intro_celula+1
-              lda <intro_fundo
+              dec <intro_clears
+              tst <intro_key
+              bne intro_wait
+intro_zero_delta:
+              clr <intro_cell
+              clr <intro_cell+1
+              lda <intro_background
               clrb
-              std <intro_destino
+              std <intro_destination
               ; The delta is already part of the image on the hidden page.
               ; $00–$BF draw a mosaic and $C0–$FC jump from 1 to 61.
               ; $FD Jump, $FE repeats and $FF closes the board.
-intro_pacote:
+intro_packet:
               lda ,u+
               cmpa #$C0
               bcs intro_literal
               cmpa #$FA
-              bcs intro_classificar_salto
+              bcs intro_sort_jump
               cmpa #$FC
-              beq intro_literal_estendido
-              bcc intro_classificar_salto
-              jsr INTRO_FAIXAS
-              tst <intro_tecla
-              bne intro_esperar
-              bra intro_pacote
-intro_classificar_salto:
+              beq intro_literal_extended
+              bcc intro_sort_jump
+              jsr INTRO_BANDS
+              tst <intro_key
+              bne intro_wait
+              bra intro_packet
+intro_sort_jump:
               cmpa #$FD
-              bcs intro_salto_curto
-              beq intro_salto_longo
+              bcs intro_jump_short
+              beq intro_jump_long
               cmpa #$FE
-              beq intro_repetir
-              jsr INTRO_SALVAR
-              bra intro_esperar
+              beq intro_repeat
+              jsr INTRO_SAVE
+              bra intro_wait
 
-intro_salto_curto:
+intro_jump_short:
               suba #$BF
-              bra intro_saltar
-intro_salto_longo:
+              bra intro_leap
+intro_jump_long:
               lda ,u+
-intro_saltar:
+intro_leap:
               tfr a,b
               clra
-              addd <intro_celula
-              std <intro_celula
-              jsr INTRO_POSICAO
-              bra intro_pacote
+              addd <intro_cell
+              std <intro_cell
+              jsr INTRO_POSITION_VECTOR
+              bra intro_packet
 
-intro_literal_estendido:
+intro_literal_extended:
               lda ,u+
 intro_literal:
-              jsr intro_pintar
-              tst <intro_tecla
-              bne intro_esperar
-              bra intro_pacote
+              jsr intro_paint
+              tst <intro_key
+              bne intro_wait
+              bra intro_packet
 
-intro_repetir:
+intro_repeat:
               ldd ,u++
-              std <intro_conta     ; counter and mosaic index
-intro_repetir_celula:
-              lda <intro_glifo
-              jsr intro_pintar
-              tst <intro_tecla
-              bne intro_esperar
-              dec <intro_conta
-              bne intro_repetir_celula
-              bra intro_pacote
+              std <intro_count     ; counter and mosaic index
+intro_repeat_cell:
+              lda <intro_glyph
+              jsr intro_paint
+              tst <intro_key
+              bne intro_wait
+              dec <intro_count
+              bne intro_repeat_cell
+              bra intro_packet
 
-intro_esperar:
-              tst <intro_tecla
-              bne intro_sair
+intro_wait:
+              tst <intro_key
+              bne intro_exit
 
-intro_trocar:
+intro_swap:
               ; Confirm pending fields before and after programming F3.
               ; The page that came out can only be written after the SAM recharge.
               tst PIA_FIELD
-              bpl intro_programar
+              bpl intro_program
               jsr INTRO_ACK
-intro_programar:
-              lda <intro_proximo
+intro_program:
+              lda <intro_next
               beq intro_final
-              lda <intro_limpezas
+              lda <intro_clears
               cmpa #1
-              bne intro_escolher_pagina
+              bne intro_choose_page
               ; To also change the mode, program F3 in advance.
-              jsr INTRO_SINC
-intro_escolher_pagina:
-              lda <intro_fundo
+              jsr INTRO_SYNC
+intro_choose_page:
+              lda <intro_background
               cmpa #$34
-              beq intro_mostrar_b
+              beq intro_display_b
               sta SAM_INTRO_A
-              bra intro_programado
-intro_mostrar_b:
+              bra intro_programmed
+intro_display_b:
               sta SAM_INTRO_B
-intro_programado:
-              lda <intro_limpezas
+intro_programmed:
+              lda <intro_clears
               cmpa #1
-              beq intro_aguardar_modo
+              beq intro_wait_mode
               tst PIA_FIELD
-              bpl intro_aguardar_recarga
+              bpl intro_wait_refill
               jsr INTRO_ACK
-intro_aguardar_recarga:
-              jsr INTRO_CAMPO
-              bra intro_verificar_teclas
-intro_aguardar_modo:
+intro_wait_refill:
+              jsr INTRO_FIELD
+              bra intro_verify_keys
+intro_wait_mode:
               tst PIA_FIELD
-              bpl intro_aguardar_modo
+              bpl intro_wait_mode
               ; Update SAM and VDG before processing audio from the field.
               sta $FFC1        ; SAM mode 5, 16 bytes per line
               lda VDG_MODE
@@ -2342,582 +2276,551 @@ intro_aguardar_modo:
               ora #$D8         ; 128 × 192 monochrome
               sta VDG_MODE
               jsr INTRO_ACK
-
-; --- Intro controls and return to the loader ---
-intro_verificar_teclas:
-              bsr intro_ler_teclas
-              tst <intro_tecla
-              bne intro_sair
-              lda <intro_fundo
+intro_verify_keys:
+              bsr intro_read_keys
+              tst <intro_key
+              bne intro_exit
+              lda <intro_background
               eora #$10
-              sta <intro_fundo
-              lda <intro_proximo
-              sta <intro_tempo
-              jmp intro_quadro
+              sta <intro_background
+              lda <intro_next
+              sta <intro_time
+              jmp intro_frame
 
 intro_final:
-              jsr INTRO_CAMPO
-              bsr intro_ler_teclas
-intro_sair:
-              lda <intro_tecla
+              jsr INTRO_FIELD
+              bsr intro_read_keys
+intro_exit:
+              lda <intro_key
               cmpa #2
-              bne intro_retorno
-              inc <espaco
+              bne intro_return
+              inc <space
               clra
-intro_retorno:
+intro_return:
               rts
 
-intro_ler_teclas:
-              jsr INTRO_BOTAO
-              bne intro_avancar
-              jsr INTRO_TECLA_D
-              beq intro_pular_demo
+intro_read_keys:
+              jsr INTRO_BUTTON
+              bne intro_advance
+              jsr INTRO_KEY_D
+              beq intro_jump_demo
               lda PIA_ROWS
-intro_testar_espaco:
+intro_test_space:
               bita #8
-              bne intro_retorno
-intro_avancar:
+              bne intro_return
+intro_advance:
               lda #2
-              sta <intro_tecla
+              sta <intro_key
               rts
-intro_pular_demo:
+intro_jump_demo:
               ; D divides the line with the right door button.
-              jsr INTRO_BOTAO
-              beq intro_so_d
-              bra intro_avancar
-intro_so_d:
+              jsr INTRO_BUTTON
+              beq intro_only_d
+              bra intro_advance
+intro_only_d:
               lda #1
-              sta <intro_tecla
+              sta <intro_key
               rts
 
 
-
-; --- VRAM clearing and synchronization ---
-intro_limpar_pagina:
-              std <intro_celula
-              adda #VIDEO_TAMANHO/$0100
+intro_clear_page:
+              std <intro_cell
+              adda #VIDEO_SIZE/$0100
               tfr d,u
               ldd #$8080       ; Black on SG12
-              tst <intro_modo
-              beq intro_precarga
+              tst <intro_mode
+              beq intro_preload
               ldd #$FFFF
-intro_precarga:
+intro_preload:
               tfr d,x
               tfr d,y
-intro_limpar:
+intro_clear:
               pshu a,b,x,y
               pshu a,b,x,y
               pshu a,b,x,y
               pshu a,b,x,y
               tst PIA_FIELD
-              bpl intro_comparar_limite
+              bpl intro_compare_limit
               pshs a,b
-              bsr intro_campo_durante_desenho
+              bsr intro_field_during_drawing
               puls a,b
-              tst <intro_modo
-              beq intro_comparar_limite
-              tst <intro_tecla
-              bne intro_pagina_pronta
-intro_comparar_limite:
-              cmpu <intro_celula
-              bne intro_limpar
-intro_pagina_pronta:
+              tst <intro_mode
+              beq intro_compare_limit
+              tst <intro_key
+              bne intro_page_ready
+intro_compare_limit:
+              cmpu <intro_cell
+              bne intro_clear
+intro_page_ready:
               rts
 
-intro_pintar equ INTRO_PINTAR
-intro_campo_durante_desenho:
+intro_paint equ INTRO_PAINT
+intro_field_during_drawing:
               jsr INTRO_ACK
-              bra intro_ler_teclas
+              bra intro_read_keys
 
 ; --- port_dados.inc ---
-glifos_cor:
-    fcb $01,$80,$38,$1D,$2C
-    fcb $0A,$80,$67,$FF,$95,$07,$FF,$9A,$9A,$9A,$9F,$54,$9F,$B5,$1F,$FF
-    fcb $BA,$27,$FF,$BF,$07,$FF,$0D,$00,$09,$14,$80,$80,$12,$09,$20,$09
-    fcb $00,$0D,$12,$13,$14,$9F,$9A,$9F,$95,$40,$9A,$9F,$80,$95,$9A,$BF
-    fcb $37,$C4,$09,$89,$17,$E7,$20,$80,$7F,$FF,$85,$8A,$8A,$0F,$A7,$2B
-    fcb $1F,$A4,$17,$FF,$9F,$27,$FF,$B5,$17,$A6,$C5,$CA,$80,$FA,$FF,$95
-    fcb $9F,$CA,$80,$C5,$57,$7B,$BF,$1F,$DB,$17,$F1,$37,$CF,$2F,$E0,$17
-    fcb $E1,$0F,$F4,$8A,$07,$BF,$05,$17,$9D,$B5,$17,$E5,$9A,$F5,$80,$9A
-    fcb $FF,$17,$27,$DB,$0F,$DD,$0F,$3D,$BF,$0F,$F4,$80,$9A,$9A,$B8,$80
-    fcb $95,$80,$0F,$30,$17,$D0,$17,$F7,$80,$07,$FB,$00,$01,$03,$05,$05
-    fcb $0D,$0F,$13,$13,$07,$2F,$86,$1F,$89,$27,$2B,$05,$80,$80,$03,$13
-    fcb $80,$01,$0F,$80,$05,$13,$05,$0D,$56,$DA,$38,$9A,$9F,$BF,$1F,$54
-    fcb $17,$65,$17,$F7,$9F,$9F,$47,$07,$EE,$1F,$57,$0F,$F0,$BF,$BF,$CA
-    fcb $1F,$D4,$C5,$CE,$CA,$1F,$DA,$0F,$DE,$0F,$DF,$95,$95,$0F,$DE,$07
-    fcb $70,$7E,$9F,$0F,$C7,$17,$91,$17,$C0,$07,$E5,$0F,$E1,$07,$36,$85
-    fcb $60,$BA,$80,$BF,$B5,$BF,$0F,$26,$0E,$C6,$B5,$80,$BA,$F5,$F5,$FF
-    fcb $FF,$FF,$FA,$B6,$56,$FC,$BA,$BA,$07,$1C,$16,$55,$16,$4E,$FE,$56
-    fcb $FE,$56,$4E,$54,$69,$6E,$56,$CA,$CF,$7E,$56,$95,$FE,$56,$7E,$56
-    fcb $C5,$C8,$80,$9A,$CF,$56,$56,$BA,$B5,$46,$56,$0F,$33,$E9,$17,$D0
-    fcb $BA,$B5,$0E,$56,$B5,$FE,$56,$FE,$56,$FE,$56,$2F,$17,$2F,$26,$56
-    fcb $07,$FF,$F6,$56,$B5,$5E,$56,$C5,$C5,$B8,$CF,$CF,$CF,$07,$BA,$0F
-    fcb $D6,$07,$D4,$9F,$2F,$55,$AB,$07,$BA,$06,$7B,$9F,$07,$30,$B5,$0F
-    fcb $35,$80,$F4,$AC,$D9,$1F,$E9,$20,$09,$3E,$5D,$17,$DF,$80,$06,$63
-    fcb $06,$77,$F7,$17,$EF,$0D,$28,$07,$D4,$80,$0F,$A4,$0F,$96,$0F,$6C
-    fcb $0F,$FD,$82,$9A,$17,$99,$80,$BA,$8F,$80,$CA,$07,$19,$FC,$8F,$85
-    fcb $17,$06,$07,$2D,$16,$F4,$07,$DA,$0F,$DE,$0E,$4E,$B7,$07,$CE,$07
-    fcb $FB,$05,$70,$9A,$0F,$E7,$16,$37,$9F,$17,$17,$1F,$0E,$8F,$0F,$9D
-    fcb $0F,$24,$07,$FB,$0E,$56,$9A,$9A,$CA,$BF,$0F,$C6,$05,$44,$0F,$C4
-    fcb $07,$3B,$24,$AC,$17,$BD,$BF,$2C,$AC,$B6,$BF,$07,$27,$04,$AC,$80
-    fcb $AE,$56,$2F,$E9,$13,$65,$37,$C7,$85,$79,$BF,$E9,$0E,$8A,$8A,$8F
-    fcb $8F,$1D,$87,$2D,$57,$5F,$45,$51,$2F,$FF,$2D,$49,$1D,$44,$1C,$DE
-    fcb $B5,$3E,$88,$C5,$BE,$C5,$05,$36,$F6,$56,$06,$B9,$EC,$AC,$B6,$56
-    fcb $80,$86,$56,$7F,$05,$A4,$F6,$56,$0F,$DE,$17,$A4,$FE,$56,$15,$B7
-    fcb $E6,$56,$B5,$FF,$4E,$56,$2C,$AC,$07,$D1,$0C,$AC,$FE,$56,$AE,$7C
-    fcb $FF,$FF,$56,$56,$0B,$67,$FF,$DE,$56,$B5,$8E,$56
-dados_cor:
-    fcb $00,$01,$FF,$01,$FD,$B7,$0E,$20,$CD,$00,$0E,$20,$FF,$01,$FB,$05
-    fcb $8F,$02,$00,$08,$BF,$FD,$A7,$24,$24,$CD,$27,$12,$29,$0F,$FD,$24
-    fcb $24,$0F,$EB,$0E,$04,$10,$00,$BF,$FD,$96,$0E,$24,$24,$20,$CB,$1C
-    fcb $0E,$C1,$67,$FC,$07,$EB,$07,$DD,$04,$0C,$08,$00,$01,$BA,$FB,$04
+glyphs_color:
+    fcb $01,$80,$38,$1E,$30
+    fcb $AA,$80,$4F,$FF,$95,$17,$FF,$9A,$17,$FF,$9F,$07,$FF,$2A,$B5,$1F
+    fcb $FF,$BA,$27,$FF,$BF,$07,$FF,$0D,$80,$00,$09,$0E,$14,$80,$12,$09
+    fcb $20,$09,$00,$0D,$12,$13,$14,$9F,$95,$80,$9F,$28,$80,$95,$BF,$27
+    fcb $C1,$0E,$27,$FC,$80,$80,$81,$37,$DA,$13,$9F,$BF,$CA,$80,$95,$07
+    fcb $DC,$18,$80,$80,$BF,$0F,$F8,$07,$FF,$C5,$80,$9F,$08,$95,$95,$9F
+    fcb $07,$9F,$95,$9A,$80,$9A,$00,$95,$80,$85,$BF,$80,$8A,$BF,$8A,$00
+    fcb $B5,$BA,$FF,$FA,$80,$95,$CA,$C5,$C9,$07,$7C,$9F,$9F,$17,$D8,$9F
+    fcb $80,$17,$DF,$07,$C6,$1D,$17,$9C,$9A,$07,$CD,$17,$EE,$17,$58,$9A
+    fcb $9F,$9A,$43,$0F,$59,$0F,$AB,$8A,$80,$BF,$BA,$07,$ED,$B5,$04,$80
+    fcb $85,$1F,$E5,$80,$F5,$80,$9A,$FF,$BD,$27,$31,$9A,$0F,$43,$0F,$62
+    fcb $07,$92,$1F,$C9,$80,$07,$28,$5A,$80,$0F,$2F,$BF,$0F,$E9,$17,$F7
+    fcb $80,$07,$FB,$01,$00,$01,$03,$04,$05,$0D,$0F,$13,$13,$C7,$2F,$C7
+    fcb $07,$D9,$2F,$2A,$04,$80,$01,$07,$FC,$0F,$FF,$03,$57,$DA,$16,$D7
+    fcb $9F,$BF,$BF,$C5,$C5,$C5,$7D,$0F,$52,$CA,$0F,$46,$17,$F6,$07,$96
+    fcb $1F,$5A,$2F,$BF,$80,$FB,$07,$29,$07,$D3,$9F,$07,$0C,$0F,$C9,$0F
+    fcb $45,$0F,$F8,$0F,$75,$BF,$07,$D4,$0E,$F6,$1E,$F5,$07,$B0,$07,$57
+    fcb $07,$3E,$85,$07,$2E,$14,$85,$B5,$0E,$E8,$80,$0F,$F7,$BA,$8A,$F5
+    fcb $30,$F5,$F5,$FF,$FF,$06,$DF,$CE,$54,$BA,$BA,$FF,$07,$14,$16,$53
+    fcb $16,$4C,$FE,$54,$FE,$54,$2E,$54,$0F,$FD,$56,$54,$34,$CF,$CA,$7E
+    fcb $54,$95,$FE,$54,$7E,$54,$C5,$80,$E4,$9A,$CF,$3E,$54,$BA,$B5,$7E
+    fcb $54,$0F,$32,$16,$54,$FA,$BA,$07,$26,$BF,$0E,$4E,$FE,$54,$FE,$54
+    fcb $FE,$54,$07,$30,$35,$0E,$54,$95,$FE,$54,$B5,$5E,$54,$07,$9C,$CF
+    fcb $CF,$7F,$0E,$DF,$0F,$D4,$27,$A2,$07,$91,$17,$B0,$0E,$F9,$07,$EE
+    fcb $9A,$35,$07,$2F,$B5,$0F,$34,$80,$E4,$A8,$2F,$EB,$09,$20,$1C,$20
+    fcb $09,$17,$E8,$55,$FE,$4D,$F3,$80,$8A,$8A,$AE,$8F,$3D,$EF,$1C,$45
+    fcb $1F,$A6,$C5,$07,$12,$8F,$26,$8F,$FF,$45,$CA,$0D,$CD,$2F,$EE,$1F
+    fcb $CD,$1F,$E3,$27,$F5,$14,$E5,$16,$54,$85,$16,$6C,$B5,$07,$44,$C5
+    fcb $9A,$9A,$CA,$0E,$16,$7B,$04,$47,$04,$BD,$BF,$1C,$A8,$0E,$EB,$0E
+    fcb $BC,$17,$18,$BF,$F7,$2C,$A8,$06,$1A,$0C,$A8,$80,$9E,$54,$37,$EB
+    fcb $2F,$E9,$B7,$FF,$06,$95,$87,$F6,$2F,$FF,$85,$85,$8A,$8F,$8F,$EF
+    fcb $2F,$31,$1F,$F9,$4C,$ED,$2F,$FF,$9F,$3F,$FF,$0E,$ED,$0C,$E5,$63
+    fcb $3E,$8B,$06,$54,$C5,$CA,$CA,$FE,$54,$07,$FD,$B5,$FE,$80,$E4,$A8
+    fcb $FE,$54,$37,$FF,$2E,$54,$2E,$77,$A6,$54,$36,$53,$F5,$EE,$54,$80
+    fcb $EE,$54,$B5,$86,$54,$2C,$A8,$05,$40,$0C,$A8,$BF,$FE,$54,$E6,$54
+    fcb $CF,$FF,$46,$54,$5F,$FF,$CE,$54,$B5,$96,$54
+data_color:
+    fcb $00,$01,$FF,$01,$FD,$B7,$0B,$24,$CD,$00,$0B,$24,$FF,$01,$FB,$05
+    fcb $8F,$02,$00,$08,$BF,$FD,$A7,$28,$28,$CD,$2B,$12,$2D,$0F,$FD,$28
+    fcb $28,$0F,$EB,$0E,$04,$10,$00,$BF,$FD,$96,$0B,$28,$28,$24,$CB,$1C
+    fcb $0B,$C1,$67,$FC,$07,$EB,$07,$DD,$04,$0C,$08,$00,$01,$BA,$FB,$04
     fcb $2C,$08,$01,$B5,$28,$FB,$04,$4C,$17,$F4,$6C,$17,$F4,$8D,$06,$40
     fcb $08,$BF,$FB,$05,$8D,$02,$0F,$FA,$91,$25,$0F,$FA,$06,$17,$EE,$07
     fcb $8C,$0F,$DC,$07,$AC,$29,$0F,$DC,$07,$CC,$17,$F4,$EC,$07,$F4,$FD
-    fcb $96,$30,$27,$C1,$29,$CB,$87,$FC,$07,$9D,$03,$8B,$22,$0A,$07,$D9
+    fcb $96,$30,$2B,$C1,$2D,$CB,$87,$FC,$07,$9D,$03,$8B,$22,$0A,$07,$D9
     fcb $03,$AB,$0A,$07,$CD,$03,$CB,$1D,$17,$F4,$EB,$0F,$F4,$07,$85,$0F
     fcb $A3,$0C,$02,$10,$95,$07,$FA,$12,$0F,$FA,$07,$17,$EE,$08,$0B,$0F
     fcb $DC,$A4,$08,$2B,$0F,$DC,$08,$4B,$17,$F4,$6B,$07,$F4,$C0,$FD,$85
-    fcb $0E,$C3,$20,$C9,$C7,$FC,$0F,$95,$A4,$0A,$0C,$0F,$A1,$2A,$0C,$0F
+    fcb $0B,$C3,$24,$C9,$C7,$FC,$0F,$95,$A4,$0A,$0C,$0F,$A1,$2A,$0C,$0F
     fcb $95,$4A,$17,$F4,$12,$6A,$17,$F4,$8B,$0A,$07,$A7,$04,$8B,$02,$2A
     fcb $18,$07,$FA,$93,$0F,$FA,$07,$17,$EE,$08,$8A,$49,$0F,$DC,$08,$AA
-    fcb $0F,$DC,$08,$CA,$17,$F4,$EA,$81,$07,$F4,$FD,$75,$27,$C3,$29,$C9
+    fcb $0F,$DC,$08,$CA,$17,$F4,$EA,$81,$07,$F4,$FD,$75,$2B,$C3,$2D,$C9
     fcb $FF,$FC,$11,$0F,$22,$02,$89,$0E,$07,$C9,$02,$A9,$0E,$E9,$07,$BD
     fcb $02,$C9,$17,$F4,$E9,$0F,$F4,$07,$75,$0F,$8D,$A8,$0A,$02,$20,$07
     fcb $FA,$14,$0F,$FA,$08,$17,$EE,$24,$09,$09,$0F,$DC,$09,$29,$0F,$DC
-    fcb $09,$49,$05,$17,$F4,$69,$07,$F4,$FD,$64,$0E,$C5,$20,$4E,$C7,$FF
+    fcb $09,$49,$05,$17,$F4,$69,$07,$F4,$FD,$64,$0B,$C5,$24,$4E,$C7,$FF
     fcb $FC,$37,$FC,$0F,$85,$08,$10,$0F,$91,$28,$2A,$10,$0F,$85,$48,$17
     fcb $F4,$68,$17,$F4,$89,$0E,$A1,$07,$97,$03,$89,$02,$28,$07,$FA,$95
     fcb $0F,$FA,$92,$08,$17,$EE,$09,$88,$0F,$DC,$09,$A8,$0F,$DC,$14,$09
-    fcb $C8,$17,$F4,$E8,$07,$F4,$FD,$54,$27,$38,$C5,$29,$C7,$FF,$FC,$77
+    fcb $C8,$17,$F4,$E8,$07,$F4,$FD,$54,$2B,$38,$C5,$2D,$C7,$FF,$FC,$77
     fcb $FC,$07,$7D,$01,$87,$22,$12,$07,$B9,$01,$A7,$12,$07,$AD,$01,$C7
     fcb $1D,$17,$F4,$E7,$0F,$F4,$07,$65,$0F,$7D,$08,$02,$30,$95,$07,$FA
     fcb $16,$0F,$FA,$09,$17,$EE,$0A,$07,$0F,$DC,$A4,$0A,$27,$0F,$DC,$0A
-    fcb $47,$17,$F4,$67,$07,$F4,$C0,$FD,$43,$0E,$C7,$20,$C5,$FF,$FC,$B7
+    fcb $47,$17,$F4,$67,$07,$F4,$C0,$FD,$43,$0B,$C7,$24,$C5,$FF,$FC,$B7
     fcb $FC,$49,$0F,$75,$06,$14,$0F,$81,$26,$14,$0F,$75,$46,$25,$17,$F4
     fcb $66,$17,$F4,$87,$12,$07,$87,$02,$87,$54,$02,$38,$07,$FA,$97,$0F
     fcb $FA,$09,$17,$EE,$0A,$92,$86,$0F,$DC,$0A,$A6,$0F,$DC,$0A,$C6,$17
-    fcb $F4,$82,$E6,$07,$F4,$F2,$27,$C7,$29,$C5,$FF,$FC,$71,$F7,$FC,$FF
+    fcb $F4,$82,$E6,$07,$F4,$F2,$2B,$C7,$2D,$C5,$FF,$FC,$71,$F7,$FC,$FF
     fcb $FF,$00,$FF,$FF,$FF,$FF,$C7,$FF,$01,$10,$FB,$00,$85,$16,$07,$49
     fcb $00,$A5,$16,$E9,$07,$3D,$00,$C5,$17,$F4,$E5,$0F,$F4,$06,$F5,$0F
     fcb $0D,$A8,$06,$02,$40,$07,$FA,$18,$0F,$FA,$0A,$17,$EE,$24,$0B,$05
-    fcb $0F,$DC,$0B,$25,$0F,$DC,$0B,$45,$05,$17,$F4,$65,$07,$F4,$E1,$0E
-    fcb $C9,$20,$C3,$8F,$FF,$FC,$FF,$FC,$27,$FC,$06,$73,$00,$04,$18,$0F
-    fcb $72,$D4,$24,$18,$0F,$66,$44,$17,$F4,$64,$0F,$F4,$07,$4E,$A1,$07
-    fcb $78,$01,$85,$02,$48,$07,$FA,$99,$0F,$FA,$92,$0A,$17,$EE,$0B,$84
-    fcb $0F,$DC,$0B,$A4,$0F,$DC,$14,$0B,$C4,$17,$F4,$E4,$07,$F4,$D1,$27
-    fcb $C9,$3C,$29,$C3,$FF,$FC,$FF,$FC,$67,$FC,$0F,$5E,$03,$1A,$A9,$0F
-    fcb $6A,$23,$1A,$0F,$6A,$43,$17,$F4,$63,$17,$F4,$88,$84,$18,$04,$07
-    fcb $64,$04,$02,$50,$07,$FA,$92,$1A,$0F,$FA,$0B,$04,$0F,$EE,$0B,$83
-    fcb $0F,$DC,$A4,$0B,$A3,$0F,$DC,$0B,$C3,$17,$F4,$E3,$07,$F4,$E0,$D0
-    fcb $0E,$CB,$20,$C1,$FF,$FC,$FF,$FC,$67,$FC,$01,$0F,$5E,$83,$02,$58
-    fcb $BF,$FB,$00,$9B,$01,$07,$FA,$C0,$24,$CB,$24,$C1,$27,$CB,$BE,$29
-    fcb $FF,$FC,$FF,$FC,$77,$FC,$07,$A4,$0F,$92,$82,$17,$92,$8A,$9C,$07
-    fcb $FA,$0E,$07,$EE,$20,$0E,$CD,$FF,$FD,$57,$E7,$FD,$0F,$B9,$0F,$A6
-    fcb $81,$17,$A6,$9D,$07,$FA,$24,$E0,$CD,$24,$27,$CD,$29,$FF,$FD,$D7
-    fcb $FD,$07,$BB,$04,$FF,$01,$0F,$B6,$C5,$28,$0F,$C5,$29,$49,$5F,$FA
-    fcb $22,$0C,$3F,$FA,$21,$0B,$0F,$FA,$00,$02,$00,$07,$FA,$C4,$2B,$00
-    fcb $00,$1F,$C4,$21,$07,$F8,$28,$00,$00,$0F,$0F,$F8,$21,$00,$24,$00
-    fcb $0B,$07,$F8,$C3,$2A,$0C,$B7,$1E,$C3,$A8,$29,$23,$1A,$07,$FF,$19
-    fcb $0F,$F3,$0D,$0F,$F6,$98,$1D,$27,$C3,$07,$D6,$07,$D4,$C3,$29,$9F
-    fcb $F6,$7A,$22,$0F,$F6,$0C,$FF,$F6,$1C,$56,$9F,$F6,$0F,$38,$FF,$43
-    fcb $FC,$19,$BC,$00,$D6,$00,$00,$CD,$17,$FD,$CC,$4D,$0F,$21,$CB,$17
-    fcb $FB,$07,$2F,$1E,$CB,$0F,$1A,$CB,$A9,$07,$7B,$0C,$CB,$0F,$D8,$CA
-    fcb $1F,$1B,$C9,$07,$0C,$AF,$0F,$0A,$17,$15,$1F,$BE,$17,$15,$C4,$1F
-    fcb $F4,$C9,$57,$F9,$E4,$C8,$2B,$1F,$F8,$1F,$C7,$C7,$F7,$16,$F1,$07
-    fcb $95,$F1,$7F,$F7,$FF,$01,$D5,$17,$7C,$3F,$FB,$17,$72,$17,$FB,$81
-    fcb $0E,$85,$CB,$00,$C1,$00,$CA,$2B,$07,$FB,$28,$1F,$C9,$28,$07,$FA
-    fcb $0F,$07,$64,$C1,$00,$00,$0B,$C8,$2A,$00,$C3,$00,$1E,$C7,$6A,$19
-    fcb $07,$FA,$0D,$07,$B5,$C3,$17,$AF,$3F,$FA,$22,$C5,$07,$FA,$0C,$87
-    fcb $FA,$00,$C5,$00,$2F,$FC,$07,$88,$AF,$07,$B7,$0F,$A2,$47,$9E,$1F
-    fcb $FA,$2A,$07,$FA,$1E,$27,$92,$B2,$22,$07,$FA,$0C,$C9,$07,$C3,$27
-    fcb $8E,$21,$07,$FA,$26,$0B,$4F,$B8,$0F,$FC,$C6,$2B,$07,$FB,$1F,$C5
-    fcb $B5,$7F,$FA,$28,$07,$FA,$0F,$47,$FA,$07,$12,$D4,$1F,$A8,$5F,$4F
-    fcb $FA,$1F,$9C,$1F,$FA,$17,$22,$17,$90,$2B,$07,$FB,$1F,$13,$27,$30
-    fcb $17,$8A,$C6,$2A,$07,$BE,$1E,$C5,$19,$A5,$07,$FA,$0D,$7F,$A6,$C5
-    fcb $22,$07,$FA,$0C,$87,$FA,$FF,$47,$56,$07,$82,$07,$B7,$0F,$A2,$47
-    fcb $9E,$1F,$FA,$1F,$22,$4E,$C2,$EB,$0F,$28,$1F,$8E,$21,$07,$FA,$0B
-    fcb $57,$0E,$07,$FC,$04,$D8,$50,$C7,$00,$1F,$C3,$7F,$FA,$28,$07,$FA
-    fcb $0F,$DB,$47,$FA,$07,$0C,$D3,$DE,$5E,$36,$AC,$C6,$4E,$CA,$17,$8A
-    fcb $44,$C4,$2A,$07,$BE,$1E,$C3,$19,$07,$FA,$0D,$FB,$7F,$A6,$04,$C2
-    fcb $C7,$04,$C3,$7F,$FA,$2F,$1C,$07,$FC,$07,$82,$5F,$AE,$56,$1F,$22
-    fcb $4E,$C2,$0F,$28,$1F,$8E,$21,$07,$FA,$0B,$93,$4F,$B8,$0F,$FC,$C2
-    fcb $2B,$07,$FB,$1F,$C1,$7F,$FA,$1A,$28,$07,$FA,$0F,$4F,$FA,$2F,$8A
-    fcb $C0,$8F,$C3,$D5,$B7,$88,$C7,$07,$8A,$C7,$57,$8C,$C9,$FF,$8E,$37
-    fcb $8E,$0C,$CB,$0F,$27,$FC,$07,$94,$E5,$8F,$E1,$05,$80,$FF,$01,$FD
-    fcb $49,$05,$FD,$3B,$0F,$F8,$10,$85,$05,$F3,$69,$07,$F9,$BA,$69,$CB
-    fcb $08,$02,$FF,$FF,$1C,$00,$FD,$89,$B0,$FD,$84,$3D,$02,$07,$EB,$67
-    fcb $8F,$E0,$B0,$07,$F9,$00,$45,$05,$E0,$8F,$FF,$01,$E7,$8F,$44,$DB
-    fcb $05,$0F,$FA,$FD,$3B,$0A,$07,$EC,$64,$08,$0A,$E2,$10,$07,$F9,$88
-    fcb $10,$EB,$63,$21,$07,$F9,$B5,$63,$E2,$62,$07,$F9,$A8,$05,$42,$EF
-    fcb $0F,$F9,$6B,$02,$FD,$3C,$0F,$A5,$47,$28,$05,$E2,$02,$17,$F9,$DD
-    fcb $07,$C1,$FD,$66,$04,$8F,$C1,$0F,$B3,$69,$B0,$FD,$3B,$14,$91,$07
-    fcb $F8,$A5,$14,$ED,$0F,$C6,$A7,$5E,$17,$BF,$10,$8B,$14,$DA,$5E,$07
-    fcb $F9,$86,$05,$C3,$11,$0F,$E4,$65,$8F,$DF,$07,$C0,$E9,$5D,$F9,$8A
-    fcb $8F,$0F,$FA,$DC,$07,$F4,$D7,$5D,$EE,$17,$FA,$12,$CB,$07,$8B,$E4
-    fcb $10,$0F,$E2,$FD,$46,$05,$84,$E0,$5D,$07,$F9,$68,$5D,$DF,$B8,$07
-    fcb $F9,$10,$89,$B8,$FD,$3C,$0F,$C5,$C6,$14,$CF,$11,$0F,$B0,$D7,$63
-    fcb $C1,$0F,$F9,$B9,$10,$DF,$89,$1F,$F9,$DD,$61,$07,$F9,$B8,$10,$DE
-    fcb $0F,$F9,$08,$84,$08,$F2,$0F,$45,$69,$B2,$D9,$08,$01,$0F,$69,$90
-    fcb $C1,$B2,$FF,$01,$E8,$8F,$00,$FD,$3C,$90,$FF,$01,$E6,$8F,$C0,$29
-    fcb $07,$8D,$E5,$17,$17,$FB,$D0,$07,$DA,$F7,$10,$12,$F0,$0F,$3D,$6A
-    fcb $02,$0F,$04,$FD,$87,$05,$44,$FD,$3D,$0F,$9B,$B7,$B0,$CC,$1F,$F9
-    fcb $DF,$22,$6B,$07,$F9,$D6,$72,$C0,$0F,$F9,$CA,$10,$24,$CA,$72,$0F
-    fcb $94,$11,$CF,$16,$E7,$6C,$EF,$02,$11,$07,$F9,$76,$10,$D0,$6C,$FF
-    fcb $01,$10,$F9,$10,$FD,$3B,$07,$EB,$F6,$6A,$C1,$01,$17,$FA,$C0,$6A
-    fcb $FF,$01,$F8,$6A,$EF,$12,$B2,$0F,$A7,$B2,$DE,$0F,$B6,$8A,$14,$EE
-    fcb $12,$97,$0E,$7B,$97,$CD,$0F,$C4,$C9,$10,$CA,$89,$0F,$4A,$B4,$0A
-    fcb $17,$43,$7A,$B0,$F8,$0E,$8F,$44,$79,$14,$0E,$C2,$49,$06,$EE,$07
-    fcb $D0,$F5,$48,$8F,$D1,$06,$0F,$FA,$D0,$12,$07,$ED,$48,$28,$12,$DD
-    fcb $03,$0E,$54,$03,$17,$88,$78,$10,$22,$CB,$0F,$EB,$85,$12,$F1,$0F
-    fcb $81,$B8,$11,$24,$E0,$6F,$0E,$F2,$7D,$C1,$0F,$F9,$D5,$75,$44,$C0
-    fcb $7D,$0E,$8D,$B3,$EC,$75,$07,$F9,$7B,$88,$14,$EA,$B3,$07,$F9,$4A
-    fcb $6A,$EF,$07,$AE,$50,$F4,$05,$D3,$6A,$0F,$FA,$C0,$07,$C3,$F6,$88
-    fcb $12,$EC,$17,$0E,$7B,$17,$D2,$BB,$0F,$88,$90,$BB,$FD,$3B,$76,$0E
-    fcb $1D,$76,$D1,$0E,$FD,$08,$B7,$B9,$CF,$0F,$F9,$86,$12,$EF,$B9,$91
-    fcb $07,$F9,$77,$05,$CD,$0F,$92,$47,$12,$0E,$62,$90,$E4,$98,$E0,$12
-    fcb $0F,$FA,$C1,$95,$05,$D9,$44,$95,$CF,$07,$F4,$E8,$03,$CE,$07,$FA
-    fcb $E6,$28,$03,$C0,$03,$0F,$FA,$CF,$07,$6E,$F7,$11,$11,$1D,$E5,$75
-    fcb $05,$C3,$0E,$4A,$76,$11,$C2,$21,$0F,$F9,$74,$07,$C0,$11,$17,$F9
-    fcb $C2,$B7,$09,$0F,$3D,$B7,$D0,$0F,$87,$8A,$BB,$F9,$A8,$09,$07,$F9
-    fcb $C4,$07,$0F,$FA,$B6,$14,$CC,$07,$09,$17,$F9,$CF,$92,$07,$F9,$C7
-    fcb $92,$C1,$98,$51,$07,$F9,$C8,$11,$C0,$1F,$F9,$B6,$0E,$CB,$B6,$10
-    fcb $EC,$2F,$CE,$53,$07,$F7,$F7,$2F,$CB,$20,$47,$C1,$53,$CB,$30,$07
-    fcb $F5,$FF,$C4,$20,$47,$55,$CD,$30,$34,$0F,$F6,$C5,$44,$84,$CE,$2D
-    fcb $1F,$F8,$57,$CD,$2D,$36,$0F,$F6,$10,$C6,$48,$CE,$31,$1F,$F8,$49
-    fcb $CD,$31,$82,$33,$0F,$F6,$C7,$49,$55,$CD,$33,$17,$D2,$10,$C8,$4A
-    fcb $CE,$32,$1F,$F8,$59,$CD,$32,$42,$38,$0F,$F6,$C9,$45,$CE,$2E,$1F
-    fcb $F8,$56,$08,$CD,$2E,$35,$0F,$F6,$CA,$43,$CE,$2C,$21,$1F,$F8,$58
-    fcb $CD,$2C,$37,$0F,$F6,$CB,$58,$00,$CE,$37,$DA,$0A,$02,$CD,$08,$14
-    fcb $04,$CD,$07,$0E,$2A,$FF,$F7,$A0,$01,$CD,$20,$BA,$A5,$CD,$3A,$A7
-    fcb $0F,$F3,$F6,$0A,$00,$17,$C0,$02,$CB,$08,$12,$18,$14,$10,$CB,$07
-    fcb $11,$15,$17,$E0,$F6,$A0,$B1,$00,$A2,$01,$CB,$BA,$B6,$41,$A5,$CB
-    fcb $08,$3A,$10,$3D,$17,$DA,$F5,$0A,$17,$03,$00,$04,$C0,$02,$C9,$08
-    fcb $12,$C0,$09,$80,$18,$14,$C9,$07,$11,$05,$16,$1F,$D4,$00,$F5,$A0
-    fcb $B1,$C0,$B2,$A2,$01,$C9,$00,$BA,$B6,$10,$B0,$41,$A5,$C9,$3A,$A8
-    fcb $10,$C0,$08,$1F,$CE,$F4,$07,$CE,$C1,$07,$CD,$52,$C7,$07,$CD,$05
-    fcb $10,$07,$CB,$C7,$07,$CB,$C0,$42,$10,$27,$C9,$F4,$A0,$B1,$C2,$07
-    fcb $C9,$C7,$29,$07,$C9,$B6,$3A,$07,$C7,$C7,$07,$C7,$B5,$3A,$2F,$0F
-    fcb $C5,$1C,$13,$87,$FF,$07,$CA,$F3,$0F,$AC,$01,$C0,$A5,$07,$AA,$C5
-    fcb $0F,$AA,$12,$16,$0F,$A8,$C5,$0F,$A8,$54,$03,$13,$2F,$A6,$F3,$07
-    fcb $A6,$5D,$0F,$6D,$C5,$29,$0F,$A4,$B5,$B7,$0F,$A2,$C5,$0F,$A2,$B4
-    fcb $6C,$4A,$3A,$27,$65,$F2,$07,$B9,$C2,$03,$17,$B8,$C3,$95,$17,$B8
-    fcb $06,$1F,$B6,$C3,$17,$B6,$12,$06,$27,$B4,$20,$D2,$28,$C7,$0F,$C5
-    fcb $2F,$FC,$22,$C7,$02,$0C,$17,$FC,$21,$C7,$0B,$C5,$00,$C7,$08,$00
-    fcb $C4,$2B,$07,$FB,$1F,$C3,$28,$C9,$00,$0F,$C3,$21,$C9,$0B,$C2,$2A
-    fcb $00,$00,$C9,$00,$1E,$C1,$19,$CB,$0D,$C1,$88,$28,$CB,$0F,$37,$FC
-    fcb $22,$CB,$0C,$3F,$FC,$03,$07,$8C,$0F,$FF,$01,$04,$04,$02,$02,$0C
-    fcb $20,$C1,$00,$08,$12,$12,$37,$88,$00,$C1,$9A,$00,$07,$86,$05,$2F
-    fcb $86,$07,$F1,$CB,$00,$07,$81,$2F,$07,$9E,$0F,$95,$47,$91,$1F,$FA
-    fcb $2A,$07,$FA,$1E,$C3,$22,$28,$07,$FA,$0F,$C3,$22,$07,$FA,$0C,$C3
-    fcb $6B,$07,$82,$27,$7D,$21,$07,$FA,$0B,$0F,$C0,$4F,$FC,$C0,$AA,$26
-    fcb $07,$FB,$1C,$67,$FB,$20,$07,$FB,$0E,$3F,$FB,$78,$FF,$01,$D1,$1F
-    fcb $AE,$4F,$FA,$1F,$A2,$1F,$FA,$21,$15,$07,$FA,$0B,$17,$96,$2B,$07
-    fcb $FB,$1F,$C1,$28,$A5,$07,$FA,$0F,$1F,$90,$C0,$25,$07,$BE,$1B,$67
-    fcb $AF,$FD,$BF,$FB,$CD,$27,$FD,$07,$8D,$07,$C2,$0F,$AD,$47,$A9,$1F
-    fcb $FA,$6B,$1F,$33,$1F,$9D,$22,$07,$FA,$0C,$17,$39,$47,$99,$CD,$FB
-    fcb $97,$FD,$07,$AD,$D0,$1F,$CB,$4F,$FA,$1F,$BF,$1F,$FA,$36,$E0,$BE
-    fcb $C0,$6E,$FB,$17,$C3,$9E,$CB,$6F,$21,$27,$95,$CF,$FF,$18,$01,$0F
-    fcb $D9,$FA,$14,$1A,$42,$CF,$20,$C3,$00,$96,$6B,$9E,$9E,$9E,$10,$C3
-    fcb $0E,$80,$20,$C3,$05,$05,$9E,$11,$9D,$17,$F6,$40,$61,$61,$7A,$7A
-    fcb $7A,$78,$07,$F6,$C2,$04,$B0,$5E,$15,$1C,$C3,$0E,$FD,$FF,$C2,$04
-    fcb $FE,$0C,$06,$02,$FA,$04,$10,$4C,$FD,$E8,$FF,$FD,$43,$07,$F3,$C3
-    fcb $6F,$EF,$1F,$F3,$F7,$FA,$00,$06,$12,$4A,$D3,$47,$44,$48,$4B,$18
-    fcb $4A,$45,$43,$1F,$F2,$6F,$DA,$1C,$40,$FF,$10,$01,$FC,$C0,$D0,$37
-    fcb $9D,$5A,$FE,$0F,$30,$9C,$70,$CD,$93,$FF,$FD,$D7,$FD,$FE,$10,$80
-    fcb $9C,$FF,$01,$00,$94,$FE,$0E,$FF,$B4,$23,$FF,$B4,$17,$B4,$5A,$FF
-    fcb $FF,$0C,$00,$C0,$00,$84,$94,$FF,$07,$FB,$5A,$FF,$01,$C1,$0F,$F6
-    fcb $AA,$C1,$0F,$F6,$C2,$0F,$F6,$C2,$0F,$F6,$C3,$0F,$F6,$AA,$C3,$0F
-    fcb $F6,$C4,$0F,$F6,$C4,$0F,$F6,$C5,$0F,$F6,$AA,$C5,$0F,$F6,$C6,$0F
-    fcb $F6,$C6,$0F,$F6,$C7,$0F,$F6,$AA,$C7,$0F,$F6,$C8,$0F,$F6,$C8,$0F
-    fcb $F6,$C9,$0F,$F6,$AA,$C9,$0F,$F6,$CA,$0F,$F6,$CA,$0F,$F6,$CB,$0F
-    fcb $F6,$AA,$CB,$0F,$F6,$CC,$0F,$F6,$CC,$0F,$F6,$CD,$0F,$F6,$62,$CD
-    fcb $0F,$F6,$CE,$00,$CE,$1F,$FA,$17,$F8,$DE,$A5,$27,$F8,$EE,$27,$F8
-    fcb $FD,$3F,$2F,$F7,$4F,$2F,$F7,$AA,$5F,$2F,$F7,$6F,$2F,$F7,$7F,$2F
-    fcb $F7,$8F,$2F,$F7,$AA,$9F,$2F,$F7,$AF,$2F,$F7,$BF,$2F,$F7,$CF,$2F
-    fcb $F7,$6A,$DF,$2F,$F7,$EF,$2F,$F7,$FF,$37,$F7,$37,$DB,$FF,$A5,$37
-    fcb $DA,$FF,$3F,$D9,$FD,$40,$3F,$F5,$50,$3F,$F5,$0A,$60,$0F,$F5,$71
-    fcb $17,$F5,$70,$00,$CE,$5C,$51,$17,$F7,$7F,$71,$00,$1F,$F8,$5C,$1F
-    fcb $F8,$7E,$55,$27,$F0,$7E,$27,$F0,$7D,$27,$F0,$7D,$27,$F0,$7C,$55
-    fcb $27,$F0,$7C,$27,$F0,$7B,$27,$F0,$7B,$27,$F0,$7A,$55,$27,$F0,$7A
-    fcb $27,$F0,$79,$27,$F0,$79,$27,$F0,$78,$55,$27,$F0,$78,$27,$F0,$77
-    fcb $27,$F0,$77,$27,$F0,$76,$55,$27,$F0,$76,$27,$F0,$75,$27,$F0,$75
-    fcb $27,$F0,$74,$55,$27,$F0,$74,$27,$F0,$73,$27,$F0,$73,$27,$F0,$72
-    fcb $55,$27,$F0,$72,$27,$F0,$71,$27,$F0,$71,$27,$F0,$61,$B4,$5C,$CE
-    fcb $1F,$F7,$51,$07,$F7,$27,$F5,$41,$37,$F5,$AA,$F0,$37,$F6,$E0,$37
-    fcb $F6,$D0,$37,$F6,$C0,$2F,$F6,$AF,$37,$D9,$37,$DA,$37,$DB,$37,$DC
-    fcb $B0,$2F,$F7,$A0,$2F,$F7,$AA,$90,$2F,$F7,$80,$2F,$F7,$70,$2F,$F7
-    fcb $60,$2F,$F7,$AA,$50,$2F,$F7,$40,$27,$F7,$EF,$27,$F8,$DF,$27,$F8
-    fcb $56,$CF,$2F,$F8,$2F,$FA,$05,$17,$FE,$61,$07,$DE,$05,$04,$39,$CD
-    fcb $1F,$FD,$61,$78,$FF,$01,$E0,$80,$7F,$CE,$BC,$CE,$39,$CE,$7D,$0F
-    fcb $F6,$00,$14,$CD,$BC,$CF,$02,$CD,$7D,$72,$10,$FF,$01,$E1,$3A,$07
-    fcb $D4,$92,$CE,$74,$43,$0F,$F6,$17,$D5,$92,$39,$CD,$74,$07,$D2,$E2
-    fcb $18,$AA,$CE,$A1,$07,$D2,$17,$F6,$6A,$CD,$A1,$00,$79,$CE,$10,$CE
-    fcb $69,$FF,$01,$E3,$00,$6A,$05,$CD,$79,$05,$CD,$10,$05,$14,$CD,$69
-    fcb $07,$A0,$E4,$57,$A0,$E5,$A1,$CE,$18,$18,$CE,$3B,$07,$A0,$07,$F6
-    fcb $02,$CD,$18,$20,$72,$CD,$3B,$14,$CD,$07,$F3,$E6,$92,$50,$CE,$9B
-    fcb $CE,$3A,$0F,$71,$E6,$07,$A5,$9B,$C8,$39,$CD,$3A,$1F,$D1,$E7,$39
-    fcb $07,$A1,$17,$71,$98,$E8,$14,$CE,$07,$FE,$17,$72,$E8,$3A,$07,$D5
-    fcb $1E,$99,$07,$72,$07,$F6,$17,$D6,$07,$F4,$78,$FF,$FF,$55,$04,$00
-    fcb $E9,$0F,$42,$3F,$0F,$D1,$E9,$0F,$42,$02,$A4,$CD,$3F,$1F,$CE,$EA
-    fcb $3A,$07,$42,$3A,$07,$CE,$CB,$07,$F6,$17,$43,$3A,$1F,$40,$EB,$7F
-    fcb $27,$A1,$07,$F6,$54,$14,$DE,$1F,$14,$EC,$37,$14,$EC,$57,$14,$ED
-    fcb $DF,$1E,$E6,$17,$F6,$07,$A4,$0F,$71,$07,$D2,$EE,$0F,$69,$07,$F6
-    fcb $0C,$E4,$10,$07,$04,$17,$02,$FD,$85,$40,$CE,$05,$0F,$FE,$6F,$17
-    fcb $F5,$73,$CD,$40,$10,$CD,$10,$40,$6A,$CD,$6F,$07,$D4,$FD,$86,$73
-    fcb $10,$CE,$3C,$CE,$6E,$0F,$C9,$FD,$87,$10,$A0,$CD,$3C,$10,$CD,$6E
-    fcb $1F,$CE,$87,$37,$CE,$19,$07,$F5,$78,$CD,$17,$F4,$07,$98,$FD,$88
-    fcb $AB,$14,$CE,$07,$07,$FE,$7B,$17,$F5,$10,$CD,$07,$51,$07,$FD,$5D
-    fcb $CD,$7B,$0F,$CE,$89,$0F,$DC,$5D,$85,$17,$CE,$89,$0F,$CE,$5E,$CE
-    fcb $39,$CD,$17,$CD,$C0,$8A,$AB,$CE,$04,$CE,$3E,$17,$CD,$2F,$F5,$20
-    fcb $FD,$85,$FE,$40,$9C,$07,$F0,$ED,$05,$00,$AE,$14,$CD,$3C,$CE,$3C
-    fcb $FC,$D4,$80,$CD,$8A,$86,$CE,$66,$CE,$80,$27,$E9,$00,$98,$AD,$CD
-    fcb $05,$14,$CD,$05,$FC,$00,$D3,$88,$CC,$61,$8D,$87,$CD,$FC,$40,$CB
-    fcb $60,$CD,$FC,$C7,$83,$07,$E6,$EC,$41,$07,$CF,$00,$CC,$3C,$00,$CD
-    fcb $07,$CD,$00,$00,$CC,$8A,$86,$00,$CC,$FC,$C5,$66,$20,$00,$CC,$64
-    fcb $FC,$C4,$0D,$96,$EC,$98,$30,$AD,$00,$CC,$05,$07,$DF,$0F,$C6,$00
-    fcb $CB,$21,$07,$C5,$00,$CC,$BE,$00,$07,$DC,$CD,$00,$05,$0F,$E1,$EB
-    fcb $6F,$C3,$CD,$FC,$C9,$00,$CC,$18,$BD,$FC,$C2,$17,$E3,$87,$C4,$BF
-    fcb $00,$CD,$0A,$84,$0F,$8A,$EA,$77,$C7,$66,$00,$CD,$80,$5D,$0F,$CA
-    fcb $EA,$87,$CA,$27,$52,$0F,$E1,$E9,$D7,$51,$E9,$55,$DF,$51,$E8,$CF
-    fcb $51,$E8,$C7,$51,$E7,$B7,$51,$E7,$55,$DF,$51,$E6,$D7,$51,$E6,$DF
-    fcb $51,$E5,$CF,$51,$E5,$55,$C7,$51,$E4,$B7,$51,$E4,$DF,$51,$E3,$D7
-    fcb $51,$E3,$D5,$DF,$51,$E2,$CF,$51,$E2,$C7,$51,$E1,$A7,$51,$04,$13
-    fcb $D7,$87,$FF,$07,$D0,$DF,$3B,$E0,$D7,$3B,$E0,$DF,$3B,$27,$E1,$01
-    fcb $04,$D6,$D0,$89,$CC,$61,$77,$8C,$CD,$80,$BD,$68,$CD,$FC,$C8,$FC
-    fcb $CA,$07,$E5,$00,$FF,$C1,$14,$FC,$D1,$CD,$72,$8E,$00,$5B,$CC,$00
-    fcb $FC,$C6,$5F,$CC,$00,$04,$85,$82,$27,$EB,$CF,$89,$CC,$72,$65,$A0
-    fcb $8C,$CC,$00,$00,$67,$07,$FC,$81,$0F,$EB,$14,$C2,$00,$07,$D6,$00
-    fcb $17,$D6,$CC,$CD,$00,$18,$FC,$C3,$60,$27,$EB,$07,$D6,$00,$65,$8C
-    fcb $55,$07,$EE,$C1,$07,$AB,$84,$0F,$EB,$C3,$3F,$D6,$C6,$7D,$07,$E8
-    fcb $CE,$27,$EC,$1F,$D7,$07,$83,$07,$E8,$27,$82,$C4,$5B,$47,$D6,$37
-    fcb $82,$C4,$2F,$D5,$4F,$82,$C5,$8F,$82,$C5,$55,$8F,$82,$C6,$87,$82
-    fcb $C6,$97,$82,$C7,$8F,$82,$C7,$55,$8F,$82,$C8,$8F,$82,$C8,$8F,$82
-    fcb $C9,$87,$82,$C9,$55,$97,$82,$CA,$8F,$82,$CA,$8F,$82,$CB,$8F,$82
-    fcb $CB,$55,$8F,$82,$CC,$87,$82,$CC,$97,$82,$CD,$8F,$82,$CD,$C1,$8F
-    fcb $82,$CE,$00,$CE,$00,$00,$05,$B7,$1D,$B4,$00,$ED,$40,$AB,$CD,$40
-    fcb $5E,$CD,$40,$00,$01,$FC,$D4,$CC,$6F,$8B,$86,$CE,$08,$66,$CE,$80
-    fcb $07,$EA,$EC,$05,$7F,$14,$00,$CC,$05,$BC,$CD,$05,$39,$FC,$D2,$80
-    fcb $88,$CB,$61,$7D,$8D,$87,$CD,$25,$43,$81,$0F,$E3,$40,$AB,$00,$CC
-    fcb $40,$5E,$07,$FC,$59,$07,$CB,$00,$CB,$07,$CA,$5D,$42,$EB,$07,$C3
-    fcb $00,$98,$CB,$05,$BC,$05,$5C,$0F,$C1,$00,$CA,$0F,$C0,$6D,$55,$3F
-    fcb $EB,$7F,$BE,$4C,$78,$EA,$9F,$BF,$2C,$75,$EA,$B7,$87,$C2,$14,$73
-    fcb $07,$E4,$E9,$9F,$C5,$44,$86,$E9,$E7,$42,$AA,$E8,$F7,$42,$E8,$CF
-    fcb $42,$FF,$24,$00,$E7,$DF,$3C,$AA,$E7,$C7,$3C,$E6,$F7,$3C,$E6,$E7
-    fcb $3C,$E5,$F7,$3C,$AA,$E5,$DE,$7E,$E4,$DF,$42,$E4,$C7,$42,$E3,$F7
-    fcb $42,$6A,$E3,$E7,$42,$E2,$F7,$42,$E2,$DF,$42,$27,$E1,$CD,$13,$4F
-    fcb $62,$15,$29,$FF,$C4,$04,$DB,$7B,$8E,$5B,$AA,$CD,$44,$88,$C4,$0C
-    fcb $DD,$7B,$5C,$89,$C4,$84,$89,$AA,$C4,$94,$89,$C5,$8C,$89,$C5,$8C
-    fcb $89,$C6,$8C,$0B,$AA,$C6,$8C,$0B,$C7,$87,$82,$C7,$97,$82,$C8,$8F
-    fcb $82,$AA,$C8,$8F,$82,$C9,$8F,$82,$C9,$8F,$82,$CA,$87,$82,$AA,$CA
-    fcb $97,$82,$CB,$8F,$82,$CB,$8F,$82,$CC,$8F,$82,$2A,$CC,$8F,$82,$CD
-    fcb $87,$82,$CD,$97,$82,$CE,$00,$30,$CE,$00,$00,$CD,$07,$FB,$07,$F3
-    fcb $ED,$40,$00,$AB,$CD,$40,$04,$CD,$5D,$3E,$FC,$04,$D4,$CC,$06,$11
-    fcb $CD,$00,$66,$CD,$00,$05,$0E,$10,$EC,$05,$B6,$CC,$05,$BC,$02,$CC
-    fcb $40,$8F,$3F,$FC,$D3,$88,$CB,$0D,$B8,$CD,$C7,$25,$77,$0F,$E2,$15
-    fcb $D9,$04,$00,$CC,$0F,$C8,$85,$78,$E2,$EB,$25,$78,$02,$00,$CB,$17
-    fcb $C0,$75,$77,$1C,$14,$6F,$8F,$FF,$07,$C3,$7F,$A3,$4D,$5D,$EA,$A7
-    fcb $A4,$2C,$9E,$EA,$5B,$87,$C1,$2C,$9E,$E9,$A7,$C4,$44,$9D,$E9,$E7
-    fcb $25,$E8,$57,$EF,$25,$07,$DD,$DF,$3F,$E7,$E7,$3F,$E7,$C7,$3F,$E6
-    fcb $55,$FF,$3F,$E6,$E7,$3F,$E5,$FF,$3F,$E5,$DF,$3F,$E4,$2D,$E7,$3F
-    fcb $E4,$C7,$3F,$4F,$E4,$D1,$07,$E4,$7B,$8E,$60,$5B,$CD,$FC,$CC,$CE
-    fcb $2C,$2B,$0D,$51,$7B,$55,$5D,$28,$C6,$85,$28,$C6,$95,$28,$C7,$8C
-    fcb $AA,$C7,$55,$8C,$AA,$C8,$8C,$AA,$C8,$8C,$AA,$C9,$87,$82,$C9,$55
-    fcb $97,$82,$CA,$8F,$82,$CA,$8F,$82,$CB,$8F,$82,$CB,$55,$8F,$82,$CC
-    fcb $87,$82,$CC,$97,$82,$CD,$8F,$82,$CD,$6F,$8F,$82,$24,$02,$0F,$FD
-    fcb $2C,$00,$07,$07,$FD,$1C,$00,$CE,$B4,$66,$CE,$3C,$02,$39,$0F,$FC
-    fcb $B4,$02,$07,$0F,$FC,$FD,$CC,$02,$39,$17,$FB,$FC,$02,$9C,$00,$57
-    fcb $A1,$84,$00,$77,$A2,$BF,$5C,$00,$5F,$C1,$64,$00,$77,$C4,$74,$00
-    fcb $BF,$23,$E8,$EF,$23,$AB,$2C,$00,$B7,$3F,$E7,$E7,$3F,$E7,$C7,$3F
-    fcb $E6,$FF,$3F,$BA,$E6,$E7,$3F,$E6,$BF,$A1,$04,$FC,$05,$BA,$7B,$6C
-    fcb $E8,$55,$84,$6B,$C8,$85,$67,$C8,$95,$67,$C9,$8D,$67,$C9,$55,$8D
-    fcb $67,$CA,$8C,$E9,$CA,$8C,$E9,$CB,$87,$82,$CB,$55,$97,$82,$CC,$8F
-    fcb $82,$CC,$8F,$82,$CD,$8F,$82,$CD,$2B,$8F,$82,$24,$BF,$CE,$24,$C0
-    fcb $07,$5C,$C0,$CD,$00,$55,$1C,$BF,$39,$D4,$BF,$07,$E4,$BF,$39,$ED
-    fcb $9C,$EB,$AB,$7F,$BD,$5C,$DB,$39,$E4,$DB,$07,$C4,$DB,$39,$FC,$DB
-    fcb $D5,$DF,$3F,$E8,$EF,$3F,$FF,$C4,$00,$E8,$DF,$25,$8F,$E1,$D8,$66
-    fcb $CE,$80,$15,$D3,$1D,$42,$CD,$4D,$C0,$85,$43,$AA,$CA,$85,$C1,$CA
-    fcb $95,$C1,$CB,$8D,$C1,$CB,$8D,$C1,$AA,$CC,$8D,$C1,$CC,$8D,$C1,$CD
-    fcb $87,$82,$CD,$97,$82,$03,$35,$97,$15,$98,$A9,$CD,$40,$6E,$CD,$40
-    fcb $42,$3C,$0D,$98,$8A,$86,$CD,$00,$35,$97,$A1,$00,$02,$CC,$05,$18
-    fcb $72,$CC,$05,$3B,$55,$15,$97,$7A,$65,$97,$A9,$06,$D8,$6E,$07,$FC
-    fcb $3C,$9D,$16,$D4,$8A,$6D,$97,$07,$C2,$06,$5D,$18,$72,$07,$FB,$FA
-    fcb $3B,$1E,$58,$7A,$75,$97,$77,$BD,$5D,$97,$9F,$BE,$3D,$97,$57,$7F
-    fcb $C1,$2D,$97,$4F,$E4,$D1,$07,$E4,$6D,$16,$45,$CE,$AB,$2E,$C3,$0E
-    fcb $ED,$6D,$5E,$C4,$CC,$86,$C4,$CC,$96,$C4,$7A,$CD,$8E,$46,$CD,$8E
-    fcb $46,$26,$9A,$0F,$FD,$16,$98,$AB,$D5,$5C,$30,$CE,$1E,$9A,$7F,$D4
-    fcb $31,$AB,$D4,$F2,$87,$E0,$EF,$2E,$FC,$07,$81,$1D,$4C,$55,$C8,$CE
-    fcb $85,$4B,$35,$F3,$0F,$CA,$02,$EE,$0F,$5A,$04,$CD,$5D,$3E,$CD,$6F
-    fcb $0C,$7B,$CE,$27,$46,$4F,$EC,$DF,$FE,$40,$00,$FF,$BC,$9D,$FF,$FF
-    fcb $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$C7,$FF
-glifos_mono:
-    fcb $0E,$80,$0E,$00,$01
-    fcb $00,$FF,$00,$03,$0C,$0F,$30,$3C,$3F,$80,$C0,$C3,$CF,$F0,$F3,$FC
-    fcb $00,$1F,$FF,$12,$03,$0F,$FF,$0C,$0F,$0F,$FF,$30,$30,$3C,$55,$07
-    fcb $FF,$3F,$0F,$FF,$C0,$0F,$FF,$C3,$07,$FF,$CF,$A4,$CF,$F0,$0F,$FF
-    fcb $F3,$FC,$0F,$FF,$FF,$1F,$FF,$77,$07,$D6,$07,$EA,$17,$F5,$00,$3F
-    fcb $FF,$07,$BC,$07,$D8,$FF,$7F,$57,$FF,$37,$E3,$5F,$EE,$27,$F5,$FF
-    fcb $72,$F7,$72,$07,$FF,$7F,$00,$9F,$3F,$C0,$F7,$F9,$0F,$6F,$6F,$00
-    fcb $7F,$9F,$06,$0E,$0E,$60,$79,$89,$00,$89,$E6,$F0,$F6,$F6,$6C,$6F
-    fcb $FF,$00,$F6,$FE,$93,$09,$09,$0F,$19,$1F,$00,$1F,$1F,$76,$76,$86
-    fcb $9F,$F1,$F1,$00,$F9,$66,$96,$96,$9E,$E6,$EE,$F9,$00,$F9,$FF,$00
-    fcb $06,$06,$11,$19,$61,$00,$69,$69,$99,$66,$67,$6E,$6E,$F6,$E0,$09
-    fcb $91,$91,$98,$99,$FF,$72,$FF,$72,$0F,$FF,$00,$2F,$9F,$34,$CB,$F2
-    fcb $F9,$BF,$0F,$00,$6F,$7F,$6F,$09,$09,$0A,$90,$2D,$00,$89,$8F,$A9
-    fcb $80,$49,$49,$9C,$9F,$00,$8F,$F9,$FA,$63,$B6,$B6,$7F,$56,$00,$5F
-    fcb $6F,$6F,$70,$76,$D2,$6F,$F5,$00,$F6,$F6,$99,$99,$F9,$99,$99,$99
-    fcb $00,$89,$8D,$48,$B7,$72,$76,$66,$66,$00,$66,$06,$66,$66,$99,$82
-    fcb $99,$9A,$C0,$88,$77,$65,$66,$7D,$66,$FF,$72,$FF,$72,$81,$4F,$72
-    fcb $0F,$7F,$6F,$08,$09,$09,$0F,$72,$44,$99,$E0,$0F,$72,$EF,$F9,$F9
-    fcb $07,$72,$1F,$04,$66,$6F,$1F,$72,$F6,$F6,$F7,$98,$F9,$81,$0F,$72
-    fcb $E9,$ED,$4E,$B1,$12,$16,$0F,$72,$00,$06,$67,$89,$62,$99,$99,$E6
-    fcb $19,$30,$66,$66,$9D,$76,$5F,$72,$07,$F5,$3F,$F0,$40,$FC,$FF,$00
-    fcb $33,$C3,$F3,$06,$32,$03,$40,$C3,$CF,$FF,$00,$F0,$00,$0F,$EF,$0F
-    fcb $80,$33,$3C,$FF,$00,$C3,$CC,$F0,$07,$D1,$80,$0F,$FF,$0F,$FF,$00
-    fcb $30,$3C,$07,$79,$D0,$00,$0C,$3C,$CC,$0F,$EF,$C0,$07,$C5,$27,$72
-    fcb $01,$06,$56,$6F,$08,$0E,$09,$F0,$2B,$89,$00,$89,$99,$80,$49,$4F
-    fcb $FC,$FF,$8F,$00,$FF,$F9,$03,$B0,$B6,$7F,$66,$6F,$01,$0E,$56,$D4
-    fcb $0F,$F6,$F1,$F7,$9B,$9F,$00,$9F,$9E,$EF,$EE,$89,$8B,$48,$B7,$00
-    fcb $74,$76,$11,$10,$61,$60,$60,$64,$00,$BF,$12,$9E,$F9,$81,$7E,$06
-    fcb $61,$5C,$ED,$40,$FF,$72,$FF,$72,$37,$72,$F6,$17,$72,$09,$40,$08
-    fcb $0A,$90,$2B,$86,$89,$66,$56,$5F,$80,$7F,$76,$79,$D4,$6F,$F5,$F7
-    fcb $06,$56,$10,$99,$9A,$A9,$8A,$1F,$72,$75,$56,$65,$01,$06,$E1,$99
-    fcb $92,$9A,$9A,$89,$76,$65,$1C,$65,$6D,$66,$56,$FF,$72,$AF,$72,$7F
-    fcb $6F,$34,$04,$CB,$F7,$0F,$72,$0F,$9F,$06,$08,$0E,$80,$90,$79,$F6
-    fcb $F9,$E6,$F0,$46,$07,$72,$40,$FF,$F9,$FE,$63,$B6,$B9,$05,$3A,$6F
-    fcb $00,$7F,$06,$09,$86,$6F,$F1,$F7,$F9,$00,$66,$99,$99,$69,$99,$89
-    fcb $F6,$F9,$80,$4F,$B0,$06,$09,$76,$66,$96,$07,$73,$00,$69,$67,$69
-    fcb $9E,$F6,$09,$61,$96,$FC,$98,$96,$FF,$72,$FF,$72,$0F,$72,$FC,$1E
-    fcb $F4,$1E,$07,$FF
-dados_mono:
-    fcb $00,$01,$DF,$0D,$0F,$06,$1C,$34,$0D,$20,$0E,$3E,$04,$06,$0F,$0F
-    fcb $FE,$07,$0D,$00,$1B,$0D,$0E,$1E,$0D,$1A,$24,$04,$00,$06,$1B,$3E
-    fcb $04,$0D,$1B,$07,$0D,$00,$04,$3E,$04,$0A,$0D,$03,$06,$04,$08,$29
-    fcb $0B,$06,$07,$F5,$07,$40,$14,$25,$30,$1F,$35,$40,$14,$07,$F9,$0F
-    fcb $FE,$1F,$2A,$00,$E4,$08,$27,$08,$18,$08,$18,$C9,$00,$08,$09,$08
-    fcb $0C,$08,$42,$C9,$08,$00,$32,$08,$0C,$45,$02,$C9,$2F,$2A,$80,$2F
-    fcb $19,$2F,$19,$E4,$2D,$16,$0F,$E4,$11,$07,$FE,$0C,$08,$1D,$0F,$F8
-    fcb $0D,$07,$08,$28,$43,$08,$42,$07,$F2,$0C,$0F,$D8,$08,$42,$51,$07
-    fcb $F0,$47,$45,$02,$17,$F0,$09,$0F,$C8,$40,$8B,$17,$C9,$17,$FE,$33
-    fcb $0F,$FA,$D2,$4E,$FF,$FF,$5E,$0F,$FF,$5E,$FF,$5E,$FF,$5E,$AF,$5E
-    fcb $65,$FF,$01,$FD,$90,$FF,$F3,$65,$4E,$0F,$F9,$F4,$64,$1F,$FA,$52
-    fcb $51,$0F,$F9,$F5,$6B,$1F,$FA,$66,$0F,$F9,$F6,$A6,$7C,$1F,$FA,$17
-    fcb $D9,$F7,$7B,$1F,$FA,$6F,$0F,$F9,$64,$F8,$6F,$17,$DF,$F9,$89,$1F
-    fcb $FA,$17,$F3,$FD,$94,$3B,$7C,$27,$F9,$50,$17,$F8,$3C,$82,$27,$F9
-    fcb $52,$68,$17,$F8,$3D,$67,$27,$F9,$C6,$1F,$D2,$45,$A4,$66,$6A,$17
-    fcb $F8,$46,$7E,$27,$F9,$52,$17,$F8,$94,$47,$83,$27,$F9,$69,$17,$F8
-    fcb $48,$7F,$27,$F9,$32,$4F,$17,$F8,$49,$81,$27,$F9,$1F,$AC,$4A,$67
-    fcb $25,$27,$F9,$70,$17,$F8,$4B,$70,$1F,$BC,$4C,$8B,$11,$27,$F9,$C5
-    fcb $11,$14,$37,$FF,$13,$C3,$07,$A0,$C9,$0D,$C3,$26,$41,$37,$FF,$3C
-    fcb $17,$DB,$22,$53,$57,$DD,$4A,$C9,$5E,$7F,$DD,$63,$4A,$10,$5F,$C7
-    fcb $4D,$5E,$17,$F5,$64,$87,$C7,$22,$58,$27,$F7,$60,$C5,$4C,$1F,$F5
-    fcb $65,$78,$44,$C5,$85,$27,$F7,$04,$C3,$0B,$1F,$F5,$66,$88,$53,$C3
-    fcb $56,$27,$F7,$49,$C1,$62,$1F,$F5,$90,$67,$75,$C1,$55,$27,$F7,$48
-    fcb $61,$1F,$F6,$80,$68,$57,$84,$FF,$01,$FE,$10,$0F,$F5,$82,$58,$17
-    fcb $F5,$20,$01,$FF,$01,$CF,$07,$EF,$00,$02,$46,$09,$39,$21,$02,$47
-    fcb $17,$68,$0B,$09,$46,$0F,$FE,$08,$05,$AF,$6F,$ED,$02,$00,$3A,$02
-    fcb $47,$37,$02,$3B,$31,$0B,$40,$09,$3A,$17,$0B,$02,$3A,$07,$DD,$EF
-    fcb $01,$6F,$ED,$02,$0B,$17,$0B,$05,$02,$0C,$60,$09,$0B,$2C,$04,$09
-    fcb $07,$F5,$07,$DD,$FD,$02,$40,$6F,$EC,$15,$41,$30,$36,$20,$15,$A6
-    fcb $41,$07,$F9,$0F,$FE,$36,$2B,$07,$DC,$50,$6F,$EC,$0B,$07,$6F,$07
-    fcb $E9,$60,$17,$62,$FD,$70,$FE,$15,$00,$01,$07,$2E,$07,$3D,$07,$3D
-    fcb $01,$3B,$0F,$FF,$07,$EE,$80,$17,$F7,$47,$EC,$1F,$F0,$06,$07,$68
-    fcb $03,$07,$13,$2F,$DC,$90,$6F,$EC,$1F,$F0,$23,$D0,$07,$03,$10,$0D
-    fcb $2F,$DC,$A0,$6F,$EC,$17,$FF,$40,$26,$2B,$26,$3C,$26,$3C,$1F,$DC
-    fcb $FF,$E2,$00,$17,$FF,$01,$FD,$B0,$47,$E5,$07,$70,$07,$C3,$CA,$C0
-    fcb $1F,$62,$D0,$07,$54,$28,$3F,$07,$76,$07,$FE,$2D,$07,$94,$38,$0F
-    fcb $F8,$07,$E9,$E0,$6F,$EC,$02,$08,$D0,$07,$12,$07,$13,$07,$F2,$03
-    fcb $07,$90,$07,$6C,$8D,$07,$DC,$F0,$6F,$EC,$07,$F0,$0E,$10,$0D,$17
-    fcb $F0,$D6,$06,$0F,$6C,$0E,$4D,$C0,$6F,$EB,$15,$17,$7C,$17,$FE,$36
-    fcb $22,$0F,$FA,$0F,$DB,$D0,$6F,$EB,$1E,$BF,$FF,$E0,$00,$FE,$13,$01
-    fcb $5C,$5D,$59,$79,$7A,$20,$55,$88,$79,$73,$5A,$1F,$0B,$FF,$F0,$07
-    fcb $07,$F8,$57,$EB,$0F,$FF,$5B,$77,$72,$76,$74,$D8,$5A,$54,$86,$1E
-    fcb $E6,$05,$E1,$41,$67,$EA,$07,$FF,$6A,$44,$3D,$58,$42,$27,$DA,$51
-    fcb $67,$EA,$07,$FF,$4B,$00,$8A,$7D,$71,$80,$6D,$8D,$6F,$6E,$68,$8C
-    fcb $6C,$63,$27,$DA,$61,$67,$EA,$07,$FF,$2F,$6D,$3C,$FB,$19,$07,$DA
-    fcb $05,$6C,$00,$1F,$D7,$77,$E7,$20,$02,$00,$15,$5E,$00,$0D,$0F,$06
-    fcb $1C,$34,$40,$0D,$0E,$3E,$04,$06,$0F,$0F,$FE,$07,$03,$05,$5E,$6F
-    fcb $ED,$0D,$1B,$0D,$0E,$1E,$0D,$00,$1A,$24,$04,$06,$1B,$3E,$04,$0D
-    fcb $0A,$1B,$07,$DD,$EF,$6F,$ED,$0D,$04,$3E,$04,$00,$0A,$0D,$03,$06
-    fcb $04,$29,$0B,$06,$0D,$07,$F5,$07,$0D,$5E,$6F,$EC,$40,$14,$25,$1F
-    fcb $98,$35,$40,$14,$07,$F9,$0F,$FE,$1F,$2A,$0D,$5E,$17,$6F,$EC,$07
-    fcb $6F,$1D,$5E,$00,$1D,$5E,$00,$08,$27,$F0,$08,$18,$08,$18,$15,$D2
-    fcb $0D,$5E,$17,$F7,$47,$EC,$41,$1F,$F0,$09,$08,$0C,$08,$42,$2F,$DC
-    fcb $90,$83,$6F,$EC,$1F,$F0,$32,$08,$0C,$45,$02,$2F,$DC,$06,$A0,$6F
-    fcb $EC,$17,$FF,$2F,$2A,$2F,$19,$2F,$BA,$19,$2F,$DC,$B0,$47,$EC,$07
-    fcb $77,$1D,$65,$00,$1D,$65,$B8,$00,$2D,$16,$07,$7D,$07,$FE,$07,$9B
-    fcb $1D,$0F,$F8,$03,$0D,$65,$6F,$EC,$0D,$07,$08,$43,$08,$42,$7D,$07
-    fcb $F2,$0C,$07,$97,$07,$73,$0D,$65,$6F,$EC,$07,$F0,$47,$74,$45,$02
-    fcb $17,$F0,$09,$0F,$73,$15,$65,$6F,$EB,$40,$FB,$17,$7C,$17,$FE,$33
-    fcb $0F,$FA,$15,$65,$6F,$EB,$1E,$C6,$0D,$65,$00,$00,$65,$64,$6B,$7C
-    fcb $7B,$6F,$89,$F8,$7C,$82,$67,$17,$36,$05,$65,$07,$F8,$57,$EB,$0F
-    fcb $FF,$00,$66,$7E,$83,$7F,$81,$67,$70,$8B,$AF,$27,$11,$05,$65,$67
-    fcb $EA,$07,$FF,$11,$3D,$CA,$13,$27,$DA,$06,$51,$67,$EA,$07,$FF,$4A
-    fcb $87,$78,$53,$75,$80,$57,$84,$55,$56,$85,$58,$5E,$27,$DA,$56,$61
-    fcb $67,$EA,$07,$FF,$26,$3D,$2F,$3C,$07,$DA,$00,$FF,$FF,$FF,$FF,$FF
-    fcb $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$FF
+    fcb $0F,$DC,$0B,$25,$0F,$DC,$0B,$45,$05,$17,$F4,$65,$07,$F4,$E1,$0B
+    fcb $C9,$24,$C3,$8F,$FF,$FC,$FF,$FC,$27,$FC,$06,$73,$00,$04,$18,$0F
+    fcb $72,$54,$24,$18,$0F,$66,$44,$17,$F4,$64,$17,$F4,$85,$42,$16,$07
+    fcb $78,$01,$85,$02,$48,$07,$FA,$99,$25,$0F,$FA,$0A,$17,$EE,$0B,$84
+    fcb $0F,$DC,$0B,$A4,$29,$0F,$DC,$0B,$C4,$17,$F4,$E4,$07,$F4,$D1,$2B
+    fcb $78,$C9,$2D,$C3,$FF,$FC,$FF,$FC,$67,$FC,$0F,$5E,$03,$52,$1A,$0F
+    fcb $6A,$23,$1A,$0F,$6A,$43,$17,$F4,$63,$11,$17,$F4,$84,$18,$04,$07
+    fcb $64,$04,$02,$50,$25,$07,$FA,$1A,$0F,$FA,$0B,$04,$0F,$EE,$0B,$83
+    fcb $49,$0F,$DC,$0B,$A3,$0F,$DC,$0B,$C3,$17,$F4,$E3,$C1,$07,$F4,$D0
+    fcb $0B,$CB,$24,$C1,$FF,$FC,$FF,$FC,$03,$67,$FC,$0F,$5E,$83,$02,$58
+    fcb $BF,$FB,$00,$02,$9B,$07,$FA,$C0,$28,$CB,$28,$C1,$2B,$7C,$CB,$2D
+    fcb $FF,$FC,$FF,$FC,$77,$FC,$07,$A4,$0F,$92,$82,$15,$17,$92,$9C,$07
+    fcb $FA,$0B,$07,$EE,$24,$0B,$CD,$AF,$FF,$FD,$E7,$FD,$0F,$B9,$0F,$A6
+    fcb $81,$17,$A6,$9D,$07,$FA,$C0,$28,$CD,$28,$2B,$CD,$2D,$FF,$FD,$D7
+    fcb $FD,$09,$07,$BB,$FF,$01,$0F,$B6,$C5,$2C,$0C,$C5,$92,$2D,$5F,$FA
+    fcb $26,$09,$3F,$FA,$25,$08,$0F,$FA,$04,$00,$00,$07,$FA,$C4,$2F,$00
+    fcb $00,$23,$42,$C4,$07,$F8,$2C,$00,$00,$0C,$0F,$F8,$25,$48,$00,$00
+    fcb $08,$07,$F8,$C3,$2E,$0C,$B7,$22,$50,$C3,$2D,$27,$1E,$07,$FF,$1D
+    fcb $0F,$F3,$0A,$31,$0F,$F6,$21,$2B,$C3,$07,$D6,$07,$D4,$C3,$2D,$F5
+    fcb $9F,$F6,$26,$0F,$F6,$09,$FF,$F6,$1C,$56,$9F,$F6,$0F,$38,$86,$FF
+    fcb $FC,$19,$BC,$00,$D6,$00,$00,$CD,$17,$FD,$9A,$CC,$0F,$21,$CB,$17
+    fcb $FB,$07,$2F,$22,$CB,$0F,$1A,$52,$CB,$07,$7B,$09,$CB,$0F,$D8,$CA
+    fcb $1F,$1B,$C9,$5F,$07,$0C,$0F,$0A,$17,$15,$1F,$BE,$17,$15,$C4,$1F
+    fcb $F4,$C9,$C9,$57,$F9,$C8,$2F,$1F,$F8,$23,$C7,$C7,$F7,$16,$F1,$E3
+    fcb $07,$95,$7F,$F7,$FF,$01,$D5,$17,$7C,$3F,$FB,$17,$72,$03,$17,$FB
+    fcb $0E,$85,$CB,$00,$C1,$00,$CA,$2F,$51,$07,$FB,$23,$C9,$2C,$07,$FA
+    fcb $0C,$07,$64,$C1,$00,$00,$08,$C8,$2E,$00,$C3,$00,$22,$D4,$C7,$1D
+    fcb $07,$FA,$0A,$07,$B5,$C3,$17,$AF,$3F,$FA,$8A,$26,$07,$FA,$09,$87
+    fcb $FA,$00,$C5,$00,$2F,$FC,$5F,$07,$88,$07,$B7,$0F,$A2,$47,$9E,$1F
+    fcb $FA,$2E,$07,$FA,$22,$65,$27,$92,$26,$07,$FA,$09,$C9,$07,$C3,$27
+    fcb $8E,$25,$4D,$07,$FA,$08,$4F,$B8,$0F,$FC,$C6,$2F,$07,$FB,$23,$2A
+    fcb $C5,$7F,$FA,$2C,$07,$FA,$0C,$4F,$FA,$FF,$01,$7E,$D4,$1F,$A8,$4F
+    fcb $FA,$1F,$9C,$1F,$FA,$17,$22,$17,$90,$2F,$4D,$07,$FB,$23,$27,$30
+    fcb $17,$8A,$C6,$2E,$07,$BE,$22,$94,$C5,$1D,$07,$FA,$0A,$7F,$A6,$C5
+    fcb $26,$07,$FA,$FE,$09,$87,$FA,$47,$56,$07,$82,$07,$B7,$0F,$A2,$47
+    fcb $9E,$1F,$FA,$AF,$1F,$22,$4E,$C2,$0F,$28,$1F,$8E,$25,$07,$FA,$08
+    fcb $5F,$0E,$84,$C7,$00,$04,$D8,$C7,$00,$23,$C3,$7F,$FA,$DA,$2C,$07
+    fcb $FA,$0C,$47,$FA,$07,$0C,$D3,$DE,$5E,$36,$AC,$26,$C6,$4E,$CA,$17
+    fcb $8A,$C4,$2E,$07,$BE,$22,$C3,$DA,$1D,$07,$FA,$0A,$7F,$A6,$04,$C2
+    fcb $C7,$04,$C3,$7F,$FA,$FF,$2F,$1C,$07,$FC,$07,$82,$AE,$56,$1F,$22
+    fcb $4E,$C2,$0F,$28,$1F,$8E,$9A,$25,$07,$FA,$08,$4F,$B8,$0F,$FC,$C2
+    fcb $2F,$07,$FB,$D4,$23,$C1,$7F,$FA,$2C,$07,$FA,$0C,$4F,$FA,$2F,$8A
+    fcb $A8,$C0,$90,$C3,$B7,$88,$C7,$07,$8A,$C7,$57,$8C,$66,$C9,$FF,$8E
+    fcb $37,$8E,$CB,$0C,$27,$FC,$07,$94,$E5,$00,$90,$E1,$06,$FF,$01,$FD
+    fcb $49,$06,$84,$FD,$3B,$0F,$F8,$85,$06,$F3,$0D,$07,$F9,$40,$BA,$0D
+    fcb $CB,$02,$FF,$FF,$1C,$00,$FD,$20,$89,$B2,$FD,$3D,$02,$07,$EB,$67
+    fcb $90,$04,$E0,$B2,$07,$F9,$45,$06,$E0,$90,$FF,$20,$01,$E7,$90,$DB
+    fcb $06,$0F,$FA,$FD,$3B,$42,$A6,$07,$EC,$64,$A6,$E2,$0E,$07,$F9,$88
+    fcb $08,$0E,$EB,$68,$07,$F9,$B5,$68,$E2,$66,$11,$07,$F9,$A8,$06,$EF
+    fcb $0F,$F9,$6B,$02,$FD,$42,$3C,$0F,$A5,$47,$06,$E2,$02,$17,$F9,$DD
+    fcb $21,$07,$C1,$FD,$66,$90,$C1,$0F,$B3,$69,$B2,$88,$FD,$3B,$15,$07
+    fcb $F8,$A5,$15,$ED,$0F,$C6,$84,$A7,$7D,$17,$BF,$8B,$15,$DA,$7D,$07
+    fcb $F9,$88,$86,$06,$C3,$0F,$E4,$65,$90,$DF,$07,$C0,$50,$E9,$73,$F9
+    fcb $90,$0F,$FA,$DC,$07,$F4,$D7,$94,$73,$EE,$17,$FA,$CB,$07,$8B,$E4
+    fcb $0E,$0F,$E2,$20,$FD,$46,$06,$E0,$73,$07,$F9,$68,$73,$84,$DF,$B8
+    fcb $07,$F9,$89,$B8,$FD,$3C,$0F,$C5,$88,$C6,$15,$CF,$0F,$B0,$D7,$68
+    fcb $C1,$0F,$F9,$48,$B9,$0E,$DF,$1F,$F9,$DD,$63,$07,$F9,$B8,$44,$0E
+    fcb $DE,$0F,$F9,$84,$B3,$F2,$0F,$45,$69,$08,$03,$D9,$B3,$0F,$69,$98
+    fcb $C1,$03,$FF,$00,$01,$E8,$90,$FD,$3C,$98,$FF,$01,$48,$E6,$90,$C0
+    fcb $07,$8D,$E5,$99,$17,$FB,$D0,$91,$07,$DA,$F7,$0E,$F0,$0F,$3D,$6A
+    fcb $02,$0F,$04,$20,$FD,$87,$06,$FD,$3D,$0F,$9B,$B7,$B2,$12,$CC,$1F
+    fcb $F9,$DF,$64,$07,$F9,$D6,$13,$C0,$21,$0F,$F9,$CA,$0E,$CA,$13,$0F
+    fcb $94,$3F,$CF,$11,$16,$E7,$75,$EF,$3F,$07,$F9,$76,$0E,$D0,$80,$75
+    fcb $FF,$01,$F9,$0E,$FD,$3B,$07,$EB,$08,$F6,$0F,$C1,$17,$FA,$C0,$0F
+    fcb $FF,$01,$90,$F8,$0F,$EF,$03,$0F,$A7,$03,$DE,$0F,$B6,$90,$8A,$15
+    fcb $EE,$94,$0E,$7B,$94,$CD,$0F,$C4,$48,$C9,$0E,$CA,$0F,$4A,$B4,$A6
+    fcb $17,$43,$7A,$24,$B2,$F8,$0E,$8F,$79,$15,$0E,$C2,$49,$A2,$42,$EE
+    fcb $07,$D0,$F5,$90,$D1,$A2,$0F,$FA,$D0,$42,$A3,$07,$ED,$48,$A3,$DD
+    fcb $A0,$0E,$54,$A0,$11,$17,$88,$78,$0E,$CB,$0F,$EB,$85,$A3,$F1,$21
+    fcb $0F,$81,$B8,$3F,$E0,$12,$0E,$F2,$1B,$C1,$21,$0F,$F9,$D5,$18,$C0
+    fcb $1B,$0E,$8D,$05,$EC,$42,$18,$07,$F9,$7B,$15,$EA,$05,$07,$F9,$4A
+    fcb $84,$0F,$EF,$07,$AE,$F4,$06,$D3,$0F,$0F,$FA,$42,$C0,$07,$C3,$F6
+    fcb $A3,$EC,$99,$0E,$7B,$99,$84,$D2,$BA,$0F,$88,$BA,$FD,$3B,$7C,$0E
+    fcb $1D,$44,$7C,$D1,$0E,$FD,$B7,$BB,$CF,$0F,$F9,$86,$88,$A3,$EF,$BB
+    fcb $07,$F9,$77,$06,$CD,$0F,$92,$84,$47,$A3,$0E,$62,$E4,$9C,$E0,$A3
+    fcb $0F,$FA,$24,$C1,$A1,$05,$D9,$A1,$CF,$07,$F4,$E8,$A0,$42,$CE,$07
+    fcb $FA,$E6,$A0,$C0,$A0,$0F,$FA,$CF,$89,$07,$6E,$F7,$3F,$1D,$E5,$75
+    fcb $06,$C3,$0E,$4A,$08,$76,$3F,$C2,$0F,$F9,$74,$40,$C0,$3F,$49,$17
+    fcb $F9,$C2,$11,$0F,$3D,$11,$D0,$0F,$87,$8A,$48,$BA,$F9,$AF,$07,$F9
+    fcb $C4,$40,$0F,$FA,$B6,$48,$15,$CC,$40,$17,$F9,$CF,$9E,$07,$F9,$C7
+    fcb $88,$9E,$C1,$9C,$07,$F9,$C8,$3F,$C0,$1F,$F9,$02,$B5,$0E,$CB,$B5
+    fcb $EC,$31,$33,$CD,$57,$02,$59,$07,$F5,$F7,$31,$33,$CA,$4A,$C1,$10
+    fcb $57,$59,$CA,$35,$07,$F3,$FF,$C4,$4A,$10,$51,$CD,$35,$39,$0F,$F6
+    fcb $C5,$47,$CE,$42,$32,$1F,$F8,$53,$CD,$32,$3B,$0F,$F6,$C6,$08,$4B
+    fcb $CE,$36,$1F,$F8,$4E,$CD,$36,$38,$41,$0F,$F6,$C7,$4E,$50,$CD,$38
+    fcb $17,$D2,$C8,$08,$4C,$CE,$37,$1F,$F8,$55,$CD,$37,$3D,$21,$0F,$F6
+    fcb $C9,$49,$CE,$34,$1F,$F8,$52,$CD,$84,$34,$3A,$0F,$F6,$CA,$45,$CE
+    fcb $30,$1F,$F8,$10,$54,$CD,$30,$3C,$0F,$F6,$CB,$54,$CE,$00,$3C,$D5
+    fcb $B2,$CE,$40,$CE,$A6,$CE,$01,$0C,$F5,$FF,$F2,$B2,$04,$CD,$40,$06
+    fcb $30,$CD,$A6,$1A,$CD,$07,$F1,$0F,$EF,$F4,$05,$20,$CE,$15,$CE,$1C
+    fcb $CE,$0D,$D5,$FF,$F3,$08,$7D,$DE,$60,$0F,$F8,$F5,$03,$CE,$11,$10
+    fcb $CE,$17,$CE,$12,$17,$EC,$00,$DE,$00,$01,$0F,$F8,$F6,$05,$01,$03
+    fcb $05,$02,$01,$00,$05,$C8,$04,$14,$07,$04,$19,$0E,$00,$15,$C9,$02
+    fcb $10,$C0,$16,$0F,$15,$00,$C8,$1B,$12,$18,$1B,$13,$0D,$13,$0F,$24
+    fcb $54,$FF,$FF,$FF,$FF,$6F,$FF,$01,$D2,$2C,$C7,$44,$0C,$C5,$2F,$FC
+    fcb $26,$C7,$09,$17,$FC,$25,$00,$C7,$08,$C5,$00,$C7,$00,$C4,$2F,$01
+    fcb $07,$FB,$23,$C3,$2C,$C9,$0C,$C3,$25,$00,$C9,$08,$C2,$2E,$00,$C9
+    fcb $00,$22,$00,$C1,$1D,$CB,$0A,$C1,$2C,$CB,$0C,$11,$37,$FC,$26,$CB
+    fcb $09,$3F,$FC,$C0,$04,$05,$02,$03,$27,$34,$C0,$09,$C1,$00,$C0,$06
+    fcb $24,$15,$11,$27,$2D,$C0,$00,$07,$F1,$1A,$1C,$8C,$17,$C0,$1F,$25
+    fcb $0F,$F1,$C1,$13,$12,$27,$1F,$7A,$C0,$06,$FA,$D2,$07,$94,$0F,$8B
+    fcb $47,$87,$1F,$FA,$2E,$11,$07,$FA,$22,$C3,$2C,$07,$FA,$0C,$C3,$26
+    fcb $59,$07,$FA,$09,$C3,$07,$78,$27,$73,$25,$07,$FA,$08,$90,$C1,$00
+    fcb $CB,$00,$4F,$FC,$C0,$2A,$07,$FB,$2A,$20,$67,$FB,$24,$07,$FB,$0B
+    fcb $3F,$FB,$FF,$01,$5E,$D1,$1F,$AE,$4F,$FA,$1F,$A2,$1F,$FA,$25,$07
+    fcb $FA,$08,$45,$17,$96,$2F,$07,$FB,$23,$C1,$2C,$07,$FA,$0C,$69,$1F
+    fcb $90,$C0,$29,$07,$BE,$1F,$67,$AF,$BF,$FB,$CD,$FF,$27,$FD,$07,$8D
+    fcb $07,$C2,$0F,$AD,$47,$A9,$1F,$FA,$1F,$33,$1F,$9D,$DA,$26,$07,$FA
+    fcb $09,$17,$39,$47,$99,$CD,$97,$FD,$07,$AD,$BE,$D0,$1F,$CB,$4F,$FA
+    fcb $1F,$BF,$1F,$FA,$36,$E0,$C0,$6E,$FB,$6F,$17,$C3,$9E,$CB,$6F,$21
+    fcb $27,$95,$CF,$FF,$18,$0F,$D9,$FA,$00,$14,$1A,$42,$CF,$24,$C3,$91
+    fcb $64,$00,$9B,$9B,$9B,$0E,$C3,$0B,$24,$C3,$20,$06,$06,$9B,$3F,$92
+    fcb $17,$F6,$63,$63,$10,$65,$65,$65,$60,$07,$F6,$C2,$B2,$7D,$01,$15
+    fcb $82,$C3,$0B,$FD,$FF,$C2,$00,$C0,$72,$00,$27,$FD,$00,$C4,$17,$FA
+    fcb $1F,$FF,$07,$B6,$04,$40,$10,$4C,$FD,$FF,$FD,$43,$45,$51,$C4,$0F
+    fcb $0F,$FB,$DF,$D3,$6F,$EB,$F7,$FA,$06,$12,$4A,$D3,$80,$4A,$47,$4B
+    fcb $4F,$4D,$49,$45,$1F,$F2,$31,$8F,$DA,$FC,$C0,$D0,$57,$79,$4F,$9A
+    fcb $6F,$FE,$10,$0F,$9D,$78,$C0,$47,$ED,$C1,$96,$78,$06,$CD,$FF,$FD
+    fcb $C7,$FD,$FE,$10,$9D,$FF,$01,$E0,$00,$97,$FE,$0E,$9D,$FF,$D2,$FF
+    fcb $B4,$0F,$B4,$C0,$6F,$FF,$01,$C0,$00,$97,$0F,$FB,$07,$F6,$0A,$C1
+    fcb $0F,$F6,$C1,$07,$F6,$FF,$00,$01,$C2,$55,$0F,$F4,$C2,$0F,$EA,$C3
+    fcb $0F,$F6,$C3,$0F,$F6,$C4,$55,$0F,$F6,$C4,$0F,$F6,$C5,$0F,$F6,$C5
+    fcb $0F,$F6,$C6,$55,$0F,$F6,$C6,$0F,$F6,$C7,$0F,$F6,$C7,$0F,$F6,$C8
+    fcb $55,$0F,$F6,$C8,$0F,$F6,$C9,$0F,$F6,$C9,$0F,$F6,$CA,$55,$0F,$F6
+    fcb $CA,$0F,$F6,$CB,$0F,$F6,$CB,$0F,$F6,$CC,$55,$0F,$F6,$CC,$0F,$F6
+    fcb $CD,$0F,$F6,$CD,$0F,$F6,$CE,$AC,$00,$CE,$1F,$FA,$17,$F8,$DE,$27
+    fcb $F8,$EE,$27,$F8,$54,$FD,$3F,$2F,$F7,$4F,$2F,$F7,$5F,$2F,$F7,$6F
+    fcb $55,$2F,$F7,$7F,$2F,$F7,$8F,$2F,$F7,$9F,$2F,$F7,$AF,$55,$2F,$F7
+    fcb $BF,$2F,$F7,$CF,$2F,$F7,$DF,$2F,$F7,$EF,$AD,$2F,$F7,$FF,$37,$F7
+    fcb $37,$DB,$FF,$37,$DA,$FF,$3F,$D9,$54,$FD,$40,$3F,$F5,$50,$3F,$F5
+    fcb $60,$0F,$F5,$79,$21,$17,$F5,$70,$00,$CE,$6E,$17,$F7,$7F,$79,$AA
+    fcb $00,$1F,$F8,$6E,$1F,$F8,$7E,$27,$F0,$7E,$27,$F0,$AA,$7D,$27,$F0
+    fcb $7D,$27,$F0,$7C,$27,$F0,$7C,$27,$F0,$AA,$7B,$27,$F0,$7B,$27,$F0
+    fcb $7A,$27,$F0,$7A,$27,$F0,$AA,$79,$27,$F0,$79,$27,$F0,$78,$27,$F0
+    fcb $78,$27,$F0,$AA,$77,$27,$F0,$77,$27,$F0,$76,$27,$F0,$76,$27,$F0
+    fcb $AA,$75,$27,$F0,$75,$27,$F0,$74,$27,$F0,$74,$27,$F0,$AA,$73,$27
+    fcb $F0,$73,$27,$F0,$72,$27,$F0,$72,$27,$F0,$8A,$71,$27,$F0,$71,$27
+    fcb $F0,$61,$6E,$CE,$1F,$F7,$56,$51,$07,$F7,$27,$F5,$41,$37,$F5,$F0
+    fcb $37,$F6,$E0,$F5,$37,$F6,$D0,$37,$F6,$C0,$2F,$F6,$37,$D9,$37,$DA
+    fcb $37,$DB,$55,$37,$DC,$B0,$2F,$F7,$A0,$2F,$F7,$90,$2F,$F7,$80,$55
+    fcb $2F,$F7,$70,$2F,$F7,$60,$2F,$F7,$50,$2F,$F7,$40,$D5,$27,$F7,$EF
+    fcb $27,$F8,$DF,$27,$F8,$CF,$2F,$F8,$2F,$FA,$82,$0E,$07,$E4,$9C,$7A
+    fcb $CD,$06,$15,$0F,$FD,$14,$63,$13,$0F,$F2,$AD,$47,$F2,$E0,$AD,$0E
+    fcb $02,$CE,$0F,$FE,$0D,$FF,$01,$E1,$43,$CE,$05,$0F,$FE,$12,$0F,$F6
+    fcb $74,$CD,$43,$0F,$CD,$10,$43,$0E,$CD,$12,$07,$E8,$E2,$AA,$CE,$20
+    fcb $7F,$CE,$10,$CE,$67,$0F,$F6,$0E,$CD,$80,$7F,$0E,$CD,$10,$0E,$CD
+    fcb $67,$07,$E8,$06,$E3,$2F,$D0,$07,$F6,$A5,$CD,$43,$7D,$CD,$00,$43
+    fcb $A4,$CD,$12,$1A,$FF,$01,$E4,$00,$A5,$0E,$CD,$7D,$0E,$CD,$A4,$0E
+    fcb $B4,$CD,$1A,$07,$DA,$E5,$2F,$DA,$07,$F6,$60,$17,$DA,$05,$0F,$F4
+    fcb $E6,$07,$DC,$B1,$0E,$CD,$40,$73,$08,$CD,$66,$0D,$0F,$F2,$43,$CD
+    fcb $B1,$43,$8B,$17,$F2,$07,$E4,$E7,$0F,$B2,$04,$CE,$41,$17,$B3,$42
+    fcb $E8,$07,$D7,$04,$0E,$CD,$41,$1F,$B3,$E9,$1B,$37,$B3,$2F,$F6,$60
+    fcb $04,$05,$17,$FF,$01,$EA,$40,$66,$CE,$0F,$FE,$07,$CC,$EA,$40,$07
+    fcb $B4,$17,$FD,$1A,$35,$07,$D6,$EB,$57,$33,$EC,$4F,$3D,$07,$F2,$43
+    fcb $CD,$80,$7F,$43,$CD,$10,$43,$CD,$67,$07,$D6,$0A,$ED,$37,$5F,$60
+    fcb $04,$3F,$A5,$CE,$7D,$CE,$16,$A4,$07,$B1,$07,$F6,$DE,$07,$F8,$FD
+    fcb $E0,$FE,$14,$40,$9D,$06,$87,$E3,$16,$D0,$C9,$40,$FC,$00,$D5,$C2
+    fcb $0D,$C9,$8B,$72,$CE,$81,$04,$CE,$87,$1F,$E7,$FF,$CE,$FC,$D4,$8A
+    fcb $00,$CD,$8F,$62,$CD,$FC,$CB,$83,$CD,$98,$FC,$C9,$82,$0F,$D4,$0C
+    fcb $AF,$00,$C8,$07,$D4,$00,$00,$C2,$00,$C8,$8B,$72,$00,$CC,$80,$FC
+    fcb $C5,$81,$00,$CC,$69,$BF,$15,$D1,$02,$CD,$07,$D0,$00,$CC,$8F,$62
+    fcb $00,$CC,$44,$BE,$00,$07,$E6,$CC,$00,$00,$37,$A1,$C7,$11,$0F,$CD
+    fcb $C3,$0D,$C7,$07,$CD,$CD,$FC,$CA,$A0,$00,$CC,$BD,$FC,$C4,$17,$CD
+    fcb $CC,$37,$CD,$20,$FC,$C2,$00,$CD,$6A,$0F,$9C,$FF,$CB,$85,$0F,$D4
+    fcb $CC,$0F,$D6,$81,$00,$CD,$87,$17,$D9,$6E,$CB,$3F,$D9,$1F,$74,$17
+    fcb $EA,$CA,$2F,$D7,$57,$7A,$CA,$8B,$97,$7A,$17,$47,$C4,$0F,$CF,$C6
+    fcb $00,$C4,$6F,$7A,$16,$C9,$7F,$7A,$1F,$49,$C3,$0F,$CF,$C7,$0D,$C3
+    fcb $2D,$57,$73,$C8,$8F,$73,$1F,$9F,$C2,$0F,$D0,$C8,$00,$2A,$C2,$6F
+    fcb $6C,$C7,$BE,$E6,$C1,$0F,$CD,$C9,$0D,$5A,$C1,$6F,$6C,$C6,$87,$6C
+    fcb $17,$9C,$C0,$0F,$CF,$CA,$74,$00,$C0,$57,$6C,$C5,$97,$6C,$17,$9F
+    fcb $0F,$D1,$CB,$BA,$0D,$6F,$6E,$C4,$B6,$DA,$36,$82,$4F,$72,$C3,$9E
+    fcb $DE,$EA,$CD,$7E,$55,$C2,$AE,$E2,$CC,$8E,$52,$0C,$8D,$0D,$FC,$1A
+    fcb $43,$07,$CE,$12,$57,$75,$17,$E7,$CF,$89,$43,$00,$CC,$6B,$8D,$12
+    fcb $CC,$BD,$86,$CD,$10,$FC,$C7,$FC,$C8,$0F,$A0,$C1,$00,$FC,$00,$D2
+    fcb $42,$CC,$00,$8E,$71,$CC,$00,$80,$FC,$C6,$80,$CC,$00,$85,$61,$1F
+    fcb $EA,$A1,$07,$D4,$CC,$00,$6B,$8D,$07,$C2,$84,$07,$FC,$86,$88,$17
+    fcb $75,$07,$D5,$CD,$00,$8E,$70,$07,$D6,$40,$CE,$CD,$00,$FC,$C3,$83
+    fcb $27,$EB,$D0,$A9,$07,$D6,$6C,$8D,$07,$EE,$C1,$07,$AA,$6A,$17,$21
+    fcb $AA,$43,$07,$D6,$12,$17,$D6,$C6,$07,$E8,$CD,$27,$EC,$81,$07,$AD
+    fcb $12,$6B,$8D,$CD,$BD,$86,$07,$E8,$AD,$27,$81,$C4,$3F,$AC,$3F,$82
+    fcb $C4,$8F,$82,$C5,$8F,$82,$B6,$C5,$2F,$D6,$4F,$82,$C6,$47,$AC,$17
+    fcb $82,$FF,$14,$00,$57,$17,$E7,$27,$D2,$4F,$7D,$C7,$8F,$7D,$C7,$8F
+    fcb $7D,$C8,$75,$8F,$7D,$C8,$8F,$7D,$C9,$6F,$7D,$1F,$EC,$87,$82,$CA
+    fcb $55,$8F,$82,$CA,$8F,$82,$CB,$8F,$82,$CB,$8F,$82,$CC,$D5,$87,$82
+    fcb $CC,$97,$82,$CD,$8F,$82,$CD,$8F,$82,$0C,$D5,$0C,$00,$CD,$17,$FD
+    fcb $17,$F1,$A4,$FC,$D5,$CD,$40,$8B,$72,$CE,$81,$CE,$87,$17,$F1,$FC
+    fcb $C0,$D3,$8A,$CD,$8F,$62,$CD,$25,$5C,$07,$ED,$80,$E4,$A5,$CE,$40
+    fcb $CE,$AC,$C7,$07,$D9,$D0,$00,$C3,$B7,$C7,$6C,$D1,$CD,$07,$D0,$74
+    fcb $D1,$24,$E4,$60,$07,$9B,$02,$C6,$0F,$CD,$C4,$74,$BA,$C6,$6C,$CD
+    fcb $CC,$37,$CD,$2C,$CD,$07,$02,$A4,$74,$D0,$06,$CB,$3F,$D9,$3C,$D0
+    fcb $E4,$00,$DE,$00,$C4,$D1,$0F,$D4,$C6,$00,$C4,$6F,$75,$CA,$97,$75
+    fcb $17,$42,$A2,$C3,$0F,$CD,$C7,$B7,$C3,$6F,$75,$C9,$77,$75,$8B,$07
+    fcb $9E,$0E,$DF,$C2,$0F,$CF,$C8,$00,$C2,$57,$6E,$16,$C8,$97,$6E,$17
+    fcb $9F,$C1,$0F,$D0,$C9,$B7,$C1,$2D,$6F,$6C,$C7,$97,$6C,$17,$9D,$C0
+    fcb $0F,$CD,$CA,$00,$3A,$C0,$6F,$6C,$C6,$87,$6C,$17,$9C,$0F,$D0,$CB
+    fcb $B7,$BD,$57,$6E,$C5,$9E,$DC,$07,$A1,$2E,$B0,$57,$72,$C4,$AE,$DE
+    fcb $74,$CD,$A9,$0F,$D1,$8C,$5F,$76,$5F,$E7,$1D,$E0,$E5,$20,$0E,$CE
+    fcb $0E,$CC,$43,$05,$95,$12,$8E,$04,$70,$CD,$45,$42,$C3,$43,$FC,$D1
+    fcb $89,$28,$CC,$12,$77,$4D,$42,$E5,$07,$78,$CD,$AC,$A5,$07,$D4,$B7
+    fcb $5D,$3F,$C4,$AC,$0D,$6A,$B7,$5D,$3F,$57,$07,$A7,$07,$FE,$07,$D3
+    fcb $0D,$65,$3C,$C5,$85,$3C,$E5,$6F,$16,$BF,$05,$0E,$07,$F0,$64,$B9
+    fcb $C6,$84,$B9,$1F,$A4,$C0,$D1,$07,$D0,$CB,$0D,$C0,$64,$B2,$C7,$8C
+    fcb $B2,$1F,$A0,$DA,$C1,$07,$CF,$CA,$07,$FA,$67,$6F,$C8,$8F,$6F,$17
+    fcb $9E,$A2,$C2,$07,$CF,$C9,$0D,$C2,$6F,$6D,$C9,$8C,$26,$AA,$CA,$84
+    fcb $26,$CA,$94,$26,$CB,$8C,$26,$CB,$B6,$EA,$D9,$06,$D0,$D2,$C6,$07
+    fcb $FA,$67,$7B,$CC,$B6,$E8,$06,$CE,$50,$D2,$C5,$0D,$C6,$67,$74,$CD
+    fcb $BE,$E8,$C7,$61,$07,$A2,$C7,$00,$00,$CD,$07,$F5,$37,$BB,$C7,$00
+    fcb $40,$FC,$D5,$C4,$0D,$C7,$8B,$72,$40,$CD,$00,$81,$CD,$00,$87,$3F
+    fcb $E8,$FC,$C4,$D4,$8A,$07,$E8,$8F,$62,$CD,$25,$5F,$0F,$E6,$14,$43
+    fcb $CE,$07,$FE,$C6,$07,$CE,$00,$C4,$12,$BA,$C6,$6D,$5C,$CD,$07,$CE
+    fcb $75,$5C,$1F,$B3,$C5,$0F,$CD,$78,$C5,$0D,$C5,$64,$CE,$27,$08,$07
+    fcb $C8,$07,$67,$C5,$8B,$54,$C7,$1F,$95,$C4,$0F,$C8,$C6,$12,$C4,$4C
+    fcb $C5,$C5,$1F,$AE,$C4,$0F,$CB,$C6,$0D,$C4,$64,$BE,$1F,$E3,$A2,$C3
+    fcb $0F,$C9,$C7,$0D,$C3,$6F,$5E,$CA,$97,$5E,$45,$17,$96,$C2,$0F,$CD
+    fcb $C8,$12,$C2,$6C,$2C,$C9,$17,$37,$CD,$3F,$65,$17,$9C,$C1,$0F,$CF
+    fcb $C9,$0D,$C1,$5D,$54,$2A,$C8,$3F,$D2,$47,$6C,$17,$9F,$C0,$0F,$D0
+    fcb $CA,$34,$12,$C0,$6F,$6C,$C7,$BE,$CA,$0F,$CE,$CB,$0D,$ED,$6F,$6E
+    fcb $C6,$87,$6E,$0F,$9E,$10,$34,$10,$2E,$D7,$0F,$88,$29,$04,$0E,$00
+    fcb $CC,$1C,$0D,$CE,$25,$AF,$C5,$43,$99,$0D,$DF,$12,$6D,$55,$2A,$0D
+    fcb $B4,$CD,$60,$5D,$B6,$55,$1C,$6E,$60,$65,$2A,$C7,$8D,$2A,$C7,$75
+    fcb $2A,$FF,$5E,$00,$7F,$FF,$1C,$7C,$2F,$C2,$3D,$1D,$C8,$8C,$98,$C9
+    fcb $D5,$84,$98,$C9,$94,$98,$CA,$8F,$6E,$CA,$84,$98,$4C,$6E,$55,$3F
+    fcb $82,$CB,$8F,$82,$CC,$87,$82,$CC,$97,$82,$CD,$FD,$8F,$82,$CD,$8F
+    fcb $82,$0D,$13,$04,$83,$0F,$FD,$17,$F1,$06,$20,$80,$CD,$8B,$72,$CE
+    fcb $81,$CE,$87,$17,$F1,$85,$06,$28,$CD,$54,$91,$E6,$40,$0E,$CD,$17
+    fcb $FD,$B1,$14,$F9,$C5,$1A,$0D,$0C,$F8,$FC,$8D,$E7,$14,$AA,$A9,$1C
+    fcb $FC,$00,$C3,$6D,$C1,$CC,$7D,$C1,$E7,$15,$92,$A9,$1C,$FE,$0D,$C2
+    fcb $55,$2F,$CB,$8D,$2F,$E6,$2F,$3A,$E1,$14,$FC,$C8,$60,$00,$C1,$FC
+    fcb $97,$4F,$31,$14,$F5,$70,$C9,$1A,$0D,$C0,$FC,$93,$3F,$94,$14,$C1
+    fcb $60,$8E,$00,$FC,$91,$2F,$99,$0C,$F0,$CB,$1A,$8C,$5F,$66,$CB,$77
+    fcb $E3,$37,$B3,$E7,$24,$D2,$CD,$12,$5D,$E1,$27,$E8,$AB,$0C,$CE,$5D
+    fcb $DE,$C8,$85,$DE,$C8,$95,$DE,$C9,$8D,$DE,$AA,$C9,$8D,$DE,$CA,$8D
+    fcb $60,$CA,$8D,$60,$CB,$87,$82,$AA,$CB,$97,$82,$CC,$8F,$82,$CC,$8F
+    fcb $82,$CD,$8F,$82,$96,$CD,$8F,$82,$25,$36,$CE,$65,$37,$CD,$00,$95
+    fcb $36,$02,$FF,$3C,$00,$E8,$A5,$CE,$7D,$CE,$A4,$6D,$1D,$64,$1A,$0D
+    fcb $64,$FD,$31,$E8,$15,$31,$1D,$62,$00,$83,$15,$62,$E5,$31,$E8,$60
+    fcb $CE,$7D,$D1,$15,$9D,$AC,$60,$C1,$FD,$33,$0F,$A1,$D0,$15,$A3,$00
+    fcb $0D,$70,$FB,$FD,$39,$1F,$3D,$40,$15,$BF,$67,$72,$6F,$E5,$24,$26
+    fcb $2E,$00,$AA,$CD,$46,$A9,$C9,$8E,$A9,$CA,$86,$2B,$CA,$96,$2B,$AA
+    fcb $CB,$8E,$2B,$CB,$8E,$2B,$CC,$8E,$2B,$CC,$8F,$82,$3A,$CD,$87,$82
+    fcb $CD,$97,$82,$36,$01,$46,$02,$CD,$00,$AB,$A6,$01,$07,$ED,$E9,$0C
+    fcb $BC,$73,$1E,$3D,$12,$0E,$3D,$21,$FE,$0A,$E9,$0E,$CE,$0E,$1E,$3B
+    fcb $0D,$C1,$03,$FE,$0C,$07,$9E,$60,$CD,$43,$7D,$CE,$3E,$19,$16,$37
+    fcb $12,$60,$4E,$09,$1F,$E5,$CD,$73,$3E,$A8,$C0,$FC,$D2,$0F,$E4,$C0
+    fcb $16,$77,$CE,$26,$F6,$AA,$CB,$8E,$F6,$CC,$86,$F6,$CC,$96,$F6,$CD
+    fcb $8E,$78,$5E,$CD,$8E,$78,$26,$CC,$0F,$FD,$54,$CC,$CE,$A6,$CC,$EA
+    fcb $80,$A5,$0E,$CD,$04,$CE,$41,$C1,$16,$FC,$7C,$1A,$C1,$66,$CB,$7F
+    fcb $E2,$3D,$19,$FC,$39,$94,$39,$EB,$20,$9C,$AD,$CD,$06,$15,$07,$FD
+    fcb $C0,$00,$D0,$00,$CA,$63,$13,$07,$FA,$CE,$27,$53,$37,$E6,$80,$CD
+    fcb $63,$13,$E2,$FE,$40,$00,$34,$30,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    fcb $FF,$FF,$FF,$FF,$FF,$FF,$FF,$3F,$FF
+glyphs_mono:
+    fcb $0B,$59,$00,$00,$01
+    fcb $00,$FF,$00,$03,$0F,$3F,$C0,$C3,$CF,$80,$F0,$F3,$FC,$00,$00,$00
+    fcb $03,$07,$FF,$00,$0F,$0F,$3F,$3F,$C0,$C0,$C3,$C3,$80,$CF,$F3,$F3
+    fcb $F3,$FC,$FC,$FF,$17,$FF,$00,$0F,$0F,$30,$CF,$F0,$F0,$FF,$FF,$02
+    fcb $00,$0F,$FF,$0C,$0F,$0F,$F0,$F0,$F3,$F2,$FF,$3F,$FF,$00,$00,$3F
+    fcb $F6,$37,$F5,$FF,$A7,$0F,$FF,$00,$7F,$9F,$3F,$C0,$F7,$F9,$1F,$6F
+    fcb $00,$06,$0E,$60,$79,$89,$6C,$6F,$FF,$00,$F6,$FE,$93,$0F,$1F,$1F
+    fcb $6F,$76,$00,$86,$9F,$F1,$F1,$F9,$F9,$9E,$F9,$00,$01,$06,$10,$60
+    fcb $61,$96,$9F,$9F,$00,$66,$67,$6E,$16,$19,$61,$91,$96,$18,$98,$99
+    fcb $91,$FF,$A7,$0F,$FF,$2F,$9F,$34,$00,$CB,$F2,$F9,$6F,$0F,$09,$0A
+    fcb $90,$00,$2D,$89,$9C,$9F,$8F,$F9,$FA,$63,$00,$7F,$5F,$6F,$2F,$76
+    fcb $D2,$6F,$F5,$00,$F6,$F6,$F6,$99,$89,$75,$76,$57,$00,$07,$66,$60
+    fcb $6F,$7F,$99,$82,$9A,$00,$65,$66,$25,$65,$62,$7D,$66,$66,$43,$FF
+    fcb $A7,$3F,$A7,$1F,$0F,$08,$09,$17,$A7,$EF,$60,$F9,$F9,$63,$1F,$6F
+    fcb $17,$A7,$07,$A8,$F7,$00,$99,$E9,$16,$16,$61,$01,$66,$60,$00,$7F
+    fcb $9F,$89,$62,$99,$19,$66,$26,$20,$66,$72,$9D,$76,$76,$47,$A7,$3F
+    fcb $FC,$00,$FF,$33,$C0,$F3,$FF,$C3,$FF,$00,$00,$FF,$CC,$FF,$0F,$FF
+    fcb $FF,$03,$33,$23,$07,$F6,$07,$E1,$C0,$CF,$F3,$27,$4E,$6F,$08,$00
+    fcb $09,$F0,$2B,$89,$FC,$FF,$8F,$FF,$00,$F9,$03,$7F,$6F,$1F,$4F,$76
+    fcb $D4,$00,$0F,$F6,$F1,$F0,$F7,$9E,$89,$76,$00,$76,$67,$67,$61,$06
+    fcb $4F,$EF,$BF,$00,$12,$F9,$6B,$16,$46,$06,$44,$ED,$8C,$40,$41,$FF
+    fcb $A7,$37,$A7,$F6,$6F,$6F,$06,$F5,$04,$2B,$86,$2E,$F5,$5F,$4F,$79
+    fcb $D4,$6F,$20,$F5,$F7,$F6,$F6,$9A,$0E,$F5,$67,$65,$00,$66,$6F,$6F
+    fcb $99,$92,$9A,$6B,$56,$C0,$45,$65,$64,$6D,$66,$65,$FF,$A7,$0F,$A7
+    fcb $40,$7F,$6F,$34,$CB,$F7,$F6,$0E,$43,$90,$00,$79,$F6,$9C,$9F,$FF
+    fcb $F9,$FE,$63,$02,$0F,$06,$F4,$09,$86,$6F,$F1,$F7,$F6,$00,$F9,$69
+    fcb $F6,$01,$09,$10,$60,$96,$00,$66,$9F,$9F,$69,$67,$9E,$1B,$69,$C0
+    fcb $61,$61,$96,$98,$96,$96,$FF,$A7,$0F,$A7,$03,$FD,$91,$75,$91
+data_mono:
+    fcb $00,$01,$DF,$16,$0E,$05,$12,$05,$10,$05,$17,$FE,$09,$0F,$F6,$0A
+    fcb $04,$05,$18,$05,$E0,$22,$05,$1B,$05,$21,$07,$F0,$07,$F6,$07,$F0
+    fcb $80,$06,$05,$25,$05,$09,$24,$02,$07,$F0,$01,$07,$F6,$1F,$15,$17
+    fcb $19,$17,$11,$17,$CA,$1D,$07,$FC,$11,$0F,$F6,$FD,$83,$17,$C6,$07
+    fcb $C0,$28,$16,$0E,$C5,$07,$F7,$09,$07,$C3,$21,$0A,$10,$04,$C5,$05
+    fcb $1C,$07,$F5,$25,$24,$02,$09,$07,$F5,$17,$0F,$17,$D3,$11,$1F,$15
+    fcb $FF,$0F,$FF,$90,$FF,$90,$FF,$90,$37,$90,$D7,$3A,$FF,$01,$50,$FD
+    fcb $FF,$F5,$48,$1F,$FA,$4D,$0F,$F9,$F6,$4A,$56,$1F,$FA,$4C,$0F,$F9
+    fcb $F7,$55,$1F,$FA,$39,$29,$0F,$F9,$F8,$46,$1F,$FA,$42,$0F,$F9,$F9
+    fcb $42,$22,$3C,$0F,$F9,$FD,$3B,$53,$27,$F9,$C8,$41,$91,$17,$F7,$45
+    fcb $41,$3B,$17,$F8,$46,$52,$27,$F9,$51,$17,$B8,$FD,$47,$58,$27,$F9
+    fcb $3F,$17,$F8,$48,$CA,$4B,$27,$F9,$2D,$17,$F8,$49,$49,$27,$F9,$17
+    fcb $71,$90,$FD,$4A,$3A,$2C,$17,$F8,$4B,$51,$27,$F9,$08,$C6,$0B,$0D
+    fcb $37,$FF,$0C,$C3,$04,$C9,$50,$0A,$C3,$14,$20,$37,$FF,$1E,$17,$DB
+    fcb $53,$11,$57,$DD,$28,$C9,$33,$7F,$DD,$63,$28,$34,$08,$C7,$2B,$33
+    fcb $17,$F5,$64,$50,$C7,$32,$11,$27,$F7,$35,$C5,$2A,$1F,$F5,$65,$45
+    fcb $C5,$22,$4F,$27,$F7,$03,$C3,$08,$1F,$F5,$66,$2E,$44,$C3,$30,$27
+    fcb $F7,$27,$C1,$37,$1F,$F5,$67,$48,$44,$C1,$2F,$27,$F7,$26,$36,$1F
+    fcb $F6,$68,$40,$31,$4E,$FF,$01,$FE,$10,$0F,$F5,$58,$41,$17,$F5,$20
+    fcb $01,$FF,$01,$CF,$07,$EF,$CA,$16,$00,$0F,$FF,$57,$FA,$13,$0F,$FA
+    fcb $FF,$01,$E6,$53,$17,$F8,$0F,$FF,$C6,$22,$37,$F6,$00,$7F,$F6,$FF
+    fcb $B4,$01,$E3,$27,$F6,$C8,$A7,$F8,$07,$DD,$DF,$2F,$F5,$EA,$C7,$6F
+    fcb $F7,$C8,$5F,$DC,$CB,$67,$FB,$07,$5D,$07,$3F,$52,$60,$17,$50,$FD
+    fcb $70,$0F,$3E,$40,$1F,$ED,$C0,$D5,$1F,$ED,$D0,$07,$F2,$C9,$07,$D7
+    fcb $CC,$47,$FC,$07,$E9,$C6,$E8,$7F,$29,$27,$9A,$FD,$E5,$07,$17,$F1
+    fcb $4F,$FA,$AA,$1A,$27,$E5,$E3,$BF,$CA,$E3,$67,$9C,$C9,$1F,$7A,$84
+    fcb $FF,$E0,$07,$F8,$DF,$01,$01,$23,$3E,$35,$24,$21,$01,$17,$E7,$FD
+    fcb $51,$6F,$EA,$01,$01,$00,$29,$54,$47,$43,$4A,$3E,$57,$40,$50,$3F
+    fcb $56,$3D,$38,$27,$DA,$61,$6F,$EA,$01,$14,$01,$17,$3D,$D8,$11,$0F
+    fcb $DA,$FE,$10,$00,$A3,$1F,$D7,$77,$E7,$20,$00,$FF,$16,$3A,$00,$0C
+    fcb $6D,$8C,$07,$CA,$0C,$77,$17,$FA,$06,$07,$CA,$0C,$8B,$72,$1A,$44
+    fcb $53,$07,$C6,$2C,$59,$17,$F6,$1C,$5F,$C6,$AB,$2C,$65,$07,$D6,$E3
+    fcb $2C,$2D,$C7,$2C,$34,$C7,$2C,$3B,$A2,$C7,$2C,$42,$FF,$01,$E7,$2C
+    fcb $0B,$C7,$2C,$12,$8A,$C8,$24,$1A,$C7,$2C,$21,$FF,$01,$EB,$0F,$DF
+    fcb $EA,$CB,$0F,$E3,$CB,$0F,$E6,$CB,$0F,$EA,$07,$5B,$1E,$38,$AA,$00
+    fcb $1E,$38,$00,$0E,$38,$00,$1E,$38,$00,$1E,$38,$14,$00,$C2,$07,$A3
+    fcb $CC,$07,$B2,$CC,$05,$1C,$60,$05,$CC,$17,$0F,$17,$0E,$89,$17,$90
+    fcb $CA,$5B,$07,$FC,$0F,$FA,$1C,$0F,$FA,$07,$E7,$11,$0F,$E5,$E6,$A2
+    fcb $09,$07,$E4,$13,$CA,$09,$07,$51,$22,$07,$FA,$D0,$25,$24,$03,$CA
+    fcb $0F,$7E,$13,$0E,$02,$07,$37,$00,$16,$0E,$CA,$22,$05,$21,$0A,$04
+    fcb $30,$CA,$25,$24,$02,$07,$FA,$07,$E5,$1F,$15,$55,$07,$E5,$EA,$07
+    fcb $E7,$CC,$07,$E9,$CC,$07,$EB,$CC,$ED,$07,$ED,$C2,$1F,$7A,$0E,$38
+    fcb $00,$05,$7F,$4C,$5C,$16,$08,$03,$06,$38,$6F,$EA,$00,$00,$28,$50
+    fcb $45,$2E,$00,$44,$31,$4E,$2F,$30,$4F,$32,$33,$65,$27,$DA,$61,$6F
+    fcb $EA,$00,$00,$4C,$21,$07,$DA,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    fcb $FF,$FF,$FF,$FF,$FF,$FF,$FF,$77,$FF
               end
     endc
 
 ; ========================================================================
-; MODULO_FAIXAS
+; MODULE_INTRO_BANDS
 ; Drawing operations for curtains and title lettering.
-    ifdef MODULO_FAIXAS
+    ifdef MODULE_INTRO_BANDS
 ; SG12 operations on the hidden page. U walks the intro delta stream.
 PIA_FIELD      equ $FF03
-intro_fundo    equ $035E
-intro_ao_vsync equ $0367
-intro_fixos    equ $036D
-faixa_altura   equ $036F
-faixa_escrita  equ $0370
+intro_background    equ $035E
+intro_on_vsync equ $0367
+intro_fixed    equ $036D
+band_height   equ $036F
+band_write  equ $0370
 
               org $7300
               setdp $03
-intro_faixas:
+intro_bands:
               cmpa #$FA
-              beq intro_copiar_faixa
+              beq intro_copy_band
 
 ; $FB, two-byte displacement, width, height, value.
-intro_preencher:
+intro_fill:
               ldd ,u++
-              adda <intro_fundo
+              adda <intro_background
               tfr d,x
               ldd ,u++
-              stb <faixa_altura
+              stb <band_height
               cmpa #2
-              beq intro_preencher_coluna
+              beq intro_fill_column
               ; Each STD,Y+ has two bytes. Enter at the end of the sequence
               ; in the position corresponding to the width of the line.
               nega
-              ldy #intro_fim_escrita
+              ldy #intro_end_write
               leay a,y
-              sty <faixa_escrita
+              sty <band_write
               lda ,u+
               tfr a,b
-intro_preencher_linha:
+intro_fill_line:
               tfr x,y
-              jsr [faixa_escrita]
+              jsr [band_write]
               leax 32,x
-              jsr intro_faixa_campo
-              dec <faixa_altura
-              bne intro_preencher_linha
+              jsr intro_band_field
+              dec <band_height
+              bne intro_fill_line
               rts
 
-intro_preencher_coluna:
+intro_fill_column:
               lsrb
               lsrb
-              stb <faixa_altura
+              stb <band_height
               lda ,u+
               tfr a,b
-intro_preencher_quatro:
+intro_fill_four:
               std ,x
               std 32,x
               std 64,x
               std 96,x
               leax 128,x
-              jsr intro_faixa_campo
-              dec <faixa_altura
-              bne intro_preencher_quatro
+              jsr intro_band_field
+              dec <band_height
+              bne intro_fill_four
               rts
 
               std ,y++
@@ -2936,28 +2839,28 @@ intro_preencher_quatro:
               std ,y++
               std ,y++
               std ,y++
-intro_fim_escrita:
+intro_end_write:
               rts
 
 ; $FA, destination line, source line, height. Copy up
 ; leaving intact columns 0 and 31 of the frame.
-intro_copiar_faixa:
-              clr <intro_fixos      ; the scroll follows the last curtain scene
+intro_copy_band:
+              clr <intro_fixed      ; the scroll follows the last curtain scene
               lda ,u+
               ldb #32
               mul
-              adda <intro_fundo
+              adda <intro_background
               tfr d,x
               leax 1,x
               lda ,u+
               ldb #32
               mul
-              adda <intro_fundo
+              adda <intro_background
               tfr d,y
               leay 1,y
               lda ,u+
-              sta <faixa_altura
-intro_copiar_linha:
+              sta <band_height
+intro_copy_line:
               ldd ,y++
               std ,x++
               ldd ,y++
@@ -2990,25 +2893,25 @@ intro_copiar_linha:
               std ,x++
               leax 2,x
               leay 2,y
-              bsr intro_faixa_campo
-              dec <faixa_altura
-              bne intro_copiar_linha
+              bsr intro_band_field
+              dec <band_height
+              bne intro_copy_line
               rts
-intro_faixa_campo:
+intro_band_field:
               tst PIA_FIELD
-              bmi intro_faixa_vsync
+              bmi intro_band_vsync
               rts
-intro_faixa_vsync:
+intro_band_vsync:
               pshs a,b,x,y,u
-              jsr [intro_ao_vsync]
+              jsr [intro_on_vsync]
               puls a,b,x,y,u,pc
               end
     endc
 
 ; ========================================================================
-; MODULO_JOGO
+; MODULE_GAME
 ; SG24 engine and records for all 314 rooms.
-    ifdef MODULO_JOGO
+    ifdef MODULE_GAME
 ; SPDX-FileCopyrightText: Murilo Saraiva de Queiroz
 ; SPDX-License-Identifier: GPL-3.0-only
 ; Original game by Tadeu Curinga da Silva. See LICENCA.md for credits and license scope.
@@ -3016,93 +2919,81 @@ intro_faixa_vsync:
 ; Fixed upper terrain and compiled creature frames. Entry point at $4000.
 ; Assemble with lwasm --6809 --format=raw --output=visualizador.bin visualizador_salas_custom_animadas.asm
 
-
-; --- SG24 VRAM, video hardware, and room format ---
 ; SG24 viewer. CLOADM / EXEC.
 ; QUADROS_SG24 selects an indexed package in place of the test records.
-PAGINA_A       equ $0400
-PAGINA_B       equ $2400
-FIM_A          equ $1C00
-FIM_B          equ $3C00
-onda_sg24_par  equ FIM_B
-onda_sg24_impar equ onda_sg24_par+64
-PIA_CAMPO      equ $FF03
-VDG_MODO       equ $FF22
-TAMANHO_SALA   equ 10
-ALTURA_PISO_SUPERIOR equ 4
-SALAS          equ 313
-
-; --- Imports through high RAM vectors ---
-; The addresses below correspond to JMPs exported by MODULO_AUDIO.
-KID_VIDEO_PRETO equ $804E
+PAGE_A       equ $0400
+PAGE_B       equ $2400
+END_A          equ $1C00
+END_B          equ $3C00
+wave_sg24_even  equ END_B
+wave_sg24_odd equ wave_sg24_even+64
+PIA_FIELD_FLAG      equ $FF03
+VDG_MODE_SETTING       equ $FF22
+SIZE_ROOM   equ 10
+HEIGHT_FLOOR_UPPER equ 4
+ROOMS          equ 313
 KID_MENU       equ $801E
-KID_EFEITO     equ $8021
-KID_EFEITOS_CAMPO equ $801B
-KID_COMANDO_DEMO equ $8024
-KID_FORMA_CORDA equ $8027
-KID_AVANCAR_CORDA equ $802A
-KID_QUADRO_JACARE equ $802D
-KID_INIMIGOS_INVALIDAR equ $8030
-KID_INIMIGOS_PREPARAR equ $8033
-KID_INIMIGOS_AVANCAR equ $8036
-KID_INIMIGOS_DESENHAR equ $8039
-KID_INIMIGOS_RESTAURAR equ $803C
-KID_INIMIGOS_COLISAO equ $803F
-KID_RELOGIO_INICIAR equ $8042
-KID_ARANHA_PASSO equ $8045
-KID_CARAPEBA equ $8048
-KID_JOYSTICK_EIXOS equ $8057
-KID_MENU_EVENTO equ $805A
-KID_DESENHAR_NADO equ $805D
-KID_GIRAR_PISO equ $8060
-KID_PISO_PISCANTE equ $8063
-KID_PONTOS_DEMO equ $8066
+KID_EFFECT     equ $8021
+KID_EFFECTS_FIELD equ $801B
+KID_COMMAND_DEMO equ $8024
+KID_SHAPE_VINE equ $8027
+KID_ADVANCE_VINE equ $802A
+KID_FRAME_CROCODILE equ $802D
+KID_ENEMIES_INVALIDATE equ $8030
+KID_ENEMIES_PREPARE equ $8033
+KID_ENEMIES_ADVANCE equ $8036
+KID_ENEMIES_DRAW equ $8039
+KID_ENEMIES_RESTORE equ $803C
+KID_ENEMIES_COLLISION equ $803F
+KID_CLOCK_START equ $8042
+KID_SPIDER_STEP equ $8045
+KID_MOJARRA equ $8048
+KID_JOYSTICK_AXES equ $8057
+KID_MENU_EVENT equ $805A
+KID_DRAW_SWIM equ $805D
+KID_ROTATE_FLOOR equ $8060
+KID_FLASHING_FLOOR equ $8063
+KID_POINTS_DEMO equ $8066
 KID_FINAL      equ $8069
-KID_CENARIO    equ $806C
-KID_ESMAGADORAS_COLISAO equ $806F
-KID_LAGO_INTEIRO equ $8072
-KID_CHEAT_SAIR equ $8075
-KID_PREPARAR_SAIDA equ $8078
-KID_CONCLUIR_SAIDA equ $807B
-KID_FPS_QUADRO equ $807E
-KID_CADENCIA_ZX81 equ $8081
-KID_FPS_ESPERAR equ $8084
-KID_TECLADO_JOGO equ $8087
-KID_PISO_COLUNA equ $808A
-KID_COPIAR_TEXTO equ $808D
-KID_ANIMAIS_DESENHAR equ $8090
-KID_ARANHA_DESENHAR_FIO equ $8093
+KID_SCENERY    equ $806C
+KID_CRUSHERS_COLLISION equ $806F
+KID_LAKE_INTEGER equ $8072
+KID_CHEAT_EXIT equ $8075
+KID_PREPARE_EXIT equ $8078
+KID_FINISH_EXIT equ $807B
+KID_FPS_FRAME equ $807E
+KID_CADENCE_ZX81 equ $8081
+KID_FPS_WAIT equ $8084
+KID_KEYBOARD_GAME equ $8087
+KID_FLOOR_COLUMN equ $808A
+KID_COPY_TEXT equ $808D
+KID_ANIMALS_DRAW equ $8090
+KID_SPIDER_DRAW_THREAD equ $8093
 ; It identifies the spider for the viewers who call the generic painter.
-linhas_aranha equ KID_ANIMAIS_DESENHAR
-linhas_jacares_lago_sg24 equ KID_ANIMAIS_DESENHAR
-
-; --- Shared direct-page state ---
-kid_fps_decorridos equ $03C3
-kid_fps_pendente equ $03C4
-kid_peixe_liberto equ $03C5
-kid_demo_modo  equ $0378
+lines_spider equ KID_ANIMALS_DRAW
+lines_crocodiles_lake_sg24 equ KID_ANIMALS_DRAW
+kid_fps_elapsed equ $03C3
+kid_fps_pending equ $03C4
+kid_fish_freed equ $03C5
+kid_demo_mode  equ $0378
 kid_joystick   equ $031F
-kid_fase_paineis equ $0357
-kid_codigo     equ $0370
-kid_menu_teclado equ $0373
-kid_menu_neutro equ $03C6
-kid_entrada_teste equ $036E
-kid_enter_estado equ $036F
-KID_TESTES     equ 9
+kid_phase_panels equ $0357
+kid_code     equ $0370
+kid_menu_keyboard equ $0373
+kid_menu_neutral equ $03C6
+kid_entry_test equ $036E
+kid_enter_state equ $036F
+KID_TESTS     equ 9
 
-
-; --- Public game engine vectors ---
-; High RAM routines use these JMPs to enter the game, read keyboard
-; and joystick input, and reuse treasure drawing and background restoration.
               org $4000
-              jmp inicio
+              jmp start
               ; The menu in high RAM uses the same treasure drawing routine.
-              jmp kid_pintar_tesouro
-              jmp kid_joystick_botao
-              jmp ler_teclado
-              jmp kid_teclado_menu
-              jmp kid_teclado_menu_musica ; $400F: instructions with audio IRQ
-              jmp kid_restaurar_4x32 ; $4012: restoration shared with enemies
+              jmp kid_paint_treasure
+              jmp kid_joystick_button
+              jmp read_keyboard
+              jmp kid_keyboard_menu
+              jmp kid_keyboard_menu_music ; $400F: instructions with audio IRQ
+              jmp kid_restore_4x32 ; $4012: restoration shared with enemies
 
 ; teclado.asm
 ; Game input for the CoCo 1/2 keyboard.
@@ -3111,38 +3002,34 @@ KID_TESTES     equ 9
 ; Returns A = keys held, B = newly pressed keys.
 ; Use the PIA of the keyboard initialized by Color BASIC.
 
+KEY_SPACE   equ 1
+KEY_LEFT equ 2
+KEY_RIGHT  equ 4
+KEY_LOWER    equ 8
+KEY_UPPER     equ 16
+KEY_SHIFT    equ $20
+KEY_D        equ $40
+KEY_I        equ $80
+KEYBOARD_LINES equ $FF00
+KEYBOARD_COLUMNS equ $FF02
+KEYBOARD_CONTROL_COLUMNS equ $FF03
 
-; --- Keyboard and joystick input ---
-; ler_controles receives X = previous input byte and B = PIA selection to restore.
-; Returns A = held controls and B = new presses. Restores CC.
-TECLA_ESPACO   equ 1
-TECLA_ESQUERDA equ 2
-TECLA_DIREITA  equ 4
-TECLA_BAIXO    equ 8
-TECLA_CIMA     equ 16
-TECLA_SHIFT    equ $20
-TECLA_D        equ $40
-TECLA_I        equ $80
-TECLADO_LINHAS equ $FF00
-TECLADO_COLUNAS equ $FF02
-TECLADO_CONTROLE_COLUNAS equ $FF03
-
-ler_controles:
+read_controls:
               pshs cc,b
               orcc #$50
-              jsr KID_TECLADO_JOGO
-              bita #TECLA_SHIFT
-              beq controles_sem_shift
-              eora #TECLA_SHIFT+TECLA_ESPACO
-              ora #TECLA_ESPACO
-controles_sem_shift:
-              jsr kid_joystick_botao
+              jsr KID_KEYBOARD_GAME
+              bita #KEY_SHIFT
+              beq controls_without_shift
+              eora #KEY_SHIFT+KEY_SPACE
+              ora #KEY_SPACE
+controls_without_shift:
+              jsr kid_joystick_button
               tst <kid_joystick
-              beq guardar_controles
-              jsr KID_JOYSTICK_EIXOS
-guardar_controles:
+              beq store_controls
+              jsr KID_JOYSTICK_AXES
+store_controls:
               ldb 1,s
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               puls cc,b
               tfr a,b
               eorb ,x
@@ -3150,470 +3037,461 @@ guardar_controles:
               andb ,x
               rts
 
-ler_teclado:
+read_keyboard:
               ; Arrows and Space close the same line. Enable only the
               ; output of the tested column at low level.
               ; pull-ups define the level without competing with the output.
-              ldb TECLADO_CONTROLE_COLUNAS
+              ldb KEYBOARD_CONTROL_COLUMNS
               pshs b
               andb #$FB
-              stb TECLADO_CONTROLE_COLUNAS
-              ldb TECLADO_COLUNAS    ; DDRB
+              stb KEYBOARD_CONTROL_COLUMNS
+              ldb KEYBOARD_COLUMNS    ; DDRB
               pshs b
               clrb
-              stb TECLADO_COLUNAS    ; All in high impedance
+              stb KEYBOARD_COLUMNS    ; All in high impedance
               ldb 1,s
-              stb TECLADO_CONTROLE_COLUNAS
+              stb KEYBOARD_CONTROL_COLUMNS
               clrb
-              stb TECLADO_COLUNAS    ; output latch with DDRB still zeroed
+              stb KEYBOARD_COLUMNS    ; output latch with DDRB still zeroed
               ldb 1,s
               andb #$FB
-              stb TECLADO_CONTROLE_COLUNAS
+              stb KEYBOARD_CONTROL_COLUMNS
               clra
               ldb #$80
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               nop
               nop
-              ldb TECLADO_LINHAS
+              ldb KEYBOARD_LINES
               bitb #$40
-              bne ler_espaco
-              ora #TECLA_SHIFT
-ler_espaco:
+              bne read_space
+              ora #KEY_SHIFT
+read_space:
               bitb #$08
-              bne ler_esquerda
-              ora #TECLA_ESPACO
-ler_esquerda:
+              bne read_left
+              ora #KEY_SPACE
+read_left:
               ldb #$20
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               nop
               nop
-              ldb TECLADO_LINHAS
+              ldb KEYBOARD_LINES
               bitb #$08
-              bne ler_direita
-              ora #TECLA_ESQUERDA
-ler_direita:
+              bne read_right
+              ora #KEY_LEFT
+read_right:
               ldb #$40
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               nop
               nop
-              ldb TECLADO_LINHAS
+              ldb KEYBOARD_LINES
               bitb #$08
-              bne ler_baixo
-              ora #TECLA_DIREITA
-ler_baixo:
+              bne read_lower
+              ora #KEY_RIGHT
+read_lower:
               ldb #$10
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               nop
               nop
-              ldb TECLADO_LINHAS
+              ldb KEYBOARD_LINES
               bitb #$08
-              bne ler_cima
-              ora #TECLA_BAIXO
-ler_cima:
+              bne read_upper
+              ora #KEY_LOWER
+read_upper:
               ldb #$08
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               nop
               nop
-              ldb TECLADO_LINHAS
+              ldb KEYBOARD_LINES
               bitb #$08
-              bne teclado_lido
-              ora #TECLA_CIMA
-teclado_lido:
+              bne keyboard_read
+              ora #KEY_UPPER
+keyboard_read:
               ldb 1,s
-              stb TECLADO_CONTROLE_COLUNAS
+              stb KEYBOARD_CONTROL_COLUMNS
               ldb #$7F
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               ldb 1,s
               andb #$FB
-              stb TECLADO_CONTROLE_COLUNAS
+              stb KEYBOARD_CONTROL_COLUMNS
               puls b
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               puls b
-              stb TECLADO_CONTROLE_COLUNAS
+              stb KEYBOARD_CONTROL_COLUMNS
               rts
 
 ; No low column: Lines 0 and 1 indicate only the buttons.
 ; Memorize the used door, and with both activated, prioritize the right.
-kid_joystick_botao:
+kid_joystick_button:
               ldb #$FF
-              stb TECLADO_COLUNAS
-              ldb TECLADO_LINHAS
+              stb KEYBOARD_COLUMNS
+              ldb KEYBOARD_LINES
               comb
               andb #3
-              beq kid_joystick_sem_botao
+              beq kid_joystick_without_button
               stb <kid_joystick
-              ora #TECLA_ESPACO
-kid_joystick_sem_botao:
+              ora #KEY_SPACE
+kid_joystick_without_button:
               rts
 
 ; Bit 5 distinguishes the physical space from the joystick button for the cheat.
-kid_teclado_menu:
+kid_keyboard_menu:
               pshs cc
               orcc #$50
-              bsr kid_teclado_menu_musica
+              bsr kid_keyboard_menu_music
               puls cc,pc
-kid_teclado_menu_musica:
+kid_keyboard_menu_music:
               ; Finish the main scan inside the field, even with audio.
               pshs cc
               orcc #$50
-              jsr ler_teclado
+              jsr read_keyboard
               puls cc
               ; The remaining key readings can be stopped.
               anda #$DF          ; Shift is the jump during the match.
-              bita #TECLA_ESPACO
-              beq kid_menu_ler_d
+              bita #KEY_SPACE
+              beq kid_menu_read_d
               ora #$20
-kid_menu_ler_d:
+kid_menu_read_d:
               ldb #$EF
-              stb TECLADO_COLUNAS
-              ldb TECLADO_LINHAS
+              stb KEYBOARD_COLUMNS
+              ldb KEYBOARD_LINES
               bitb #1
-              bne kid_menu_ler_i
-              ora #TECLA_D
-kid_menu_ler_i:
+              bne kid_menu_read_i
+              ora #KEY_D
+kid_menu_read_i:
               ldb #$FD
-              stb TECLADO_COLUNAS
-              ldb TECLADO_LINHAS
+              stb KEYBOARD_COLUMNS
+              ldb KEYBOARD_LINES
               bitb #2
-              bne kid_menu_ler_botao
-              ora #TECLA_I
-kid_menu_ler_botao:
+              bne kid_menu_read_button
+              ora #KEY_I
+kid_menu_read_button:
               tsta
-              beq kid_menu_sem_teclado
+              beq kid_menu_without_keyboard
               ldb #1
-              stb <kid_menu_teclado
-kid_menu_sem_teclado:
-              bsr kid_joystick_botao
+              stb <kid_menu_keyboard
+kid_menu_without_keyboard:
+              bsr kid_joystick_button
               tstb
-              beq kid_menu_eixos
-              clr <kid_menu_teclado
+              beq kid_menu_axes
+              clr <kid_menu_keyboard
               anda #$3F           ; the buttons also lower the lines of D and I
-kid_menu_eixos:
+kid_menu_axes:
               bita #30
-              bne kid_menu_restaurar_coluna
-              tst <kid_menu_teclado
-              bne kid_menu_restaurar_coluna
+              bne kid_menu_restore_column
+              tst <kid_menu_keyboard
+              bne kid_menu_restore_column
               pshs cc
               orcc #$50            ; only ADC shares DAC with IRQ
-              jsr KID_JOYSTICK_EIXOS
+              jsr KID_JOYSTICK_AXES
               puls cc
-              tst <kid_menu_neutro
-              bne kid_menu_restaurar_coluna
+              tst <kid_menu_neutral
+              bne kid_menu_restore_column
               bita #30
-              beq kid_menu_joystick_neutro
+              beq kid_menu_joystick_neutral
               anda #$E1          ; waits for centered axes before accepting directions
-              bra kid_menu_restaurar_coluna
-kid_menu_joystick_neutro:
-              inc <kid_menu_neutro
-kid_menu_restaurar_coluna:
+              bra kid_menu_restore_column
+kid_menu_joystick_neutral:
+              inc <kid_menu_neutral
+kid_menu_restore_column:
               ldb #$7F
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               rts
 
-kid_ler_enter:
+kid_read_enter:
               pshs cc
               orcc #$50
               ldb #$FE
-              stb TECLADO_COLUNAS
-              lda TECLADO_LINHAS
+              stb KEYBOARD_COLUMNS
+              lda KEYBOARD_LINES
               ldb #$7F
-              stb TECLADO_COLUNAS
+              stb KEYBOARD_COLUMNS
               puls cc,pc
 
 
-
-; --- Game initialization and instructions entry ---
-inicio:
+start:
               orcc #$50
               lds #$3E00           ; preserve black page above stack
-              clr kid_entrada_teste
-              clr kid_enter_estado
-              jsr KID_VIDEO_PRETO
-              clr estado_teclas
+              clr kid_entry_test
+              clr kid_enter_state
+              jsr $804E
+              clr state_keys
               ldd #1
-              std sala
-              clr pagina_visivel
-              clr fase_sala
-              clr fase_caveira
-              clr fase_elevador
-              jsr expandir_ondas
-              jsr kid_nova_partida
-              clr kid_campos
-              clr kid_mensagem
-              ldd #quantidade_salas+1
-              std limite_salas
-              ldx #PAGINA_A
-              ldu #FIM_A
-              jsr limpar
+              std room
+              clr visible_page
+              clr phase_room
+              clr phase_skull
+              clr phase_lift
+              jsr expand_waves
+              jsr kid_new_game
+              clr kid_fields
+              clr kid_message
+              ldd #count_rooms+1
+              std limit_rooms
+              ldx #PAGE_A
+              ldu #END_A
+              jsr clear
               jsr KID_MENU
-              tst <kid_peixe_liberto
-              beq kid_menu_saiu
-              lda muros_peixe_089
+              tst <kid_fish_freed
+              beq kid_menu_exited
+              lda brick_walls_fish_089
               anda #$FC
-              sta muros_peixe_089
-kid_menu_saiu:
+              sta brick_walls_fish_089
+kid_menu_exited:
               lds #$4000
-              lda #TECLA_ESPACO
-              sta estado_teclas
+              lda #KEY_SPACE
+              sta state_keys
 
-
-; --- Frame loop ---
-; Draw the hidden page, synchronize, and switch the SAM base. After FS,
-; the page that was on screen becomes available for drawing the next frame.
-; Input and simulation advance independently of page flipping.
-atualizar:
-              ldx #PAGINA_B
-              ldu #FIM_B
-              tst pagina_visivel
-              beq preparar_pagina
-              ldx #PAGINA_A
-              ldu #FIM_A
-preparar_pagina:
-              jsr kid_renderizar_quadro
-              jsr kid_sincronizar
-              tst pagina_visivel
-              bne exibir_a
+update:
+              ldx #PAGE_B
+              ldu #END_B
+              tst visible_page
+              beq prepare_page
+              ldx #PAGE_A
+              ldu #END_A
+prepare_page:
+              jsr kid_render_frame
+              jsr kid_synchronize
+              tst visible_page
+              bne show_a
               sta $FFCF
-              inc pagina_visivel
-              bra aguardar_pagina
-exibir_a:
+              inc visible_page
+              bra wait_page
+show_a:
               sta $FFCE
-              clr pagina_visivel
-aguardar_pagina:
+              clr visible_page
+wait_page:
               ; SAM only reloads the address on the next FS. The page
               ; previous page is available for drawing after this edge.
-              jsr esperar_campo
-              clr kid_campos
-entradas:
-              jsr KID_FPS_QUADRO
-              ldd sala
+              jsr wait_field
+              clr kid_fields
+entries:
+              jsr KID_FPS_FRAME
+              ldd room
               cmpd #313
               lbeq KID_FINAL
-              jsr KID_CHEAT_SAIR
-              lda <kid_demo_modo
+              jsr KID_CHEAT_EXIT
+              lda <kid_demo_mode
               cmpa #1
-              beq kid_demo_interrompivel
+              beq kid_demo_interruptible
               cmpa #4
-              bne kid_entrada_passo
-kid_demo_interrompivel:
-              jsr KID_MENU_EVENTO
-              bita #TECLA_I
+              bne kid_entry_step
+kid_demo_interruptible:
+              jsr KID_MENU_EVENT
+              bita #KEY_I
               lbne kid_demo_menu
-              bita #TECLA_ESPACO
-              lbne kid_demo_jogo_real
-kid_entrada_passo:
-              lda <kid_codigo
-              cmpa #KID_TESTES
-              bne kid_sem_enter
-              tst kid_mensagem
-              bne kid_sem_enter
-              jsr kid_ler_enter
+              bita #KEY_SPACE
+              lbne kid_demo_game_real
+kid_entry_step:
+              lda <kid_code
+              cmpa #KID_TESTS
+              bne kid_without_enter
+              tst kid_message
+              bne kid_without_enter
+              jsr kid_read_enter
               anda #$40
-              cmpa <kid_enter_estado
-              beq kid_sem_enter
-              sta <kid_enter_estado
-              bne kid_sem_enter   ; high line: loose key
-              jsr kid_pular_sala
-              inc fase_sala
-              bra atualizar
-kid_sem_enter:
-              lda kid_subquadro
-              beq kid_passo_completo
+              cmpa <kid_enter_state
+              beq kid_without_enter
+              sta <kid_enter_state
+              bne kid_without_enter   ; high line: loose key
+              jsr kid_jump_room
+              inc phase_room
+              bra update
+kid_without_enter:
+              lda kid_subframe
+              beq kid_step_complete
               cmpa #2
-              bne kid_terminar_meio_passo
-              jsr kid_trocar_sala
-              inc fase_sala
-kid_terminar_meio_passo:
-              clr kid_subquadro
-              clr kid_meio
-              jmp atualizar
-kid_passo_completo:
-              lda kid_mensagem
+              bne kid_finish_half_step
+              jsr kid_swap_room
+              inc phase_room
+kid_finish_half_step:
+              clr kid_subframe
+              clr kid_half
+              jmp update
+kid_step_complete:
+              lda kid_message
               cmpa #2
               beq kid_demo_menu
               tsta
-              bne kid_demo_fim_visivel
-              tst kid_morte
-              beq kid_passo_vivo
+              bne kid_demo_end_visible
+              tst kid_death
+              beq kid_step_alive
               clra
               clrb
-              jsr kid_atualizar
-              tst kid_morte
-              lbne atualizar
-              tst kid_mensagem
-              lbne atualizar
-              inc fase_sala
-              jmp atualizar
-kid_passo_vivo:
-              jsr kid_ler_movimento
-              lda kid_demo_modo
+              jsr kid_update
+              tst kid_death
+              lbne update
+              tst kid_message
+              lbne update
+              inc phase_room
+              jmp update
+kid_step_alive:
+              jsr kid_read_movement
+              lda kid_demo_mode
               cmpa #3
               beq kid_demo_menu
-              tst kid_morte
-              bne kid_meio_passo_armar
-              tst kid_mensagem
-              lbne atualizar
-              jsr KID_AVANCAR_CORDA
-              jsr KID_INIMIGOS_AVANCAR
-              bra kid_fim_passo_visual
-kid_demo_fim_visivel:
-              tst kid_demo_modo
-              lbeq atualizar
-              lda kid_mensagem_linhas
+              tst kid_death
+              bne kid_half_step_arm
+              tst kid_message
+              lbne update
+              jsr KID_ADVANCE_VINE
+              jsr KID_ENEMIES_ADVANCE
+              bra kid_end_step_visual
+kid_demo_end_visible:
+              tst kid_demo_mode
+              lbeq update
+              lda kid_message_lines
               cmpa #40
               beq kid_demo_menu
-              jmp atualizar
+              jmp update
 kid_demo_menu:
-              jmp inicio
-kid_fim_passo_visual:
-              clr kid_subquadro
-              jsr kid_avancar_piso
-              tst kid_saida
-              beq kid_trocar_sala_agora
+              jmp start
+kid_end_step_visual:
+              clr kid_subframe
+              jsr kid_advance_floor
+              tst kid_exit
+              beq kid_swap_room_now
               lda #2
-              sta kid_subquadro
-              inc fase_sala
-              jmp atualizar
-kid_trocar_sala_agora:
-              jsr kid_trocar_sala
-              inc fase_sala
-kid_meio_passo_armar:
+              sta kid_subframe
+              inc phase_room
+              jmp update
+kid_swap_room_now:
+              jsr kid_swap_room
+              inc phase_room
+kid_half_step_arm:
               ; Keep the original logical phase increase; only the
               ; interpolated SG24 presentation is omitted.
-              clr kid_meio
-              jmp atualizar
-kid_demo_jogo_real:
-              clr kid_demo_modo
-              clr kid_mensagem
-              lda #TECLA_ESPACO
-              sta estado_teclas
-              jsr KID_RELOGIO_INICIAR
+              clr kid_half
+              jmp update
+kid_demo_game_real:
+              clr kid_demo_mode
+              clr kid_message
+              lda #KEY_SPACE
+              sta state_keys
+              jsr KID_CLOCK_START
               ldd #1
-              std sala
-              jsr kid_nova_partida
-              clr fase_sala
-              clr fase_caveira
-              clr fase_elevador
-              jmp atualizar
+              std room
+              jsr kid_new_game
+              clr phase_room
+              clr phase_skull
+              clr phase_lift
+              jmp update
 
+synchronize:
+              lda KEYBOARD_COLUMNS
+wait_field equ KID_FPS_WAIT
+              jmp KID_FPS_WAIT
 
-; --- Clearing, room drawing, and video primitives ---
-sincronizar:
-              lda TECLADO_COLUNAS
-esperar_campo equ KID_FPS_ESPERAR
-              jmp KID_FPS_ESPERAR
-
-limpar:
+clear:
               pshs x
               ldd #$8080
               tfr d,x
               tfr d,y
-kid_limpar_bloco:
+kid_clear_block:
               pshu a,b,x,y
               pshu a,b,x,y
               pshu a,b,x,y
               pshu a,b,x,y
               cmpu ,s
-              bne kid_limpar_bloco
+              bne kid_clear_block
               leas 2,s
               rts
 
 
 ; renderizar_sala_sg24.asm
 ; X = destination, A = color SG24, B = width in bytes, Y = height in lines.
-retangulo:
+rectangle:
               cmpb #32
-              bne retangulo_estreito
-              jmp kid_retangulo_largo
-retangulo_estreito:
+              bne rectangle_narrow
+              jmp kid_rectangle_wide
+rectangle_narrow:
               pshs x,b
-retangulo_pixel:
+rectangle_pixel:
               sta ,x+
               decb
-              bne retangulo_pixel
+              bne rectangle_pixel
               puls b,x
               leax 32,x
               leay -1,y
-              bne retangulo
+              bne rectangle
               rts
 
 ; X points to the cleared hidden page and U to the ten-byte room record.
 ; The art tables contain their own masks, without copying glyphs from the ZX81.
-renderizar_sala:
-              stx pagina_oculta
-              stu registro
-              jsr kid_preparar_cenario
-              bsr ceu
-renderizar_sala_elementos:
-              bsr lago
-              jsr kid_contar_campo   ; meets the audio before the other objects
-              jsr piso
-              jsr paredes
-              jsr corda
-              jsr obstaculos
-              jsr abrir_vao_elevador
-              jsr jacares_do_lago
-              jsr aranhas
-              jmp caveira_grande
+render_room:
+              stx hidden_page
+              stu record
+              jsr kid_prepare_scenery
+              bsr sky
+render_room_elements:
+              bsr lake
+              jsr kid_count_field   ; meets the audio before the other objects
+              jsr floor
+              jsr walls
+              jsr vine
+              jsr obstacles
+              jsr open_gap_lift
+              jsr crocodiles_of_lake
+              jsr spiders
+              jmp skull_large
 
-  ceu:
+  sky:
       clrb
-      bra ceu_preparar
-  ceu_atualizar:
+      bra sky_prepare
+  sky_update:
       ldb #1
-  ceu_preparar:
-      ldu registro
-      ldx pagina_oculta
-      ldy #desenhar_topo_sg24
-      jmp KID_CENARIO
+  sky_prepare:
+      ldu record
+      ldx hidden_page
+      ldy #draw_top_sg24
+      jmp KID_SCENERY
 
-lago:
-              ldu registro
+lake:
+              ldu record
               lda 3,u
               bita #$80
-              bne lago_presente
+              bne lake_present
               rts
-lago_presente:
-              ldx pagina_oculta
+lake_present:
+              ldx hidden_page
               leax 3328,x          ; top reference: line 104
               ldy #72
               bita #$20
-              beq cor_lago
+              beq color_lake
               leax 768,x           ; bottom reference: line 128
               ldy #48
-cor_lago:
+color_lake:
               lda #104
               cmpy #72
-              beq lago_guardar_superficie
+              beq lake_store_surface
               lda #128
-lago_guardar_superficie:
-              sta kid_agua_y
+lake_store_surface:
+              sta kid_water_y
               lda 3,u
-              tst kid_so_ondas
-              beq altura_lago_pronta
+              tst kid_only_waves
+              beq height_lake_ready
               ldy #14              ; greater displacement (6) + wave height (8)
               bita #$20
-              bne altura_lago_pronta
+              bne height_lake_ready
               ldb 7,u
               bitb #3
-              beq altura_lago_pronta
+              beq height_lake_ready
               ldy #24              ; Recomposes the water to the base of alligators
-altura_lago_pronta:
+height_lake_ready:
               bita #$40
-              beq cor_lago_ciana
+              beq color_lake_cyan
               lda #$A0
-              bra cor_lago_pronta
-cor_lago_ciana:
+              bra color_lake_ready
+color_lake_cyan:
               lda #$D0
-cor_lago_pronta:
-              sta cor_onda
+color_lake_ready:
+              sta color_wave
               pshs y               ; height to the treadmill
-              lda fase_sala
+              lda phase_room
               lsra                 ; changes the wave every two paces
               anda #15
               pshs a
               lsra
-              ldu #oscilacao_onda
+              ldu #oscillation_wave
               lda a,u
               pshs a               ; vertical displacement
               ldb #32
@@ -3623,17 +3501,17 @@ cor_lago_pronta:
               negb
               andb #15
               lsrb
-              stb fase_onda
-              ldu #onda_sg24_par
-              bcc onda_lut_pronta
-              ldu #onda_sg24_impar
-onda_lut_pronta:
+              stb phase_wave
+              ldu #wave_sg24_even
+              bcc wave_lut_ready
+              ldu #wave_sg24_odd
+wave_lut_ready:
               ldy #8
-onda_linha:
-              ldb fase_onda
-onda_coluna:
+wave_line:
+              ldb phase_wave
+wave_column:
               lda b,u
-              ora cor_onda
+              ora color_wave
               sta ,x
               sta 8,x
               sta 16,x
@@ -3641,218 +3519,218 @@ onda_coluna:
               leax 1,x
               incb
               andb #7
-              cmpb fase_onda
-              bne onda_coluna
+              cmpb phase_wave
+              bne wave_column
               leax 24,x
               leau 8,u
               leay -1,y
-              bne onda_linha
+              bne wave_line
               ldd 2,s
               subb ,s
               subb #8
               tfr d,y
               leas 4,s
               leay ,y
-              beq onda_fim
-              lda cor_onda
+              beq wave_end
+              lda color_wave
               ora #$0F
               ldb #32
-              jmp retangulo
-onda_fim:
+              jmp rectangle
+wave_end:
               rts
 
 ; A senoid in half characters, with two alignment tables.
 ; The phase shifts the wave 4 pixels and moves the level from -2 to +2 lines.
-oscilacao_onda:
+oscillation_wave:
     fcb $04,$05,$06,$05,$04,$03,$02,$03
 ; Decompress both lookup tables once into the area after the second SG24 page.
-expandir_ondas:
-              ldx #onda_sg24_par
-              ldu #ondas_compactadas
-expandir_onda_byte:
+expand_waves:
+              ldx #wave_sg24_even
+              ldu #waves_packed
+expand_wave_byte:
               lda ,u+
               ldb #4
               pshs b
-expandir_onda_celula:
+expand_wave_cell:
               clrb
               lsla
-              bcc expandir_onda_direita
+              bcc expand_wave_right
               orb #$0A
-expandir_onda_direita:
+expand_wave_right:
               lsla
-              bcc expandir_onda_gravar
+              bcc expand_wave_write
               orb #$05
-expandir_onda_gravar:
+expand_wave_write:
               stb ,x+
               dec ,s
-              bne expandir_onda_celula
+              bne expand_wave_cell
               leas 1,s
-              cmpx #onda_sg24_impar+64
-              bne expandir_onda_byte
+              cmpx #wave_sg24_odd+64
+              bne expand_wave_byte
               rts
-ondas_compactadas:
+waves_packed:
     fcb $00,$1C,$00,$3E,$00,$7F,$00,$7F,$80,$FF,$80,$FF,$C1,$FF,$E3,$FF
     fcb $00,$38,$00,$7C,$00,$FE,$00,$FE,$01,$FF,$01,$FF,$83,$FF,$C7,$FF
 
 ; The three arrangements use the anchors of the aquatic strip.
-jacares_do_lago:
-              ldu registro
+crocodiles_of_lake:
+              ldu record
               ldb 7,u
               andb #3
-              beq sem_jacares
+              beq without_crocodiles
               pshs b
               decb
               lslb
-              ldy #jacares_ancoras
+              ldy #crocodiles_anchors
               ldy b,y
-jacares_proximo:
-              ldx pagina_oculta
+crocodiles_next:
+              ldx hidden_page
               leax 3072,x          ; top in y=96, frame base in y=128
               ldb ,y+
               abx
               pshs y
-              jsr kid_fase_jacare
+              jsr kid_phase_crocodile
               bita #4
-              beq jacare_fecha
-              ldu #jacare_lago_aberto
-              bra jacare_pose_pronta
-jacare_fecha:
-              ldu #jacare_lago_fechado
-jacare_pose_pronta:
-              jsr KID_ANIMAIS_DESENHAR
-              jsr kid_contar_campo
+              beq crocodile_closes
+              ldu #lake_crocodile_open
+              bra crocodile_pose_ready
+crocodile_closes:
+              ldu #lake_crocodile_closed
+crocodile_pose_ready:
+              jsr KID_ANIMALS_DRAW
+              jsr kid_count_field
               puls y
               dec ,s
-              bne jacares_proximo
+              bne crocodiles_next
               leas 1,s
-sem_jacares:
+without_crocodiles:
               rts
-jacares_ancoras:
-              fdb jacares_um,jacares_dois,jacares_tres
-jacares_um:
+crocodiles_anchors:
+              fdb crocodiles_one,crocodiles_two,crocodiles_three
+crocodiles_one:
               fcb 14
-jacares_dois:
+crocodiles_two:
               fcb 9,18
-jacares_tres:
+crocodiles_three:
               fcb 6,14,22
 
-piso:
-              ldu registro
+floor:
+              ldu record
               lda #$8F             ; bit 7 clean: gray floor in green
               ldb 6,u
-              bpl guardar_cor
+              bpl store_color
               lda #$DF             ; bit 7 connected: solid floor in cyan
-guardar_cor:
-              sta cor_piso
+store_color:
+              sta color_floor
               andb #$7F
-              bne piso_mascara
-              bra piso_buraco_movel
-piso_mascara:
+              bne floor_mask
+              bra floor_moving_gap
+floor_mask:
               clra
               lslb
               rola
               lslb
               rola
-              ldx #mascaras_piso
+              ldx #masks_floor
               leax d,x
-              cmpx #fim_mascaras_piso
-              bcs mascara_valida
-              ldx #mascaras_piso    ; basic pattern for index without art
-mascara_valida:
-              lda fase_sala
-              jsr KID_GIRAR_PISO
-              stx kid_mascara_piso
+              cmpx #end_masks_floor
+              bcs mask_valid
+              ldx #masks_floor    ; basic pattern for index without art
+mask_valid:
+              lda phase_room
+              jsr KID_ROTATE_FLOOR
+              stx kid_mask_floor
               tfr x,u
-              ldx pagina_oculta
+              ldx hidden_page
               leax 3328,x
               ldb #4
-grupo_piso:
+group_floor:
               lda ,u+
               pshs b
               ldb #8
-celula_piso:
+cell_floor:
               lsla
-              bcc espaco_piso
+              bcc space_floor
               pshs a
-              lda cor_piso
-              jsr KID_PISO_COLUNA
+              lda color_floor
+              jsr KID_FLOOR_COLUMN
               puls a
-espaco_piso:
+space_floor:
               leax 1,x
               decb
-              bne celula_piso
+              bne cell_floor
               puls b
               decb
-              bne grupo_piso
+              bne group_floor
               rts
 
 ; Index zero: two edges that move away and return around the center.
 ; The open columns keep the background already drawn.
-piso_buraco_movel:
-              ldb kid_fase_piso
-              ldx #kid_larguras_piso
+floor_moving_gap:
+              ldb kid_phase_floor
+              ldx #kid_widths_floor
               ldb b,x
-              stb kid_metade_piso
+              stb kid_half_floor
               pshs b
-              ldx pagina_oculta
+              ldx hidden_page
               leax 3328,x
-              lda cor_piso
-              ldy #ALTURA_PISO_SUPERIOR
-              jsr retangulo
-              ldx pagina_oculta
+              lda color_floor
+              ldy #HEIGHT_FLOOR_UPPER
+              jsr rectangle
+              ldx hidden_page
               leax 3328,x
               ldb ,s
               negb
               addb #32
               abx
               puls b
-              lda cor_piso
-              ldy #ALTURA_PISO_SUPERIOR
-              jmp retangulo
+              lda color_floor
+              ldy #HEIGHT_FLOOR_UPPER
+              jmp rectangle
 
-paredes:
-              ldx #posicoes_paredes
-              ldu registro
+walls:
+              ldx #positions_walls
+              ldu record
               ldb 5,u
               andb #$0F
               lslb
               lslb
               lslb
               lslb
-              stb mascara_parede
-proxima_parede:
+              stb mask_wall
+next_wall:
               ldd ,x++
               pshs x
-              ldx pagina_oculta
+              ldx hidden_page
               leax d,x
-              ldb mascara_parede
+              ldb mask_wall
               lslb
-              stb mascara_parede
-              bcc pular_parede
-              bsr desenhar_muro
-pular_parede:
+              stb mask_wall
+              bcc jump_wall
+              bsr draw_brick_wall
+jump_wall:
               puls x
-              cmpx #fim_posicoes ; fixed nonempty table of four positions
-              bne proxima_parede
-fim_paredes:
+              cmpx #end_positions ; fixed nonempty table of four positions
+              bne next_wall
+end_walls:
               rts
 
 ; Five eight-line spins, with four empty lines between them.
 ; Eight segments of four pixels per line; unconnected joints.
-desenhar_muro:
+draw_brick_wall:
               leax 128,x
               ldy #5
-muro_fiada:
+brick_wall_course:
               tfr y,d
               andb #1
               lslb
               lslb
               lslb
-              ldu #perfil_muro
+              ldu #profile_brick_wall
               leau b,u
               pshs y
               ldy #4
-muro_par:
+brick_wall_even:
               ldd ,u
               std ,x
               ldd 2,u
@@ -3863,168 +3741,168 @@ muro_par:
               std 34,x
               leax 64,x
               leay -1,y
-              bne muro_par
+              bne brick_wall_even
               puls y
               leax 128,x
               leay -1,y
-              bne muro_fiada
+              bne brick_wall_course
               rts
-perfil_muro:
+profile_brick_wall:
               fcb $FA,$FF,$FA,$FA,$BA,$BF,$BA,$BA
               fcb $FF,$FA,$FF,$FA,$BF,$BA,$BF,$BA
 
-corda:
-              ldu registro
+vine:
+              ldu record
               lda 7,u
               bita #4
-              beq sem_corda
-              lda fase_sala
-              clr corda_espelho
-              jsr KID_FORMA_CORDA
-              bra corda_preparar_desenho
+              beq without_vine
+              lda phase_room
+              clr vine_mirror
+              jsr KID_SHAPE_VINE
+              bra vine_prepare_drawing
               ldu a,y
-corda_preparar_desenho:
-              ldx pagina_oculta
+vine_prepare_drawing:
+              ldx hidden_page
               ldd #$F5FA
-              jsr kid_guardar_ancora_corda
+              jsr kid_store_anchor_vine
               std 15,x             ; fixed point at the exact centre
               leax 32,x
-corda_segmento:
+vine_segment:
               ldb ,u+
               cmpb #$FF
-              bne corda_segmento_presente
-              jmp kid_fim_corda
-corda_segmento_presente:
-              tst corda_espelho
-              beq corda_coluna
+              bne vine_segment_present
+              jmp kid_end_vine
+vine_segment_present:
+              tst vine_mirror
+              beq vine_column
               negb
               addb #63
-corda_coluna:
+vine_column:
               lsrb
-              stb kid_corda_x
+              stb kid_vine_x
               abx
               lda #$FA
-              bcc corda_traco
+              bcc vine_stroke
               lda #$F5
-corda_traco:
+vine_stroke:
               pshs a
               clra
               ldb ,u+
               tfr d,y
               puls a
               ldb #1
-              jsr kid_pintar_segmento_corda
+              jsr kid_paint_segment_vine
               tfr x,d
               andb #$E0           ; returns the next row's zero column
               tfr d,x
-              bra corda_segmento
-sem_corda:
+              bra vine_segment
+without_vine:
               rts
 
 ; Original arches sampled in SG24 lines of 4 x 1.
 ; store the absolute half column and the amount of equal lines.
 
 ; Open the passage only at the height of the upper floor.
-abrir_vao_elevador:
-              ldu registro
+open_gap_lift:
+              ldu record
               lda 5,u
               bita #$20
-              beq sem_vao_elevador
-              ldx pagina_oculta
+              beq without_gap_lift
+              ldx hidden_page
               leax 3342,x          ; row 104, column 14
               lda #$80
               ldb #3
-              ldy #ALTURA_PISO_SUPERIOR
-              jmp retangulo
-sem_vao_elevador:
+              ldy #HEIGHT_FLOOR_UPPER
+              jmp rectangle
+without_gap_lift:
               rts
 
-elevador:
-              ldu registro
+lift:
+              ldu record
               lda 5,u
               bita #$20
-              beq sem_elevador
+              beq without_lift
               pshs a               ; bit 4 chooses the starting edge
-              lda fase_elevador
-elevador_sentido:
+              lda phase_lift
+lift_direction:
               puls b
               bitb #$10
-              beq elevador_posicao
+              beq lift_position
               nega
               adda #18
-elevador_posicao:
+lift_position:
               tfr a,b
               lslb
               lslb
               addb #104
-              stb kid_elevador_y
+              stb kid_lift_y
               ldy #8
               cmpa #18
-              bne elevador_altura_pronta
+              bne lift_height_ready
               leay -4,y            ; at the bottom, for before the text
-elevador_altura_pronta:
+lift_height_ready:
               ldb #128             ; four lines of 32 bytes per step
               mul
-              ldx pagina_oculta
+              ldx hidden_page
               leax 3342,x          ; row 104, column 14
               leax d,x
               lda #$9F
               ldb #3
-              jsr retangulo
+              jsr rectangle
               leax 1,x             ; center, just below the platform
-              ldd pagina_oculta
+              ldd hidden_page
               addd #5647           ; end of rod: line 176, column 15
               pshs a,b
-elevador_haste:
+lift_shaft:
               cmpx ,s
-              bcc elevador_haste_pronta
+              bcc lift_shaft_ready
               lda #$9F
               sta ,x
               lda #$FF
               sta 32,x
               leax 64,x
-              bra elevador_haste
-elevador_haste_pronta:
+              bra lift_shaft
+lift_shaft_ready:
               leas 2,s
-sem_elevador:
+without_lift:
               rts
 
-tesouro:
-              ldu registro
+treasure:
+              ldu record
               lda 3,u
               bita #$10
-              bne sem_tesouro
+              bne without_treasure
               tfr a,b
               andb #7
-              beq sem_tesouro
-              ldx pagina_oculta
+              beq without_treasure
+              ldx hidden_page
               bita #8
-              bne tesouro_inferior
+              bne treasure_lower
               leax 2202,x          ; row 68, column 26
-              bra selecionar_tesouro
-tesouro_inferior:
+              bra select_treasure
+treasure_lower:
               leax 4506,x          ; row 140, column 26
-selecionar_tesouro:
+select_treasure:
              cmpb #3
-             bne kid_tesouro_alinhado
+             bne kid_treasure_aligned
              leax 128,x           ; chest ends four lines before the others
-kid_tesouro_alinhado:
+kid_treasure_aligned:
              tfr b,a
-kid_pintar_tesouro:
+kid_paint_treasure:
              deca
              lsla
-             ldu #kid_tesouros_demo
+             ldu #demo_kid_treasures
              ldu a,u
-             ldy #kid_tesouros_demo_linhas
-kid_pintar_grupos_compilados:
-             cmpy #KID_ANIMAIS_DESENHAR
-             bne kid_pintar_tesouro_compilado
-             jmp KID_ANIMAIS_DESENHAR
-kid_pintar_tesouro_compilado:
+             ldy #demo_kid_treasures_lines
+kid_paint_groups_compiled:
+             cmpy #KID_ANIMALS_DRAW
+             bne kid_paint_treasure_compiled
+             jmp KID_ANIMALS_DRAW
+kid_paint_treasure_compiled:
              pshs y
-kid_tesouro_demo_grupo:
+kid_treasure_demo_group:
              lda ,u+
-             beq kid_pintar_grupos_fim
+             beq kid_paint_groups_end
              pshs a
              clra
              ldb ,u+
@@ -4032,87 +3910,87 @@ kid_tesouro_demo_grupo:
              rola
              ldy 1,s
              ldy d,y
-kid_tesouro_demo_scan:
+kid_treasure_demo_scan:
              jsr ,y
              leax 32,x
              dec ,s
-             bne kid_tesouro_demo_scan
+             bne kid_treasure_demo_scan
              leas 1,s
-             bra kid_tesouro_demo_grupo
-kid_pintar_grupos_fim:
+             bra kid_treasure_demo_group
+kid_paint_groups_end:
              puls y,pc
 
-sem_tesouro:
+without_treasure:
               rts
 
 ; U = pairs (repeticos, index), followed by 0.
 ; Y = line dictionary SG24. B = width. X = destination.
 
-obstaculos:
-              ldu registro
+obstacles:
+              ldu record
               lda 7,u
               bita #$80
-              beq obstaculo_painel
-              ldx pagina_oculta
+              beq obstacle_panel
+              ldx hidden_page
               leax 3333,x          ; row 104, column 5
-              jsr kid_fase_piscante
-              bcc buraco_piscante_aberto
-              ldu #cores_piso_piscante
-buraco_piscante_linha:
+              jsr kid_phase_flashing
+              bcc gap_flashing_open
+              ldu #colors_flashing_floor
+gap_flashing_line:
               lda ,u+
               ldb #22
               ldy #1
-              jsr retangulo
-              cmpu #cores_piso_piscante_fim
-              bne buraco_piscante_linha
-              bra obstaculo_painel
-buraco_piscante_aberto:
+              jsr rectangle
+              cmpu #colors_flashing_floor_end
+              bne gap_flashing_line
+              bra obstacle_panel
+gap_flashing_open:
               lda #$80
               ldb #22
-              ldy #ALTURA_PISO_SUPERIOR
-              jsr retangulo
-obstaculo_painel:
-              ldu registro
+              ldy #HEIGHT_FLOOR_UPPER
+              jsr rectangle
+obstacle_panel:
+              ldu record
               lda 7,u
               bita #$40
-              beq fim_obstaculos
-              ldx pagina_oculta
+              beq end_obstacles
+              ldx hidden_page
               leax 1792+6,x        ; three walls: line 56, column 6
               ldb #3
               bita #$10
-              bne painel_altura
+              bne panel_height
               leax 4,x             ; two walls begin in column 10
               decb
-painel_altura:
+panel_height:
               bita #$20
-              beq painel_fase
+              beq panel_phase
               leax 2304,x          ; Bottom range: line 128
-painel_fase:
-              stb paineis_restantes
+panel_phase:
+              stb panels_remaining
               ; Like in ZX81, the passageway only opens when the panels are gone.
-              lda <kid_fase_paineis
+              lda <kid_phase_panels
               cmpa #14
-              bcc fim_obstaculos
+              bcc end_obstacles
               ; Each fixed 8x8 tile changes solid <-> hatched on the next
               ; gifted page, including stationary/transition/death frames.
               ; Collision gates visibility; page selection controls this checkerboard.
               ; First page presented ($2400): # / # / # # #.
               ; Next page ($0400): # / # # / # #.
-              lda pagina_oculta ; $0400 / $2400: page bit 5 alleyames phase bit 2
+              lda hidden_page ; $0400 / $2400: page bit 5 alleyames phase bit 2
               lsra
               lsra
               lsra
               anda #4
-              sta fase_parede
-proximo_painel:
+              sta phase_wall
+next_panel:
               pshs x
               ldy #24
-painel_par:
+panel_even:
               tfr y,d
               decb
-              eorb fase_parede
+              eorb phase_wall
               bitb #4
-              beq painel_alternado
+              beq panel_alternating
               ldd #$EAEF
               std ,x
               lda #$EA
@@ -4120,8 +3998,8 @@ painel_par:
               ldd #$E5EF
               std 32,x
               lda #$E5
-              bra painel_par_pronto
-painel_alternado:
+              bra panel_even_ready
+panel_alternating:
               ldd #$EFEA
               std ,x
               lda #$EF
@@ -4129,34 +4007,34 @@ painel_alternado:
               ldd #$EFE5
               std 32,x
               lda #$EF
-painel_par_pronto:
+panel_even_ready:
               sta 34,x
               leax 64,x
               leay -1,y
-              bne painel_par
+              bne panel_even
               puls x
               leax 8,x
-              dec paineis_restantes
-              bne proximo_painel
-fim_obstaculos:
+              dec panels_remaining
+              bne next_panel
+end_obstacles:
               rts
-cores_piso_piscante:
+colors_flashing_floor:
               fcb $8F,$DF,$9F,$BF  ; green, cyan, yellow, red
-cores_piso_piscante_fim:
+colors_flashing_floor_end:
 
 
-aranhas:
-              ldu registro
+spiders:
+              ldu record
               lda 4,u
               bita #$C0
-              bne sem_aranhas
+              bne without_spiders
               tfr a,b
               andb #$18
-              beq sem_aranhas
+              beq without_spiders
               lsrb
               lsrb
               subb #2
-              ldy #aranhas_ancoras
+              ldy #spiders_anchors
               ldy b,y
               anda #7
               lsla
@@ -4164,141 +4042,141 @@ aranhas:
               lsla
               lsla
               lsla
-              sta aranhas_alturas
+              sta spiders_heights
               ldb ,y+
-              stb paineis_restantes
-              stb kid_num_aranhas
-              ldx #kid_aranha_posicoes
-              stx kid_aranha_cursor
-proxima_aranha:
-              ldx pagina_oculta
+              stb panels_remaining
+              stb kid_num_spiders
+              ldx #kid_spider_positions
+              stx kid_spider_cursor
+next_spider:
+              ldx hidden_page
               ldb ,y+
               abx
               pshs y
-              tst kid_apagando_aranha
-              bne kid_apagar_aranha
-              ldb kid_subquadro
-              tst kid_morte
-              beq aranha_passo
+              tst kid_erasing_spider
+              bne kid_erase_spider
+              ldb kid_subframe
+              tst kid_death
+              beq spider_step
               clrb
-aranha_passo:
-              jsr KID_ARANHA_PASSO
-              lsl aranhas_alturas
-              bcc aranha_fio_pronto
+spider_step:
+              jsr KID_SPIDER_STEP
+              lsl spiders_heights
+              bcc spider_thread_ready
               adda #72
-aranha_fio_pronto:
-              jsr kid_registrar_aranha
+spider_thread_ready:
+              jsr kid_record_spider
               tfr a,b
               tstb
-              beq aranha_corpo
-              jsr KID_ARANHA_DESENHAR_FIO
-aranha_corpo:
+              beq spider_body
+              jsr KID_SPIDER_DRAW_THREAD
+spider_body:
               leax -3,x
-              jsr kid_fase_aranha
+              jsr kid_phase_spider
               bita #1
-              beq aranha_fecha
-              ldu #aranha_pose_aberta
-              bra aranha_pose_pronta
-aranha_fecha:
-              ldu #aranha_pose_fechada
-aranha_pose_pronta:
-              jsr KID_ANIMAIS_DESENHAR
-aranha_proxima:
+              beq spider_closes
+              ldu #spider_pose_open
+              bra spider_pose_ready
+spider_closes:
+              ldu #spider_pose_closed
+spider_pose_ready:
+              jsr KID_ANIMALS_DRAW
+spider_next:
               puls y
-              dec paineis_restantes
-              bne proxima_aranha
-sem_aranhas:
+              dec panels_remaining
+              bne next_spider
+without_spiders:
               rts
-kid_apagar_aranha:
+kid_erase_spider:
               leax -3,x
               ldy #104
-              lsl aranhas_alturas
-              bcc kid_apagar_aranha_corpo
+              lsl spiders_heights
+              bcc kid_erase_spider_body
               leay 72,y
-kid_apagar_aranha_corpo:
+kid_erase_spider_body:
               ldd #$8080
-kid_apagar_aranha_linha:
+kid_erase_spider_line:
               std ,x
               std 2,x
               std 4,x
               sta 6,x
               leax 32,x
               leay -1,y
-              bne kid_apagar_aranha_linha
-              bra aranha_proxima
-kid_apagando_aranha:
+              bne kid_erase_spider_line
+              bra spider_next
+kid_erasing_spider:
               fcb 0
-aranhas_ancoras:
-              fdb aranhas_uma,aranhas_duas,aranhas_tres
-aranhas_uma:
+spiders_anchors:
+              fdb spiders_one,spiders_two,spiders_three
+spiders_one:
               fcb 1,15
-aranhas_duas:
+spiders_two:
               fcb 2,9,22
-aranhas_tres:
+spiders_three:
               fcb 3,6,16,26
 
 
 ; Draw the skull and the bullet only in the final scene mode.
-caveira_grande:
-              ldu registro
+skull_large:
+              ldu record
               lda 4,u
               anda #$DF
               cmpa #7
-              beq caveira_presente
+              beq skull_present
               rts
-caveira_presente:
+skull_present:
               ; The following table begins in the next color.
-              ldb fase_caveira
-              stb faixa_caveira
-              jsr caveira_proxima_cor
-              stb fase_caveira
-              ldx pagina_oculta
-              ldu #forma_caveira
-              bsr caveira_desenhar_perfil
+              ldb phase_skull
+              stb band_skull
+              jsr skull_next_color
+              stb phase_skull
+              ldx hidden_page
+              ldu #shape_skull
+              bsr skull_draw_profile
               ; The color covers part of the text and orbit.
               ; small regions before displaying the page.
-              jsr caveira_desenhar_olho
-              ldx pagina_oculta
+              jsr skull_draw_eye
+              ldx hidden_page
               leax 402,x          ; Skull text: row 12, column 18
-              ldu #texto_caveira
+              ldu #text_skull
               ldb #4
               ldy #3
-              jsr cena_texto
-              ldx pagina_oculta
+              jsr scene_text
+              ldx hidden_page
               leax 385,x          ; Balao text: row 12, column 1
-              ldu #texto_balao_final
+              ldu #text_speech_bubble_final
               ldb #10
               ldy #4
-              jmp cena_texto
+              jmp scene_text
 
-caveira_desenhar_perfil:
-              ldy #caveira_cobertura
+skull_draw_profile:
+              ldy #skull_coverage
               clr ,y
               clr 5,y
               clr 10,y
               clr 15,y
               clr 20,y
               clr 25,y
-caveira_grupo:
+skull_group:
               lda ,u+
               cmpa #$FF
-              bne caveira_grupo_presente
+              bne skull_group_present
               rts
-caveira_grupo_presente:
+skull_group_present:
               tfr a,b
               andb #3
-              bne caveira_contagem_pronta
+              bne skull_count_ready
               ldb ,u+
-caveira_contagem_pronta:
+skull_count_ready:
               pshs b             ; lines to draw
-              ldy #caveira_cobertura
+              ldy #skull_coverage
               pshs x
-              ldx #caveira_mascaras
+              ldx #skull_masks
               ldb #6
               pshs b
-caveira_atualizar:
+skull_update:
               lsla
-              bcc caveira_mesmo_byte
+              bcc skull_same_byte
               ldb ,u+
               stb ,y
               pshs a,b
@@ -4314,114 +4192,114 @@ caveira_atualizar:
               ldd b,x
               std 3,y
               puls a,b
-caveira_mesmo_byte:
+skull_same_byte:
               leay 5,y
               dec ,s
-              bne caveira_atualizar
+              bne skull_update
               leas 1,s
               puls x
-caveira_linha:
-              ldy #paleta_caveira
-              ldb faixa_caveira
+skull_line:
+              ldy #palette_skull
+              ldb band_skull
               ldb b,y
               pshs b
-              ldy #caveira_cobertura
+              ldy #skull_coverage
               ldb #6
               pshs b
-caveira_byte:
+skull_byte:
               lda ,y+
-              beq caveira_byte_vazio
+              beq skull_byte_empty
               ldb ,s
               cmpb #4
               ldb 1,s
-              bcs caveira_paleta_faixa
+              bcs skull_palette_band
               ldb #$C0             ; beige edge of balao
-caveira_paleta_faixa:
+skull_palette_band:
               cmpa #$FF
-              bne caveira_byte_parcial
+              bne skull_byte_partial
               orb #$0F              ; four cells filled in two gravicuses
               tfr b,a
               std ,x++
               std ,x++
-              bra caveira_pular_mascaras
-caveira_byte_vazio:
+              bra skull_jump_masks
+skull_byte_empty:
               leax 4,x              ; preserves the background
-caveira_pular_mascaras:
+skull_jump_masks:
               leay 4,y
-              bra caveira_proximo_byte
-caveira_byte_parcial:
+              bra skull_next_byte
+skull_byte_partial:
               pshs b
               ldd ,y++
-              bsr caveira_pintar_par
+              bsr skull_paint_even
               ldd ,y++
-              bsr caveira_pintar_par
+              bsr skull_paint_even
               leas 1,s
-caveira_proximo_byte:
+skull_next_byte:
               dec ,s
-              bne caveira_byte
+              bne skull_byte
               leas 2,s
               leax 8,x
-              ldb faixa_caveira
-              bsr caveira_proxima_cor ; advance the color with each physical line
-              stb faixa_caveira
+              ldb band_skull
+              bsr skull_next_color ; advance the color with each physical line
+              stb band_skull
               dec ,s
-              bne caveira_linha
+              bne skull_line
               leas 1,s
-              jmp caveira_grupo
+              jmp skull_group
 
 ; D brings the two expanded masks. Zero preserves the background cell.
-caveira_pintar_par:
+skull_paint_even:
               tsta
-              beq caveira_pintar_direita
+              beq skull_paint_right
               ora 2,s
               tstb
-              beq caveira_pintar_esquerda
+              beq skull_paint_left
               orb 2,s
               std ,x++
               rts
-caveira_pintar_esquerda:
+skull_paint_left:
               sta ,x
               leax 2,x
               rts
-caveira_pintar_direita:
+skull_paint_right:
               tstb
-              beq caveira_pular_par
+              beq skull_jump_even
               orb 2,s
               stb 1,x
-caveira_pular_par:
+skull_jump_even:
               leax 2,x
               rts
 
-caveira_mascaras:
+skull_masks:
               fdb $0000,$0005,$000A,$000F,$0500,$0505,$050A,$050F
               fdb $0A00,$0A05,$0A0A,$0A0F,$0F00,$0F05,$0F0A,$0F0F
 
 ; Two entirely empty cells in the orbit, from line 32 to 43.
-caveira_desenhar_olho:
-              ldx pagina_oculta
+skull_draw_eye:
+              ldx hidden_page
               leax 1039,x           ; 32 * 32 + 15
-              ldu #forma_olho
+              ldu #shape_eye
               ldy #12
-caveira_linha_olho:
+skull_line_eye:
               ldd ,u++
               std ,x
               leax 32,x
               leay -1,y
-              bne caveira_linha_olho
+              bne skull_line_eye
               rts
 
-caveira_proxima_cor:
+skull_next_color:
               incb
-              cmpb #paleta_caveira_fim-paleta_caveira
-              bcs caveira_cor_pronta
+              cmpb #palette_skull_end-palette_skull
+              bcs skull_color_ready
               clrb
-caveira_cor_pronta:
+skull_color_ready:
               rts
 
-paleta_caveira:
+palette_skull:
               fcb $80,$D0,$90,$F0,$B0  ; green, cyan, yellow, orange, red
-paleta_caveira_fim:
-forma_olho:
+palette_skull_end:
+shape_eye:
               fcb $C5,$80,$C5,$80          ; upper tip of the sclera
               fcb $CF,$CA,$CF,$CA,$CF,$CA
               fcb $CA,$CA,$CA,$CA          ; 4 x 2 black pupil
@@ -4429,31 +4307,31 @@ forma_olho:
               fcb $C5,$80,$C5,$80
 
 ; X = destination, U = text, B = width, Y = number of text lines.
-cena_texto:
+scene_text:
               pshs b,y
-cena_texto_linha:
+scene_text_line:
               ldy #12
-cena_texto_repetir:
+scene_text_repeat:
               pshs x,y,u
               ldb 6,s
-              jsr KID_COPIAR_TEXTO
+              jsr KID_COPY_TEXT
               puls x,y,u
               leax 32,x
               leay -1,y
-              bne cena_texto_repetir
+              bne scene_text_repeat
               ldb ,s
               leau b,u
               dec 2,s
-              bne cena_texto_linha
+              bne scene_text_line
               leas 3,s
               rts
-fase_caveira:
+phase_skull:
               fcb 0
-fase_elevador:
+phase_lift:
               fcb 0
-faixa_caveira:
+band_skull:
               fcb 0
-caveira_cobertura:
+skull_coverage:
               ; Each byte of the profile is next to its four SG24 masks.
               fcb 0,0,0,0,0
               fcb 0,0,0,0,0
@@ -4466,91 +4344,88 @@ caveira_cobertura:
 ; The type in the low nibble selects mask and color. The high nibble
 ; indicates the horizontal position. Each pair has its own track.
 ; --- movimento_kid.inc ---
-; SG24 room coordinates. kid_x is the center column in bytes (1–30), with
-; eight pixels per byte. kid_y is the first scanline below the feet.
-; Glyph-based collisions convert to eight-scanline ZX81 cells.
-KID_ALTURA      equ 32
-KID_PISO        equ 104
-KID_CHAO        equ 176
-KID_GIRO_MORTE  equ 11
-KID_TEMPO_MORTE equ 30+KID_GIRO_MORTE
+; Kid in room coordinates. X and the central column (1..30).
+; Y and the first line under the feet, on video lines SG24.
+KID_HEIGHT      equ 32
+KID_FLOOR        equ 104
+KID_GROUND        equ 176
+KID_ROTATION_DEATH  equ 11
+KID_TIME_DEATH equ 30+KID_ROTATION_DEATH
 ; DP = $03 during the game. X/Y form the initial word of the position.
 kid_x         equ $03C7
 kid_y         equ $03C8
-kid_direcao   equ $03C9
+kid_direction   equ $03C9
 kid_pose      equ $03CA
-kid_pulo      equ $03CB
+kid_jump      equ $03CB
 kid_dx        equ $03CD
 kid_dy        equ $03CE
-kid_teclas    equ $03CF
-kid_grudado   equ $03D0
-kid_trava_corda equ $03D1
-kid_saida     equ $03D2
-kid_bloqueio_pulo equ $031E
-kid_fase_buraco equ $035C
+kid_keys    equ $03CF
+kid_stuck   equ $03D0
+kid_lock_vine equ $03D1
+kid_exit     equ $03D2
+kid_lockout_jump equ $031E
+kid_phase_gap equ $035C
 
-
-; --- Starting position and room reset ---
-kid_inicio:
-              clr kid_fase_piso
-              ldd #1*256+KID_PISO
+kid_start:
+              clr kid_phase_floor
+              ldd #1*256+KID_FLOOR
               std <kid_x
-              sta kid_entrada_x
-              clr <kid_direcao
-kid_limpar_movimento:
-              bsr kid_zerar_movimento
-kid_reiniciar_sala:
-              bsr kid_reiniciar_estado
-              jmp kid_invalidar_cache
-kid_zerar_movimento:
-              clr <kid_bloqueio_pulo
+              sta kid_entry_x
+              clr <kid_direction
+kid_clear_movement:
+              bsr kid_zero_movement
+kid_reset_room:
+              bsr kid_reset_state
+              jmp kid_invalidate_cache
+kid_zero_movement:
+              clr <kid_lockout_jump
               clr <kid_pose
               ldd #0
-              std <kid_pulo
+              std <kid_jump
               rts
 
-kid_reiniciar_estado:
-              jsr KID_INIMIGOS_INVALIDAR
-              clr <kid_fase_buraco
+kid_reset_state:
+              jsr KID_ENEMIES_INVALIDATE
+              clr <kid_phase_gap
               ; The original draws the panels twice before the first
               ; key: in the mounting and updating of the normal screen.
               lda #2
-              sta <kid_fase_paineis
-              clr <kid_grudado
-              clr <kid_trava_corda
-              clr <kid_saida
-              clr kid_meio
-              clr kid_subquadro
-              clr kid_morte
-              clr kid_elevador_ativo
-              clr kid_fase_queda
-              clr kid_origem_queda
+              sta <kid_phase_panels
+              clr <kid_stuck
+              clr <kid_lock_vine
+              clr <kid_exit
+              clr kid_half
+              clr kid_subframe
+              clr kid_death
+              clr kid_lift_active
+              clr kid_phase_fall
+              clr kid_origin_fall
               rts
 
-kid_preparar_cenario:
+kid_prepare_scenery:
               ldd #0
-              std kid_mascara_piso
+              std kid_mask_floor
               lda #$FF
-              sta kid_elevador_y
-              sta kid_corda_y
-              sta kid_agua_y
-              clr kid_num_aranhas
+              sta kid_lift_y
+              sta kid_vine_y
+              sta kid_water_y
+              clr kid_num_spiders
               rts
 
 ; X was in column zero, a line below the last segment drawn.
-kid_fim_corda:
+kid_end_vine:
               tfr x,d
-              subd pagina_oculta
-              bsr kid_linha_de_offset
+              subd hidden_page
+              bsr kid_line_of_offset
               deca
-              sta kid_corda_y
-              ldu kid_corda_cursor
+              sta kid_vine_y
+              ldu kid_vine_cursor
               ldd #0
               std ,u
               rts
 
 ; D = video offset. Returns the line in A.
-kid_linha_de_offset:
+kid_line_of_offset:
               lslb
               rola
               lslb
@@ -4559,772 +4434,754 @@ kid_linha_de_offset:
               rola
               rts
 
-
-; --- Input selection and simulation step ---
-; kid_atualizar takes held inputs in A and newly pressed inputs in B.
-; Handles movement, vine, elevator, hazards, and treasure pickup in game order.
-kid_ler_movimento:
-              tst kid_subquadro
-              beq kid_ler_passo
+kid_read_movement:
+              tst kid_subframe
+              beq kid_read_step
               rts
-kid_ler_passo:
-              clr kid_meio
+kid_read_step:
+              clr kid_half
               ldd <kid_x
-              std kid_origem
-              lda <kid_grudado
-              sta kid_origem_corda
-              tst <kid_demo_modo
-              bne kid_testar_objetos_zx
-              ldx #estado_teclas
+              std kid_origin
+              lda <kid_stuck
+              sta kid_origin_vine
+              tst <kid_demo_mode
+              bne kid_test_objects_zx
+              ldx #state_keys
               ldb #$7F
-              jsr ler_controles
-              tst <kid_entrada_teste
-              bmi kid_controles_sem_entrada
-kid_testar_objetos_zx:
-              tst kid_morte
-              bne kid_entrada_lida
+              jsr read_controls
+              tst <kid_entry_test
+              bmi kid_controls_without_entry
+kid_test_objects_zx:
+              tst kid_death
+              bne kid_entry_read
               pshs a,b
-              jsr kid_demo_testar_corda
+              jsr kid_demo_test_vine
               ; Test the mouth in the same frame displayed before the new key.
-              jsr kid_boca_jacare
-              bcs kid_atingido_inimigo
+              jsr kid_mouth_crocodile
+              bcs kid_hit_enemy
               ; The spiders have already advanced in the previous design, as in the ZX81.
               ; Test before the new key, without mixing new Kid and old spider.
-              jsr kid_colisao_aranhas
-              bcs kid_atingido_inimigo
+              jsr kid_collision_spiders
+              bcs kid_hit_enemy
               ; The original elevator erases and reprints the Kid without the test
               ; Overlay while transporting it (ZX81 $57DE-$57F5).
-              tst kid_elevador_ativo
-              beq kid_testar_criaturas_zx
-              lda fase_elevador
+              tst kid_lift_active
+              beq kid_test_creatures_zx
+              lda phase_lift
               cmpa #18
-              bcs kid_objetos_lidos_zx
-kid_testar_criaturas_zx:
-              lda <kid_grudado
+              bcs kid_objects_read_zx
+kid_test_creatures_zx:
+              lda <kid_stuck
               ldx #kid_x
-              jsr KID_INIMIGOS_COLISAO
-              bcs kid_atingido_inimigo
-kid_objetos_lidos_zx:
+              jsr KID_ENEMIES_COLLISION
+              bcs kid_hit_enemy
+kid_objects_read_zx:
               puls a,b
-              tst kid_demo_modo
-              beq kid_entrada_lida
-              jsr KID_COMANDO_DEMO
-              bcc kid_entrada_lida
+              tst kid_demo_mode
+              beq kid_entry_read
+              jsr KID_COMMAND_DEMO
+              bcc kid_entry_read
               lda #3
-              sta kid_demo_modo
+              sta kid_demo_mode
               rts
-kid_atingido_inimigo:
+kid_hit_enemy:
               leas 2,s
-              jmp kid_morrer
-kid_controles_sem_entrada:
-              anda #TECLA_ESQUERDA+TECLA_DIREITA
-              cmpa #TECLA_ESQUERDA
-              beq kid_virar_esquerda
-              cmpa #TECLA_DIREITA
-              bne kid_sem_virar
+              jmp kid_die
+kid_controls_without_entry:
+              anda #KEY_LEFT+KEY_RIGHT
+              cmpa #KEY_LEFT
+              beq kid_turn_left
+              cmpa #KEY_RIGHT
+              bne kid_without_turn
               clra
-              bra kid_guardar_direcao
-kid_virar_esquerda:
+              bra kid_store_direction
+kid_turn_left:
               lda #1
-kid_guardar_direcao:
-              sta <kid_direcao
-kid_sem_virar:
+kid_store_direction:
+              sta <kid_direction
+kid_without_turn:
               rts
-kid_entrada_lida:
-              bsr kid_atualizar
-              lda kid_origem+1
+kid_entry_read:
+              bsr kid_update
+              lda kid_origin+1
               ldx #kid_x
-              jmp KID_PREPARAR_SAIDA
+              jmp KID_PREPARE_EXIT
               ; The interpolation uses only two points already solved by physics.
-kid_movimento_lido:
+kid_movement_read:
               rts
 
 ; A = maintained controls, B = controls that were pressed in this frame.
-kid_atualizar:
-              sta <kid_teclas
-              tst kid_morte
-              beq kid_vivo
-              dec kid_morte
-              bne kid_atualizar_fim
-              bra kid_fim_morte
-kid_vivo:
+kid_update:
+              sta <kid_keys
+              tst kid_death
+              beq kid_alive
+              dec kid_death
+              bne kid_update_end
+              bra kid_end_death
+kid_alive:
               ; TWO=3 on ZX81: completes the descent before accepting another key.
-              lsr kid_trava_corda
-              bcs kid_descer_corda_zx
-              tst <kid_grudado
-              beq kid_andar_ou_pular
-              lda <kid_teclas
-              bita #TECLA_BAIXO
-              bne kid_soltar_corda
-              jsr kid_seguir_corda
-              bra kid_checar_perigos
-kid_soltar_corda:
-              inc <kid_trava_corda
+              lsr kid_lock_vine
+              bcs kid_descend_vine_zx
+              tst <kid_stuck
+              beq kid_walk_or_jump
+              lda <kid_keys
+              bita #KEY_LOWER
+              bne kid_release_vine
+              jsr kid_follow_vine
+              bra kid_check_hazards
+kid_release_vine:
+              inc <kid_lock_vine
               lda #3
-              jsr KID_EFEITO
-kid_descer_corda_zx:
-              clr <kid_grudado
-              clr <kid_bloqueio_pulo
-              lda <kid_direcao
-              bne kid_descer_corda_esquerda
+              jsr KID_EFFECT
+kid_descend_vine_zx:
+              clr <kid_stuck
+              clr <kid_lockout_jump
+              lda <kid_direction
+              bne kid_descend_vine_left
               inc <kid_x
-              bra kid_descer_corda_piso
-kid_descer_corda_esquerda:
+              bra kid_descend_vine_floor
+kid_descend_vine_left:
               dec <kid_x
-kid_descer_corda_piso:
-              lda #KID_PISO
+kid_descend_vine_floor:
+              lda #KID_FLOOR
               sta <kid_y
               ; Forged release of the ZX81 only embarks; transport begins
               ; in the following reading, different from boarding when walking.
-              bra kid_perigos_apos_elevador
-kid_andar_ou_pular:
-              jsr kid_movimento
-              tst kid_morte
-              bne kid_atualizar_fim
-kid_checar_perigos:
+              bra kid_hazards_after_lift
+kid_walk_or_jump:
+              jsr kid_movement
+              tst kid_death
+              bne kid_update_end
+kid_check_hazards:
               ; The ZX81 reads the key, moves the Kid and only moves the elevator.
               ; Includes the first transport on the own boarding step.
-              jsr kid_seguir_elevador
-kid_perigos_apos_elevador:
+              jsr kid_follow_lift
+kid_hazards_after_lift:
               lda <kid_y
               suba #28
               ldb <kid_x
-              jsr kid_muros
-              bcs kid_morrer
+              jsr kid_brick_walls
+              bcs kid_die
               lda <kid_y
               suba #4
               ldb <kid_x
-              jsr kid_muros
-              bcs kid_morrer
+              jsr kid_brick_walls
+              bcs kid_die
               lda <kid_y
               ldb <kid_x
-              jsr kid_na_plataforma
-              bcc kid_testar_coleta
-              lda fase_elevador
+              jsr kid_in_platform
+              bcc kid_test_pickup
+              lda phase_lift
               cmpa #18
-              bcc kid_testar_coleta
-              jsr kid_ativar_elevador
-kid_testar_coleta:
-              jmp kid_coletar_tesouro
-kid_atualizar_fim:
+              bcc kid_test_pickup
+              jsr kid_activate_lift
+kid_test_pickup:
+              jmp kid_collect_treasure
+kid_update_end:
               rts
 
-
-; --- Death, respawn, and floor support ---
-kid_morrer:
+kid_die:
               lda #7
-              jsr KID_EFEITO
-              lda #KID_TEMPO_MORTE
-              sta kid_morte
-              clr <kid_saida
-              clr <kid_grudado
+              jsr KID_EFFECT
+              lda #KID_TIME_DEATH
+              sta kid_death
+              clr <kid_exit
+              clr <kid_stuck
               rts
 
-kid_fim_morte:
-              lda <kid_codigo
-              cmpa #KID_TESTES
-              beq kid_reaparecer
-              lda placar+31
+kid_end_death:
+              lda <kid_code
+              cmpa #KID_TESTS
+              beq kid_respawn
+              lda scoreboard+31
               cmpa #$30
-              beq kid_abrir_mensagem
-              dec placar+31
-              tst kid_demo_modo
-              bne kid_abrir_mensagem
-              lda placar+31
+              beq kid_open_message
+              dec scoreboard+31
+              tst kid_demo_mode
+              bne kid_open_message
+              lda scoreboard+31
               cmpa #$30
-              bne kid_reaparecer
-kid_abrir_mensagem:
+              bne kid_respawn
+kid_open_message:
               lda #1
-              sta kid_mensagem
-              clr kid_mensagem_linhas
-              clr kid_mensagem_tecla
+              sta kid_message
+              clr kid_message_lines
+              clr kid_message_key
               rts
 
-kid_reaparecer:
-              jsr kid_zerar_movimento
-              jsr kid_reiniciar_estado
-              clr fase_sala
-              clr fase_elevador
-              bsr kid_procurar_pisos
-              bcs kid_entrada_pronta
-kid_sem_entrada:
+kid_respawn:
+              jsr kid_zero_movement
+              jsr kid_reset_state
+              clr phase_room
+              clr phase_lift
+              bsr kid_find_floors
+              bcs kid_entry_ready
+kid_without_entry:
               lda #2
-              sta <kid_saida        ; room without secure support, returns to 001
-kid_entrada_pronta:
+              sta <kid_exit        ; room without secure support, returns to 001
+kid_entry_ready:
               lda #$FF
-              sta fase_sala        ; the next frame begins in phase zero
-              ldu registro
-              bra kid_piso_montar
+              sta phase_room        ; the next frame begins in phase zero
+              ldu record
+              bra kid_floor_assemble
               rts
 
 ; Look for backup within the Y distance, first on the preferred floor.
-kid_procurar_pisos:
+kid_find_floors:
               ldy #30
-              lda #KID_PISO
+              lda #KID_FLOOR
               sta <kid_y
-kid_procurar_pisos_y:
+kid_find_floors_y:
               pshs y
-              jsr kid_procurar_entrada
+              jsr kid_find_entry
               puls y
-              bcs kid_pisos_prontos
+              bcs kid_floors_ready
               lda <kid_y
               eora #$D8             ; 104 XOR 176: try the other time
               sta <kid_y
-              jmp kid_procurar_entrada
-kid_pisos_prontos:
+              jmp kid_find_entry
+kid_floors_ready:
               rts
 
 ; A screen entry requires support at the edge itself.
-kid_procurar_borda:
+kid_find_edge:
               ldy #1
-              bra kid_procurar_pisos_y
+              bra kid_find_floors_y
 
 ; The original cycle progresses in the step of the game, never in the intermediate frame.
-kid_avancar_piso:
-              ldu registro
+kid_advance_floor:
+              ldu record
               lda 6,u
               anda #$7F
-              bne kid_som_parede
-              tst <kid_saida        ; in ZX81 the exit already mounts the destination room
-              bne kid_som_piso_fim
-              bsr kid_piso_avancar_fase
+              bne kid_sound_wall
+              tst <kid_exit        ; in ZX81 the exit already mounts the destination room
+              bne kid_sound_floor_end
+              bsr kid_floor_advance_phase
               cmpa #18
-              beq kid_som_abriu
+              beq kid_sound_opened
               cmpa #38
-              beq kid_som_fechou
-kid_som_parede:
+              beq kid_sound_closed_action
+kid_sound_wall:
               ; The ZX81 mounts the screen with the panels lit and has already advanced
               ; two steps in the phase, then alternate every 14 steps.
               lda 7,u
               bita #$40
-              beq kid_som_piso_piscante
-              lda <kid_fase_paineis
+              beq kid_sound_flashing_floor
+              lda <kid_phase_panels
               inca
               cmpa #28
-              bcs kid_guardar_fase_paineis
+              bcs kid_store_phase_panels
               clra
-kid_guardar_fase_paineis:
-              sta <kid_fase_paineis
-              bne kid_som_piso_piscante
+kid_store_phase_panels:
+              sta <kid_phase_panels
+              bne kid_sound_flashing_floor
               lda #12
-              jmp KID_EFEITO
-kid_som_piso_piscante:
+              jmp KID_EFFECT
+kid_sound_flashing_floor:
               lda 7,u
               bita #$80
-              beq kid_som_piso_fim
-              lda <kid_fase_buraco
+              beq kid_sound_floor_end
+              lda <kid_phase_gap
               inca
               cmpa #9
-              bcs kid_piscante_guardar
+              bcs kid_flashing_store
               clra
-kid_piscante_guardar:
-              sta <kid_fase_buraco
+kid_flashing_store:
+              sta <kid_phase_gap
               cmpa #6
-              beq kid_som_abriu
+              beq kid_sound_opened
               tsta
-              bne kid_som_piso_fim
-kid_som_fechou:
+              bne kid_sound_floor_end
+kid_sound_closed_action:
               lda #11
-              jmp KID_EFEITO
-kid_som_abriu:
+              jmp KID_EFFECT
+kid_sound_opened:
               lda #10
-              jmp KID_EFEITO
-kid_som_piso_fim:
+              jmp KID_EFFECT
+kid_sound_floor_end:
               rts
 
-
-; --- Floor masks and states ---
 ; The ZX81 draws once on the page being prepared and once on the active page
 ; The clock continues where the last hole left off.
-kid_piso_montar:
+kid_floor_assemble:
               lda 6,u
               anda #$7F
-              bne kid_som_piso_fim
-              bsr kid_piso_avancar_fase
-kid_piso_avancar_fase:
-              inc kid_fase_piso
-              lda kid_fase_piso
-              cmpa #kid_larguras_piso_fim-kid_larguras_piso
-              bcs kid_fase_piso_pronta
-              clr kid_fase_piso
-kid_fase_piso_pronta:
+              bne kid_sound_floor_end
+              bsr kid_floor_advance_phase
+kid_floor_advance_phase:
+              inc kid_phase_floor
+              lda kid_phase_floor
+              cmpa #kid_widths_floor_end-kid_widths_floor
+              bcs kid_phase_floor_ready
+              clr kid_phase_floor
+kid_phase_floor_ready:
               rts
 
 ; Solid columns on each side. ZX81 WAIT keeps 18 steps
 ; closed and 15 open, with the edges advancing two columns per step.
-kid_larguras_piso:
+kid_widths_floor:
               fcb 16,16,16,16,16,16,16,16,16
               fcb 16,16,16,16,16,16,16,16,16
               fcb 15,13,11,9,7
               fcb 5,5,5,5,5,5,5,5,5,5,5,5,5,5,5
               fcb 7,9,11,13,15
-kid_larguras_piso_fim:
+kid_widths_floor_end:
 
-kid_procurar_entrada:
-              lda kid_entrada_x
+kid_find_entry:
+              lda kid_entry_x
               sta <kid_x
               ldb #1
               cmpa #1
-              beq kid_direcao_entrada
+              beq kid_direction_entry
               negb
-kid_direcao_entrada:
+kid_direction_entry:
               stb <kid_dx
-kid_testar_entrada:
+kid_test_entry:
               lda <kid_y
               suba #24
               ldb <kid_x
-              jsr kid_muros
-              bcs kid_proxima_entrada
+              jsr kid_brick_walls
+              bcs kid_next_entry
               lda <kid_y
-              cmpa #KID_CHAO
-              bcc kid_tentar_piso_inferior
+              cmpa #KID_GROUND
+              bcc kid_try_floor_lower
               ldb <kid_x
-              jsr kid_terreno
-              bcs kid_aprovar_entrada
-kid_proxima_entrada:
+              jsr kid_terrain
+              bcs kid_accept_entry
+kid_next_entry:
               lda <kid_x
               adda <kid_dx
               sta <kid_x
               leay -1,y
-              bne kid_testar_entrada
-              lda kid_entrada_x
+              bne kid_test_entry
+              lda kid_entry_x
               sta <kid_x
               andcc #$FE
               rts
-kid_aprovar_entrada:
+kid_accept_entry:
               orcc #1
               rts
-kid_tentar_piso_inferior:
+kid_try_floor_lower:
               orcc #1             ; the bottom floor supports even submerged
               rts
 
-; Kid's movement on land, in the air, or in water. An active jump
-; takes precedence over a new jump input. While swimming, the horizontal
-; direction stays the same and Y remains at the lower floor.
-kid_movimento:
-              jsr kid_checar_agua
-              bcs kid_direcao_movimento
-              ldd <kid_pulo
-              lbne kid_executar_pulo
-kid_direcao_movimento:
+kid_movement:
+              jsr kid_check_water
+              bcs kid_direction_movement
+              ldd <kid_jump
+              lbne kid_execute_jump
+kid_direction_movement:
               ldd #0
               std <kid_dx          ; dy=0: current frame support when starting jump
-              lda <kid_teclas
-              anda #TECLA_ESQUERDA+TECLA_DIREITA
-              cmpa #TECLA_ESQUERDA
-              beq kid_comando_esquerda
-              cmpa #TECLA_DIREITA
-              bne kid_testar_pulo
-              clr <kid_direcao
+              lda <kid_keys
+              anda #KEY_LEFT+KEY_RIGHT
+              cmpa #KEY_LEFT
+              beq kid_command_left
+              cmpa #KEY_RIGHT
+              bne kid_test_jump
+              clr <kid_direction
               inc <kid_dx
-              bra kid_testar_pulo
-kid_comando_esquerda:
+              bra kid_test_jump
+kid_command_left:
               lda #1
-              sta <kid_direcao
+              sta <kid_direction
               dec <kid_dx
-kid_testar_pulo:
-              jsr kid_checar_agua
-              lbcs kid_nadar
+kid_test_jump:
+              jsr kid_check_water
+              lbcs kid_swim
               ; BANDEIRA_PULO clears only when the jump input is released
               ; outside the previous trajectory, even if Space has already been released into the air.
-              lda <kid_teclas
-              bita #TECLA_ESPACO
-              beq kid_liberar_pulo
-              tst <kid_bloqueio_pulo
-              bne kid_caminhar
+              lda <kid_keys
+              bita #KEY_SPACE
+              beq kid_release_jump
+              tst <kid_lockout_jump
+              bne kid_walk
               lda <kid_y
               ldb <kid_x
-              jsr kid_apoio
-              bcc kid_caminhar
-kid_pulo_com_apoio:
-              ldu #kid_pulo_vertical
+              jsr kid_support
+              bcc kid_walk
+kid_jump_with_support:
+              ldu #kid_jump_vertical
               tst <kid_dx
-              beq kid_iniciar_pulo
-              ldu #kid_pulo_lateral
-kid_iniciar_pulo:
-              inc <kid_bloqueio_pulo
+              beq kid_start_jump
+              ldu #kid_jump_lateral
+kid_start_jump:
+              inc <kid_lockout_jump
               lda #4
-              jsr KID_EFEITO
-              clr <kid_trava_corda
-              clr kid_fase_queda
-              clr kid_origem_queda
-              stu <kid_pulo
-              bra kid_executar_pulo
-kid_liberar_pulo:
-              clr <kid_bloqueio_pulo
-kid_caminhar:
+              jsr KID_EFFECT
+              clr <kid_lock_vine
+              clr kid_phase_fall
+              clr kid_origin_fall
+              stu <kid_jump
+              bra kid_execute_jump
+kid_release_jump:
+              clr <kid_lockout_jump
+kid_walk:
               tst <kid_dx
-              beq kid_parado
-              jsr kid_deslocar_x
-              bcc kid_parado
+              beq kid_stopped
+              jsr kid_shift_x
+              bcc kid_stopped
               lda <kid_y
               ldb <kid_x
-              jsr kid_apoio
-              bcc kid_passo_sem_som
+              jsr kid_support
+              bcc kid_step_without_sound
               lda #1
-              jsr KID_EFEITO
-kid_passo_sem_som:
+              jsr KID_EFFECT
+kid_step_without_sound:
               inc <kid_pose
               lda <kid_pose
               cmpa #3
-              bcs kid_gravidade
-kid_parado:
+              bcs kid_gravity
+kid_stopped:
               clr <kid_pose
-
-; --- Jump, fall, and movement trajectories ---
-kid_gravidade:
+kid_gravity:
               ; During transport the elevator solves the height after the
               ; lateral movement, even in the last step to the floor.
-              tst kid_elevador_ativo
-              beq kid_gravidade_normal
+              tst kid_lift_active
+              beq kid_gravity_normal
               lda <kid_y
-              cmpa kid_elevador_y
-              bne kid_gravidade_normal
-              lda fase_elevador
+              cmpa kid_lift_y
+              bne kid_gravity_normal
+              lda phase_lift
               cmpa #18
-              bcs kid_movimento_fim
-kid_gravidade_normal:
-              tst kid_morte
-              bne kid_movimento_fim
-              ldb kid_fase_queda
-              ldx #kid_queda_velocidades
+              bcs kid_movement_end
+kid_gravity_normal:
+              tst kid_death
+              bne kid_movement_end
+              ldb kid_phase_fall
+              ldx #kid_fall_speeds
               lda b,x
               cmpb #7
-              bcc kid_aplicar_gravidade
-              inc kid_fase_queda
-kid_aplicar_gravidade:
-              jmp kid_mover_vertical
-kid_queda_velocidades:
+              bcc kid_apply_gravity
+              inc kid_phase_fall
+kid_apply_gravity:
+              jmp kid_move_vertical
+kid_fall_speeds:
               fcb 2,3,4,6,8,10,12,16
-kid_movimento_fim:
+kid_movement_end:
               rts
 
-kid_nadar:
+kid_swim:
               lda <kid_y
-              cmpa #KID_CHAO
-              lbne kid_morrer     ; only the side entrance through the bottom allows swimming
-              jsr kid_interromper_pulo
-              bra kid_deslocar_x
+              cmpa #KID_GROUND
+              lbne kid_die     ; only the side entrance through the bottom allows swimming
+              jsr kid_interrupt_jump
+              bra kid_shift_x
 
-; kid_pulo walks the table of vertical offsets in scanlines.
-; Horizontal movement uses kid_dx in SG24 columns.
-kid_executar_pulo:
-              ldu <kid_pulo
+kid_execute_jump:
+              ldu <kid_jump
               lda ,u+
               cmpa #$7F
-              beq kid_fim_pulo
+              beq kid_end_jump
               ldb ,u+
               stb <kid_pose
               ; In ZX81, the marker closes the jump along with its last
               ; The next reading can move the Kid.
               ldb ,u
               cmpb #$7F
-              bne kid_pulo_guardar
+              bne kid_jump_store
               ldu #0
-kid_pulo_guardar:
-              stu <kid_pulo
+kid_jump_store:
+              stu <kid_jump
               pshs a
-              bsr kid_deslocar_x
+              bsr kid_shift_x
               puls a
-              tst kid_morte
-              bne kid_movimento_fim
-              bra kid_mover_vertical
-kid_fim_pulo:
+              tst kid_death
+              bne kid_movement_end
+              bra kid_move_vertical
+kid_end_jump:
               ldd #0
-              std <kid_pulo
-              bra kid_gravidade
+              std <kid_jump
+              bra kid_gravity
 
 ; ZX81 PULO_* (version 2019, $7B0F, $7B1E and $7B2D).
 ; The original linear displacement uses a 33-byte step per line.
 ; Here each pair holds the vertical delta in pixels and pose 0, 1 or 2.
-kid_pulo_lateral:
+kid_jump_lateral:
               fcb $F0,0,$F0,1,0,2,0,1,16,0,16,0,$7F
-kid_pulo_vertical:
+kid_jump_vertical:
               fcb $F0,0,$F8,1,$F8,2,0,1,0,2,8,1,8,0,16,0,$7F
 
-; Takes the current position in kid_x and the signed offset in kid_dx.
-; C indicates a successful step or a horizontal exit.
-kid_deslocar_x:
+; C indicates that there was displacement or passage from the room.
+kid_shift_x:
               lda <kid_dx
-              beq kid_imovel
+              beq kid_stationary
               adda <kid_x
               pshs a
               tfr a,b
               addb <kid_dx          ; column ahead of the center of the sprite
               cmpb #32
-              bcc kid_pode_andar
+              bcc kid_can_walk
               lda <kid_y
               suba #28
-              jsr kid_muros
-              bcs kid_lado_bloqueado
+              jsr kid_brick_walls
+              bcs kid_side_blocked
               ldb ,s
               addb <kid_dx
               lda <kid_y
               suba #4
-              jsr kid_muros
-              bcs kid_lado_bloqueado
-kid_pode_andar:
+              jsr kid_brick_walls
+              bcs kid_side_blocked
+kid_can_walk:
               puls a
               tsta
-              beq kid_sair_da_sala
+              beq kid_exit_of_room
               cmpa #31
-              beq kid_sair_da_sala
+              beq kid_exit_of_room
               sta <kid_x
               orcc #1
               rts
-kid_sair_da_sala:
+kid_exit_of_room:
               lda <kid_dx
-              sta <kid_saida
+              sta <kid_exit
               orcc #1
               rts
-kid_lado_bloqueado:
+kid_side_blocked:
               leas 1,s
-              jsr kid_morrer
-kid_imovel:
+              jsr kid_die
+kid_stationary:
               andcc #$FE
               rts
 
 ; Sweep the route lines, including floors of a single trace.
-kid_mover_vertical:
+kid_move_vertical:
               tsta
-              beq kid_vertical_fim
-              bmi kid_subir
+              beq kid_vertical_end
+              bmi kid_ascend
               sta <kid_dy
-              tst kid_origem_queda
-              bne kid_descer_linha
+              tst kid_origin_fall
+              bne kid_descend_line
               lda <kid_y
-              sta kid_origem_queda
-kid_descer_linha:
+              sta kid_origin_fall
+kid_descend_line:
               lda <kid_y
               ldb <kid_x
-              jsr kid_apoio
-              bcs kid_aterrissar
+              jsr kid_support
+              bcs kid_land
               lda <kid_y
-              cmpa kid_origem_queda
-              bne kid_queda_sem_som
-              ldd <kid_pulo
-              bne kid_queda_sem_som
+              cmpa kid_origin_fall
+              bne kid_fall_without_sound
+              ldd <kid_jump
+              bne kid_fall_without_sound
               lda #6
-              jsr KID_EFEITO
-kid_queda_sem_som:
+              jsr KID_EFFECT
+kid_fall_without_sound:
               inc <kid_y
-              jsr kid_checar_agua
-              lbcs kid_morrer     ; Crossing the falling surface is fatal
-              tst <kid_grudado
-              bne kid_vertical_fim
+              jsr kid_check_water
+              lbcs kid_die     ; Crossing the falling surface is fatal
+              tst <kid_stuck
+              bne kid_vertical_end
               lda <kid_y
-              cmpa #KID_CHAO
-              bne kid_continuar_queda
-              lda kid_origem_queda
+              cmpa #KID_GROUND
+              bne kid_continue_fall
+              lda kid_origin_fall
               cmpa #144
-              bcc kid_aterrissar    ; step down on exiting platform
-              jmp kid_morrer
-kid_continuar_queda:
+              bcc kid_land    ; step down on exiting platform
+              jmp kid_die
+kid_continue_fall:
               dec <kid_dy
-              bne kid_descer_linha
-kid_vertical_fim:
+              bne kid_descend_line
+kid_vertical_end:
               rts
-kid_subir:
+kid_ascend:
               nega
               sta <kid_dy
-kid_subir_linha:
+kid_ascend_line:
               lda <kid_y
-              cmpa #KID_ALTURA+1
-              bcs kid_interromper_pulo
-              suba #KID_ALTURA+1
+              cmpa #KID_HEIGHT+1
+              bcs kid_interrupt_jump
+              suba #KID_HEIGHT+1
               ldb <kid_x
-              jsr kid_terreno
-              bcs kid_bateu_teto
+              jsr kid_terrain
+              bcs kid_hit_ceiling
               dec <kid_y
-              tst <kid_grudado
-              bne kid_vertical_fim
+              tst <kid_stuck
+              bne kid_vertical_end
               dec <kid_dy
-              bne kid_subir_linha
+              bne kid_ascend_line
               rts
-kid_bateu_teto:
+kid_hit_ceiling:
               lda <kid_y
-              suba #KID_ALTURA+1
+              suba #KID_HEIGHT+1
               ldb <kid_x
-              jsr kid_muros
-              bcc kid_interromper_pulo
-              jmp kid_morrer
-kid_aterrissar:
+              jsr kid_brick_walls
+              bcc kid_interrupt_jump
+              jmp kid_die
+kid_land:
               lda <kid_y
               ldb <kid_x
-              jsr kid_muros
-              bcc kid_interromper_pulo
-              jmp kid_morrer
-kid_interromper_pulo:
-              clr kid_fase_queda
-              clr kid_origem_queda
+              jsr kid_brick_walls
+              bcc kid_interrupt_jump
+              jmp kid_die
+kid_interrupt_jump:
+              clr kid_phase_fall
+              clr kid_origin_fall
               ldd #0
-              std <kid_pulo
+              std <kid_jump
               rts
 
-kid_seguir_elevador:
-              lda kid_elevador_y
+kid_follow_lift:
+              lda kid_lift_y
               cmpa #$FF
-              beq kid_elevador_fim
-              tst kid_elevador_ativo
-              beq kid_embarcar
-              bra kid_elevador_zx_passo
-kid_embarcar:
+              beq kid_lift_end
+              tst kid_lift_active
+              beq kid_board
+              bra kid_lift_zx_step
+kid_board:
               cmpa <kid_y
-              bne kid_elevador_fim
-kid_verificar_embarque:
+              bne kid_lift_end
+kid_verify_boarding:
               ldb <kid_x
               cmpb #14
-              bcs kid_elevador_fim
+              bcs kid_lift_end
               cmpb #17
-              bcc kid_elevador_fim
-              tst <kid_grudado
-              bne kid_elevador_fim
+              bcc kid_lift_end
+              tst <kid_stuck
+              bne kid_lift_end
               sta <kid_y
-              bsr kid_ativar_elevador
+              bsr kid_activate_lift
               lda <kid_y
-              bra kid_elevador_zx_passo
-kid_elevador_fim:
+              bra kid_lift_zx_step
+kid_lift_end:
               andcc #$FE
               rts
 
 ; In the ZX81 the lift runs a character in each logical step.
-kid_elevador_zx_passo:
+kid_lift_zx_step:
               cmpa <kid_y
-              bne kid_elevador_fim
-              ldb fase_elevador
+              bne kid_lift_end
+              ldb phase_lift
               cmpb #18
-              bcc kid_elevador_fim
+              bcc kid_lift_end
               addb #2
-              stb fase_elevador
-              ldx registro
+              stb phase_lift
+              ldx record
               ldb 5,x
               bitb #$10
-              beq kid_elevador_zx_descida
+              beq kid_lift_zx_descent
               suba #16
-kid_elevador_zx_descida:
+kid_lift_zx_descent:
               adda #8
               sta <kid_y
-              ; kid_movimento has already processed horizontal movement.
+              ; kid_movement has already processed horizontal movement.
               ; Upon reaching the floor, the next key returns to normal.
-kid_elevador_transportado:
+kid_lift_carried:
               orcc #1
               rts
 
-kid_ativar_elevador:
-              tst kid_elevador_ativo
-              bne kid_elevador_ja_ativo
+kid_activate_lift:
+              tst kid_lift_active
+              bne kid_lift_already_active
               lda #9
-              jsr KID_EFEITO
-kid_elevador_ja_ativo:
+              jsr KID_EFFECT
+kid_lift_already_active:
               lda #1
-              sta kid_elevador_ativo
+              sta kid_lift_active
               clr <kid_pose
-              bra kid_interromper_pulo
+              bra kid_interrupt_jump
 
 ; A = row under the pes, B = central column. C = support surface.
-kid_apoio:
-              cmpa #KID_CHAO
-              lbcc kid_solido
-              bsr kid_apoio_jacare
-              bcs kid_apoio_pronto
-              bsr kid_na_plataforma
-              bcc kid_terreno
-kid_apoio_pronto:
+kid_support:
+              cmpa #KID_GROUND
+              lbcc kid_solid
+              bsr kid_support_crocodile
+              bcs kid_support_ready
+              bsr kid_in_platform
+              bcc kid_terrain
+kid_support_ready:
               rts
 
 ; The jacares complete the support range in y=104.
 ; Keep A and B, in particular when the column is not supported.
-kid_apoio_jacare:
-              cmpa #KID_PISO
-              bne kid_sem_plataforma
+kid_support_crocodile:
+              cmpa #KID_FLOOR
+              bne kid_without_platform
               pshs a
-              bsr kid_faixa_jacare
+              bsr kid_band_crocodile
               puls a,pc
 
 ; The first three columns of the open frame are the mouth.
 ; (last column) and the right behind the mouth serve as support.
-kid_boca_jacare:
-              bsr kid_fase_jacare
+kid_mouth_crocodile:
+              bsr kid_phase_crocodile
               bita #4
-              beq kid_sem_plataforma
+              beq kid_without_platform
               lda <kid_y
-              cmpa #KID_PISO
-              bne kid_sem_plataforma
+              cmpa #KID_FLOOR
+              bne kid_without_platform
               ldb <kid_x
-              bsr kid_faixa_jacare
-              bcc kid_sem_plataforma
+              bsr kid_band_crocodile
+              bcc kid_without_platform
               cmpa #3
               rts
-
-; --- Elevator and support rules ---
-kid_na_plataforma:
-              cmpa kid_elevador_y
-              bne kid_sem_plataforma
+kid_in_platform:
+              cmpa kid_lift_y
+              bne kid_without_platform
               cmpb #14
-              bcs kid_sem_plataforma
+              bcs kid_without_platform
               cmpb #17
               rts
-kid_sem_plataforma:
+kid_without_platform:
               andcc #$FE
               rts
-kid_fase_jacare:
-              jmp KID_QUADRO_JACARE
+kid_phase_crocodile:
+              jmp KID_FRAME_CROCODILE
 
 ; B = column. C active and A relative to the first column of the creature.
-kid_faixa_jacare:
-              ldx registro
+kid_band_crocodile:
+              ldx record
               lda 7,x
               anda #3
-              beq kid_sem_plataforma
+              beq kid_without_platform
               pshs a
               deca
               lsla
-              ldx #jacares_ancoras
+              ldx #crocodiles_anchors
               ldx a,x
-kid_procurar_jacare:
+kid_find_crocodile:
               tfr b,a
               suba ,x+
               cmpa #5
-              bcs kid_encontrou_jacare
+              bcs kid_found_crocodile
               dec ,s
-              bne kid_procurar_jacare
-kid_encontrou_jacare:
+              bne kid_find_crocodile
+kid_found_crocodile:
               leas 1,s
               rts
-kid_terreno:
-              cmpa #KID_PISO
-              bcs kid_muros
-              cmpa #KID_PISO+ALTURA_PISO_SUPERIOR
-              bcc kid_muros
-              ldu registro
+kid_terrain:
+              cmpa #KID_FLOOR
+              bcs kid_brick_walls
+              cmpa #KID_FLOOR+HEIGHT_FLOOR_UPPER
+              bcc kid_brick_walls
+              ldu record
               lda 5,u
               bita #$20
-              beq kid_testar_piso_piscante
+              beq kid_test_flashing_floor
               cmpb #13
-              beq kid_solido
+              beq kid_solid
               cmpb #17
-              beq kid_solido
+              beq kid_solid
               cmpb #14
-              bcs kid_testar_piso_piscante
+              bcs kid_test_flashing_floor
               cmpb #17
-              bcs kid_livre
-kid_testar_piso_piscante:
+              bcs kid_free
+kid_test_flashing_floor:
               lda 7,u
               bita #$80
-              beq kid_testar_mascara
+              beq kid_test_mask
               cmpb #5
-              bcs kid_testar_mascara
+              bcs kid_test_mask
               cmpb #27
-              bcc kid_testar_mascara
+              bcc kid_test_mask
               ; The original redesigns the floor before solving this gravity.
-              lda <kid_fase_buraco
+              lda <kid_phase_gap
               ldb <kid_dy          ; dy>0: Gravity uses the redesigned floor
-              jsr KID_PISO_PISCANTE
-              bcs kid_solido
-              bra kid_livre
-kid_testar_mascara:
-              ldu kid_mascara_piso
-              beq kid_testar_buraco
+              jsr KID_FLASHING_FLOOR
+              bcs kid_solid
+              bra kid_free
+kid_test_mask:
+              ldu kid_mask_floor
+              beq kid_test_gap
               tfr b,a
               anda #7
               ldx #kid_bits
@@ -5333,19 +5190,19 @@ kid_testar_mascara:
               lsrb
               lsrb
               bita b,u
-              bne kid_solido
-              bra kid_livre
-kid_testar_buraco:
-              cmpb kid_metade_piso
-              bcs kid_solido
+              bne kid_solid
+              bra kid_free
+kid_test_gap:
+              cmpb kid_half_floor
+              bcs kid_solid
               negb
               addb #31
-              cmpb kid_metade_piso
-              bcs kid_solido
-kid_livre:
+              cmpb kid_half_floor
+              bcs kid_solid
+kid_free:
               andcc #$FE
               rts
-kid_solido:
+kid_solid:
               orcc #1
               rts
 
@@ -5354,143 +5211,143 @@ kid_bits:
 
 ; Walls have collided by the outline of the spins.
 ; block movement during the visible phase used by obstaculo_painel.
-kid_muros:
-              ldu registro
-              jsr KID_ESMAGADORAS_COLISAO
-              bcs kid_solido
+kid_brick_walls:
+              ldu record
+              jsr KID_CRUSHERS_COLLISION
+              bcs kid_solid
               tst 5,u
-              beq kid_testar_painel
-              ldx #kid_limites_muros
+              beq kid_test_panel
+              ldx #kid_limits_brick_walls
               pshs a
               lda 5,u
-kid_proximo_muro:
+kid_next_brick_wall:
               bita ,x
-              beq kid_muro_seguinte
+              beq kid_brick_wall_next
               lda ,s
               cmpa 1,x
-              bcs kid_muro_recarregar
+              bcs kid_brick_wall_reload
               cmpa 2,x
-              bcc kid_muro_recarregar
+              bcc kid_brick_wall_reload
               cmpb 3,x
-              bcs kid_muro_recarregar
+              bcs kid_brick_wall_reload
               cmpb 4,x
-              bcc kid_muro_recarregar
+              bcc kid_brick_wall_reload
               puls a
-              bra kid_solido
-kid_muro_recarregar:
+              bra kid_solid
+kid_brick_wall_reload:
               lda 5,u
-kid_muro_seguinte:
+kid_brick_wall_next:
               leax 5,x
-              cmpx #kid_limites_muros_fim
-              bne kid_proximo_muro
+              cmpx #kid_limits_brick_walls_end
+              bne kid_next_brick_wall
               puls a
-kid_testar_painel:
+kid_test_panel:
               pshs a
-              lda <kid_fase_paineis
+              lda <kid_phase_panels
               cmpa #14
-              bcc kid_sem_painel
+              bcc kid_without_panel
               lda 7,u
               bita #$40
-              beq kid_sem_painel
+              beq kid_without_panel
               bita #$20
-              bne kid_painel_inferior
+              bne kid_panel_lower
               puls a
               cmpa #56
-              bcs kid_livre
+              bcs kid_free
               cmpa #104
-              bcc kid_livre
-              bra kid_painel_colunas
-kid_painel_inferior:
+              bcc kid_free
+              bra kid_panel_columns
+kid_panel_lower:
               puls a
               cmpa #128
-              bcs kid_livre
+              bcs kid_free
               cmpa #176
-              bcc kid_livre
-kid_painel_colunas:
+              bcc kid_free
+kid_panel_columns:
               lda 7,u
               bita #$10
-              beq kid_dois_paineis
+              beq kid_two_panels
               subb #6
               cmpb #24
-              bcc kid_livre
-              bra kid_largura_painel
-kid_dois_paineis:
+              bcc kid_free
+              bra kid_width_panel
+kid_two_panels:
               subb #10
               cmpb #16
-              lbcc kid_livre
-kid_largura_painel:
+              lbcc kid_free
+kid_width_panel:
               andb #7
               cmpb #3
-              lbcs kid_solido
-              jmp kid_livre
-kid_sem_painel:
+              lbcs kid_solid
+              jmp kid_free
+kid_without_panel:
               leas 1,s
-              jmp kid_livre
+              jmp kid_free
 
-kid_limites_muros:
+kid_limits_brick_walls:
               fcb 8,48,104,1,5
               fcb 4,48,104,27,31
               fcb 2,120,176,1,5
               fcb 1,120,176,27,31
-kid_limites_muros_fim:
+kid_limits_brick_walls_end:
 
 ; The original closes by six steps and opens by three (time of nine).
 ; The counters recharge frame still keeps the seat out.
-kid_fase_piscante:
-              lda <kid_fase_buraco
+kid_phase_flashing:
+              lda <kid_phase_gap
               cmpa #6
               rts
 
 ; C = feet below the average surface. The ripple only affects the drawing.
-kid_checar_agua:
-              lda kid_agua_y
+kid_check_water:
+              lda kid_water_y
               cmpa <kid_y
               rts
 
 ; Test your hands against the line corresponding to the drawn rope.
 ; Hold height remains the same as the rope swings.
-kid_tentar_corda:
+kid_try_vine:
               rts
-kid_seguir_corda:
-              bra kid_demo_seguir_corda
-kid_corda_fim:
+kid_follow_vine:
+              bra kid_demo_follow_vine
+kid_vine_end:
               rts
 
 ; The ZX81 tests the tip of the string before reading the keyboard on the 8 pixel grid.
-kid_demo_testar_corda:
-              tst <kid_grudado
-              bne kid_corda_fim
-              lda kid_corda_y
+kid_demo_test_vine:
+              tst <kid_stuck
+              bne kid_vine_end
+              lda kid_vine_y
               cmpa #64
-              bne kid_corda_fim
+              bne kid_vine_end
               lda <kid_y
               cmpa #72
-              bcs kid_corda_fim
+              bcs kid_vine_end
               cmpa #96
-              bhi kid_corda_fim
+              bhi kid_vine_end
               lda <kid_x
-              suba kid_corda_x
+              suba kid_vine_x
               adda #3
               cmpa #6
-              bhi kid_corda_fim
-              clr <kid_direcao
+              bhi kid_vine_end
+              clr <kid_direction
               cmpa #3
-              bcs kid_demo_agarrar_corda
-              inc <kid_direcao
-kid_demo_agarrar_corda:
-              jsr kid_interromper_pulo
-              inc <kid_grudado
+              bcs kid_demo_grab_vine
+              inc <kid_direction
+kid_demo_grab_vine:
+              jsr kid_interrupt_jump
+              inc <kid_stuck
               lda #2
-              jsr KID_EFEITO
-kid_demo_seguir_corda:
-              ldb kid_corda_x
-              tst <kid_direcao
-              bne kid_demo_corda_esquerda
+              jsr KID_EFFECT
+kid_demo_follow_vine:
+              ldb kid_vine_x
+              tst <kid_direction
+              bne kid_demo_vine_left
               subb #2
-              bra kid_demo_corda_posicao
-kid_demo_corda_esquerda:
+              bra kid_demo_vine_position
+kid_demo_vine_left:
               addb #2
-kid_demo_corda_posicao:
+kid_demo_vine_position:
               stb <kid_x
               lda #96
               sta <kid_y
@@ -5498,211 +5355,207 @@ kid_demo_corda_posicao:
 
 ; A = Video line on string, B = column. Backbuffer list
 ; There are two tracks on the anchor, followed by a record per line.
-kid_coluna_da_corda:
+kid_column_of_vine:
               ldb #3
               mul
-              ldx kid_corda_salva
+              ldx kid_vine_saved
               leax d,x
               ldb 4,x
               andb #31
               rts
 
-kid_pular_sala:
-              jsr kid_zerar_movimento
+kid_jump_room:
+              jsr kid_zero_movement
               lda #1
-              sta <kid_entrada_teste
+              sta <kid_entry_test
               ldb #30
-              tst <kid_direcao
-              beq kid_borda_saida
+              tst <kid_direction
+              beq kid_edge_exit
               ldb #1
-kid_borda_saida:
-              stb kid_entrada_x
+kid_edge_exit:
+              stb kid_entry_x
               lda <kid_y
               cmpa #128
-              lda #KID_PISO
-              bcs kid_testar_borda_saida
-              lda #KID_CHAO
-kid_testar_borda_saida:
+              lda #KID_FLOOR
+              bcs kid_test_edge_exit
+              lda #KID_GROUND
+kid_test_edge_exit:
               sta <kid_y
               pshs a
-              jsr kid_procurar_borda
+              jsr kid_find_edge
               puls a
-              bcs kid_saida_encontrada
+              bcs kid_exit_found
               sta <kid_y
-kid_saida_encontrada:
-              tst <kid_direcao
-              bne kid_sala_esquerda
-              bra kid_sala_direita
-
-; --- Room transitions and entry setup ---
+kid_exit_found:
+              tst <kid_direction
+              bne kid_room_left
+              bra kid_room_right
 ; Switch over the edge after displaying the current room frame.
-kid_trocar_sala:
-              tst kid_mensagem
-              bne kid_sala_fim
-              lda <kid_saida
-              beq kid_sala_fim
+kid_swap_room:
+              tst kid_message
+              bne kid_room_end
+              lda <kid_exit
+              beq kid_room_end
               ldx #kid_x
-              jsr KID_CONCLUIR_SAIDA
-              bmi kid_sala_esquerda
+              jsr KID_FINISH_EXIT
+              bmi kid_room_left
               cmpa #2
-              beq kid_sala_recomecar
-kid_sala_direita:
+              beq kid_room_restart
+kid_room_right:
               lda #1
               sta <kid_x
-              sta kid_entrada_x
-              ldd sala
+              sta kid_entry_x
+              ldd room
               addd #1
-              cmpd limite_salas
-              bcs kid_sala_pronta
+              cmpd limit_rooms
+              bcs kid_room_ready
               ldd #0
-              bra kid_sala_pronta
-kid_sala_esquerda:
+              bra kid_room_ready
+kid_room_left:
               lda #30
               sta <kid_x
-              sta kid_entrada_x
-              ldd sala
-              bne kid_sala_recuar
-              ldd limite_salas
-kid_sala_recuar:
+              sta kid_entry_x
+              ldd room
+              bne kid_room_backtrack
+              ldd limit_rooms
+kid_room_backtrack:
               subd #1
-kid_sala_pronta:
-              std sala
+kid_room_ready:
+              std room
               ; Mounting the other page also advances the rope in the ZX81.
-              jsr KID_AVANCAR_CORDA
-kid_reiniciar_entrada:
+              jsr KID_ADVANCE_VINE
+kid_reset_entry:
               lda #$FF             ; entries increase, therefore starts at zero
-              sta fase_sala
-              clr fase_caveira
-              clr fase_elevador
-              jmp kid_reiniciar_sala
-kid_sala_fim:
+              sta phase_room
+              clr phase_skull
+              clr phase_lift
+              jmp kid_reset_room
+kid_room_end:
               rts
-kid_sala_recomecar:
+kid_room_restart:
               ldd #1
-              std sala
-              jsr kid_inicio
-              bra kid_reiniciar_entrada
+              std room
+              jsr kid_start
+              bra kid_reset_entry
 
-
-; --- Drawing Kid, swimming, and the death animation ---
-kid_desenhar:
-              tst <kid_entrada_teste
-              bpl kid_desenhar_presente
+kid_draw:
+              tst <kid_entry_test
+              bpl kid_draw_present
               rts
-kid_desenhar_presente:
-              tst kid_morte
-              bne kid_desenhar_terra
+kid_draw_present:
+              tst kid_death
+              bne kid_draw_ground
               lda <kid_y
-              cmpa #KID_CHAO
-              bne kid_desenhar_terra
-              jsr kid_checar_agua
-              bcc kid_desenhar_terra
-              jsr kid_retangulo_sprite
-              lda fase_sala
-              ldb <kid_direcao
+              cmpa #KID_GROUND
+              bne kid_draw_ground
+              jsr kid_check_water
+              bcc kid_draw_ground
+              jsr kid_rectangle_sprite
+              lda phase_room
+              ldb <kid_direction
               lslb
-              orb kid_meio
-              jmp KID_DESENHAR_NADO
-kid_desenhar_terra:
-              tst kid_meio
-              beq kid_desenhar_estado
-              bra kid_desenhar_meio
-kid_desenhar_estado:
-              lda kid_morte
-              beq kid_desenhar_vivo
-              cmpa #KID_GIRO_MORTE+1
-              bcs kid_desenhar_morte
+              orb kid_half
+              jmp KID_DRAW_SWIM
+kid_draw_ground:
+              tst kid_half
+              beq kid_draw_state
+              bra kid_draw_half
+kid_draw_state:
+              lda kid_death
+              beq kid_draw_alive
+              cmpa #KID_ROTATION_DEATH+1
+              bcs kid_draw_death
               bita #1
-              beq kid_fim_desenho
-kid_desenhar_vivo:
+              beq kid_end_drawing
+kid_draw_alive:
               lda <kid_y
-              suba #KID_ALTURA
+              suba #KID_HEIGHT
               ldb #32
               mul
-              ldx pagina_oculta
+              ldx hidden_page
               leax d,x
               ldb <kid_x
               decb
               abx
               ldb <kid_pose
-              tst <kid_grudado
-              beq kid_pose_direcao
+              tst <kid_stuck
+              beq kid_pose_direction
               ldb #3
-kid_pose_direcao:
-              tst <kid_direcao
-              beq kid_pose_indice
+kid_pose_direction:
+              tst <kid_direction
+              beq kid_pose_index
               addb #4
-kid_pose_indice:
+kid_pose_index:
               lslb
               ldu #kid_poses
               ldu b,u
-              ldy #kid_linhas
+              ldy #kid_lines
               ldb #3
-              tst kid_morte
-              bne kid_desenhar_piscada
-kid_pintar_vivo:
-              jmp kid_pintar_grupos_compilados
+              tst kid_death
+              bne kid_draw_flash
+kid_paint_alive:
+              jmp kid_paint_groups_compiled
 
-kid_desenhar_piscada:
+kid_draw_flash:
               pshs x
-              jsr kid_pintar_grupos_compilados
+              jsr kid_paint_groups_compiled
               puls x
               leax 1,x
-              ldu #kid_glifo_morte
+              ldu #kid_glyph_death
               ldy #8
-kid_linha_da_piscada:
+kid_line_of_flash:
               lda ,u+
               sta ,x
               leax 32,x
               leay -1,y
-              bne kid_linha_da_piscada
+              bne kid_line_of_flash
               rts
 
-kid_desenhar_morte:
-              bsr kid_retangulo_sprite
-              ldb #KID_GIRO_MORTE
-              subb kid_morte
+kid_draw_death:
+              bsr kid_rectangle_sprite
+              ldb #KID_ROTATION_DEATH
+              subb kid_death
               andb #3
-              tst <kid_direcao
-              beq kid_quadro_morte
+              tst <kid_direction
+              beq kid_frame_death
               addb #4
-kid_quadro_morte:
+kid_frame_death:
               lslb
-              ldu #kid_poses_morte
+              ldu #kid_death_poses
               ldu b,u
-              ldy #kid_linhas_morte
+              ldy #kid_lines_death
               ldb #4
-              jmp kid_pintar_grupos_compilados
-kid_fim_desenho:
+              jmp kid_paint_groups_compiled
+kid_end_drawing:
               rts
 
-kid_desenhar_meio:
-              bsr kid_retangulo_sprite
+kid_draw_half:
+              bsr kid_rectangle_sprite
               ldb <kid_pose
-              tst <kid_direcao
-              beq kid_meio_indice
+              tst <kid_direction
+              beq kid_half_index
               addb #3
-kid_meio_indice:
+kid_half_index:
               lslb
-              ldu #kid_poses_meio
+              ldu #kid_half_cell_poses
               ldu b,u
-              ldy #kid_linhas_meio
+              ldy #kid_lines_half
               ldb #4
-              jmp kid_pintar_grupos_compilados
+              jmp kid_paint_groups_compiled
 
 ; Origin of the retangle encompassing normal and death poses.
-kid_retangulo_sprite:
+kid_rectangle_sprite:
               lda <kid_y
-              suba #KID_ALTURA
+              suba #KID_HEIGHT
               ldb #32
               mul
-              ldx pagina_oculta
+              ldx hidden_page
               leax d,x
-              tst kid_meio
-              beq kid_coluna_inteira
-              ldb kid_meio_coluna
+              tst kid_half
+              beq kid_column_entire
+              ldb kid_half_column
               bra kid_base_sprite
-kid_coluna_inteira:
+kid_column_entire:
               ldb <kid_x
               decb
               cmpb #29
@@ -5714,39 +5567,28 @@ kid_base_sprite:
 
 ; --- kid_backbuffer.inc ---
 ; Each page saves the background of Kid's previous rectangle, four bytes wide by 32 scanlines.
-KID_FUNDO_A    equ FIM_A
-KID_FUNDO_B    equ FIM_A+128
-KID_CORDA_A    equ FIM_A+256
-KID_CORDA_B    equ KID_CORDA_A+240
+KID_BACKGROUND_A    equ END_A
+KID_BACKGROUND_B    equ END_A+128
+KID_VINE_A    equ END_A+256
+KID_VINE_B    equ KID_VINE_A+240
 
-; kid_cache_a/b descriptor. The first word identifies the room on the page.
-KID_CACHE_RECT_ENDERECO equ 2
-KID_CACHE_RECT_FUNDO    equ 4
-KID_CACHE_CORDA_FUNDO   equ 6
-KID_CACHE_TESOURO_ENDERECO equ 8
-KID_CACHE_TESOURO_FUNDO    equ 10
-
-kid_invalidar_cache:
+kid_invalidate_cache:
               ldd #$FFFF
               std kid_cache_a
               std kid_cache_b
               rts
 
-; X = hidden page base, U = exclusive page end.
-; Updates the hidden page. The caller schedules the flip at VSYNC.
-; In a new room, builds the background and invalidates the previous vine. When
-; reusing a page, erases old objects before updating the scenery.
-kid_renderizar_quadro:
-              stx pagina_oculta
-              lda kid_mensagem
+; X = start of hidden page, U = end.
+kid_render_frame:
+              stx hidden_page
+              lda kid_message
               cmpa #2
-              bne kid_renderizar_jogo
-              jmp kid_desenhar_ajuda
-; Prepare the current room record, floor masks, and enemy slots.
-kid_renderizar_jogo:
-              clr kid_pagina_reutilizada
+              bne kid_render_game
+              jmp kid_draw_help
+kid_render_game:
+              clr kid_page_reused
               pshs u
-              ldd sala
+              ldd room
               lslb
               rola
               pshs a,b
@@ -5755,134 +5597,125 @@ kid_renderizar_jogo:
               lslb
               rola
               addd ,s++
-              ldu #registro_previa_zero
+              ldu #room_zero_preview_record
               leau d,u
-              cmpu registro
-              beq kid_cenario_mesma_sala
-              jsr kid_piso_montar
-kid_cenario_mesma_sala:
-              stu registro
-              ldd sala
-              jsr KID_INIMIGOS_PREPARAR
+              cmpu record
+              beq kid_scenery_same_room
+              jsr kid_floor_assemble
+kid_scenery_same_room:
+              stu record
+              ldd room
+              jsr KID_ENEMIES_PREPARE
 
               ldx #kid_cache_a
-              tst pagina_visivel
-              bne kid_cache_selecionado
+              tst visible_page
+              bne kid_cache_selected
               ldx #kid_cache_b
-kid_cache_selecionado:
-              stx kid_cache_atual
-              ldd KID_CACHE_CORDA_FUNDO,x
-              std kid_corda_salva
-              tst kid_mensagem
-              beq kid_buscar_cache
-              ldd sala
+kid_cache_selected:
+              stx kid_cache_current
+              ldd 6,x
+              std kid_vine_saved
+              tst kid_message
+              beq kid_search_cache
+              ldd room
               ora #$80
               cmpd ,x
-              bne kid_buscar_cache
+              bne kid_search_cache
               puls u
-              jmp kid_mensagem_no_cenario
+              jmp kid_message_in_scenery
 
-; The cache key belongs to the page. A hit restores the saved backgrounds.
-kid_buscar_cache:
-              ldd sala
+kid_search_cache:
+              ldd room
               cmpd ,x
-              beq kid_restaurar_fundo
+              beq kid_restore_background
               std ,x
               puls u
-              jsr kid_zerar_corda_salva
-              jsr kid_desenhar_cenario
-              lda <kid_entrada_teste
+              jsr kid_zero_vine_saved
+              jsr kid_draw_scenery
+              lda <kid_entry_test
               cmpa #1
-              lbne kid_salvar_fundo
+              lbne kid_save_background
               lda <kid_y
               pshs a
-              jsr kid_procurar_borda
+              jsr kid_find_edge
               puls a
-              bcs kid_limpar_chegada
+              bcs kid_clear_arrival
               sta <kid_y
               lda #31
-              suba kid_entrada_x
-              sta kid_entrada_x
-              jsr kid_procurar_borda
-              bcs kid_limpar_chegada
-              lda #KID_PISO
+              suba kid_entry_x
+              sta kid_entry_x
+              jsr kid_find_edge
+              bcs kid_clear_arrival
+              lda #KID_FLOOR
               sta <kid_y
               lda #$FF             ; Show the room without the Kid if both edges fail
-              sta <kid_entrada_teste
-              bra kid_salvar_fundo
-kid_limpar_chegada:
+              sta <kid_entry_test
+              bra kid_save_background
+kid_clear_arrival:
               clra
               ldx #kid_x
-              jsr KID_INIMIGOS_COLISAO
-              bcc kid_limpar_tesouro_chegada
+              jsr KID_ENEMIES_COLLISION
+              bcc kid_clear_treasure_arrival
               lda #$FF
               sta ,x               ; deactivate the slot and look for other overlaps
-              bra kid_limpar_chegada
-kid_limpar_tesouro_chegada:
-              jsr kid_coletar_tesouro
-              clr <kid_entrada_teste
-              bra kid_salvar_fundo
+              bra kid_clear_arrival
+kid_clear_treasure_arrival:
+              jsr kid_collect_treasure
+              clr <kid_entry_test
+              bra kid_save_background
 
-
-; --- Background restoration on a reused page ---
-; The cache identifies the room and retains the background under moving objects.
-; Restore overwritten areas before drawing the next state.
-kid_restaurar_fundo:
-              inc kid_pagina_reutilizada
-              ldu KID_CACHE_RECT_FUNDO,x
-              ldx KID_CACHE_RECT_ENDERECO,x
-              jsr kid_restaurar_4x32
-; Restore the treasure, enemies, and vine before updating the scenery strips.
-; Restore the page end to U from the stack before applying the scenery delta.
-kid_restaurar_objetos:
-              jsr kid_restaurar_tesouro
-              ldx pagina_oculta
-              ldy #kid_contar_campo
-              jsr KID_INIMIGOS_RESTAURAR
-              jsr kid_restaurar_corda
+kid_restore_background:
+              inc kid_page_reused
+              ldu 4,x
+              ldx 2,x
+              jsr kid_restore_4x32
+kid_restore_objects:
+              jsr kid_restore_treasure
+              ldx hidden_page
+              ldy #kid_count_field
+              jsr KID_ENEMIES_RESTORE
+              jsr kid_restore_vine
               puls u
-              jsr kid_atualizar_cenario
-; Compose the objects for the current phase. The lake covers the
-; previous fish image. Enemies save the background by slot for the next use of the page.
-kid_salvar_fundo:
-              ldx pagina_oculta
-              ldu registro
-              ldb kid_subquadro
-              tst kid_morte
-              beq kid_exibir_carapeba
+              jsr kid_update_scenery
+kid_save_background:
+              ldx hidden_page
+              ldu record
+              ldb kid_subframe
+              tst kid_death
+              beq kid_show_mojarra
               clrb
-kid_exibir_carapeba:
-              lda fase_sala
-              jsr KID_CARAPEBA
-              ldx pagina_oculta
-              ldy #kid_contar_campo
-              lda kid_subquadro
-              tst kid_morte
-              beq kid_exibir_inimigos
+kid_show_mojarra:
+              lda phase_room
+              jsr KID_MOJARRA
+              ldx hidden_page
+              ldy #kid_count_field
+              lda kid_subframe
+              tst kid_death
+              beq kid_show_enemies
               clra
-kid_exibir_inimigos:
-              jsr KID_INIMIGOS_DESENHAR
-kid_salvar_objetos:
-              jsr kid_desenhar_tesouro
-              jsr kid_desenhar_pontos
-              tst kid_mensagem
-              beq kid_salvar_sprite
-              ldx kid_cache_atual
+kid_show_enemies:
+              jsr KID_ENEMIES_DRAW
+kid_save_objects:
+              jsr kid_draw_treasure
+              jsr kid_draw_points
+              tst kid_message
+              beq kid_save_sprite
+              ldx kid_cache_current
               lda ,x
               ora #$80
               sta ,x
-              jmp kid_mensagem_no_cenario
-kid_salvar_sprite:
-              jsr kid_retangulo_sprite
-              ldu kid_cache_atual
-              stx KID_CACHE_RECT_ENDERECO,u
-              ldu KID_CACHE_RECT_FUNDO,u
+              jmp kid_message_in_scenery
+kid_save_sprite:
+              jsr kid_rectangle_sprite
+              ldu kid_cache_current
+              stx 2,u
+              ldu 4,u
               ; Start at the end to stack the lines in the order of the cache.
               leau 128,u
               leax 28*32,x
               lda #8
               pshs a
-kid_salvar_linhas:
+kid_save_lines:
               ldd 96,x
               ldy 98,x
               pshu d,y
@@ -5897,209 +5730,209 @@ kid_salvar_linhas:
               pshu d,y
               leax -128,x
               dec ,s
-              bne kid_salvar_linhas
+              bne kid_save_lines
               leas 1,s
-              jmp kid_desenhar
+              jmp kid_draw
 
 
-kid_desenhar_cenario:
-              ldx pagina_oculta
-              jsr limpar
-              jsr kid_contar_campo
-              ldx pagina_oculta
-              ldu registro
-              clr kid_so_ondas
-              jsr renderizar_sala
-              bra kid_desenhar_rodape
+kid_draw_scenery:
+              ldx hidden_page
+              jsr clear
+              jsr kid_count_field
+              ldx hidden_page
+              ldu record
+              clr kid_only_waves
+              jsr render_room
+              bra kid_draw_footer
 
 ; Each mobile element recomposes only its region.
-kid_atualizar_cenario:
-              inc kid_apagando_aranha
-              jsr aranhas
-              clr kid_apagando_aranha
-              jsr ceu_atualizar
-              ldy registro
+kid_update_scenery:
+              inc kid_erasing_spider
+              jsr spiders
+              clr kid_erasing_spider
+              jsr sky_update
+              ldy record
               lda 5,y
               bita #$20
-              beq kid_atualizar_paineis
-              ldx pagina_oculta
+              beq kid_update_panels
+              ldx hidden_page
               leax 3342,x          ; platform and rod, columns 14–16
               lda #$80
               ldb #3
               ldy #72
-              jsr retangulo
+              jsr rectangle
               lda #$DF             ; the bottom platform covers the edge of the footer
               ldy #4
-              jsr retangulo
-              ldy registro
-kid_atualizar_paineis:
+              jsr rectangle
+              ldy record
+kid_update_panels:
               lda 7,y
               bita #$40
-              beq kid_usar_faixas
-              jsr kid_apagar_paineis
-              ldy registro
-kid_usar_faixas:
-              bra kid_atualizar_faixas
-kid_desenhar_rodape:
-              jsr mostrar_numero
-              jmp elevador
+              beq kid_use_bands
+              jsr kid_erase_panels
+              ldy record
+kid_use_bands:
+              bra kid_update_bands
+kid_draw_footer:
+              jsr display_number
+              jmp lift
 
 ; In light rooms, only the wave band, the moving floor, and the vine change.
-kid_atualizar_faixas:
+kid_update_bands:
               lda 7,y
               bita #3
-              beq kid_atualizar_faixa_piso
-              ldx pagina_oculta
+              beq kid_update_band_floor
+              ldx hidden_page
               leax 3072,x          ; 32-line range of mouths
               lda #$80
               ldy #32
-              jsr kid_retangulo_largo
-              ldy registro
-kid_atualizar_faixa_piso:
+              jsr kid_rectangle_wide
+              ldy record
+kid_update_band_floor:
               lda 5,y
               bita #$C0
-              bne kid_apagar_piso
+              bne kid_erase_floor
               lda 6,y
               anda #$7F
-              beq kid_apagar_piso
+              beq kid_erase_floor
               lda 7,y
               bita #$80
-              beq kid_testar_lago
-kid_apagar_piso:
-              ldx pagina_oculta
+              beq kid_test_lake
+kid_erase_floor:
+              ldx hidden_page
               leax 3328,x
               lda #$80
               ldb #32
-              ldy #ALTURA_PISO_SUPERIOR
-              jsr retangulo
-kid_testar_lago:
-              ldu registro
+              ldy #HEIGHT_FLOOR_UPPER
+              jsr rectangle
+kid_test_lake:
+              ldu record
               lda 3,u
               bita #$80
-              beq kid_atualizar_piso
-              ldx pagina_oculta
+              beq kid_update_floor
+              ldx hidden_page
               leax 3328,x
               bita #$20
-              beq kid_apagar_ondas
+              beq kid_erase_waves
               leax 768,x
-kid_apagar_ondas:
+kid_erase_waves:
               lda #$80
               ldb #32
               ldy #14
-              jsr retangulo
-              inc kid_so_ondas
-              jsr KID_LAGO_INTEIRO ; spiders and fish rebuild the water to the footer
-              beq kid_fazer_ondas
-              clr kid_so_ondas
-kid_fazer_ondas:
-              jsr lago
-              clr kid_so_ondas
-kid_atualizar_piso:
-              ldu registro
+              jsr rectangle
+              inc kid_only_waves
+              jsr KID_LAKE_INTEGER ; spiders and fish rebuild the water to the footer
+              beq kid_do_waves
+              clr kid_only_waves
+kid_do_waves:
+              jsr lake
+              clr kid_only_waves
+kid_update_floor:
+              ldu record
               lda 7,u
               bita #$83
-              bne kid_refazer_piso
-              jsr KID_LAGO_INTEIRO
-              bne kid_refazer_piso
+              bne kid_redo_floor
+              jsr KID_LAKE_INTEGER
+              bne kid_redo_floor
               lda 3,u
               anda #$A0
               cmpa #$80
-              beq kid_refazer_piso
+              beq kid_redo_floor
               lda 6,u
               anda #$7F
-              beq kid_refazer_piso
+              beq kid_redo_floor
               lda 5,u
               bita #$C0
-              beq kid_muros_afetados
-kid_refazer_piso:
-              jsr piso
-kid_muros_afetados:
-              ldu registro
+              beq kid_brick_walls_affected
+kid_redo_floor:
+              jsr floor
+kid_brick_walls_affected:
+              ldu record
               lda 7,u
               bita #3
-              bne kid_refazer_muros
-              jsr KID_LAGO_INTEIRO
-              bne kid_refazer_muros
+              bne kid_redo_brick_walls
+              jsr KID_LAKE_INTEGER
+              bne kid_redo_brick_walls
               lda 3,u
               anda #$A0
               cmpa #$A0
-              bne kid_atualizar_objetos
+              bne kid_update_objects
               lda 5,u
               bita #3
-              beq kid_atualizar_objetos
-kid_refazer_muros:
-              jsr paredes
-kid_atualizar_objetos:
-              jsr kid_contar_campo
-              jsr corda
-              jsr obstaculos
-              jsr abrir_vao_elevador
-              jsr jacares_do_lago
-              jsr aranhas
-              jsr caveira_grande
-              jmp elevador
+              beq kid_update_objects
+kid_redo_brick_walls:
+              jsr walls
+kid_update_objects:
+              jsr kid_count_field
+              jsr vine
+              jsr obstacles
+              jsr open_gap_lift
+              jsr crocodiles_of_lake
+              jsr spiders
+              jsr skull_large
+              jmp lift
 
 
 ; It only restores the three columns occupied by each panel.
 ; It crosses the lower strip, and recomposed soon after on that bottom.
-kid_apagar_paineis:
-              ldx pagina_oculta
+kid_erase_panels:
+              ldx hidden_page
               leax 1792+6,x
               ldb #3
               bita #$10
-              bne kid_art_painel_altura
+              bne kid_art_panel_height
               leax 4,x
               decb
-kid_art_painel_altura:
+kid_art_panel_height:
               bita #$20
-              beq kid_art_painel_vazio
+              beq kid_art_panel_empty
               leax 2304,x
               lda 3,y
               bita #$80
-              beq kid_art_painel_vazio
+              beq kid_art_panel_empty
               bita #$40
-              beq kid_art_painel_ciano
+              beq kid_art_panel_cyan
               lda #$AF
-              bra kid_art_painel_fundo
-kid_art_painel_ciano:
+              bra kid_art_panel_background
+kid_art_panel_cyan:
               lda #$DF
-              bra kid_art_painel_fundo
-kid_art_painel_vazio:
+              bra kid_art_panel_background
+kid_art_panel_empty:
               lda #$80
-kid_art_painel_fundo:
+kid_art_panel_background:
               pshs b
-kid_apagar_painel:
+kid_erase_panel:
               pshs x
               ldb #3
               ldy #48
-              jsr retangulo
+              jsr rectangle
               puls x
               leax 8,x
               dec ,s
-              bne kid_apagar_painel
+              bne kid_erase_panel
               leas 1,s
               rts
 
 ; The page only keeps the addresses and bytes covered by the rope.
-kid_zerar_corda_salva:
+kid_zero_vine_saved:
               pshs u
-              ldu kid_corda_salva
+              ldu kid_vine_saved
               ldd #0
               std ,u
               puls u,pc
-kid_restaurar_corda:
-              ldu kid_corda_salva
-kid_restaurar_traco:
+kid_restore_vine:
+              ldu kid_vine_saved
+kid_restore_stroke:
               ldx ,u++
-              beq kid_restaurou_corda
+              beq kid_restored_vine
               lda ,u+
               sta ,x
-              bra kid_restaurar_traco
-kid_restaurou_corda:
+              bra kid_restore_stroke
+kid_restored_vine:
               rts
-kid_guardar_ancora_corda:
+kid_store_anchor_vine:
               pshs a,b,u
-              ldu kid_corda_salva
+              ldu kid_vine_saved
               leax 15,x
               stx ,u++
               lda ,x+
@@ -6108,27 +5941,27 @@ kid_guardar_ancora_corda:
               lda ,x
               sta ,u+
               leax -16,x
-              stu kid_corda_cursor
+              stu kid_vine_cursor
               puls a,b,u,pc
-kid_pintar_segmento_corda:
+kid_paint_segment_vine:
               pshs u
-              ldu kid_corda_cursor
-kid_pintar_traco_corda:
+              ldu kid_vine_cursor
+kid_paint_stroke_vine:
               stx ,u++
               ldb ,x
               stb ,u+
               sta ,x
               leax 32,x
               leay -1,y
-              bne kid_pintar_traco_corda
-              stu kid_corda_cursor
+              bne kid_paint_stroke_vine
+              stu kid_vine_cursor
               puls u,pc
 
 ; U points to the saved bottom, X points to the four-byte rectangle for 32 lines.
-kid_restaurar_4x32:
+kid_restore_4x32:
               lda #8
               pshs a
-kid_restaurar_linhas:
+kid_restore_lines:
               pulu d,y
               std ,x
               sty 2,x
@@ -6143,12 +5976,12 @@ kid_restaurar_linhas:
               sty 98,x
               leax 128,x
               dec ,s
-              bne kid_restaurar_linhas
+              bne kid_restore_lines
               leas 1,s
               rts
 
 ; Path to lake and footer. X = destination, A = color, Y = height.
-kid_retangulo_largo:
+kid_rectangle_wide:
               pshs cc,x,u
               pshs a
               tfr y,d
@@ -6169,7 +6002,7 @@ kid_retangulo_largo:
               tfr a,b
               tfr d,x
               tfr d,y
-kid_retangulo_linha:
+kid_rectangle_line:
               ; Five blocks of six bytes and the final pair complete the line.
               pshu d,x,y
               pshu d,x,y
@@ -6178,7 +6011,7 @@ kid_retangulo_linha:
               pshu d,x,y
               pshu d
               cmpu 3,s
-              bne kid_retangulo_linha
+              bne kid_rectangle_line
               puls x
               puls cc
               leas 2,s
@@ -6187,220 +6020,218 @@ kid_retangulo_linha:
               puls u,pc
 
 kid_cache_a:
-              fdb $FFFF,0,KID_FUNDO_A,KID_CORDA_A,0,KID_TESOURO_A
+              fdb $FFFF,0,KID_BACKGROUND_A,KID_VINE_A,0,KID_TREASURE_A
 kid_cache_b:
-              fdb $FFFF,0,KID_FUNDO_B,KID_CORDA_B,0,KID_TESOURO_B
-kid_cache_atual:
+              fdb $FFFF,0,KID_BACKGROUND_B,KID_VINE_B,0,KID_TREASURE_B
+kid_cache_current:
               fdb 0
-kid_corda_salva:
+kid_vine_saved:
               fdb 0
-kid_corda_cursor:
+kid_vine_cursor:
               fdb 0
-kid_so_ondas:
+kid_only_waves:
               fcb 0
-kid_pagina_reutilizada:
+kid_page_reused:
               fcb 0
 
 ; The normal step equals the six silent capture fields.
 ; Book the last field for SAM recharge after programming F4.
-kid_contar_campo:
-              tst <kid_fps_pendente
-              beq kid_contou_campo
-              clr <kid_fps_pendente
-              inc kid_campos
-              jmp KID_EFEITOS_CAMPO
-kid_contou_campo:
+kid_count_field:
+              tst <kid_fps_pending
+              beq kid_counted_field
+              clr <kid_fps_pending
+              inc kid_fields
+              jmp KID_EFFECTS_FIELD
+kid_counted_field:
               rts
-
-; --- Simulation cadence and field counting ---
-kid_sincronizar:
-              bsr kid_contar_campo
+kid_synchronize:
+              bsr kid_count_field
               lda #3
-              tst kid_subquadro
-              bne kid_cadencia_pronta
+              tst kid_subframe
+              bne kid_cadence_ready
               lda #6
-              ldb kid_morte
-              beq kid_cadencia_movimento
-              cmpb #KID_GIRO_MORTE+1
-              bcc kid_cadencia_piscar
+              ldb kid_death
+              beq kid_cadence_movement
+              cmpb #KID_ROTATION_DEATH+1
+              bcc kid_cadence_flash
               lda #8
-              bra kid_cadencia_pronta
-kid_cadencia_piscar:
+              bra kid_cadence_ready
+kid_cadence_flash:
               lda #4
-              bra kid_cadencia_pronta
-kid_cadencia_movimento:
-              tst kid_mensagem
-              bne kid_cadencia_pronta
-              jsr KID_CADENCIA_ZX81
-kid_cadencia_pronta:
-              suba <kid_fps_decorridos
-              bcs kid_programar_pagina
+              bra kid_cadence_ready
+kid_cadence_movement:
+              tst kid_message
+              bne kid_cadence_ready
+              jsr KID_CADENCE_ZX81
+kid_cadence_ready:
+              suba <kid_fps_elapsed
+              bcs kid_program_page
               cmpa #2
-              bcs kid_programar_pagina
+              bcs kid_program_page
               deca
-kid_esperar_campo:
+kid_wait_field:
               pshs a
-              jsr esperar_campo
+              jsr wait_field
               puls a
               deca
-              bne kid_esperar_campo
-kid_programar_pagina:
+              bne kid_wait_field
+kid_program_page:
               rts
-kid_campos:
+kid_fields:
               fcb 0
 ; --- kid_mensagem.inc ---
 ; The end lines of GAME are SG24 on the still lively scene.
-kid_mensagem_no_cenario:
-              ldb kid_mensagem_linhas
+kid_message_in_scenery:
+              ldb kid_message_lines
               cmpb #16
-              bcc kid_mensagem_terceira
-              inc kid_mensagem_linhas
+              bcc kid_message_third
+              inc kid_message_lines
               cmpb #8
-              bcs kid_mensagem_primeira
+              bcs kid_message_first
               ldb #2
-              bra kid_exibir_fim
-kid_mensagem_primeira:
+              bra kid_show_end
+kid_message_first:
               ldb #1
-              bra kid_exibir_fim
-kid_mensagem_terceira:
-              tst kid_demo_modo
-              beq kid_mensagem_terceira_pronta
-              inc kid_mensagem_linhas
-kid_mensagem_terceira_pronta:
+              bra kid_show_end
+kid_message_third:
+              tst kid_demo_mode
+              beq kid_message_third_ready
+              inc kid_message_lines
+kid_message_third_ready:
               ldb #3
-kid_exibir_fim:
-              cmpb kid_mensagem_etapa
-              beq kid_fim_sem_som
+kid_show_end:
+              cmpb kid_message_stage
+              beq kid_end_without_sound
               lda #8
-              jsr KID_EFEITO
-kid_fim_sem_som:
-              stb kid_mensagem_etapa
-              ldu #kid_fim_faixas
-kid_proxima_faixa:
+              jsr KID_EFFECT
+kid_end_without_sound:
+              stb kid_message_stage
+              ldu #kid_end_bands
+kid_next_band:
               lda ,u+
-              beq kid_ler_mensagem
-              cmpa kid_mensagem_etapa
-              bhi kid_ler_mensagem
+              beq kid_read_message
+              cmpa kid_message_stage
+              bhi kid_read_message
               ldb ,u+
               pshs b
               ldd ,u++
-              addd pagina_oculta
+              addd hidden_page
               tfr d,x
               ldy ,u++
               pshs u
               tfr y,u
               ldb 2,s
               ldy #5
-              bsr kid_faixa_sg24
+              bsr kid_band_sg24
               puls u
               leas 1,s
-              bra kid_proxima_faixa
+              bra kid_next_band
 
-kid_faixa_sg24:
+kid_band_sg24:
               pshs x,b
-kid_faixa_pixel:
+kid_band_pixel:
               lda ,u+
               sta ,x
               sta 32,x
               leax 1,x
               decb
-              bne kid_faixa_pixel
+              bne kid_band_pixel
               puls b,x
               leax 64,x
               leay -1,y
-              bne kid_faixa_sg24
+              bne kid_band_sg24
               rts
 
-kid_desenhar_ajuda:
-              jsr limpar
+kid_draw_help:
+              jsr clear
               lda #4
-              sta kid_mensagem_etapa
-              ldx pagina_oculta
+              sta kid_message_stage
+              ldx hidden_page
               leax 1924,x
-              ldu #kid_texto_ajuda
+              ldu #kid_text_help
               ldb #24
               ldy #4
-              jsr cena_texto
-kid_ler_mensagem:
+              jsr scene_text
+kid_read_message:
               pshs cc
               orcc #$50
-              lda kid_mensagem_etapa
+              lda kid_message_stage
               cmpa #3
-              bcs kid_mensagem_fim
+              bcs kid_message_end
               clra
-              sta TECLADO_COLUNAS
-              lda TECLADO_LINHAS
+              sta KEYBOARD_COLUMNS
+              lda KEYBOARD_LINES
               anda #$7F
               cmpa #$7F
-              bne kid_mensagem_pressionou
+              bne kid_message_pressed
               lda #1
-              sta kid_mensagem_tecla
-              bra kid_restaurar_teclado
-kid_mensagem_pressionou:
-              tst kid_mensagem_tecla
-              beq kid_restaurar_teclado
-              clr kid_mensagem_tecla
+              sta kid_message_key
+              bra kid_restore_keyboard
+kid_message_pressed:
+              tst kid_message_key
+              beq kid_restore_keyboard
+              clr kid_message_key
               lda #$FD
-              sta TECLADO_COLUNAS
-              lda TECLADO_LINHAS
+              sta KEYBOARD_COLUMNS
+              lda KEYBOARD_LINES
               bita #2
-              bne kid_mensagem_recomecar
+              bne kid_message_restart
               lda #2
-              sta kid_mensagem
-              bra kid_restaurar_teclado
-kid_mensagem_recomecar:
-              clr kid_demo_modo
-              jsr KID_RELOGIO_INICIAR
-              clr kid_mensagem
+              sta kid_message
+              bra kid_restore_keyboard
+kid_message_restart:
+              clr kid_demo_mode
+              jsr KID_CLOCK_START
+              clr kid_message
               ldd #1
-              std sala
-              bsr kid_nova_partida
-              clr fase_caveira
-              clr fase_elevador
+              std room
+              bsr kid_new_game
+              clr phase_skull
+              clr phase_lift
               lda #$FF
-              sta fase_sala
-kid_restaurar_teclado:
+              sta phase_room
+kid_restore_keyboard:
               lda #$7F
-              sta TECLADO_COLUNAS
-kid_mensagem_fim:
+              sta KEYBOARD_COLUMNS
+kid_message_end:
               puls cc,pc
 
-kid_mensagem:
+kid_message:
               fcb 0
-kid_mensagem_linhas:
+kid_message_lines:
               fcb 0
-kid_mensagem_etapa:
+kid_message_stage:
               fcb 0
-kid_mensagem_tecla:
+kid_message_key:
               fcb 0
 ; --- kid_tesouros.inc ---
 ; One mark per room in RAM, separate from the original records.
-KID_TESOUROS       equ KID_CORDA_B+240
-KID_TESOURO_A     equ KID_TESOUROS+40
-KID_TESOURO_B     equ KID_TESOURO_A+120
+KID_TREASURES       equ KID_VINE_B+240
+KID_TREASURE_A     equ KID_TREASURES+40
+KID_TREASURE_B     equ KID_TREASURE_A+120
 
-kid_nova_partida:
-              ldx #KID_TESOUROS
-kid_limpar_tesouros:
+kid_new_game:
+              ldx #KID_TREASURES
+kid_clear_treasures:
               clr ,x+
-              cmpx #KID_TESOUROS+40
-              bne kid_limpar_tesouros
+              cmpx #KID_TREASURES+40
+              bne kid_clear_treasures
               ldd #$3030
-              std placar+7
-              std placar+9
-              std placar+11
+              std scoreboard+7
+              std scoreboard+9
+              std scoreboard+11
               lda #$39
-              sta placar+31
-              jmp kid_inicio
+              sta scoreboard+31
+              jmp kid_start
 
 ; X = byte of the room, A = mask to mark or consult.
-kid_bit_tesouro:
-              ldd sala
+kid_bit_treasure:
+              ldd room
               andb #7
               ldx #kid_bits
               lda b,x
               pshs a
-              ldd sala
+              ldd room
               ; Index room/8 to 000..313. Keep the calculation without ROR,
               ; whose signed offset in Ghidra’s 6809 SLEIGH
               ; invalidates the verification of treasures in rooms 128.255.
@@ -6408,473 +6239,450 @@ kid_bit_tesouro:
               lsrb
               lsrb
               tsta
-              beq kid_indice_tesouro
+              beq kid_index_treasure
               orb #32
-kid_indice_tesouro:
-              ldx #KID_TESOUROS
+kid_index_treasure:
+              ldx #KID_TREASURES
               leax b,x
               puls a,pc
 
 ; A = attribute, B = type.
-kid_tesouro_disponivel:
-              ldu registro
+kid_treasure_available:
+              ldu record
               lda 3,u
               bita #$10
-              bne kid_tesouro_ausente
+              bne kid_treasure_absent
               tfr a,b
               andb #7
-              beq kid_tesouro_ausente
+              beq kid_treasure_absent
               pshs a,b
-              bsr kid_bit_tesouro
+              bsr kid_bit_treasure
               bita ,x
               puls a,b
-              bne kid_tesouro_ausente
+              bne kid_treasure_absent
               orcc #1
               rts
-kid_tesouro_ausente:
+kid_treasure_absent:
               andcc #$FE
               rts
 
-
-; --- Treasure mask collision and score update ---
-kid_coletar_tesouro:
+kid_collect_treasure:
               lda <kid_x
               cmpa #25
-              bcs kid_fora_tesouro
+              bcs kid_outside_treasure
               cmpa #30
-              bcs kid_testar_tesouro
-kid_fora_tesouro:
+              bcs kid_test_treasure
+kid_outside_treasure:
               rts
-kid_testar_tesouro:
-              bsr kid_tesouro_disponivel
-              bcc kid_fora_tesouro
-              stb kid_tipo_tesouro
-              ldx #kid_tesouro_mascaras
+kid_test_treasure:
+              bsr kid_treasure_available
+              bcc kid_outside_treasure
+              stb kid_kind_treasure
+              ldx #kid_treasure_masks
               decb
               lslb
               ldu b,x
               ldb ,u+
-              stb kid_linhas_tesouro
+              stb kid_lines_treasure
               bita #8
-              bne kid_coleta_inferior
+              bne kid_pickup_lower
               lda #68
-              bra kid_coleta_altura
-kid_coleta_inferior:
+              bra kid_pickup_height
+kid_pickup_lower:
               lda #140
-kid_coleta_altura:
-              sta kid_topo_tesouro
+kid_pickup_height:
+              sta kid_top_treasure
               ldb <kid_pose
-              tst <kid_grudado
-              beq kid_coleta_direcao
+              tst <kid_stuck
+              beq kid_pickup_direction
               ldb #3
-kid_coleta_direcao:
-              tst <kid_direcao
-              beq kid_coleta_pose
+kid_pickup_direction:
+              tst <kid_direction
+              beq kid_pickup_pose
               addb #4
-kid_coleta_pose:
+kid_pickup_pose:
               lda #32
               mul
-              ldx #kid_mascaras_colisao
+              ldx #kid_masks_collision
               leax d,x
               ldb #32
               lda <kid_y
-              suba #KID_ALTURA
-              suba kid_topo_tesouro
-              bcc kid_coleta_abaixo
+              suba #KID_HEIGHT
+              suba kid_top_treasure
+              bcc kid_pickup_below
               nega
               cmpa #32
-              bcc kid_sem_coleta
+              bcc kid_without_pickup
               leax a,x
               ldb #32
               pshs a
               subb ,s+
-              bra kid_coleta_intersecao
-kid_coleta_abaixo:
-              cmpa kid_linhas_tesouro
-              bcc kid_sem_coleta
+              bra kid_pickup_intersection
+kid_pickup_below:
+              cmpa kid_lines_treasure
+              bcc kid_without_pickup
               leau a,u
               nega
-              adda kid_linhas_tesouro
-              sta kid_linhas_tesouro
-kid_coleta_intersecao:
-              cmpb kid_linhas_tesouro
-              bcs kid_coleta_contagem
-              ldb kid_linhas_tesouro
-kid_coleta_contagem:
-              stb kid_linhas_tesouro
-kid_coleta_linha:
+              adda kid_lines_treasure
+              sta kid_lines_treasure
+kid_pickup_intersection:
+              cmpb kid_lines_treasure
+              bcs kid_pickup_count
+              ldb kid_lines_treasure
+kid_pickup_count:
+              stb kid_lines_treasure
+kid_pickup_line:
               lda ,x+
               ldb <kid_x
               subb #27
-              beq kid_coleta_testar
-              bmi kid_coleta_esquerda
-kid_coleta_direita:
+              beq kid_pickup_test
+              bmi kid_pickup_left
+kid_pickup_right:
               lsra
               lsra
               decb
-              bne kid_coleta_direita
-              bra kid_coleta_testar
-kid_coleta_esquerda:
+              bne kid_pickup_right
+              bra kid_pickup_test
+kid_pickup_left:
               lsla
               lsla
               incb
-              bne kid_coleta_esquerda
-kid_coleta_testar:
+              bne kid_pickup_left
+kid_pickup_test:
               bita ,u+
-              bne kid_marcar_tesouro
-              dec kid_linhas_tesouro
-              bne kid_coleta_linha
-kid_sem_coleta:
+              bne kid_mark_treasure
+              dec kid_lines_treasure
+              bne kid_pickup_line
+kid_without_pickup:
               rts
 
 ; Type 1 is worth 1,000, 2 is worth 2,000, up to 7, as in ZX81.
-kid_marcar_tesouro:
-              jsr kid_bit_tesouro
+kid_mark_treasure:
+              jsr kid_bit_treasure
               ora ,x
               sta ,x
-              tst <kid_entrada_teste
-              bne kid_pontos_fim   ; discard by overlay in jump with Enter
+              tst <kid_entry_test
+              bne kid_points_end   ; discard by overlay in jump with Enter
               lda #5
-              jsr KID_EFEITO
-              ldx #placar+9
+              jsr KID_EFFECT
+              ldx #scoreboard+9
               lda ,x
-              adda kid_tipo_tesouro
-kid_somar_digito:
+              adda kid_kind_treasure
+kid_add_digit:
               cmpa #$3A
-              bcs kid_gravar_pontos
+              bcs kid_write_points
               suba #10
               sta ,x
-              cmpx #placar+7
-              beq kid_pontos_fim
+              cmpx #scoreboard+7
+              beq kid_points_end
               lda ,-x
               inca
-              bra kid_somar_digito
-kid_gravar_pontos:
+              bra kid_add_digit
+kid_write_points:
               sta ,x
-kid_pontos_fim:
+kid_points_end:
               rts
 
-kid_desenhar_pontos:
-              ldx pagina_oculta
+kid_draw_points:
+              ldx hidden_page
               leax 5767,x
-              ldu #placar+7
+              ldu #scoreboard+7
               ldb #6
-              jsr KID_PONTOS_DEMO
+              jsr KID_POINTS_DEMO
               ldy #1
-              jsr cena_texto
-              lda <kid_codigo
-              cmpa #KID_TESTES
-              beq kid_pontos_fim
-              ldx pagina_oculta
+              jsr scene_text
+              lda <kid_code
+              cmpa #KID_TESTS
+              beq kid_points_end
+              ldx hidden_page
               leax 5791,x
-              ldu #placar+31
+              ldu #scoreboard+31
               ldb #1
               ldy #1
-              jmp cena_texto
+              jmp scene_text
 
 ; The bottom under the treasure and conserved to take the graph in the same step.
-kid_desenhar_tesouro:
-              ldu kid_cache_atual
+kid_draw_treasure:
+              ldu kid_cache_current
               ldd #0
-              std KID_CACHE_TESOURO_ENDERECO,u
-              jsr kid_tesouro_disponivel
-              bcc kid_sem_tesouro_visivel
-              ldx pagina_oculta
+              std 8,u
+              jsr kid_treasure_available
+              bcc kid_without_treasure_visible
+              ldx hidden_page
               bita #8
-              bne kid_salvar_tesouro_inferior
+              bne kid_save_treasure_lower
               leax 2202,x
-              bra kid_salvar_tesouro
-kid_salvar_tesouro_inferior:
+              bra kid_save_treasure
+kid_save_treasure_lower:
               leax 4506,x
-kid_salvar_tesouro:
-              ldu kid_cache_atual
-              stx KID_CACHE_TESOURO_ENDERECO,u
-              ldu KID_CACHE_TESOURO_FUNDO,u
+kid_save_treasure:
+              ldu kid_cache_current
+              stx 8,u
+              ldu 10,u
               ldy #40
-kid_salvar_linha_tesouro:
+kid_save_line_treasure:
               ldd ,x
               std ,u++
               lda 2,x
               sta ,u+
               leax 32,x
               leay -1,y
-              bne kid_salvar_linha_tesouro
-              jmp tesouro
-kid_sem_tesouro_visivel:
+              bne kid_save_line_treasure
+              jmp treasure
+kid_without_treasure_visible:
               rts
 
-kid_restaurar_tesouro:
-              ldu kid_cache_atual
-              ldx KID_CACHE_TESOURO_ENDERECO,u
-              beq kid_restaurou_tesouro
-              ldu KID_CACHE_TESOURO_FUNDO,u
+kid_restore_treasure:
+              ldu kid_cache_current
+              ldx 8,u
+              beq kid_restored_treasure
+              ldu 10,u
               ldy #40
-kid_restaurar_linha_tesouro:
+kid_restore_line_treasure:
               ldd ,u++
               std ,x
               lda ,u+
               sta 2,x
               leax 32,x
               leay -1,y
-              bne kid_restaurar_linha_tesouro
-kid_restaurou_tesouro:
+              bne kid_restore_line_treasure
+kid_restored_treasure:
               rts
 
-kid_tipo_tesouro:
+kid_kind_treasure:
               fcb 0
-kid_linhas_tesouro:
+kid_lines_treasure:
               fcb 0
-kid_topo_tesouro:
+kid_top_treasure:
               fcb 0
 ; --- kid_aranhas.inc ---
 ; In each frame the drawing routine registers central column and height of the
 ; The green mask of the body excludes the beige thread from the colisao.
-kid_fase_aranha:
-              lda fase_sala
+kid_phase_spider:
+              lda phase_room
               rts
 
-kid_registrar_aranha:
+kid_record_spider:
               pshs a,x
               tfr x,d
               andb #31
-              ldx kid_aranha_cursor
+              ldx kid_spider_cursor
               stb ,x+
               lda ,s
               sta ,x+
-              stx kid_aranha_cursor
+              stx kid_spider_cursor
               puls a,x,pc
 
-kid_colisao_aranhas:
-              ldb kid_num_aranhas
-              beq kid_sem_colisao_aranha
+kid_collision_spiders:
+              ldb kid_num_spiders
+              beq kid_without_collision_spider
               pshs b
-              ldy #kid_aranha_posicoes
-kid_testar_aranha:
+              ldy #kid_spider_positions
+kid_test_spider:
               lda <kid_x
               suba ,y
               adda #3
               cmpa #7
-              bcc kid_proxima_colisao_aranha
+              bcc kid_next_collision_spider
               ldx #kid_bits
               lda a,x
-              sta kid_aranha_bit
-              ldu #kid_aranha_mascara_fechada
-              bsr kid_fase_aranha
+              sta kid_spider_bit
+              ldu #kid_spider_mask_closed
+              bsr kid_phase_spider
               bita #1
-              beq kid_altura_aranha
-              ldu #kid_aranha_mascara_aberta
-kid_altura_aranha:
+              beq kid_height_spider
+              ldu #kid_spider_mask_open
+kid_height_spider:
               lda <kid_y
-              suba #KID_ALTURA
+              suba #KID_HEIGHT
               suba 1,y
-              bcc kid_sobrepor_aranha
+              bcc kid_overlay_spider
               lda <kid_y
               suba 1,y
-              bcs kid_proxima_colisao_aranha
-              beq kid_proxima_colisao_aranha
-              bra kid_aranha_contagem
-kid_sobrepor_aranha:
-              cmpa #kid_aranha_mascara_fechada_fim-kid_aranha_mascara_fechada
-              bcc kid_proxima_colisao_aranha
+              bcs kid_next_collision_spider
+              beq kid_next_collision_spider
+              bra kid_spider_count
+kid_overlay_spider:
+              cmpa #kid_spider_mask_closed_end-kid_spider_mask_closed
+              bcc kid_next_collision_spider
               leau a,u
               nega
-              adda #kid_aranha_mascara_fechada_fim-kid_aranha_mascara_fechada
-              cmpa #KID_ALTURA
-              bcs kid_aranha_contagem
-              lda #KID_ALTURA
-kid_aranha_contagem:
+              adda #kid_spider_mask_closed_end-kid_spider_mask_closed
+              cmpa #KID_HEIGHT
+              bcs kid_spider_count
+              lda #KID_HEIGHT
+kid_spider_count:
               tfr a,b
-              lda kid_aranha_bit
-kid_aranha_linha:
+              lda kid_spider_bit
+kid_spider_line:
               bita ,u+
-              bne kid_tocou_aranha
+              bne kid_touched_spider
               decb
-              bne kid_aranha_linha
-kid_proxima_colisao_aranha:
+              bne kid_spider_line
+kid_next_collision_spider:
               leay 2,y
               dec ,s
-              bne kid_testar_aranha
+              bne kid_test_spider
               leas 1,s
-kid_sem_colisao_aranha:
+kid_without_collision_spider:
               andcc #$FE
               rts
-kid_tocou_aranha:
+kid_touched_spider:
               leas 1,s
               orcc #1
               rts
 
-kid_num_aranhas:
+kid_num_spiders:
               fcb 0
-kid_aranha_posicoes:
+kid_spider_positions:
               fcb 0,0,0,0,0,0
-kid_aranha_cursor:
+kid_spider_cursor:
               fdb 0
-kid_aranha_bit:
+kid_spider_bit:
               fcb 0
 
-kid_mascara_piso:
+kid_mask_floor:
               fdb 0
-kid_metade_piso:
+kid_half_floor:
               fcb 0
-kid_fase_piso:
+kid_phase_floor:
               fcb 0
-kid_elevador_y:
+kid_lift_y:
               fcb 0
-kid_elevador_anterior:
+kid_lift_previous:
               fcb 0
-kid_corda_x:
+kid_vine_x:
               fcb 0
-kid_corda_y:
+kid_vine_y:
               fcb 0
-kid_corda_altura:
+kid_vine_height:
               fcb 0
-kid_corda_candidata:
+kid_vine_candidate:
               fcb 0
-kid_corda_amostra:
+kid_vine_sample:
               fcb 0
-kid_entrada_x:
+kid_entry_x:
               fcb 0
-kid_morte:
+kid_death:
               fcb 0
-kid_elevador_ativo:
+kid_lift_active:
               fcb 0
-kid_agua_y:
+kid_water_y:
               fcb 0
-kid_fase_queda:
+kid_phase_fall:
               fcb 0
-kid_origem_queda:
+kid_origin_fall:
               fcb 0
-kid_origem:
+kid_origin:
               fdb 0
-kid_origem_corda:
+kid_origin_vine:
               fcb 0
-kid_meio:
+kid_half:
               fcb 0
-kid_meio_coluna:
+kid_half_column:
               fcb 0
-kid_subquadro:
+kid_subframe:
               fcb 0
-
-; --- Score display and resident engine state ---
-mostrar_numero:
-              ldx pagina_oculta
+display_number:
+              ldx hidden_page
               leax 5632,x          ; bottom track first line, y=176
               lda #$DF             ; Cyan band of the SG24 wheel
               ldb #32
               ldy #4
-              jsr retangulo
-              ldd sala
-              ldx #placar+20
+              jsr rectangle
+              ldd room
+              ldx #scoreboard+20
               ldu #100
-              bsr digito_decimal
+              bsr digit_decimal
               ldu #10
-              bsr digito_decimal
+              bsr digit_decimal
               orb #$30
               stb ,x
-              ldx pagina_oculta
+              ldx hidden_page
               leax 5760,x
-              ldu #placar
+              ldu #scoreboard
               ldb #32
               ldy #1
-              lda <kid_codigo
-              cmpa #KID_TESTES
-              beq mostrar_infinitas
-              jmp cena_texto
+              lda <kid_code
+              cmpa #KID_TESTS
+              beq display_infinite
+              jmp scene_text
 
-mostrar_infinitas:
+display_infinite:
               ldb #14
-              jsr cena_texto
+              jsr scene_text
               leax -370,x          ; go back to the first row and advance 14 columns
-              ldu #placar+15
+              ldu #scoreboard+15
               ldb #8
               ldy #1
-              jsr cena_texto
+              jsr scene_text
               leax -376,x          ; first line, after the room number
-              ldu #texto_infinitas
+              ldu #text_infinite
               ldb #10
               ldy #1
-              jmp cena_texto
-texto_infinitas:
-              fcb $20,9,14,6,9,14,9,20,1,19
+              jmp scene_text
+text_infinite:
+              fcb $20,$09,$0E,$06,$09,$0E,$09,$14,$05,$20
 
-digito_decimal:
+digit_decimal:
               pshs a
               lda #$30
               sta ,x
               puls a
               pshs u
-subtrair_digito:
+subtract_digit:
               cmpd ,s
-              bcs fim_digito
+              bcs end_digit
               subd ,s
               inc ,x
-              bra subtrair_digito
-fim_digito:
+              bra subtract_digit
+end_digit:
               puls u
               leax 1,x
               rts
 
-pagina_oculta:
+hidden_page:
               fdb 0
-registro:
+record:
               fdb 0
-corda_espelho:
+vine_mirror:
               fcb 0
-cor_onda:
+color_wave:
               fcb 0
-fase_onda:
+phase_wave:
               fcb 0
-cor_piso:
+color_floor:
               fcb 0
-mascara_parede:
+mask_wall:
               fcb 0
-fase_parede:
+phase_wall:
               fcb 0
-aranhas_alturas:
+spiders_heights:
               fcb 0
-paineis_restantes:
+panels_remaining:
               fcb 0
-; SCORE 000000  ROOM 001  LIVES 9
-placar:
-    fcb $10,$0F,$0E,$14,$0F,$13,$20,$30,$30,$30,$30,$30,$30,$20,$20,$14
-    fcb $05,$0C,$01,$20,$30,$30,$31,$20,$20,$16,$09,$04,$01,$13,$20,$39
+; SCORE  000000  ROOM 001  LIVES 9
+scoreboard:
+    fcb $13,$03,$0F,$12,$05,$20,$20,$30,$30,$30,$30,$30,$30,$20,$20,$12
+    fcb $0F,$0F,$0D,$20,$30,$30,$31,$20,$20,$0C,$09,$16,$05,$13,$20,$39
 
-
-
-estado_teclas:
+state_keys:
               fcb 0
-sala:
+room:
               fdb 0
-pagina_visivel:
+visible_page:
               fcb 0
-limite_salas:
+limit_rooms:
               fdb 0
-fase_sala:
+phase_room:
               fcb 0
 
 
-
-; --- Ten-byte room records ---
-; registro_previa_zero starts at room 000 and serves as the index base.
-; U = registro_previa_zero + 10 × room number. Records 001–313 follow
-; in order. The ending in room 313 has its own handler.
-quantidade_salas equ 313
+count_rooms equ 313
 ; The forecast record of 000 occupies the ten bytes immediately before 001.
-; Layout shared with the ZX81, using zero-based byte indices.
-;   0, 1  Upper creatures. High nibble = 16-pixel column, low nibble = type.
-;   2     Movement indices. High nibble = upper band, low nibble = lower band.
-;   3     Lake in bits 7–5. Treasure in bits 4–0. Bit 4 marks pickup in RAM.
-;   4     Top border. Bits 7–6 select clouds. Without clouds, encodes spiders,
-;         crushing walls, or the skull, depending on the value.
-;   5     Rotating floor (7–6), elevator (5–4), standard walls (3–0).
-;   6     Floor color (7) and mask index (6–0). Index zero opens and closes.
-;   7     Blinking hole (7), blinking walls (6–4), carapeba (3),
-;         vine (2), number of lake crocodiles (1–0).
-;   8, 9  Lower creatures, using the same format as bytes 0 and 1.
-; Room 000. The unified source generator numbers the remaining records.
-registro_previa_zero:
+room_zero_preview_record:
     fcb $00,$00,$00,$00,$40,$0A,$06,$00,$75,$00
-registros:
+room_records:
     fcb $00,$00,$00,$00,$41,$00,$02,$00,$75,$00  ; record 001
     fcb $00,$00,$00,$00,$42,$00,$03,$00,$75,$00  ; record 002
     fcb $00,$00,$01,$00,$43,$00,$04,$00,$75,$00  ; record 003
@@ -7188,14 +6996,12 @@ registros:
     fcb $00,$00,$00,$80,$5F,$00,$82,$08,$00,$00  ; record 311
     fcb $71,$00,$00,$C7,$7F,$00,$02,$00,$00,$00  ; record 312
     fcb $00,$00,$00,$A0,$07,$04,$12,$00,$00,$00  ; record 313
-fim_registros:
-muros_peixe_089 equ registro_previa_zero+895 ; room 89, byte 5 (bits 0 and 1)
-peixe_rastejante_089 equ registro_previa_zero+898 ; Room 89, byte 8 (first bottom slot)
-
-; --- Scenery profiles and masks ---
-mascaras_piso:
+room_records_end:
+brick_walls_fish_089 equ room_zero_preview_record+895 ; room 89, byte 5 (bits 0 and 1)
+fish_crawling_089 equ room_zero_preview_record+898 ; Room 89, byte 8 (first bottom slot)
+masks_floor:
     fcb $FF,$FF,$FF,$FF  ; index 0: solid floor
-formas_chao:
+shapes_ground:
      fcb $00,$00,$00,$00
     fcb $FF,$FF,$FF,$FF
     fcb $FF,$FC,$3F,$FF
@@ -7324,309 +7130,292 @@ formas_chao:
     fcb $FF,$00,$FF,$00
     fcb $FF,$00,$FF,$00
 
-fim_mascaras_piso:
-posicoes_paredes:
+end_masks_floor:
+positions_walls:
     fdb 1409,1435,3713,3739  ; row 44/116, columns 1/27
-fim_posicoes:
+end_positions:
 
 ; --- kid_sg24.inc ---
 ; Generated by python3 -m CoCo.port.gerar_kid_sg24.
-; --- Kid K. Sador pose index for land and vine ---
-; Walking frames 0–2 and vine frame 3, for each direction.
-; Each pose lists (repeat count, index) pairs into kid_linhas.
 kid_poses:
-    fdb kid_direita_0
-    fdb kid_direita_1
-    fdb kid_direita_2
-    fdb kid_direita_3
-    fdb kid_esquerda_0
-    fdb kid_esquerda_1
-    fdb kid_esquerda_2
-    fdb kid_esquerda_3
-kid_direita_0:
+    fdb kid_right_0
+    fdb kid_right_1
+    fdb kid_right_2
+    fdb kid_right_3
+    fdb kid_left_0
+    fdb kid_left_1
+    fdb kid_left_2
+    fdb kid_left_3
+kid_right_0:
     fcb $02,$00,$02,$01,$03,$02,$01,$01,$04,$03,$04,$04,$04,$05,$08,$06
     fcb $04,$07,$00
-kid_direita_1:
+kid_right_1:
     fcb $02,$00,$02,$01,$03,$02,$01,$01,$04,$03,$04,$04,$04,$05,$04,$08
     fcb $04,$09,$04,$0A,$00
-kid_direita_2:
+kid_right_2:
     fcb $02,$00,$02,$01,$03,$02,$01,$01,$04,$03,$04,$04,$04,$05,$04,$0B
     fcb $04,$0C,$04,$0D,$00
-kid_direita_3:
+kid_right_3:
     fcb $02,$00,$02,$01,$03,$02,$01,$01,$04,$0E,$04,$0F,$04,$05,$04,$10
     fcb $04,$11,$04,$12,$00
-kid_esquerda_0:
+kid_left_0:
     fcb $02,$13,$02,$14,$03,$15,$01,$14,$04,$16,$04,$17,$04,$18,$08,$19
     fcb $04,$07,$00
-kid_esquerda_1:
+kid_left_1:
     fcb $02,$13,$02,$14,$03,$15,$01,$14,$04,$16,$04,$17,$04,$18,$04,$10
     fcb $04,$1A,$04,$1B,$00
-kid_esquerda_2:
+kid_left_2:
     fcb $02,$13,$02,$14,$03,$15,$01,$14,$04,$16,$04,$17,$04,$18,$04,$1C
     fcb $04,$0C,$04,$1D,$00
-kid_esquerda_3:
+kid_left_3:
     fcb $02,$13,$02,$14,$03,$15,$01,$14,$04,$1E,$04,$1F,$04,$18,$04,$08
     fcb $04,$20,$04,$21,$00
-; --- Compiled scanlines for Kid on land and on the vine ---
-; FDB table indexed by the pose. Each routine draws one SG24 scanline at X.
-; The routine may modify A/B and flags. X stays on the same scanline.
-; Repeated labels point to shared code.
-kid_linhas:
-    fdb kid_linhas_0,kid_linhas_1,kid_linhas_2,kid_linhas_3,kid_linhas_4,kid_linhas_5,kid_linhas_6,kid_linhas_7,kid_linhas_8,kid_linhas_9,kid_linhas_10,kid_linhas_11,kid_linhas_12,kid_linhas_13,kid_linhas_14,kid_linhas_15,kid_linhas_16,kid_linhas_17,kid_linhas_18,kid_linhas_19,kid_linhas_20,kid_linhas_21,kid_linhas_22,kid_linhas_23,kid_linhas_24,kid_linhas_25,kid_linhas_26,kid_linhas_27,kid_linhas_28,kid_linhas_29,kid_linhas_30,kid_linhas_31,kid_linhas_32,kid_linhas_33
-; @sprites-compilados inicio kid_linhas
-kid_linhas_0:
+kid_lines:
+    fdb kid_lines_0,kid_lines_1,kid_lines_2,kid_lines_3,kid_lines_4,kid_lines_5,kid_lines_6,kid_lines_7,kid_lines_8,kid_lines_9,kid_lines_10,kid_lines_11,kid_lines_12,kid_lines_13,kid_lines_14,kid_lines_15,kid_lines_16,kid_lines_17,kid_lines_18,kid_lines_19,kid_lines_20,kid_lines_21,kid_lines_22,kid_lines_23,kid_lines_24,kid_lines_25,kid_lines_26,kid_lines_27,kid_lines_28,kid_lines_29,kid_lines_30,kid_lines_31,kid_lines_32,kid_lines_33
+kid_lines_0:
     ldd #$F5FF
     std ,x
     rts
-kid_linhas_1:
+kid_lines_1:
     ldd #$C5CF
     std ,x
     rts
-kid_linhas_2:
+kid_lines_2:
     ldd #$C5C5
     std ,x
     rts
-kid_linhas_3:
+kid_lines_3:
     ldd #$C5CA
     std ,x
     rts
-kid_linhas_4:
+kid_lines_4:
     ldd #$8F8A
     std 1,x
     rts
-kid_linhas_5:
+kid_lines_5:
     lda #$8A
     sta 1,x
     rts
-kid_linhas_6:
+kid_lines_6:
     lda #$BA
     sta 1,x
     rts
-kid_linhas_7:
+kid_lines_7:
     lda #$BF
     sta 1,x
     rts
-kid_linhas_8:
+kid_lines_8:
     ldd #$B5BF
     std ,x
     rts
-kid_linhas_9:
+kid_lines_9:
     ldd #$BFB5
     std ,x
     rts
-kid_linhas_10:
+kid_lines_10:
     ldd #$BAB5
     std ,x
     sta 2,x
     rts
-kid_linhas_11:
+kid_lines_11:
     ldd #$BAB5
     std 1,x
     rts
-kid_linhas_12:
+kid_lines_12:
     ldd #$BFBF
     std ,x
     sta 2,x
     rts
-kid_linhas_13:
+kid_lines_13:
     lda #$BA
     sta ,x
     rts
-kid_linhas_14:
+kid_lines_14:
     ldd #$C5CA
     std ,x
     lda #$85
     sta 2,x
     rts
-kid_linhas_15:
+kid_lines_15:
     ldd #$8F8F
     std 1,x
     rts
-kid_linhas_16:
+kid_lines_16:
     ldd #$BFBA
     std 1,x
     rts
-kid_linhas_17:
+kid_lines_17:
     lda #$BA
     sta 2,x
     rts
-kid_linhas_18:
+kid_lines_18:
     lda #$BF
     sta 2,x
     rts
-kid_linhas_19:
+kid_lines_19:
     ldd #$FFFA
     std 1,x
     rts
-kid_linhas_20:
+kid_lines_20:
     ldd #$CFCA
     std 1,x
     rts
-kid_linhas_21:
+kid_lines_21:
     ldd #$CACA
     std 1,x
     rts
-kid_linhas_22:
+kid_lines_22:
     ldd #$C5CA
     std 1,x
     rts
-kid_linhas_23:
+kid_lines_23:
     ldd #$858F
     std ,x
     rts
-kid_linhas_24:
+kid_lines_24:
     lda #$85
     sta 1,x
     rts
-kid_linhas_25:
+kid_lines_25:
     lda #$B5
     sta 1,x
     rts
-kid_linhas_26:
+kid_lines_26:
     ldd #$BABF
     std 1,x
     rts
-kid_linhas_27:
+kid_lines_27:
     ldd #$B5BA
     std ,x
     sta 2,x
     rts
-kid_linhas_28:
+kid_lines_28:
     ldd #$BAB5
     std ,x
     rts
-kid_linhas_29:
+kid_lines_29:
     lda #$B5
     sta 2,x
     rts
-kid_linhas_30:
+kid_lines_30:
     ldd #$8AC5
     std ,x
     lda #$CA
     sta 2,x
     rts
-kid_linhas_31:
+kid_lines_31:
     ldd #$8F8F
     std ,x
     rts
-kid_linhas_32:
+kid_lines_32:
     lda #$B5
     sta ,x
     rts
-kid_linhas_33:
+kid_lines_33:
     lda #$BF
     sta ,x
     rts
-; @sprites-compilados fim kid_linhas
-; --- Pose index for Kid shifted by four pixels ---
-; The pose uses kid_linhas_meio even when it reuses another descriptor.
-kid_poses_meio:
-    fdb kid_direita_0
-    fdb kid_direita_1
-    fdb kid_direita_2
-    fdb kid_meio_esquerda_0
-    fdb kid_meio_esquerda_1
-    fdb kid_meio_esquerda_2
-kid_meio_esquerda_0:
+kid_half_cell_poses:
+    fdb kid_right_0
+    fdb kid_right_1
+    fdb kid_right_2
+    fdb kid_half_left_0
+    fdb kid_half_left_1
+    fdb kid_half_left_2
+kid_half_left_0:
     fcb $02,$0E,$02,$0F,$03,$10,$01,$0F,$04,$11,$04,$12,$04,$13,$08,$14
     fcb $04,$07,$00
-kid_meio_esquerda_1:
+kid_half_left_1:
     fcb $02,$0E,$02,$0F,$03,$10,$01,$0F,$04,$11,$04,$12,$04,$13,$04,$15
     fcb $04,$16,$04,$17,$00
-kid_meio_esquerda_2:
+kid_half_left_2:
     fcb $02,$0E,$02,$0F,$03,$10,$01,$0F,$04,$11,$04,$12,$04,$13,$04,$18
     fcb $04,$0C,$04,$19,$00
-; --- Compiled scanlines for Kid shifted by four pixels ---
-; FDB table indexed by the pose. Each routine draws one SG24 scanline at X.
-; The routine may modify A/B and flags. X stays on the same scanline.
-; Repeated labels point to shared code.
-kid_linhas_meio:
-    fdb kid_linhas_19,kid_linhas_20,kid_linhas_21,kid_linhas_meio_3,kid_linhas_meio_4,kid_linhas_24,kid_linhas_25,kid_linhas_meio_7,kid_linhas_16,kid_linhas_meio_9,kid_linhas_meio_10,kid_linhas_meio_11,kid_linhas_meio_12,kid_linhas_32,kid_linhas_meio_14,kid_linhas_meio_15,kid_linhas_meio_16,kid_linhas_meio_17,kid_linhas_4,kid_linhas_meio_19,kid_linhas_17,kid_linhas_meio_21,kid_linhas_meio_22,kid_linhas_meio_23,kid_linhas_meio_24,kid_linhas_meio_25
-; @sprites-compilados inicio kid_linhas_meio
-kid_linhas_meio_3:
+kid_lines_half:
+    fdb kid_lines_19,kid_lines_20,kid_lines_21,kid_lines_half_3,kid_lines_half_4,kid_lines_24,kid_lines_25,kid_lines_half_7,kid_lines_16,kid_lines_half_9,kid_lines_half_10,kid_lines_half_11,kid_lines_half_12,kid_lines_32,kid_lines_half_14,kid_lines_half_15,kid_lines_half_16,kid_lines_half_17,kid_lines_4,kid_lines_half_19,kid_lines_17,kid_lines_half_21,kid_lines_half_22,kid_lines_half_23,kid_lines_half_24,kid_lines_half_25
+kid_lines_half_3:
     lda #$CF
     sta 1,x
     rts
-kid_linhas_meio_4:
+kid_lines_half_4:
     ldd #$858F
     std 1,x
     rts
-kid_linhas_meio_7:
+kid_lines_half_7:
     ldd #$B5BA
     std 1,x
     rts
-kid_linhas_meio_9:
+kid_lines_half_9:
     ldd #$B5BA
     std ,x
     lda #$BA
     sta 2,x
     rts
-kid_linhas_meio_10:
+kid_lines_half_10:
     lda #$B5
     sta ,x
     lda #$BF
     sta 2,x
     rts
-kid_linhas_meio_11:
+kid_lines_half_11:
     lda #$B5
     sta 1,x
     lda #$BA
     sta 3,x
     rts
-kid_linhas_meio_12:
+kid_lines_half_12:
     ldd #$B5BF
     std ,x
     ldd #$BFBA
     std 2,x
     rts
-kid_linhas_meio_14:
+kid_lines_half_14:
     ldd #$F5FF
     std 1,x
     rts
-kid_linhas_meio_15:
+kid_lines_half_15:
     ldd #$C5CF
     std 1,x
     rts
-kid_linhas_meio_16:
+kid_lines_half_16:
     ldd #$C5C5
     std 1,x
     rts
-kid_linhas_meio_17:
+kid_lines_half_17:
     lda #$CF
     sta 2,x
     rts
-kid_linhas_meio_19:
+kid_lines_half_19:
     lda #$8A
     sta 2,x
     rts
-kid_linhas_meio_21:
+kid_lines_half_21:
     ldd #$B5BF
     std 1,x
     rts
-kid_linhas_meio_22:
+kid_lines_half_22:
     ldd #$B5B5
     std 1,x
     lda #$BA
     sta 3,x
     rts
-kid_linhas_meio_23:
+kid_lines_half_23:
     lda #$BF
     sta 1,x
     lda #$BA
     sta 3,x
     rts
-kid_linhas_meio_24:
+kid_lines_half_24:
     lda #$B5
     sta ,x
     lda #$BA
     sta 2,x
     rts
-kid_linhas_meio_25:
+kid_lines_half_25:
     lda #$BA
     sta 3,x
     rts
-; @sprites-compilados fim kid_linhas_meio
-kid_mascaras_colisao:
+kid_masks_collision:
     fcb $1C,$1C,$1C,$1C,$14,$14,$14,$1C,$18,$18,$18,$18,$0E,$0E,$0E,$0E
     fcb $08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$0C,$0C,$0C,$0C
     fcb $1C,$1C,$1C,$1C,$14,$14,$14,$1C,$18,$18,$18,$18,$0E,$0E,$0E,$0E
@@ -7643,491 +7432,462 @@ kid_mascaras_colisao:
     fcb $04,$04,$04,$04,$24,$24,$24,$24,$3F,$3F,$3F,$3F,$01,$01,$01,$01
     fcb $0E,$0E,$0E,$0E,$0A,$0A,$0A,$0E,$26,$26,$26,$26,$3C,$3C,$3C,$3C
     fcb $04,$04,$04,$04,$1C,$1C,$1C,$1C,$10,$10,$10,$10,$30,$30,$30,$30
-; --- Treasure pose index ---
-kid_tesouros_demo:
-    fdb kid_tesouro_demo_1,kid_tesouro_demo_2,kid_tesouro_demo_3,kid_tesouro_demo_4,kid_tesouro_demo_5,kid_tesouro_demo_6,kid_tesouro_demo_7
-; 01 · Silver Coin · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_1:
+demo_kid_treasures:
+    fdb kid_treasure_demo_1,kid_treasure_demo_2,kid_treasure_demo_3,kid_treasure_demo_4,kid_treasure_demo_5,kid_treasure_demo_6,kid_treasure_demo_7
+kid_treasure_demo_1:
     fcb $0C,$00,$02,$01,$02,$02,$02,$03,$02,$04,$01,$05,$01,$06,$02,$07
     fcb $01,$06,$01,$08,$01,$06,$01,$05,$02,$04,$02,$03,$02,$02,$02,$01
     fcb $00
-; 02 · Money Bag · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_2:
+kid_treasure_demo_2:
     fcb $0B,$00,$01,$09,$01,$02,$01,$01,$03,$02,$04,$09,$02,$0A,$02,$0B
     fcb $02,$0A,$02,$0C,$02,$0A,$02,$09,$02,$02,$01,$01,$00
-; 03 · Jewel Chest · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_3:
+kid_treasure_demo_3:
     fcb $01,$0D,$03,$0E,$08,$0F,$0C,$10,$08,$0F,$04,$00,$00
-; 04 · Gold Coin · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_4:
+kid_treasure_demo_4:
     fcb $0C,$00,$02,$11,$02,$12,$02,$13,$02,$14,$01,$15,$01,$16,$02,$17
     fcb $01,$16,$01,$18,$01,$16,$01,$15,$02,$14,$02,$13,$02,$12,$02,$11
     fcb $00
-; 05 · Diamond Medallion · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_5:
+kid_treasure_demo_5:
     fcb $0A,$00,$01,$05,$01,$14,$01,$02,$01,$12,$01,$02,$01,$19,$01,$09
     fcb $01,$19,$01,$04,$01,$14,$01,$0B,$01,$1A,$01,$04,$01,$14,$01,$0C
     fcb $01,$1B,$01,$04,$01,$14,$01,$09,$01,$19,$01,$09,$01,$12,$01,$02
     fcb $01,$12,$01,$04,$01,$15,$00
-; 06 · Valuable Banknote · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_6:
+kid_treasure_demo_6:
     fcb $01,$1C,$01,$1D,$06,$1E,$01,$1C,$01,$1D,$01,$1C,$01,$1D,$01,$1C
     fcb $01,$1D,$01,$1C,$01,$1D,$01,$1C,$01,$1D,$01,$1C,$01,$1D,$06,$1E
     fcb $01,$1C,$01,$1D,$01,$1C,$01,$1D,$01,$1C,$01,$1D,$03,$1E,$01,$1C
     fcb $00
-; 07 · Precious Chest · kid_tesouros_demo_linhas bank
-kid_tesouro_demo_7:
+kid_treasure_demo_7:
     fcb $08,$00,$01,$11,$03,$12,$01,$14,$02,$1A,$01,$14,$02,$1B,$01,$14
     fcb $01,$19,$01,$14,$02,$1A,$01,$14,$02,$1B,$01,$14,$01,$19,$01,$14
     fcb $02,$1A,$01,$14,$02,$1B,$01,$14,$01,$19,$00
-; --- Compiled treasure scanlines ---
-; FDB table indexed by the pose. Each routine draws one SG24 scanline at X.
-; The routine may modify A/B and flags. X stays on the same scanline.
-; Repeated labels point to shared code.
-kid_tesouros_demo_linhas:
-    fdb kid_tesouros_demo_linhas_0,kid_linhas_meio_3,kid_tesouros_demo_linhas_2,kid_tesouros_demo_linhas_3,kid_tesouros_demo_linhas_4,kid_tesouros_demo_linhas_5,kid_tesouros_demo_linhas_6,kid_tesouros_demo_linhas_7,kid_tesouros_demo_linhas_8,kid_tesouros_demo_linhas_9,kid_tesouros_demo_linhas_10,kid_tesouros_demo_linhas_11,kid_tesouros_demo_linhas_12,kid_tesouros_demo_linhas_13,kid_tesouros_demo_linhas_14,kid_tesouros_demo_linhas_15,kid_tesouros_demo_linhas_16,kid_tesouros_demo_linhas_17,kid_tesouros_demo_linhas_18,kid_tesouros_demo_linhas_19,kid_tesouros_demo_linhas_20,kid_tesouros_demo_linhas_21,kid_tesouros_demo_linhas_22,kid_tesouros_demo_linhas_23,kid_tesouros_demo_linhas_24,kid_tesouros_demo_linhas_25,kid_tesouros_demo_linhas_26,kid_tesouros_demo_linhas_27,kid_tesouros_demo_linhas_28,kid_tesouros_demo_linhas_29,kid_tesouros_demo_linhas_30
-; @sprites-compilados inicio kid_tesouros_demo_linhas
-kid_tesouros_demo_linhas_0:
+demo_kid_treasures_lines:
+    fdb demo_kid_treasures_lines_0,kid_lines_half_3,demo_kid_treasures_lines_2,demo_kid_treasures_lines_3,demo_kid_treasures_lines_4,demo_kid_treasures_lines_5,demo_kid_treasures_lines_6,demo_kid_treasures_lines_7,demo_kid_treasures_lines_8,demo_kid_treasures_lines_9,demo_kid_treasures_lines_10,demo_kid_treasures_lines_11,demo_kid_treasures_lines_12,demo_kid_treasures_lines_13,demo_kid_treasures_lines_14,demo_kid_treasures_lines_15,demo_kid_treasures_lines_16,demo_kid_treasures_lines_17,demo_kid_treasures_lines_18,demo_kid_treasures_lines_19,demo_kid_treasures_lines_20,demo_kid_treasures_lines_21,demo_kid_treasures_lines_22,demo_kid_treasures_lines_23,demo_kid_treasures_lines_24,demo_kid_treasures_lines_25,demo_kid_treasures_lines_26,demo_kid_treasures_lines_27,demo_kid_treasures_lines_28,demo_kid_treasures_lines_29,demo_kid_treasures_lines_30
+demo_kid_treasures_lines_0:
     rts
-kid_tesouros_demo_linhas_2:
+demo_kid_treasures_lines_2:
     ldd #$C5CF
     std ,x
     lda #$CA
     sta 2,x
     rts
-kid_tesouros_demo_linhas_3:
+demo_kid_treasures_lines_3:
     lda #$C5
     sta ,x
     lda #$CA
     sta 2,x
     rts
-kid_tesouros_demo_linhas_4:
+demo_kid_treasures_lines_4:
     lda #$CF
     sta ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_5:
+demo_kid_treasures_lines_5:
     lda #$CA
     sta ,x
     lda #$C5
     sta 2,x
     rts
-kid_tesouros_demo_linhas_6:
+demo_kid_treasures_lines_6:
     ldd #$CACF
     std ,x
     lda #$C5
     sta 2,x
     rts
-kid_tesouros_demo_linhas_7:
+demo_kid_treasures_lines_7:
     ldd #$CACA
     std ,x
     lda #$C5
     sta 2,x
     rts
-kid_tesouros_demo_linhas_8:
+demo_kid_treasures_lines_8:
     ldd #$CAC5
     std ,x
     lda #$C5
     sta 2,x
     rts
-kid_tesouros_demo_linhas_9:
+demo_kid_treasures_lines_9:
     ldd #$CFCF
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_10:
+demo_kid_treasures_lines_10:
     ldd #$CFC0
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_11:
+demo_kid_treasures_lines_11:
     ldd #$CFC5
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_12:
+demo_kid_treasures_lines_12:
     ldd #$CFCA
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_13:
+demo_kid_treasures_lines_13:
     lda #$FF
     sta 1,x
     rts
-kid_tesouros_demo_linhas_14:
+demo_kid_treasures_lines_14:
     ldd #$F5FF
     std ,x
     lda #$FA
     sta 2,x
     rts
-kid_tesouros_demo_linhas_15:
+demo_kid_treasures_lines_15:
     ldd #$FFFF
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_16:
+demo_kid_treasures_lines_16:
     ldd #$6464
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_17:
+demo_kid_treasures_lines_17:
     lda #$9F
     sta 1,x
     rts
-kid_tesouros_demo_linhas_18:
+demo_kid_treasures_lines_18:
     ldd #$959F
     std ,x
     lda #$9A
     sta 2,x
     rts
-kid_tesouros_demo_linhas_19:
+demo_kid_treasures_lines_19:
     lda #$95
     sta ,x
     lda #$9A
     sta 2,x
     rts
-kid_tesouros_demo_linhas_20:
+demo_kid_treasures_lines_20:
     lda #$9F
     sta ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_21:
+demo_kid_treasures_lines_21:
     lda #$9A
     sta ,x
     lda #$95
     sta 2,x
     rts
-kid_tesouros_demo_linhas_22:
+demo_kid_treasures_lines_22:
     ldd #$9A9F
     std ,x
     lda #$95
     sta 2,x
     rts
-kid_tesouros_demo_linhas_23:
+demo_kid_treasures_lines_23:
     ldd #$9A9A
     std ,x
     lda #$95
     sta 2,x
     rts
-kid_tesouros_demo_linhas_24:
+demo_kid_treasures_lines_24:
     ldd #$9A95
     std ,x
     lda #$95
     sta 2,x
     rts
-kid_tesouros_demo_linhas_25:
+demo_kid_treasures_lines_25:
     ldd #$9F9F
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_26:
+demo_kid_treasures_lines_26:
     ldd #$9F95
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_27:
+demo_kid_treasures_lines_27:
     ldd #$9F9A
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_28:
+demo_kid_treasures_lines_28:
     ldd #$648F
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_29:
+demo_kid_treasures_lines_29:
     ldd #$64DF
     std ,x
     sta 2,x
     rts
-kid_tesouros_demo_linhas_30:
+demo_kid_treasures_lines_30:
     lda #$64
     sta ,x
     sta 2,x
     rts
-; @sprites-compilados fim kid_tesouros_demo_linhas
-kid_tesouro_mascaras:
-    fdb kid_tesouro_demo_1_mascara,kid_tesouro_demo_2_mascara,kid_tesouro_demo_3_mascara,kid_tesouro_demo_4_mascara,kid_tesouro_demo_5_mascara,kid_tesouro_demo_6_mascara,kid_tesouro_demo_7_mascara
-kid_tesouro_demo_1_mascara:
+kid_treasure_masks:
+    fdb kid_treasure_demo_1_mask,kid_treasure_demo_2_mask,kid_treasure_demo_3_mask,kid_treasure_demo_4_mask,kid_treasure_demo_5_mask,kid_treasure_demo_6_mask,kid_treasure_demo_7_mask
+kid_treasure_demo_1_mask:
     fcb $24,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$0C,$0C,$1E
     fcb $1E,$12,$12,$33,$33,$21,$2D,$29,$29,$2D,$25,$2D,$21,$33,$33,$12
     fcb $12,$1E,$1E,$0C,$0C
-kid_tesouro_demo_2_mascara:
+kid_treasure_demo_2_mask:
     fcb $24,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$3F,$1E,$0C,$1E
     fcb $1E,$1E,$3F,$3F,$3F,$3F,$33,$33,$37,$37,$33,$33,$3B,$3B,$33,$33
     fcb $3F,$3F,$1E,$1E,$0C
-kid_tesouro_demo_3_mascara:
+kid_treasure_demo_3_mask:
     fcb $28,$00,$00,$00,$00,$0C,$1E,$1E,$1E,$3F,$3F,$3F,$3F,$3F,$3F,$3F
     fcb $3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F
     fcb $3F,$3F,$3F,$3F,$3F,$00,$00,$00,$00
-kid_tesouro_demo_4_mascara:
+kid_treasure_demo_4_mask:
     fcb $24,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$0C,$0C,$1E
     fcb $1E,$12,$12,$33,$33,$21,$2D,$29,$29,$2D,$25,$2D,$21,$33,$33,$12
     fcb $12,$1E,$1E,$0C,$0C
-kid_tesouro_demo_5_mascara:
+kid_treasure_demo_5_mask:
     fcb $24,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$21,$33,$1E,$1E,$1E
     fcb $3F,$3F,$3F,$33,$33,$37,$37,$33,$33,$3B,$3B,$33,$33,$3F,$3F,$3F
     fcb $1E,$1E,$1E,$33,$21
-kid_tesouro_demo_6_mascara:
+kid_treasure_demo_6_mask:
     fcb $24,$3F,$3F,$33,$33,$33,$33,$33,$33,$3F,$3F,$3F,$3F,$3F,$3F,$3F
     fcb $3F,$3F,$3F,$3F,$3F,$33,$33,$33,$33,$33,$33,$3F,$3F,$3F,$3F,$3F
     fcb $3F,$33,$33,$33,$3F
-kid_tesouro_demo_7_mascara:
+kid_treasure_demo_7_mask:
     fcb $24,$00,$00,$00,$00,$00,$00,$00,$00,$0C,$1E,$1E,$1E,$33,$37,$37
     fcb $33,$3B,$3B,$33,$3F,$33,$37,$37,$33,$3B,$3B,$33,$3F,$33,$37,$37
     fcb $33,$3B,$3B,$33,$3F
-; --- Lake crocodile and giant spider pose index ---
-; Each entry stores (repeat count, index) pairs into animais_linhas_compiladas.
-; The table has two pointers per index, for even and odd scanlines.
-jacare_lago_fechado:
+lake_crocodile_closed:
     fcb $08,$00,$01,$01,$03,$02,$01,$03,$02,$04,$01,$05,$04,$06,$03,$07
     fcb $01,$08,$01,$09,$02,$0A,$01,$0B,$04,$00,$00
-jacare_lago_aberto:
+lake_crocodile_open:
     fcb $04,$00,$01,$0C,$03,$0D,$01,$0E,$02,$0F,$01,$10,$03,$11,$01,$12
     fcb $04,$13,$01,$14,$02,$15,$01,$16,$03,$17,$01,$18,$04,$00,$00
-aranha_pose_fechada:
+spider_pose_closed:
     fcb $08,$19,$08,$1A,$01,$1B,$02,$1C,$02,$1D,$02,$1E,$01,$1F,$01,$20
     fcb $02,$21,$01,$22,$03,$23,$01,$24,$04,$25,$01,$26,$03,$27,$01,$22
     fcb $02,$21,$01,$20,$01,$28,$02,$29,$05,$2A,$01,$2B,$03,$2C,$00
-aranha_pose_aberta:
+spider_pose_open:
     fcb $08,$19,$08,$1A,$01,$1B,$02,$1C,$02,$1D,$02,$1E,$01,$1F,$01,$20
     fcb $02,$21,$01,$22,$03,$23,$01,$24,$04,$25,$01,$26,$03,$27,$01,$22
     fcb $02,$21,$01,$20,$01,$28,$02,$29,$02,$2A,$02,$2D,$01,$2E,$04,$2F
     fcb $00
-kid_aranha_mascara_fechada:
+kid_spider_mask_closed:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$44,$44,$44,$44,$44,$44,$44,$44
     fcb $C6,$E6,$E6,$A6,$A6,$AE,$AE,$AA,$BA,$FA,$FA,$7A,$7E,$7E,$7E,$7C
     fcb $38,$38,$38,$38,$7C,$7E,$7E,$7E,$7A,$FA,$FA,$BA,$AA,$AE,$AE,$A6
     fcb $A6,$A6,$A6,$A6,$24,$2C,$2C,$2C
-kid_aranha_mascara_fechada_fim:
-kid_aranha_mascara_aberta:
+kid_spider_mask_closed_end:
+kid_spider_mask_open:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$44,$44,$44,$44,$44,$44,$44,$44
     fcb $C6,$E6,$E6,$A6,$A6,$AE,$AE,$AA,$BA,$FA,$FA,$7A,$7E,$7E,$7E,$7C
     fcb $38,$38,$38,$38,$7C,$7E,$7E,$7E,$7A,$FA,$FA,$BA,$AA,$AE,$AE,$A6
     fcb $A6,$E6,$E6,$C6,$44,$44,$44,$44
-kid_aranha_mascara_aberta_fim:
-; --- Frame index for Kid's death spin ---
-; The pose uses kid_linhas_morte. Four frames follow for each direction.
-kid_poses_morte:
-    fdb kid_morte_direita_0
-    fdb kid_morte_direita_1
-    fdb kid_morte_direita_2
-    fdb kid_morte_direita_3
-    fdb kid_morte_esquerda_0
-    fdb kid_morte_esquerda_1
-    fdb kid_morte_esquerda_2
-    fdb kid_morte_esquerda_3
-kid_morte_direita_0:
+kid_spider_mask_open_end:
+kid_death_poses:
+    fdb kid_death_right_0
+    fdb kid_death_right_1
+    fdb kid_death_right_2
+    fdb kid_death_right_3
+    fdb kid_death_left_0
+    fdb kid_death_left_1
+    fdb kid_death_left_2
+    fdb kid_death_left_3
+kid_death_right_0:
     fcb $02,$00,$02,$01,$01,$02,$03,$01,$04,$03,$04,$04,$04,$05,$04,$06
     fcb $04,$07,$04,$08,$00
-kid_morte_direita_1:
+kid_death_right_1:
     fcb $04,$09,$04,$0A,$03,$0B,$01,$0C,$04,$0D,$04,$0E,$04,$0F,$08,$10
     fcb $00
-kid_morte_direita_2:
+kid_death_right_2:
     fcb $04,$11,$04,$07,$04,$12,$04,$13,$04,$14,$04,$15,$03,$16,$01,$17
     fcb $02,$16,$02,$18,$00
-kid_morte_direita_3:
+kid_death_right_3:
     fcb $04,$19,$04,$1A,$04,$1B,$01,$1C,$03,$1D,$04,$1E,$04,$1F,$08,$10
     fcb $00
-kid_morte_esquerda_0:
+kid_death_left_0:
     fcb $02,$20,$02,$21,$01,$22,$03,$21,$04,$23,$04,$24,$04,$25,$04,$06
     fcb $04,$26,$04,$27,$00
-kid_morte_esquerda_1:
+kid_death_left_1:
     fcb $04,$1F,$04,$1E,$03,$1D,$01,$1C,$04,$1B,$04,$1A,$04,$19,$08,$10
     fcb $00
-kid_morte_esquerda_2:
+kid_death_left_2:
     fcb $04,$28,$04,$26,$04,$29,$04,$2A,$04,$2B,$04,$15,$03,$2C,$01,$2D
     fcb $02,$2C,$02,$2E,$00
-kid_morte_esquerda_3:
+kid_death_left_3:
     fcb $04,$0F,$04,$0E,$04,$0D,$01,$0C,$03,$0B,$04,$0A,$04,$09,$08,$10
     fcb $00
-; --- Compiled death spin scanlines ---
-; FDB table indexed by the pose. Each routine draws one SG24 scanline at X.
-; The routine may modify A/B and flags. X stays on the same scanline.
-; Repeated labels point to shared code.
-kid_linhas_morte:
-    fdb kid_linhas_0,kid_linhas_1,kid_linhas_2,kid_linhas_3,kid_linhas_4,kid_linhas_5,kid_linhas_11,kid_linhas_12,kid_linhas_13,kid_linhas_33,kid_linhas_morte_10,kid_linhas_morte_11,kid_linhas_morte_12,kid_linhas_morte_13,kid_linhas_morte_14,kid_linhas_morte_15,kid_tesouros_demo_linhas_0,kid_linhas_29,kid_linhas_28,kid_linhas_24,kid_linhas_23,kid_linhas_22,kid_linhas_20,kid_linhas_21,kid_linhas_19,kid_linhas_morte_25,kid_linhas_morte_26,kid_linhas_morte_27,kid_linhas_morte_28,kid_linhas_morte_29,kid_linhas_morte_30,kid_linhas_morte_31,kid_linhas_morte_32,kid_linhas_morte_33,kid_linhas_morte_34,kid_linhas_morte_35,kid_linhas_meio_4,kid_linhas_morte_37,kid_linhas_morte_38,kid_linhas_morte_39,kid_linhas_6,kid_linhas_morte_41,kid_linhas_meio_19,kid_linhas_morte_43,kid_linhas_meio_15,kid_linhas_meio_16,kid_linhas_meio_14
-; @sprites-compilados inicio kid_linhas_morte
-kid_linhas_morte_10:
+kid_lines_death:
+    fdb kid_lines_0,kid_lines_1,kid_lines_2,kid_lines_3,kid_lines_4,kid_lines_5,kid_lines_11,kid_lines_12,kid_lines_13,kid_lines_33,kid_lines_death_10,kid_lines_death_11,kid_lines_death_12,kid_lines_death_13,kid_lines_death_14,kid_lines_death_15,demo_kid_treasures_lines_0,kid_lines_29,kid_lines_28,kid_lines_24,kid_lines_23,kid_lines_22,kid_lines_20,kid_lines_21,kid_lines_19,kid_lines_death_25,kid_lines_death_26,kid_lines_death_27,kid_lines_death_28,kid_lines_death_29,kid_lines_death_30,kid_lines_death_31,kid_lines_death_32,kid_lines_death_33,kid_lines_death_34,kid_lines_death_35,kid_lines_half_4,kid_lines_death_37,kid_lines_death_38,kid_lines_death_39,kid_lines_6,kid_lines_death_41,kid_lines_half_19,kid_lines_death_43,kid_lines_half_15,kid_lines_half_16,kid_lines_half_14
+kid_lines_death_10:
     lda #$B5
     sta ,x
     ldd #$85CF
     std 2,x
     rts
-kid_linhas_morte_11:
+kid_lines_death_11:
     ldd #$B5BF
     std ,x
     ldd #$8FCF
     std 2,x
     rts
-kid_linhas_morte_12:
+kid_lines_death_12:
     ldd #$B5BF
     std ,x
     ldd #$8FC5
     std 2,x
     rts
-kid_linhas_morte_13:
+kid_lines_death_13:
     lda #$B5
     sta ,x
     ldd #$8ACF
     std 2,x
     rts
-kid_linhas_morte_14:
+kid_lines_death_14:
     lda #$B5
     sta ,x
     lda #$8A
     sta 2,x
     rts
-kid_linhas_morte_15:
+kid_lines_death_15:
     ldd #$B5BA
     std ,x
     rts
-kid_linhas_morte_25:
+kid_lines_death_25:
     ldd #$B5BA
     std 2,x
     rts
-kid_linhas_morte_26:
+kid_lines_death_26:
     lda #$85
     sta 1,x
     lda #$BA
     sta 3,x
     rts
-kid_linhas_morte_27:
+kid_lines_death_27:
     ldd #$CF85
     std ,x
     lda #$BA
     sta 3,x
     rts
-kid_linhas_morte_28:
+kid_lines_death_28:
     ldd #$CA8F
     std ,x
     ldd #$BFBA
     std 2,x
     rts
-kid_linhas_morte_29:
+kid_lines_death_29:
     ldd #$CF8F
     std ,x
     ldd #$BFBA
     std 2,x
     rts
-kid_linhas_morte_30:
+kid_lines_death_30:
     ldd #$CF8A
     std ,x
     lda #$BA
     sta 3,x
     rts
-kid_linhas_morte_31:
+kid_lines_death_31:
     lda #$BF
     sta 3,x
     rts
-kid_linhas_morte_32:
+kid_lines_death_32:
     ldd #$FFFA
     std 2,x
     rts
-kid_linhas_morte_33:
+kid_lines_death_33:
     ldd #$CFCA
     std 2,x
     rts
-kid_linhas_morte_34:
+kid_lines_death_34:
     ldd #$CACA
     std 2,x
     rts
-kid_linhas_morte_35:
+kid_lines_death_35:
     ldd #$C5CA
     std 2,x
     rts
-kid_linhas_morte_37:
+kid_lines_death_37:
     lda #$85
     sta 2,x
     rts
-kid_linhas_morte_38:
+kid_lines_death_38:
     ldd #$BFBF
     std 1,x
     sta 3,x
     rts
-kid_linhas_morte_39:
+kid_lines_death_39:
     lda #$B5
     sta 3,x
     rts
-kid_linhas_morte_41:
+kid_lines_death_41:
     ldd #$BAB5
     std 2,x
     rts
-kid_linhas_morte_43:
+kid_lines_death_43:
     ldd #$8F8A
     std 2,x
     rts
-; @sprites-compilados fim kid_linhas_morte
-kid_glifo_morte:
+kid_glyph_death:
     fcb $CF,$CF,$CF,$CF,$CA,$CF,$CF,$CF
-kid_fim_faixas:
-    fcb 1,22
-    fdb 3589,kid_fim_pixels_1
+kid_end_bands:
+    fcb 1,18
+    fdb 3591,kid_end_pixels_1
     fcb 2,26
-    fdb 3971,kid_fim_pixels_2
-    fcb 2,28
-    fdb 4354,kid_fim_pixels_3
-    fcb 3,22
-    fdb 4741,kid_fim_pixels_4
+    fdb 3971,kid_end_pixels_2
+    fcb 2,14
+    fdb 4361,kid_end_pixels_3
     fcb 3,20
-    fdb 5126,kid_fim_pixels_5
+    fdb 4742,kid_end_pixels_4
+    fcb 3,24
+    fdb 5124,kid_end_pixels_5
     fcb 0
-kid_fim_pixels_1:
-    fcb $9F,$9A,$9F,$9A,$9A,$9A,$90,$90,$9F,$90,$9F,$9A,$90,$90,$9F,$9A
-    fcb $9F,$9A,$9F,$9A,$9F,$9A,$9A,$90,$95,$90,$9F,$9A,$90,$90,$9A,$9A
-    fcb $9A,$90,$90,$90,$90,$9A,$9A,$9A,$9A,$90,$9A,$9A,$9F,$90,$95,$90
-    fcb $9F,$9A,$90,$90,$9A,$9A,$9F,$90,$90,$90,$90,$9A,$9A,$9A,$9A,$9A
-    fcb $9A,$9A,$9A,$90,$95,$90,$9A,$9A,$90,$90,$9A,$9A,$9A,$90,$90,$90
-    fcb $9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$90,$9F,$9A,$9A,$9A,$90,$90
-    fcb $9F,$90,$9F,$9A,$90,$90,$9F,$9A,$9F,$9A,$9F,$9A,$9F,$9A
-kid_fim_pixels_2:
-    fcb $9F,$90,$9F,$90,$9F,$9A,$9F,$9A,$9F,$9A,$9F,$9A,$9F,$9A,$9F,$90
-    fcb $9F,$9A,$90,$90,$9A,$9A,$9A,$9A,$95,$90,$9A,$9A,$9A,$9A,$9A,$90
-    fcb $9A,$90,$9A,$90,$95,$90,$9A,$9A,$9A,$9A,$9A,$90,$90,$90,$9A,$9A
-    fcb $9F,$9A,$9A,$9A,$9F,$90,$9F,$90,$9F,$90,$9F,$9A,$9F,$9A,$95,$90
-    fcb $9A,$9A,$9A,$9A,$9F,$90,$90,$90,$9A,$9A,$9F,$9A,$9F,$9A,$9A,$90
-    fcb $9A,$9A,$9A,$90,$90,$9A,$90,$9A,$95,$90,$9A,$9A,$9A,$9A,$9A,$90
-    fcb $90,$90,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$90,$9A,$9A,$9F,$9A,$9F,$9A
-    fcb $9F,$9A,$9F,$9A,$9F,$9A,$9A,$9A,$9F,$9A,$90,$90,$9F,$9A,$9A,$9A
-    fcb $9A,$9A
-kid_fim_pixels_3:
-    fcb $9F,$9A,$9F,$9A,$9F,$9A,$9A,$90,$95,$90,$90,$90,$9F,$90,$90,$9A
-    fcb $90,$90,$9F,$9A,$9F,$9A,$9F,$9A,$95,$90,$9F,$90,$95,$90,$9A,$90
-    fcb $9A,$90,$9A,$90,$9A,$9A,$90,$90,$9A,$9A,$90,$9A,$90,$90,$90,$9A
-    fcb $9A,$9A,$9A,$90,$9A,$9A,$9A,$9A,$95,$90,$9F,$90,$9A,$90,$9A,$90
-    fcb $9F,$9A,$90,$90,$9F,$90,$95,$90,$90,$90,$90,$9A,$9A,$9A,$9A,$9A
-    fcb $9F,$9A,$9F,$90,$95,$90,$9A,$90,$9A,$90,$9A,$90,$9A,$9A,$90,$90
-    fcb $9A,$90,$9A,$90,$90,$90,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A
-    fcb $95,$90,$9F,$9A,$9F,$9A,$9F,$9A,$9A,$9A,$90,$90,$9A,$90,$9A,$90
-    fcb $90,$90,$9F,$9A,$9F,$9A,$9F,$9A,$9A,$9A,$9A,$9A
-kid_fim_pixels_4:
-    fcb $9F,$9A,$9A,$9A,$90,$90,$9A,$9A,$9F,$9A,$9A,$9A,$90,$90,$9F,$90
-    fcb $95,$90,$9F,$90,$95,$90,$9A,$9A,$9A,$9A,$90,$90,$9A,$9A,$95,$90
-    fcb $9A,$9A,$90,$90,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A
-    fcb $90,$90,$90,$90,$95,$90,$90,$90,$90,$90,$9F,$90,$9F,$9A,$9F,$90
-    fcb $9F,$9A,$9A,$9A,$9A,$9A,$90,$90,$90,$90,$95,$90,$90,$90,$90,$90
-    fcb $9A,$90,$9A,$9A,$9A,$9A,$9A,$9A,$9F,$9A,$9F,$9A,$90,$90,$90,$90
-    fcb $9F,$9A,$90,$90,$90,$90,$9A,$90,$9A,$9A,$9A,$9A,$9A,$9A
-kid_fim_pixels_5:
+kid_end_pixels_1:
+    fcb $9F,$9A,$95,$90,$9A,$9A,$9F,$9A,$90,$90,$9F,$9A,$9A,$9A,$9F,$9A
+    fcb $9F,$90,$9A,$90,$9A,$9A,$9F,$9A,$9A,$90,$90,$90,$9A,$9A,$9A,$9A
+    fcb $9A,$90,$9A,$9A,$9A,$9A,$9F,$9A,$9F,$9A,$9F,$90,$90,$90,$9A,$9A
+    fcb $9A,$9A,$9F,$90,$9F,$90,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$90,$90,$90
+    fcb $9A,$9A,$9A,$9A,$9A,$90,$9A,$9A,$9F,$9A,$9A,$9A,$9A,$9A,$9F,$9A
+    fcb $90,$90,$9F,$9A,$95,$90,$9F,$9A,$9A,$9A
+kid_end_pixels_2:
+    fcb $9F,$90,$9F,$90,$9F,$9A,$9F,$9A,$9F,$9A,$90,$90,$95,$90,$9F,$90
+    fcb $9A,$9A,$90,$90,$9A,$9A,$9F,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$9A,$90
+    fcb $9A,$90,$9A,$90,$90,$90,$9A,$9A,$9A,$9A,$9A,$9A,$90,$90,$9A,$9A
+    fcb $9A,$90,$9A,$9A,$9F,$90,$9F,$90,$9F,$90,$9F,$9A,$9F,$9A,$90,$90
+    fcb $9F,$9A,$9A,$9A,$95,$90,$90,$90,$9F,$90,$9F,$90,$95,$90,$9A,$90
+    fcb $9A,$9A,$9A,$90,$90,$9A,$90,$9A,$90,$90,$9A,$9A,$9A,$9A,$95,$90
+    fcb $90,$90,$9A,$9A,$9A,$90,$95,$90,$9A,$90,$9A,$9A,$9F,$9A,$9F,$9A
+    fcb $9F,$9A,$90,$90,$9A,$9A,$9A,$9A,$95,$90,$90,$90,$9A,$9A,$9F,$9A
+    fcb $95,$90
+kid_end_pixels_3:
+    fcb $9F,$9A,$9F,$9A,$90,$90,$9F,$90,$9A,$90,$95,$90,$9A,$9A,$95,$90
+    fcb $9A,$9A,$90,$90,$9A,$9A,$9A,$90,$9A,$9A,$9A,$9A,$95,$90,$9A,$9A
+    fcb $90,$90,$9F,$90,$9A,$90,$9F,$9A,$95,$90,$95,$90,$9A,$9A,$90,$90
+    fcb $9A,$90,$9A,$90,$9A,$9A,$95,$90,$95,$90,$9F,$9A,$90,$90,$9A,$90
+    fcb $9F,$9A,$9A,$9A,$95,$90
+kid_end_pixels_4:
+    fcb $9F,$9A,$9F,$90,$90,$90,$9A,$9A,$9F,$9A,$9A,$9A,$90,$90,$9F,$9A
+    fcb $9F,$9A,$9F,$90,$9A,$9A,$9A,$9A,$90,$90,$9A,$9A,$95,$90,$9A,$9A
+    fcb $90,$90,$9A,$90,$9A,$9A,$9A,$9A,$9A,$9A,$9F,$90,$90,$90,$90,$90
+    fcb $95,$90,$90,$90,$90,$90,$9F,$90,$9A,$9A,$9F,$90,$9A,$9A,$9A,$9A
+    fcb $90,$90,$90,$90,$95,$90,$90,$90,$90,$90,$9A,$90,$9A,$9A,$9A,$9A
+    fcb $9F,$9A,$9A,$9A,$90,$90,$90,$90,$9F,$9A,$90,$90,$90,$90,$9A,$90
+    fcb $9F,$9A,$9A,$9A
+kid_end_pixels_5:
     fcb $9F,$9A,$9F,$90,$9F,$9A,$9F,$9A,$9F,$90,$9A,$9A,$9F,$9A,$9F,$9A
-    fcb $9F,$9A,$9F,$9A,$95,$90,$9A,$9A,$9A,$90,$95,$90,$9A,$9A,$9A,$9A
-    fcb $9A,$90,$9A,$9A,$9A,$90,$9A,$90,$95,$90,$9A,$9A,$9F,$9A,$95,$90
-    fcb $9F,$90,$9A,$9A,$9A,$90,$9A,$9A,$9F,$90,$9F,$9A,$95,$90,$9A,$9A
-    fcb $90,$9A,$95,$90,$9A,$9A,$9A,$9A,$9A,$90,$9A,$9A,$9A,$90,$90,$9A
-    fcb $9F,$9A,$9A,$9A,$9F,$9A,$95,$90,$9A,$9A,$9F,$9A,$9F,$9A,$9F,$9A
-    fcb $9F,$9A,$9F,$9A
-kid_texto_ajuda:
-    fcb $13,$05,$14,$01,$13,$20,$05,$13,$11,$2F,$04,$09,$12,$20,$20,$01
-    fcb $0E,$04,$01,$12,$20,$20,$20,$20,$05,$13,$10,$01,$03,$0F,$20,$20
-    fcb $10,$15,$0C,$01,$12,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-    fcb $13,$05,$14,$01,$20,$02,$01,$09,$18,$0F,$20,$20,$13,$0F,$0C,$14
-    fcb $01,$12,$20,$03,$0F,$12,$04,$01,$10,$12,$05,$13,$13,$09,$0F,$0E
-    fcb $05,$20,$15,$0D,$01,$20,$14,$05,$03,$0C,$01,$20,$20,$20,$20,$20
+    fcb $9F,$9A,$9F,$9A,$9F,$90,$9F,$9A,$95,$90,$9A,$9A,$9A,$90,$95,$90
+    fcb $9A,$9A,$9A,$9A,$9A,$90,$95,$90,$95,$90,$9A,$9A,$9A,$9A,$9A,$90
+    fcb $95,$90,$9A,$9A,$9F,$9A,$95,$90,$9F,$90,$9A,$9A,$9A,$90,$95,$90
+    fcb $95,$90,$9A,$9A,$9A,$9A,$9F,$9A,$95,$90,$9A,$9A,$90,$9A,$95,$90
+    fcb $9A,$9A,$9A,$9A,$9A,$90,$95,$90,$95,$90,$9A,$9A,$9A,$9A,$90,$9A
+    fcb $9F,$9A,$9A,$9A,$9F,$9A,$95,$90,$9A,$9A,$9F,$9A,$9F,$9A,$95,$90
+    fcb $9F,$9A,$9F,$9A,$9A,$9A,$9F,$9A
+kid_text_help:
+    fcb $0C,$05,$06,$14,$2F,$12,$09,$07,$08,$14,$3A,$20,$0D,$0F,$16,$05
+    fcb $20,$20,$20,$20,$20,$20,$20,$20,$13,$10,$01,$03,$05,$3A,$20,$0A
+    fcb $15,$0D,$10,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+    fcb $04,$0F,$17,$0E,$3A,$20,$12,$05,$0C,$05,$01,$13,$05,$20,$16,$09
+    fcb $0E,$05,$20,$20,$20,$20,$20,$20,$10,$12,$05,$13,$13,$20,$01,$0E
+    fcb $19,$20,$0B,$05,$19,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
 ; --- caveira_sg24.inc ---
 ; Profile SG24. The high six bits indicate bytes that change.
 ; The low two bits save the height of the group. If zero, read the height
 ; in the next byte. Each bit of the profile covers a trace of 4 x 1.
-forma_caveira:
+shape_skull:
     fcb $0F,$7F,$C0,$05,$E0,$E9,$0F,$FF,$F0,$FF,$A5,$1F,$F8,$F0,$F1,$30
     fcb $00,$0C,$01,$A1,$20,$04,$B5,$60,$06,$03,$F8,$A1,$40,$02,$12,$07
     fcb $05,$FC,$B1,$C0,$03,$0F,$A3,$80,$01,$13,$1F,$14,$04,$19,$FE,$10
@@ -8138,96 +7898,95 @@ forma_caveira:
     fcb $22,$30,$21,$18,$1E,$00,$0F,$E0,$21,$0C,$05,$C0,$21,$06,$05,$80
     fcb $05,$00,$22,$03,$21,$01,$20,$0B,$00,$08,$08,$0E,$0B,$1E,$18,$04
     fcb $2A,$BC,$08,$04,$FC,$1B,$7F,$F0,$0A,$E0,$09,$C0,$0A,$80,$FF
-texto_caveira:
-    fcb $46,$49,$4D,$60,$60,$44,$4F,$60,$4A,$4F,$47,$4F
-texto_balao_final:
-    fcb $20,$10,$01,$12,$01,$02,$05,$0E,$13,$2C  ;  CONGRATULATIONS,
-    fcb $20,$03,$08,$05,$07,$01,$13,$14,$05,$13  ; YOU REACHED
-    fcb $01,$0F,$20,$06,$09,$0D,$20,$04,$0F,$20  ; THE END OF
-    fcb $20,$20,$0A,$0F,$07,$0F,$21,$20,$20,$20  ; THE GAME!
+text_skull:
+    fcb $47,$41,$4D,$45,$4F,$56,$45,$52,$60,$60,$60,$60
+text_speech_bubble_final:
+    fcb $17,$05,$0C,$0C,$20,$04,$0F,$0E,$05,$21,$19,$0F,$15,$20,$02,$05
+    fcb $01,$14,$20,$20,$14,$08,$05,$20,$07,$01,$0D,$05,$21,$20,$20,$20
+    fcb $20,$20,$20,$20,$20,$20,$20,$20
 
 ; --- topos_sg24.inc ---
 ; Bank SG24 generated from the CoCo/sg24/creates/ceu.
 ; sky_draw from CoCo/demo/topos.inc, with variables in the program area.
 ; A = attribute (bits 4-0: pattern, bit 5: variant). X = destination.
 ; Write 40 lines of 32 bytes. Avanca X. Altera A, B, Y, U and CC.
-desenhar_topo_sg24:
+draw_top_sg24:
               tfr a,b
               anda #$1F
-              sta topo_sg24_pattern
+              sta top_sg24_pattern
               andb #$20
-              stb topo_sg24_variant
+              stb top_sg24_variant
               lda #40
-              ldb topo_sg24_pattern
+              ldb top_sg24_pattern
               mul
-              ldy #topo_sg24_masks
+              ldy #top_sg24_masks
               leay d,y
-              sty topo_sg24_bitmap
+              sty top_sg24_bitmap
               lda #18
-              ldb topo_sg24_pattern
+              ldb top_sg24_pattern
               mul
-              ldy #topo_sg24_palettes
+              ldy #top_sg24_palettes
               leay d,y
-              tst topo_sg24_variant
-              beq topo_sg24_palette_ok
+              tst top_sg24_variant
+              beq top_sg24_palette_ok
               leay 9,y
-topo_sg24_palette_ok:
+top_sg24_palette_ok:
               lda ,y+
-              sta topo_sg24_clear
-              sty topo_sg24_ink
-              clr topo_sg24_scan
-topo_sg24_line:
-              ldy topo_sg24_bitmap
-              ldb topo_sg24_scan
+              sta top_sg24_clear
+              sty top_sg24_ink
+              clr top_sg24_scan
+top_sg24_line:
+              ldy top_sg24_bitmap
+              ldb top_sg24_scan
               andb #$FC        ; four bytes of mask for four lines
               leau b,y
-              ldy topo_sg24_ink
-              ldb topo_sg24_scan
+              ldy top_sg24_ink
+              ldb top_sg24_scan
               andb #7
               ldb b,y
-              lda topo_sg24_clear
+              lda top_sg24_clear
               pshs a,b
               lda #4
-              sta topo_sg24_bytes
-topo_sg24_mask_byte:
+              sta top_sg24_bytes
+top_sg24_mask_byte:
               lda ,u+
               orcc #1           ; sentinel: closes after the eight bits of the mask
               rola
-topo_sg24_pixel:
-              bcc topo_sg24_background
+top_sg24_pixel:
+              bcc top_sg24_background
               ldb 1,s
-              bra topo_sg24_pixel_ok
-topo_sg24_background:
+              bra top_sg24_pixel_ok
+top_sg24_background:
               ldb ,s
-topo_sg24_pixel_ok:
+top_sg24_pixel_ok:
               stb ,x+
               lsla
-              bne topo_sg24_pixel
-              dec topo_sg24_bytes
-              bne topo_sg24_mask_byte
+              bne top_sg24_pixel
+              dec top_sg24_bytes
+              bne top_sg24_mask_byte
               leas 2,s
-              inc topo_sg24_scan
-              lda topo_sg24_scan
+              inc top_sg24_scan
+              lda top_sg24_scan
               cmpa #40
-              bne topo_sg24_line
+              bne top_sg24_line
               rts
 
-topo_sg24_pattern:
+top_sg24_pattern:
     fcb 0
-topo_sg24_variant:
+top_sg24_variant:
     fcb 0
-topo_sg24_bitmap:
+top_sg24_bitmap:
     fdb 0
-topo_sg24_ink:
+top_sg24_ink:
     fdb 0
-topo_sg24_clear:
+top_sg24_clear:
     fcb 0
-topo_sg24_scan:
+top_sg24_scan:
     fcb 0
-topo_sg24_bytes:
+top_sg24_bytes:
     fcb 0
 
-topo_sg24_masks:
+top_sg24_masks:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$88,$21,$10
     fcb $08,$88,$21,$B0,$18,$DC,$31,$F8,$19,$DC,$79,$F8,$1D,$FC,$79,$F8
     fcb $3F,$FE,$7B,$FE,$3F,$FE,$FF,$FE,$00,$00,$00,$00,$00,$00,$00,$00
@@ -8309,7 +8068,7 @@ topo_sg24_masks:
     fcb $03,$BB,$3A,$80,$F9,$2B,$A2,$BF,$01,$2A,$A2,$80,$F9,$3A,$B2,$BF
     fcb $01,$2A,$B2,$80,$F9,$2A,$A2,$BF,$01,$2B,$A2,$80,$F9,$2B,$3B,$BF
 
-topo_sg24_palettes:
+top_sg24_palettes:
     fcb $AF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$DF,$FF,$BF,$FF,$BF,$FF,$BF
     fcb $FF,$BF,$DF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$AF,$FF,$BF,$FF,$BF
     fcb $FF,$BF,$FF,$BF,$AF,$FF,$BF,$FF,$BF,$FF,$BF,$FF,$BF,$DF,$FF,$FF
@@ -8351,15 +8110,13 @@ topo_sg24_palettes:
     endc
 
 ; ========================================================================
-; MODULO_AUDIO
+; MODULE_AUDIO
 ; Audio, instructions, scenery, enemies, and replay in high RAM.
-    ifdef MODULO_AUDIO
-; Resident audio and game services module, loaded in high RAM.
-; The published player uses three triangle waves and PCM percussion.
-; Build options support square waves and noise percussion.
-; HSYNC sampling follows the CoCo Town Asm Sound series.
-
-; --- PIA, DAC, and shared state ---
+    ifdef MODULE_AUDIO
+; Three square-wave synthesis and noise by the COCo 1/2 DAC.
+; HSYNC's IRQ follows the technique presented in the Coco Town Asm Sound series.
+; Release pattern: three triangulars and PCM percussion. To compare,
+; define KID_MUSICA_QUADRADA and/or KID_MUSICA_RUIDO in the assembly line.
 PIA_ROWS       equ $FF00
 PIA_LINE       equ $FF01
 PIA_COLUMNS    equ $FF02
@@ -8368,185 +8125,157 @@ DAC            equ $FF20
 DAC_CONTROL    equ $FF21
 SOUND_ENABLE   equ $FF23
 
-; MODULO_JOGO vectors used by the menu, timing, and the paused ending.
-JOGO_ENTRADA            equ $4000
-JOGO_PINTAR_TESOURO     equ $4003
-JOGO_BOTAO              equ $4006
-JOGO_TECLADO            equ $4009
-JOGO_CONTROLES_MENU     equ $400C
-JOGO_CONTROLES_COM_SOM  equ $400F
-
 ; DP = $03, shared with the main program.
-MUSICA_ALTURAS_COMPACTAS equ 1
-teclas_som     equ $0316
-som_tocando    equ $0317
-som_ciclos     equ $0318
-efeitos_ativos equ $031A
-musica_demo_ativa equ $031D
-fim_video      equ $0310
-voz_a          equ $0320
-fim_vozes      equ $033C
-mistura        equ $033C
+MUSIC_HEIGHTS_PACKED equ 1
+keys_sound     equ $0316
+sound_playing    equ $0317
+sound_cycles     equ $0318
+effects_active equ $031A
+music_demo_active equ $031D
+end_video      equ $0310
+voice_a          equ $0320
+end_voices      equ $033C
+mix        equ $033C
 lfsr           equ $033D
 dac_low        equ $033E
-tempo_fracao   equ $033F
-limite_tempo   equ $0340
-som_amostras   equ $0341
-inicio_campo   equ $0342
-fase_percussao equ $0343
+time_fraction   equ $033F
+limit_time   equ $0340
+sound_samples   equ $0341
+start_field   equ $0342
+phase_percussion equ $0343
 perc_mask      equ $0345
 kid_joystick   equ $031F
 
-
-; --- Public high RAM vectors ---
-; The table serves audio, instructions, replay, enemies, collisions, and rendering.
-; The game at $4000, the cover, and the intro call these fixed addresses.
                org $8000
-               jmp som_inicio
-               jmp som_continuar
-               jmp som_pausar
-               jmp som_campo
-               jmp som_meio
-               jmp som_teclado
-               jmp efeitos_inicio
-               jmp efeitos_parar
-               jmp efeitos_evento
-               jmp efeitos_campo
+               jmp sound_start
+               jmp sound_continue
+               jmp sound_pause
+               jmp sound_field
+               jmp sound_half
+               jmp sound_keyboard
+               jmp effects_start
+               jmp effects_stop
+               jmp effects_event
+               jmp effects_field
                jmp kid_menu
-               jmp kid_disparar_efeito
-               jmp kid_proximo_comando
-               jmp kid_corda_zx_forma
-               jmp kid_corda_zx_avancar
-               jmp kid_jacare_zx_quadro
-               jmp inimigos_invalidar
-               jmp inimigos_preparar
-               jmp inimigos_avancar
-               jmp inimigos_desenhar
-               jmp inimigos_restaurar
-               jmp inimigos_colisao
-               jmp kid_zx_relogio_iniciar
-               jmp inimigos_aranha_passo
-               jmp inimigos_carapeba
-               jmp som_irq
-               jmp kid_video_preto
-               jmp kid_video_intro_preto
-               jmp som_campo_em_loop
-               jmp kid_joystick_eixos
-               jmp kid_menu_evento
-               jmp kid_desenhar_nado
-               jmp kid_girar_piso
-               jmp kid_proxima_fase_piscante
-               jmp kid_pontos_demo
+               jmp kid_trigger_effect
+               jmp kid_next_command
+               jmp kid_vine_zx_shape
+               jmp kid_vine_zx_advance
+               jmp kid_crocodile_zx_frame
+               jmp enemies_invalidate
+               jmp enemies_prepare
+               jmp enemies_advance
+               jmp enemies_draw
+               jmp enemies_restore
+               jmp enemies_collision
+               jmp kid_zx_clock_start
+               jmp enemies_spider_step
+               jmp enemies_mojarra
+               jmp sound_irq
+               jmp kid_video_black
+               jmp kid_video_intro_black
+               jmp sound_field_in_loop
+               jmp kid_joystick_axes
+               jmp kid_menu_event
+               jmp kid_draw_swim
+               jmp kid_rotate_floor
+               jmp kid_next_phase_flashing
+               jmp kid_points_demo
                jmp kid_final
-               jmp cenario_desenhar
-               jmp esmagadoras_colisao
-               jmp cenario_lago_inteiro
-               jmp kid_cheat_sair
-               jmp kid_preparar_saida
-               jmp kid_concluir_saida
-               jmp kid_fps_quadro
-               jmp kid_cadencia_zx81
-               jmp kid_fps_esperar
-               jmp kid_teclado_jogo
-               jmp cenario_piso_coluna
-               jmp cenario_copiar_texto
-               jmp kid_animais_desenhar
-               jmp kid_aranha_desenhar_fio
+               jmp scenery_draw
+               jmp crushers_collision
+               jmp scenery_lake_integer
+               jmp kid_cheat_exit
+               jmp kid_prepare_exit
+               jmp kid_finish_exit
+               jmp kid_fps_frame
+               jmp kid_cadence_zx81
+               jmp kid_fps_wait
+               jmp kid_keyboard_game
+               jmp scenery_floor_column
+               jmp scenery_copy_text
+               jmp kid_animals_draw
+               jmp kid_spider_draw_thread
 
-
-; --- Music: IRQ, score, controls, and timbres ---
-; --- musica_irq.inc ---
-; --- DAC mixer in the scanline IRQ ---
-; The three voices sum wavetable samples. PCM percussion is added to the accumulator.
-; IRQ entry. DP = $03. Acknowledge HSYNC by reading PIA_ROWS and return via RTI.
-; Each SELF-MODIFYING label points to the opcode. The +1 offset identifies
-; the first byte of the operand. Preserve the immediate and instruction widths.
-; 16-bit operand writes use STD or STX. An IRQ can only enter
-; between instructions, so it cannot observe a partially updated operand.
-som_irq:
-; SELF-MODIFYING at som_onda_instr+1. 16-bit immediate LDX. som_pcm_iniciar installs the wavetable.
-som_onda_instr:
-               ldx #som_onda_quadrada+128
+; HSYNC IRQ. The melody and percussion patch the operands below in RAM.
+sound_irq:
+; SELF-MODIFYING: LDX operand points at the active wavetable.
+sound_wave_instructions:
+               ldx #sound_wave_square+128
                ; One sample every three HSYNC. Recognition occurs after
                ; the second edge, before leaving the IRQ and accept the third.
                ; The immediate operands stay in RAM and avoid six readings
                ; The sheet music writes each step in 16 bits.
-; SELF-MODIFYING at fase_a_instr+1. 16-bit immediate LDD. The IRQ stores voice A's phase at each sample.
-fase_a_instr:
+; SELF-MODIFYING: each voice stores its phase in the LDD operand.
+phase_a_instructions:
                ldd #0
-; SELF-MODIFYING at passo_a_instr+1. 16-bit immediate ADDD. som_nova_nota updates voice A's phase step.
-passo_a_instr:
+; SELF-MODIFYING: the tracker sets each voice's ADDD phase step.
+step_a_instructions:
                addd #0
-               std fase_a_instr+1
+               std phase_a_instructions+1
                lda a,x
-               sta <mistura
+               sta <mix
 
-; SELF-MODIFYING at fase_b_instr+1. 16-bit immediate LDD. The IRQ stores voice B's phase at each sample.
-fase_b_instr:
+phase_b_instructions:
                ldd #0
-; SELF-MODIFYING at passo_b_instr+1. 16-bit immediate ADDD. som_nova_nota updates voice B's phase step.
-passo_b_instr:
+step_b_instructions:
                addd #0
-               std fase_b_instr+1
+               std phase_b_instructions+1
                lda a,x
-               adda <mistura
-               sta <mistura
+               adda <mix
+               sta <mix
 
-; SELF-MODIFYING at fase_c_instr+1. 16-bit immediate LDD. The IRQ stores voice C's phase at each sample.
-fase_c_instr:
+phase_c_instructions:
                ldd #0
-; SELF-MODIFYING at passo_c_instr+1. 16-bit immediate ADDD. som_nova_nota updates voice C's phase step.
-passo_c_instr:
+step_c_instructions:
                addd #0
-               std fase_c_instr+1
+               std phase_c_instructions+1
                lda a,x
-               adda <mistura
+               adda <mix
 
-; SELF-MODIFYING at som_percussao_seletor+1. 16-bit extended JMP. Initialization selects noise or PCM.
-som_percussao_seletor:
-               jmp som_ruido_original
-som_pcm_saida:
+; SELF-MODIFYING: the JMP selects noise or PCM percussion.
+sound_percussion_selector:
+               jmp sound_noise_original
+sound_pcm_exit:
                ; Add the PCM sample directly to the accumulator of the three voices.
-; SELF-MODIFYING at som_pcm_indice_instr+1. 8-bit immediate LDB. The note resets the index and the IRQ increments it.
-som_pcm_indice_instr:
+; SELF-MODIFYING: LDB holds the current percussion sample index.
+sound_pcm_index_instructions:
                ldb #$80
-               inc som_pcm_indice_instr+1
-; SELF-MODIFYING at som_pcm_base_instr+1. 16-bit immediate LDX. The note selects the sample or silence.
-som_pcm_base_instr:
-               ldx #som_pcm_silencio+128
+               inc sound_pcm_index_instructions+1
+; SELF-MODIFYING: LDX points to a sample or the silence table.
+sound_pcm_base_instructions:
+               ldx #sound_pcm_silence+128
                adda b,x
                ora <dac_low
                sta DAC
-               inc <som_amostras
+               inc <sound_samples
                lda PIA_ROWS
                rti
-som_ruido_original:
-               sta <mistura
+sound_noise_original:
+               sta <mix
                lda <lfsr
                lsla
-               bcc som_ruido
+               bcc sound_noise
                eora #$1D
-som_ruido:
+sound_noise:
                sta <lfsr
                anda <perc_mask
-               adda <mistura
-; In the mixed-audio build, consume one entry from the buffer published by the effects code.
+               adda <mix
                ora <dac_low
                sta DAC
                lda PIA_ROWS
-               sta <teclas_som
-               inc <som_amostras
+               sta <keys_sound
+               inc <sound_samples
                rti
-; --- musica_player.inc ---
-; --- Initialization, NTSC/PAL calibration, and score playback controls ---
-; Configures the PIA/DAC and measures one field, then falls through to som_reiniciar.
-som_inicio:
+
+sound_start:
                ; CA2 and CB2 select DAC. Keep IRQs of PIA 0 disabled.
                lda #$36
                sta PIA_LINE
                sta PIA_FIELD
                lda #$34
-               jsr som_habilitar
+               jsr sound_activate
                lda DAC_CONTROL
                anda #$3A
                sta DAC_CONTROL
@@ -8561,44 +8290,40 @@ som_inicio:
                sta <dac_low
                lda #$A5
                sta <lfsr
-               clr <tempo_fracao
-               clr <som_amostras
-               clr <som_ciclos
+               clr <time_fraction
+               clr <sound_samples
+               clr <sound_cycles
 
                ; Count a field to track the original 50 Hz also in PAL.
                lda PIA_COLUMNS
-som_primeiro_campo:
+sound_first_field:
                tst PIA_FIELD
-               bpl som_primeiro_campo
+               bpl sound_first_field
                lda PIA_COLUMNS
                lda PIA_ROWS
                ldy #0
-som_medicao:
+sound_measurement:
                tst PIA_FIELD
-               bmi som_medido
+               bmi sound_measured
                tst PIA_LINE
-               bpl som_medicao
+               bpl sound_measurement
                lda PIA_ROWS
                leay 1,y
-               bra som_medicao
-som_medido:
+               bra sound_measurement
+sound_measured:
                lda #6
                cmpy #285
-               bcs som_taxa
+               bcs sound_rate
                deca
-som_taxa:
-               sta <limite_tempo
+sound_rate:
+               sta <limit_time
                lda PIA_COLUMNS
 
-; Resets the four score descriptors. Each seven-byte record
-; stores a phase pointer, a step pointer, a cursor, and a duration.
-; For the melodic voices, the first two pointers come from tabela_vozes and
-; point directly to the IRQ's LDD/ADDD operands in writable RAM.
-som_reiniciar:
+sound_reset:
                pshs y
-               ldx #voz_a
-               ldy #tabela_vozes
-som_primeira_nota:
+               ldx #voice_a
+               ldy #voice_table
+sound_first_note:
                ldd ,y++
                std ,x
                ldd ,y++
@@ -8609,69 +8334,64 @@ som_primeira_nota:
                ldy ,x
                ldd #0
                std ,y
-               jsr som_nova_nota
+               jsr sound_new_note
                puls y
                leax 7,x
-               cmpx #fim_vozes
-               bne som_primeira_nota
-               jsr som_pcm_iniciar
+               cmpx #end_voices
+               bne sound_first_note
+               jsr sound_pcm_start
                puls y
                rts
 
-; Opens the DAC and enables scanline IRQ after acknowledging a pending HSYNC.
-som_continuar:
-               inc <som_tocando
+sound_continue:
+               inc <sound_playing
                lda #$3C
-               jsr som_habilitar
+               jsr sound_activate
                lda PIA_ROWS
-               sta <teclas_som
+               sta <keys_sound
                lda #$37
                sta PIA_LINE
                andcc #$EF
                rts
 
-; Masks IRQ, disables its source at the PIA, and closes the DAC. Preserves the cursors.
-som_pausar:
+sound_pause:
                orcc #$10
-               clr <som_tocando
+               clr <sound_playing
                lda #$36
                sta PIA_LINE
                lda PIA_ROWS
                lda #$34
-               jmp som_habilitar
+               jmp sound_activate
 
-; Called once per video field. Preserves A, B, X, Y, and U.
-som_campo:
+sound_field:
                pshs a,b,x,y,u
-               jsr som_tecla_s
-               lda <som_amostras
-               sta <inicio_campo
-               tst <som_ciclos
-               bne som_campo_pronto
-               jsr som_quadro
-               bne som_campo_pronto
-               inc <som_ciclos
-som_campo_pronto:
+               jsr sound_key_s
+               lda <sound_samples
+               sta <start_field
+               tst <sound_cycles
+               bne sound_field_ready
+               jsr sound_frame
+               bne sound_field_ready
+               inc <sound_cycles
+sound_field_ready:
                puls a,b,x,y,u,pc
 
-som_campo_em_loop:
-               bsr som_campo
-               tst <som_ciclos
-               beq som_campo_em_loop_pronto
+sound_field_in_loop:
+               bsr sound_field
+               tst <sound_cycles
+               beq sound_field_in_loop_ready
                pshs a,b,x,y,u
                orcc #$10
-               clr <som_ciclos
-               bsr som_reiniciar
+               clr <sound_cycles
+               bsr sound_reset
                andcc #$EF
                puls a,b,x,y,u,pc
-som_campo_em_loop_pronto:
+sound_field_in_loop_ready:
                rts
 
-
-; --- Joystick axes with the shared DAC ---
 ; A = keyboard and button controls. Read the axes only in the game,
 ; between bursts of effects, with the IRQ masked by the control reader.
-kid_joystick_eixos:
+kid_joystick_axes:
                ldb DAC
                pshs b
                ldb SOUND_ENABLE
@@ -8698,10 +8418,10 @@ kid_joystick_horizontal:
                nop
                nop
                tst PIA_ROWS
-               bmi kid_joystick_direita
+               bmi kid_joystick_right
                ora #2
                bra kid_joystick_vertical
-kid_joystick_direita:
+kid_joystick_right:
                ldb #$AA         ; upper threshold, 42/63
                stb DAC
                nop
@@ -8711,7 +8431,7 @@ kid_joystick_direita:
                ora #4
 kid_joystick_vertical:
                bita #24
-               bne kid_joystick_restaurar
+               bne kid_joystick_restore
                ldb #$3E
                stb PIA_LINE      ; vertical axis of the same door
                ldb #$56
@@ -8719,18 +8439,18 @@ kid_joystick_vertical:
                nop
                nop
                tst PIA_ROWS
-               bmi kid_joystick_baixo
+               bmi kid_joystick_lower
                ora #16
-               bra kid_joystick_restaurar
-kid_joystick_baixo:
+               bra kid_joystick_restore
+kid_joystick_lower:
                ldb #$AA
                stb DAC
                nop
                nop
                tst PIA_ROWS
-               bpl kid_joystick_restaurar
+               bpl kid_joystick_restore
                ora #8
-kid_joystick_restaurar:
+kid_joystick_restore:
                puls b
                stb PIA_FIELD
                puls b
@@ -8742,37 +8462,35 @@ kid_joystick_restaurar:
                leas 1,s
                rts
 
-som_meio:
-               lda <som_amostras
-               suba <inicio_campo
+sound_half:
+               lda <sound_samples
+               suba <start_field
                cmpa #32
-               bcs som_meio
+               bcs sound_half
                rts
 
-som_teclado:
-               lda <som_amostras
-som_nova_amostra:
-               cmpa <som_amostras
-               beq som_nova_amostra
+sound_keyboard:
+               lda <sound_samples
+sound_new_sample:
+               cmpa <sound_samples
+               beq sound_new_sample
                lda PIA_ROWS
-               sta <teclas_som
+               sta <keys_sound
                rts
 
-
-; --- Mute control and the S key ---
-; Keeps the requested PIA control separate from the physical output. Muting
-; preserves score timing and stays in effect while reading the joystick.
-som_habilitar:
+; Keep the requested PIA control separate from the physical mute gate.
+; Clocking and PCM advancement continue, and joystick reads cannot unmute us.
+sound_activate:
                pshs cc,a
-               sta som_controle
-               tst som_mudo
-               beq som_habilitar_saida
+               sta sound_control
+               tst sound_muted
+               beq sound_activate_exit
                anda #$F7
-som_habilitar_saida:
+sound_activate_exit:
                sta SOUND_ENABLE
                puls cc,a,pc
 
-som_tecla_s:
+sound_key_s:
                pshs cc,a,b
                orcc #$50
                ldb PIA_COLUMNS
@@ -8781,273 +8499,243 @@ som_tecla_s:
                sta PIA_COLUMNS
                lda PIA_ROWS
                bita #4
-               bne som_s_solto
-               tst som_s_mantido
-               bne som_s_pronto
-               inc som_s_mantido
-               com som_mudo
-               lda som_controle
-               bsr som_habilitar
-               bra som_s_pronto
-som_s_solto:
-               clr som_s_mantido
-som_s_pronto:
+               bne sound_s_released
+               tst sound_s_held
+               bne sound_s_ready
+               inc sound_s_held
+               com sound_muted
+               lda sound_control
+               bsr sound_activate
+               bra sound_s_ready
+sound_s_released:
+               clr sound_s_held
+sound_s_ready:
                puls b
                stb PIA_COLUMNS
                puls cc,a,b,pc
 
-; Initialized when the module loads. Switching between menu and game preserves mute.
-som_controle:
+; Loaded once with the sound module; menu/game initialization preserves mute.
+sound_control:
                fcb $34
-som_mudo:
+sound_muted:
                fcb 0
-som_s_mantido:
+sound_s_held:
                fcb 0
 
-
-; --- Score timing and note decoding ---
-som_quadro:
+sound_frame:
                ; Z signals the end of the score.
-               lda <tempo_fracao
+               lda <time_fraction
                adda #5
-               cmpa <limite_tempo
-               bcc som_avancar
-               sta <tempo_fracao
-               bra som_em_execucao
-som_avancar:
-               suba <limite_tempo
-               sta <tempo_fracao
-               ldx #voz_a
-som_voz:
+               cmpa <limit_time
+               bcc sound_advance
+               sta <time_fraction
+               bra sound_in_execution
+sound_advance:
+               suba <limit_time
+               sta <time_fraction
+               ldx #voice_a
+sound_voice:
                dec 6,x
-               bne som_proxima_voz
-               bsr som_nova_nota
-               beq som_fim_partitura
-som_proxima_voz:
+               bne sound_next_voice
+               bsr sound_new_note
+               beq sound_end_score
+sound_next_voice:
                leax 7,x
-               cmpx #fim_vozes
-               bne som_voz
-som_em_execucao:
+               cmpx #end_voices
+               bne sound_voice
+sound_in_execution:
                lda #1
                rts
-som_fim_partitura:
+sound_end_score:
                clra
                rts
 
-; X = voice record. Reads duration and pitch and advances the cursor.
-; Returns Z=1 at the terminator or Z=0 after installing the note. Clobbers D, Y, and U.
-som_nova_nota:
+sound_new_note:
                ldu 4,x
                lda ,u+
-               beq som_fim_trilha
-som_nota_compacta:
+               beq sound_end_soundtrack
+sound_note_packed:
                bita #1
-               bne som_nota_literal
-               ldy #tabela_comandos_musicais+128
+               bne sound_note_literal
+               ldy #table_commands_musical+128
                ldd a,y
-               bra som_nota_par_pronto
-som_nota_literal:
+               bra sound_note_even_ready
+sound_note_literal:
                ldd ,u++
-som_nota_par_pronto:
+sound_note_even_ready:
                stu 4,x
                sta 6,x
                clra
                lslb
                rola
-               ldy #tabela_alturas
+               ldy #table_heights
                ldd d,y
-               ; SELF-MODIFYING for the three melodic voices. The destination is
-               ; passo_*_instr+1. The fourth voice writes perc_mask in the direct page.
                ldy 2,x
                std ,y
-               cmpx #voz_a+21
-               bne som_pcm_nao_e_bateria
-               bsr som_pcm_nota
-som_pcm_nao_e_bateria:
+               cmpx #voice_a+21
+               bne sound_pcm_not_and_drums
+               bsr sound_pcm_note
+sound_pcm_not_and_drums:
                cmpd #0
-               bne som_nota_pronta
-               ; A zero step also clears the phase. For the melodic voices this is
-               ; SELF-MODIFYING at fase_*_instr+1. For the fourth voice it clears fase_percussao.
+               bne sound_note_ready
                ldy ,x
                std ,y
-som_nota_pronta:
+sound_note_ready:
                lda #1
-som_fim_trilha:
+sound_end_soundtrack:
                rts
 
 ; --- musica_pcm.inc ---
-; --- PCM percussion for the score ---
-; Hi-hat attacks contain 256 samples. The two-frame duration at
-; 50 Hz ends the note before the eight-bit index wraps.
-som_pcm_iniciar:
-               ldx #som_ruido_original
-               tst som_dinamica_modo
-               beq som_pcm_iniciar_pronto
-               ldx #som_pcm_saida
-som_pcm_iniciar_pronto:
-               ; SELF-MODIFYING percussion JMP destination.
-               stx som_percussao_seletor+1
-               ldx #som_onda_quadrada+128
-               tst som_dinamica_modo
-               beq som_pcm_onda_pronta
-               ldx #som_onda_triangular+128
-som_pcm_onda_pronta:
-               ; SELF-MODIFYING LDX that selects the table for the three voices.
-               stx som_onda_instr+1
+; 256-sample hi-hat one shots. MIDI attacks last two 50 Hz frames: at the
+; measured three-HSYNC sample rate, note-off always precedes pointer wrap.
+sound_pcm_start:
+               ldx #sound_noise_original
+               tst sound_dynamic_mode
+               beq sound_pcm_start_ready
+               ldx #sound_pcm_exit
+sound_pcm_start_ready:
+               stx sound_percussion_selector+1
+               ldx #sound_wave_square+128
+               tst sound_dynamic_mode
+               beq sound_pcm_wave_ready
+               ldx #sound_wave_triangular+128
+sound_pcm_wave_ready:
+               stx sound_wave_instructions+1
                rts
-; A:B contains the note value. A=0 allows B to select the PCM sample.
-; B=0 selects silence. Preserves A, B, and X.
-som_pcm_nota:
+sound_pcm_note:
                pshs a,b,x
-               stb som_pcm_id
+               stb sound_pcm_id
                tsta
-               bne som_pcm_nota_pronta
+               bne sound_pcm_note_ready
                tstb
-               beq som_pcm_desligar
+               beq sound_pcm_turn_off
                lslb
-               ldx #som_pcm_tabelas
+               ldx #sound_pcm_tables
                ldx b,x
-               ; SELF-MODIFYING sample base and initial index.
-               stx som_pcm_base_instr+1
+               stx sound_pcm_base_instructions+1
                lda #$80
-               sta som_pcm_indice_instr+1
+               sta sound_pcm_index_instructions+1
                ldd #$2000
                std <perc_mask
-               bra som_pcm_nota_pronta
-som_pcm_desligar:
-               ldx #som_pcm_silencio+128
-               ; SELF-MODIFYING the same LDX operand to point to silence.
-               stx som_pcm_base_instr+1
+               bra sound_pcm_note_ready
+sound_pcm_turn_off:
+               ldx #sound_pcm_silence+128
+               stx sound_pcm_base_instructions+1
                ldd #0
                std <perc_mask
-som_pcm_nota_pronta:
+sound_pcm_note_ready:
                puls a,b,x,pc
-som_pcm_id:
+sound_pcm_id:
                fcb 0
-som_dinamica_modo:
+sound_dynamic_mode:
                fcb 1
 
 
-; --- Effects: channel selection and DAC bursts ---
 ; --- efeitos.asm ---
-; --- PCM sound effects, independent of the score ---
-; DP = $03. Each channel stores two 16-bit pointers for the current
-; position and the exclusive sample end. Position zero means idle.
-; Each field uses seven bytes per channel, with two samples per byte.
-; The age counter lets a new effect replace the oldest one.
-PARES_POR_EFEITO equ 7
-efeito_a        equ $0348
-efeito_b        equ $034C
-efeito_eventos  equ $0350
-efeito_letras   equ $0352
-efeito_fracao   equ $0353
-efeito_pares    equ $0354
-efeito_idade_a  equ $0355
-efeito_idade_b  equ $0356
+; PCM Rajadas with up to two effects.
+PAIRS_BY_EFFECT equ 7
+effect_a        equ $0348
+effect_b        equ $034C
+effect_events  equ $0350
+effect_letters   equ $0352
+effect_fraction   equ $0353
+effect_pairs    equ $0354
+effect_age_a  equ $0355
+effect_age_b  equ $0356
 
-; Clears both channels and initializes the demo event cursor.
-; The music module provides shared DAC control.
-efeitos_inicio:
+effects_start:
                ldd #0
-               std <efeito_a
-               std <efeito_b
-               std <efeito_letras
-               ldd #efeitos_da_demo
-               std <efeito_eventos
-               inc <efeitos_ativos
+               std <effect_a
+               std <effect_b
+               std <effect_letters
+               ldd #effects_of_demo
+               std <effect_events
+               inc <effects_active
                lda <dac_low
                sta DAC
                lda #$3C
-               jmp som_habilitar
+               jmp sound_activate
 
-efeitos_parar:
-               clr <efeitos_ativos
+effects_stop:
+               clr <effects_active
                lda #$34
-               jmp som_habilitar
+               jmp sound_activate
 
-; Reads a pair of events. A and B contain effect IDs (zero = no event).
-; The high bit in A makes B the duration of text clicks.
-efeitos_evento:
-               ldy <efeito_eventos
+effects_event:
+               ldy <effect_events
                ldd ,y++
-               sty <efeito_eventos
+               sty <effect_events
                tsta
-               bmi efeitos_texto
-               beq efeito_evento_pronto
+               bmi effects_text
+               beq effect_event_ready
                pshs b
-               bsr efeito_disparar
+               bsr effect_trigger
                puls a
                tsta
-               bne efeito_disparar
-efeito_evento_pronto:
+               bne effect_trigger
+effect_event_ready:
                rts
-efeitos_texto:
-               stb <efeito_letras
+effects_text:
+               stb <effect_letters
                rts
 
-; A = effect ID, starting at 1. Initializes an available channel.
-; If both channels are busy, replaces the oldest. Clobbers D, X, and U.
-efeito_disparar:
+effect_trigger:
                deca
                lsla
                lsla
-               ldx #tabela_efeitos
+               ldx #effect_table
                leax a,x
-               ldu #efeito_a
-               tst <efeito_a
-               beq efeito_escolher_a
-               tst <efeito_b
-               beq efeito_escolher_b
-               lda <efeito_idade_a
-               cmpa <efeito_idade_b
-               bhi efeito_escolher_a
-efeito_escolher_b:
-               ldu #efeito_b
-               clr <efeito_idade_b
-               bra efeito_iniciar_canal
-efeito_escolher_a:
-               clr <efeito_idade_a
-efeito_iniciar_canal:
+               ldu #effect_a
+               tst <effect_a
+               beq effect_choose_a
+               tst <effect_b
+               beq effect_choose_b
+               lda <effect_age_a
+               cmpa <effect_age_b
+               bhi effect_choose_a
+effect_choose_b:
+               ldu #effect_b
+               clr <effect_age_b
+               bra effect_start_channel
+effect_choose_a:
+               clr <effect_age_a
+effect_start_channel:
                ldd ,x
                std ,u
                ldd 2,x
                std 2,u
                rts
 
-; --- Per-field service and playback ---
-; Preserves A, B, X, and U. Selects IRQ bursts when the game clock
-; is running. Other builds poll HSYNC for playback or pass
-; a sample buffer to the music mixer.
-efeitos_campo:
+effects_field:
                pshs a,b,x,u
-               jsr som_tecla_s
-               tst <efeito_letras
-               beq efeito_buscar_amostras
-               dec <efeito_letras
+               jsr sound_key_s
+               tst <effect_letters
+               beq effect_search_samples
+               dec <effect_letters
                lda #8
-               bsr efeito_disparar
-efeito_buscar_amostras:
-               ldx <efeito_a
-               bne efeito_testar_b
-               ldu <efeito_b
-               beq efeito_campo_pronto
-               ldx #efeito_silencio
-               bra efeito_reproduzir
-efeito_testar_b:
-               ldu <efeito_b
-               bne efeito_reproduzir
-               ldu #efeito_silencio
-efeito_reproduzir:
-               tst kid_fps_ativo
-               beq efeito_reproduzir_polling
-               jsr efeito_preparar_irq
-               lbra efeito_tempo_campo
-efeito_reproduzir_polling:
-               lda #PARES_POR_EFEITO
-               sta <efeito_pares
+               bsr effect_trigger
+effect_search_samples:
+               ldx <effect_a
+               bne effect_test_b
+               ldu <effect_b
+               beq effect_field_ready
+               ldx #effect_silence
+               bra effect_play
+effect_test_b:
+               ldu <effect_b
+               bne effect_play
+               ldu #effect_silence
+effect_play:
+               tst kid_fps_active
+               beq effect_play_polling
+               jsr effect_prepare_irq
+               lbra effect_time_field
+effect_play_polling:
+               lda #PAIRS_BY_EFFECT
+               sta <effect_pairs
                tst PIA_ROWS
-efeito_amostra_dupla:
-efeito_amostra_4bit:
+effect_sample_double:
+effect_sample_4bit:
                ; Add the nibbles separately: 15+15 does not contaminate the other.
                ; The work replaces part of the wait by the same two HSYNC.
                lda ,x+
@@ -9060,7 +8748,7 @@ efeito_amostra_4bit:
                pshs b
                adda ,s+
                ora <dac_low
-               bsr efeito_dois_hsync
+               bsr effect_two_hsync
                sta DAC
                puls a,b
                anda #15
@@ -9071,80 +8759,76 @@ efeito_amostra_4bit:
                lsla
                lsla
                ora <dac_low
-               bsr efeito_dois_hsync
+               bsr effect_two_hsync
                sta DAC
-               dec <efeito_pares
-               bne efeito_amostra_dupla
+               dec <effect_pairs
+               bne effect_sample_double
                lda <dac_low
-               bsr efeito_dois_hsync
+               bsr effect_two_hsync
                sta DAC
 
                ; Advance the range at 50 Hz in PAL and NTSC.
-; The pointers advance at 50 Hz. In NTSC, the fractional accumulator
-; periodically repeats a field. PAL advances on each field.
-efeito_tempo_campo:
-               lda <efeito_fracao
+effect_time_field:
+               lda <effect_fraction
                adda #5
-               cmpa <limite_tempo
-               bcc efeito_avancar
-               sta <efeito_fracao
-efeito_campo_pronto:
+               cmpa <limit_time
+               bcc effect_advance
+               sta <effect_fraction
+effect_field_ready:
                puls a,b,x,u,pc
-efeito_avancar:
-               suba <limite_tempo
-               sta <efeito_fracao
-               ldd <efeito_a
-               beq efeito_avancar_b
-               inc <efeito_idade_a
-               addd #PARES_POR_EFEITO
-               cmpd <efeito_a+2
-               bcs efeito_salvar_a
+effect_advance:
+               suba <limit_time
+               sta <effect_fraction
+               ldd <effect_a
+               beq effect_advance_b
+               inc <effect_age_a
+               addd #PAIRS_BY_EFFECT
+               cmpd <effect_a+2
+               bcs effect_save_a
                ldd #0
-efeito_salvar_a:
-               std <efeito_a
-efeito_avancar_b:
-               ldd <efeito_b
-               beq efeito_campo_pronto
-               inc <efeito_idade_b
-               addd #PARES_POR_EFEITO
-               cmpd <efeito_b+2
-               bcs efeito_salvar_b
+effect_save_a:
+               std <effect_a
+effect_advance_b:
+               ldd <effect_b
+               beq effect_field_ready
+               inc <effect_age_b
+               addd #PAIRS_BY_EFFECT
+               cmpd <effect_b+2
+               bcs effect_save_b
                ldd #0
-efeito_salvar_b:
-               std <efeito_b
-               bra efeito_campo_pronto
+effect_save_b:
+               std <effect_b
+               bra effect_field_ready
 
-efeito_dois_hsync:
-efeito_hsync:
+effect_two_hsync:
+effect_hsync:
                tst PIA_LINE
-               bpl efeito_hsync
+               bpl effect_hsync
                tst PIA_ROWS
-efeito_hsync_seguinte:
+effect_hsync_next:
                tst PIA_LINE
-               bpl efeito_hsync_seguinte
+               bpl effect_hsync_next
                tst PIA_ROWS
                rts
 
-efeito_silencio:
+effect_silence:
                fcb 0,0,0,0,0,0,0
 
-; --- Asynchronous sound bursts during gameplay ---
-; X and U point to the two channels or to efeito_silencio.
-; Preparation writes the buffer in reverse order. With two channels,
-; it reduces the summed level before publishing the 14 samples to the IRQ.
-efeito_preparar_irq:
-               tst efeito_irq_restantes
-               bne efeito_irq_em_uso
+; Prepare outside the IRQ. One voice can use almost the entire DAC; with two
+; voices divide the gain by two before recording the buffer.
+effect_prepare_irq:
+               tst effect_irq_remaining
+               bne effect_irq_in_use
                pshs y
-               ldy #efeito_irq_buffer+14
-               lda #PARES_POR_EFEITO
-               sta <efeito_pares
-               cmpu #efeito_silencio
-               beq efeito_irq_uma_voz
-               cmpx #efeito_silencio
-               bne efeito_irq_par
+               ldy #effect_irq_buffer+14
+               lda #PAIRS_BY_EFFECT
+               sta <effect_pairs
+               cmpu #effect_silence
+               beq effect_irq_one_voice
+               cmpx #effect_silence
+               bne effect_irq_even
                tfr u,x
-efeito_irq_uma_voz:
+effect_irq_one_voice:
                ; Without another voice, the nibbles already have the final gain of the DAC.
                lda ,x+
                tfr a,b
@@ -9155,10 +8839,10 @@ efeito_irq_uma_voz:
                lslb
                sta ,-y
                stb ,-y
-               dec <efeito_pares
-               bne efeito_irq_uma_voz
-               bra efeito_irq_publicar
-efeito_irq_par:
+               dec <effect_pairs
+               bne effect_irq_one_voice
+               bra effect_irq_present
+effect_irq_even:
                lda ,x+
                ldb ,u+
                pshs a,b
@@ -9178,322 +8862,312 @@ efeito_irq_par:
                lsla
                lsla
                sta ,-y
-               dec <efeito_pares
-               bne efeito_irq_par
-; Publishes the count and enables HSYNC after writing the buffer.
-; IRQ is masked during publication so the handler cannot see a partial buffer.
-efeito_irq_publicar:
+               dec <effect_pairs
+               bne effect_irq_even
+effect_irq_present:
                pshs cc
                orcc #$10
                lda #15
-               sta efeito_irq_restantes
+               sta effect_irq_remaining
                tst PIA_ROWS
                lda #$37
                sta PIA_LINE
                puls cc,y
-efeito_irq_em_uso:
+effect_irq_in_use:
                rts
 
-; Called by kid_fps_irq. Acknowledges HSYNC and emits one sample.
-; The counter and buffer are data. The IRQ destination is installed by
-; kid_fps_inicio / kid_fps_parar outside this module.
-efeito_irq_linha:
+effect_irq_scanline:
                tst PIA_LINE
-               bpl efeito_irq_retorno
-               ldb efeito_irq_restantes
-               beq efeito_irq_retorno
+               bpl effect_irq_return
+               ldb effect_irq_remaining
+               beq effect_irq_return
                decb
-               stb efeito_irq_restantes
-               beq efeito_irq_encerrar
-               ldx #efeito_irq_buffer-1
+               stb effect_irq_remaining
+               beq effect_irq_stop
+               ldx #effect_irq_buffer-1
                lda b,x
                ora <dac_low
                sta DAC
                ; Recognize the HSYNC after writing.
                ; arrives during the service and is recognized next to the first.
                tst PIA_ROWS
-efeito_irq_retorno:
+effect_irq_return:
                rti
-efeito_irq_encerrar:
+effect_irq_stop:
                lda #$36
                sta PIA_LINE
                lda <dac_low
                sta DAC
                tst PIA_ROWS
                rti
-efeito_irq_restantes:
+effect_irq_remaining:
                fcb 0
-efeito_irq_buffer:
+effect_irq_buffer:
                fcb 0,0,0,0,0,0,0,0,0,0,0,0,0,0
-; --- Other resident high RAM services ---
 ; --- kid_menu.asm ---
 ; Two SG24 pages (treasures) and one text page (credits).
 ; The SAM latches the selected page at the next VSYNC edge.
-MENU_CREDITOS  equ $2000          ; reuses the LZ buffer after preparing both screens
-menu_tecla     equ $0374
-menu_pagina    equ $0375
-menu_espera    equ $0376
-kid_codigo     equ $0370
-kid_demo_modo  equ $0378
+MENU_CREDITS  equ $2000          ; reuses the LZ buffer after preparing both screens
+menu_key     equ $0374
+menu_page    equ $0375
+menu_wait    equ $0376
+kid_code     equ $0370
+kid_demo_mode  equ $0378
 kid_demo_cursor equ $0379
-kid_demo_restam equ $037B
-kid_demo_teclas equ $037C
-kid_corda_zx_fase equ $037D
-kid_jacare_zx_fase equ $03C0
-kid_intro_atalho equ $0364
-kid_codigo_replay equ $0371
-kid_replay_tecla equ $0372
-kid_menu_teclado equ $0373
-kid_menu_neutro equ $03C6
-kid_demo_fim   equ $03C1
-kid_peixe_liberto equ $03C5
+kid_demo_remaining equ $037B
+kid_demo_keys equ $037C
+kid_vine_zx_phase equ $037D
+kid_crocodile_zx_phase equ $03C0
+kid_intro_shortcut equ $0364
+kid_code_replay equ $0371
+kid_replay_key equ $0372
+kid_menu_keyboard equ $0373
+kid_menu_neutral equ $03C6
+kid_demo_end   equ $03C1
+kid_fish_freed equ $03C5
 
 ; Read I without passing by the code recognitionr: the other keys do not
 ; Can't undo endless lives, can't start a new match with Espaco.
-kid_cheat_sair:
-               lda <kid_codigo
+kid_cheat_exit:
+               lda <kid_code
                cmpa #9
-               bne kid_cheat_sair_fim
-               jsr JOGO_CONTROLES_MENU
+               bne kid_cheat_exit_end
+               jsr $400C
                bita #$80
-               beq kid_cheat_sair_fim
-               jmp JOGO_ENTRADA
-kid_cheat_sair_fim:
+               beq kid_cheat_exit_end
+               jmp $4000
+kid_cheat_exit_end:
                rts
 
 ; The ZX81 border handler drawrs CARA at its anticipated height, then applications
 ; the jump's next height to the destination room. Keep these two positions
 ; separate during CoCo's extra presentation field. X = Kid, A = old feet Y.
-kid_preparar_saida:
-               tst 11,x           ; kid_saida
-               beq kid_preparar_saida_fim
+kid_prepare_exit:
+               tst 11,x           ; kid_exit
+               beq kid_prepare_exit_end
                ldb 1,x
-               stb kid_saida_destino_y
+               stb kid_exit_destination_y
                sta 1,x
-kid_preparar_saida_fim:
+kid_prepare_exit_end:
                rts
 
 ; A is the exit side; reste N for the caller's left/right branch.
-kid_concluir_saida:
-               ldb kid_saida_destino_y
+kid_finish_exit:
+               ldb kid_exit_destination_y
                stb 1,x
                tsta
                rts
-kid_saida_destino_y:
+kid_exit_destination_y:
                fcb 0
 
 ; The final frame is already visible. Read raw controls here so neither
 ; cheat matcher nor replay, physics or drawing advances while paused.
 kid_final:
-               jsr kid_fps_parar
-               jsr efeitos_parar
-               jsr som_inicio
-               jsr som_continuar
-kid_final_soltar:
-               bsr kid_final_campo
-               bsr kid_final_botao
-               bcs kid_final_soltar
-kid_final_aguardar:
-               bsr kid_final_campo
-               bsr kid_final_botao
-               bcc kid_final_aguardar
-               clr <kid_codigo
-               clr <kid_codigo_replay
-               clr <kid_replay_tecla
-               clr <kid_demo_modo
-               clr <kid_intro_atalho
-               jmp JOGO_ENTRADA       ; fresh instructions; menu clears all code state
+               jsr kid_fps_stop
+               jsr effects_stop
+               jsr sound_start
+               jsr sound_continue
+kid_final_release:
+               bsr kid_final_field
+               bsr kid_final_button
+               bcs kid_final_release
+kid_final_wait:
+               bsr kid_final_field
+               bsr kid_final_button
+               bcc kid_final_wait
+               clr <kid_code
+               clr <kid_code_replay
+               clr <kid_replay_key
+               clr <kid_demo_mode
+               clr <kid_intro_shortcut
+               jmp $4000       ; fresh instructions; menu clears all code state
 
-kid_final_botao:
+kid_final_button:
                ; In the break only Space and the button matter. DAC gets the music.
-               jsr JOGO_TECLADO
-               jsr JOGO_BOTAO
+               jsr $4009
+               jsr $4006
                ldb #$7F
                stb PIA_COLUMNS
                lsra
                rts
 
-kid_final_campo:
-               jsr kid_menu_campo
-               jsr kid_fps_pausado
-               jmp som_campo_em_loop
+kid_final_field:
+               jsr kid_menu_field
+               jsr kid_fps_paused
+               jmp sound_field_in_loop
 
-
-; --- Instructions and transition to gameplay, demo, or replay ---
 kid_menu:
-               jsr kid_fps_parar
+               jsr kid_fps_stop
                lda #3
                tfr a,dp
-               clr <som_tocando
-               clr <efeitos_ativos
-               clr <menu_pagina
-               clr <kid_demo_modo
-               clr <kid_codigo
-               clr <kid_codigo_replay
-               clr <kid_replay_tecla
-               clr <kid_menu_teclado
-               clr <kid_menu_neutro
-               clr <kid_peixe_liberto
-               clr kid_hadouken_passo
-               jsr efeitos_parar
-               ; Restores both IRQ JMP trampolines and the CPU IRQ vector
-               ; so HSYNC returns to the synthesizer in the instructions.
+               clr <sound_playing
+               clr <effects_active
+               clr <menu_page
+               clr <kid_demo_mode
+               clr <kid_code
+               clr <kid_code_replay
+               clr <kid_replay_key
+               clr <kid_menu_keyboard
+               clr <kid_menu_neutral
+               clr <kid_fish_freed
+               clr kid_hadouken_step
+               jsr effects_stop
                lda #$7E
                sta $FEF7
                sta $010C
-               ldd #som_irq
+               ldd #sound_irq
                std $FEF8
                std $010D
                std $FFF8
-               tst <kid_intro_atalho
-               beq kid_menu_paginas
-               clr <kid_intro_atalho
+               tst <kid_intro_shortcut
+               beq kid_menu_pages
+               clr <kid_intro_shortcut
                jsr kid_menu_replay
                clra
-               jsr kid_menu_exibir
-               jmp kid_menu_efeitos
-kid_menu_paginas:
+               jsr kid_menu_show
+               jmp kid_menu_effects
+kid_menu_pages:
                ldy #$2400
-               ldx #kid_menu_dados_1
-               jsr kid_menu_pintar
+               ldx #kid_menu_data_1
+               jsr kid_menu_paint
                ldx #$2400
-               ldu #kid_menu_tesouros_1
-               jsr kid_menu_pintar_tesouros
+               ldu #kid_menu_treasures_1
+               jsr kid_menu_paint_treasures
                lda #1
-               jsr kid_menu_exibir
+               jsr kid_menu_show
                ldy #$0400
-               ldx #kid_menu_dados_2
-               jsr kid_menu_pintar
+               ldx #kid_menu_data_2
+               jsr kid_menu_paint
                ldx #$0400
-               ldu #kid_menu_tesouros_2
-               jsr kid_menu_pintar_tesouros
-               ldx #kid_menu_dados_creditos
-               ldu #MENU_CREDITOS
-kid_menu_copiar_creditos:
+               ldu #kid_menu_treasures_2
+               jsr kid_menu_paint_treasures
+               ldx #kid_menu_data_credits
+               ldu #MENU_CREDITS
+kid_menu_copy_credits:
                ldd ,x++
                std ,u++
-               cmpu #MENU_CREDITOS+512
-               bne kid_menu_copiar_creditos
-               jsr som_inicio
-               lda som_mudo
+               cmpu #MENU_CREDITS+512
+               bne kid_menu_copy_credits
+               jsr sound_start
+               lda sound_muted
                coma
-               sta kid_menu_som_exibido
-               jsr kid_menu_status_som
-               jsr som_continuar
+               sta kid_menu_sound_displayed
+               jsr kid_menu_status_sound
+               jsr sound_continue
                lda #$FF
-               sta <menu_tecla
-kid_menu_recontar:
+               sta <menu_key
+kid_menu_recount:
                ldd #720
-               std <menu_espera
-kid_menu_aguardar:
-               jsr kid_menu_campo
-               tst <som_tocando
-               beq kid_menu_entrada
-               jsr som_campo
-               jsr kid_menu_status_som
-               tst <som_ciclos
+               std <menu_wait
+kid_menu_wait:
+               jsr kid_menu_field
+               tst <sound_playing
+               beq kid_menu_entry
+               jsr sound_field
+               jsr kid_menu_status_sound
+               tst <sound_cycles
                bne kid_menu_demo
-kid_menu_entrada:
-               jsr JOGO_CONTROLES_COM_SOM         ; matrix with active audio, ADC with masked IRQ
+kid_menu_entry:
+               jsr $400F         ; matrix with active audio, ADC with masked IRQ
                tsta
-               bne kid_menu_tecla_ativa
+               bne kid_menu_key_active
                ; Release the keys rearms the shortcuts without going through the recognizers.
-               ldb kid_hadouken_passo
+               ldb kid_hadouken_step
                cmpb #4
-               bne kid_menu_tecla_soltar
-               clr kid_hadouken_passo
-kid_menu_tecla_soltar:
-               clr <kid_replay_tecla
-               clr <menu_tecla
-               bra kid_menu_decrementar
-kid_menu_tecla_ativa:
+               bne kid_menu_key_release
+               clr kid_hadouken_step
+kid_menu_key_release:
+               clr <kid_replay_key
+               clr <menu_key
+               bra kid_menu_decrement
+kid_menu_key_active:
                jsr kid_hadouken
-               jsr kid_menu_processar
+               jsr kid_menu_process
                bita #1
-               bne kid_menu_jogar
+               bne kid_menu_play
                bita #$40
                bne kid_menu_demo
-kid_menu_decrementar:
-               ldd <menu_espera
+kid_menu_decrement:
+               ldd <menu_wait
                subd #1
-               std <menu_espera
-               bne kid_menu_aguardar
-kid_menu_alternar:
-               inc <menu_pagina
-               lda <menu_pagina
+               std <menu_wait
+               bne kid_menu_wait
+kid_menu_alternate:
+               inc <menu_page
+               lda <menu_page
                cmpa #1
-               beq kid_menu_pagina_dois
+               beq kid_menu_page_two
                cmpa #2
-               beq kid_menu_pagina_creditos
-               clr <menu_pagina
+               beq kid_menu_page_credits
+               clr <menu_page
                sta $FFC9          ; B at $2400
                sta $FFCF
-               bra kid_menu_modo_sg24
-kid_menu_pagina_dois:
+               bra kid_menu_mode_sg24
+kid_menu_page_two:
                sta $FFC9          ; A at $0400
                sta $FFCE
-kid_menu_modo_sg24:
-               jsr kid_menu_campo
+kid_menu_mode_sg24:
+               jsr kid_menu_field
                sta $FFC3
                sta $FFC5
-               bra kid_menu_pagina_exibida
-kid_menu_pagina_creditos:
+               bra kid_menu_page_displayed
+kid_menu_page_credits:
                sta $FFC8          ; Text at $2000
                sta $FFCF
-               jsr kid_menu_campo
+               jsr kid_menu_field
                sta $FFC2
                sta $FFC4
-kid_menu_pagina_exibida:
-               jmp kid_menu_recontar
+kid_menu_page_displayed:
+               jmp kid_menu_recount
 
 kid_menu_demo:
                bsr kid_menu_replay
-               bra kid_menu_jogar
+               bra kid_menu_play
 kid_menu_replay:
-               inc <kid_demo_modo
-               clr <kid_codigo
+               inc <kid_demo_mode
+               clr <kid_code
                lda #$FF
-               sta <menu_tecla
-               ldx #kid_demo_dados
-               ldd #kid_demo_dados_fim
-kid_demo_iniciar:
-               std kid_demo_fim
-               jsr ppm_iniciar
-               clr <kid_demo_restam
-               clr <kid_demo_teclas
+               sta <menu_key
+               ldx #kid_demo_data
+               ldd #kid_demo_data_end
+kid_demo_start:
+               std kid_demo_end
+               jsr ppm_start
+               clr <kid_demo_remaining
+               clr <kid_demo_keys
                rts
-kid_menu_jogar:
-               jsr som_pausar
+kid_menu_play:
+               jsr sound_pause
                ; Show B while cleaning page A.
                sta $FFC9
                sta $FFCF
-               bsr kid_menu_campo
+               bsr kid_menu_field
                sta $FFC3
                sta $FFC5
                ldx #$0400
                ldd #$8080
-kid_menu_limpar:
+kid_menu_clear:
                std ,x++
                cmpx #$1C00
-               bne kid_menu_limpar
+               bne kid_menu_clear
                sta $FFCE
-               bsr kid_menu_campo
-kid_menu_efeitos:
-               clr <efeito_fracao
-               jsr kid_zx_relogio_iniciar
-               jsr kid_fps_inicio
-               jmp efeitos_inicio
+               bsr kid_menu_field
+kid_menu_effects:
+               clr <effect_fraction
+               jsr kid_zx_clock_start
+               jsr kid_fps_start
+               jmp effects_start
 
-kid_menu_campo:
+kid_menu_field:
                tst PIA_FIELD
-               bpl kid_menu_campo
+               bpl kid_menu_field
                tst PIA_COLUMNS
                rts
 
 ; The base exchange is prepared in the field prior to the mode change.
 ; A = 0 for page A black, 1 for instructions ready in B.
-kid_menu_exibir:
-               bsr kid_menu_campo
+kid_menu_show:
+               bsr kid_menu_field
                sta $FFC6
                sta $FFC9
                sta $FFCA
@@ -9501,13 +9175,13 @@ kid_menu_exibir:
                sta $FFD0
                sta $FFD2
                tsta
-               beq kid_menu_exibir_a
+               beq kid_menu_show_a
                sta $FFCF
                bra kid_menu_sg24
-kid_menu_exibir_a:
+kid_menu_show_a:
                sta $FFCE
 kid_menu_sg24:
-               bsr kid_menu_campo
+               bsr kid_menu_field
                sta $FFC0
                sta $FFC3
                sta $FFC5
@@ -9517,36 +9191,36 @@ kid_menu_sg24:
                rts
 
 ; Blank the intro first. Its page B extends to $3FFF.
-kid_video_intro_preto:
+kid_video_intro_black:
                ldx #$2000
                clra
-               bsr kid_video_trocar_preto
+               bsr kid_video_swap_black
 
 ; This page is out of the game's destination and preparation area.
-kid_video_preto:
+kid_video_black:
                ldx #$3E00
                lda #1
-kid_video_trocar_preto:
+kid_video_swap_black:
                leay 512,x
                pshs a,y
                ldd #$8080
-kid_video_limpar:
+kid_video_clear:
                std ,x++
                std ,x++
                std ,x++
                std ,x++
                cmpx 1,s
-               bne kid_video_limpar
+               bne kid_video_clear
                lda #$36
                sta PIA_FIELD
                tst PIA_COLUMNS
-               bsr kid_menu_campo
+               bsr kid_menu_field
                puls a,y
                ldx #$FFC6
                tsta
-               beq kid_video_bits_prontos
+               beq kid_video_bits_ready
                leax 1,x
-kid_video_bits_prontos:
+kid_video_bits_ready:
                ldb #4
 kid_video_bit:
                sta ,x
@@ -9556,7 +9230,7 @@ kid_video_bit:
                sta $FFCF
                sta $FFD0
                sta $FFD2
-               jsr kid_menu_campo
+               jsr kid_menu_field
                sta $FFC0
                sta $FFC2
                sta $FFC4
@@ -9565,162 +9239,162 @@ kid_video_bit:
                sta $FF22
                rts
 
-kid_menu_evento:
-               jsr JOGO_CONTROLES_MENU         ; joystick keyboard and axes, with IRQ masked in reading
-kid_menu_processar:
+kid_menu_event:
+               jsr $400C         ; joystick keyboard and axes, with IRQ masked in reading
+kid_menu_process:
                pshs a
-               jsr kid_codigo_completo
+               jsr kid_code_complete
                puls a
                tfr a,b
-               eora <menu_tecla
-               stb <menu_tecla
+               eora <menu_key
+               stb <menu_key
                pshs b
                anda ,s+
 
 ; Just count new keys. Space needs to be the ninth event.
-kid_menu_codigo:
+kid_menu_code:
                tsta
-               beq kid_codigo_pronto
-               ldb <kid_codigo
+               beq kid_code_ready
+               ldb <kid_code
                cmpb #8
-               bne kid_codigo_comparar
+               bne kid_code_compare
                bita #1
-               beq kid_codigo_comparar
+               beq kid_code_compare
                lda #$21          ; button and Space close the old code
-kid_codigo_comparar:
-               ldx #kid_sequencia
+kid_code_compare:
+               ldx #kid_sequence
                cmpa b,x
-               bne kid_codigo_errado
-               inc <kid_codigo
-               ldb <kid_codigo
+               bne kid_code_wrong
+               inc <kid_code
+               ldb <kid_code
                cmpb #9
-               bne kid_codigo_pronto
+               bne kid_code_ready
                pshs a
                lda #5
-               jsr kid_confirmar_codigo
+               jsr kid_confirm_code
                puls a
-kid_codigo_pronto:
+kid_code_ready:
                rts
-kid_codigo_errado:
-               clr <kid_codigo
+kid_code_wrong:
+               clr <kid_code
                rts
-kid_sequencia:
+kid_sequence:
                fcb 16,16,8,8,2,4,2,4,$21
 
 ; Low, low+right, right, button. Step 4 consumes the whole
 ; Final pressure so that it is not interpreted as "playing".
 kid_hadouken:
                pshs a
-               ldb kid_hadouken_passo
+               ldb kid_hadouken_step
                cmpb #4
-               bne kid_hadouken_entrada
+               bne kid_hadouken_entry
                bita #1
-               bne kid_hadouken_consumir
-               clr kid_hadouken_passo
+               bne kid_hadouken_consume
+               clr kid_hadouken_step
                clrb
-kid_hadouken_entrada:
+kid_hadouken_entry:
                bita #1
-               bne kid_hadouken_botao
+               bne kid_hadouken_button
                anda #30
-               beq kid_hadouken_fim
-               ldx #kid_hadouken_direcoes
+               beq kid_hadouken_end
+               ldx #kid_hadouken_directions
                cmpa b,x
-               beq kid_hadouken_avancar
+               beq kid_hadouken_advance
                tstb
-               beq kid_hadouken_reiniciar
+               beq kid_hadouken_reset
                decb
                cmpa b,x
-               beq kid_hadouken_fim
-kid_hadouken_reiniciar:
+               beq kid_hadouken_end
+kid_hadouken_reset:
                clrb
                cmpa ,x
-               bne kid_hadouken_gravar
-kid_hadouken_avancar:
+               bne kid_hadouken_write
+kid_hadouken_advance:
                incb
-kid_hadouken_gravar:
-               stb kid_hadouken_passo
-kid_hadouken_fim:
+kid_hadouken_write:
+               stb kid_hadouken_step
+kid_hadouken_end:
                puls a,pc
-kid_hadouken_botao:
+kid_hadouken_button:
                cmpb #3
-               bne kid_hadouken_fim
-               inc kid_hadouken_passo
+               bne kid_hadouken_end
+               inc kid_hadouken_step
                lda #1
-               sta <kid_peixe_liberto
+               sta <kid_fish_freed
                lda #4
-               jsr kid_confirmar_codigo
-kid_hadouken_consumir:
+               jsr kid_confirm_code
+kid_hadouken_consume:
                leas 1,s
                clra
                rts
-kid_hadouken_direcoes:
+kid_hadouken_directions:
                fcb 8,12,4,0
-kid_hadouken_passo:
+kid_hadouken_step:
                fcb 0
 
 ; VDG text footer. Repeat the character line in the 12 scanlines.
-kid_menu_status_som:
-               lda som_mudo
-               cmpa kid_menu_som_exibido
-               beq kid_menu_som_pronto
-               sta kid_menu_som_exibido
-               ldx #kid_menu_som_ligado
+kid_menu_status_sound:
+               lda sound_muted
+               cmpa kid_menu_sound_displayed
+               beq kid_menu_sound_ready
+               sta kid_menu_sound_displayed
+               ldx #kid_menu_sound_on
                tsta
-               beq kid_menu_som_desenhar
-               ldx #kid_menu_som_mudo
-kid_menu_som_desenhar:
+               beq kid_menu_sound_draw
+               ldx #kid_menu_sound_muted
+kid_menu_sound_draw:
                ldu #$1A91
                ldy #12
-kid_menu_som_linha:
+kid_menu_sound_line:
                ldb #13
                pshs x,u
-kid_menu_som_letra:
+kid_menu_sound_letter:
                lda ,x+
                sta ,u
                sta $2000,u
                leau 1,u
                decb
-               bne kid_menu_som_letra
+               bne kid_menu_sound_letter
                puls x,u
                leau 32,u
                leay -1,y
-               bne kid_menu_som_linha
-               ldu #MENU_CREDITOS+15*32+17
+               bne kid_menu_sound_line
+               ldu #MENU_CREDITS+15*32+17
                ldb #13
-kid_menu_som_creditos:
+kid_menu_sound_credits:
                lda ,x+
                sta ,u+
                decb
-               bne kid_menu_som_creditos
-kid_menu_som_pronto:
+               bne kid_menu_sound_credits
+kid_menu_sound_ready:
                rts
-kid_menu_som_exibido:
+kid_menu_sound_displayed:
                fcb 0
-kid_menu_som_ligado:
-               fcb $53,$7A,$60,$53,$4F,$4D,$60,$4C,$49,$47,$41,$44,$4F
-kid_menu_som_mudo:
-               fcb $53,$7A,$60,$53,$4F,$4D,$60,$4D,$55,$44,$4F,$60,$60
+kid_menu_sound_on:
+               fcb $53,$7A,$60,$53,$4F,$55,$4E,$44,$60,$4F,$4E,$60,$60
+kid_menu_sound_muted:
+               fcb $53,$7A,$60,$53,$4F,$55,$4E,$44,$60,$4F,$46,$46,$60
 
-kid_menu_pintar:
-               stx menu_lz_origem
+kid_menu_paint:
+               stx menu_lz_origin
                ldd #$2000
-               std menu_lz_escrita
-               std menu_lz_leitura
+               std menu_lz_write
+               std menu_lz_input_read
                clr menu_lz_bits
                leau 6144,y
-               stu <fim_video
-kid_menu_bloco:
+               stu <end_video
+kid_menu_block:
                tfr y,u
                jsr kid_menu_byte
-               beq kid_menu_grafico
+               beq kid_menu_graphic
                ldb #12
-kid_menu_repetir:
+kid_menu_repeat:
                sta ,u
                leau 32,u
                decb
-               bne kid_menu_repetir
-               bra kid_menu_avancar
-kid_menu_grafico:
+               bne kid_menu_repeat
+               bra kid_menu_advance
+kid_menu_graphic:
                ldb #12
 kid_menu_pixels:
                jsr kid_menu_byte
@@ -9728,256 +9402,254 @@ kid_menu_pixels:
                leau 32,u
                decb
                bne kid_menu_pixels
-kid_menu_avancar:
+kid_menu_advance:
                leay 1,y
                tfr y,d
                andb #31
-               bne kid_menu_bloco
+               bne kid_menu_block
                leay 352,y
-               cmpy <fim_video
-               bne kid_menu_bloco
+               cmpy <end_video
+               bne kid_menu_block
                rts
 
-kid_disparar_efeito:
+kid_trigger_effect:
                pshs cc,a,b,x,u
-               jsr efeito_disparar
+               jsr effect_trigger
                puls cc,a,b,x,u,pc
 
-kid_menu_pintar_tesouros:
+kid_menu_paint_treasures:
                ldd ,u++
-kid_menu_tesouro:
+kid_menu_treasure:
                pshs x,a,b
                ldd ,u++
                leax d,x
                pshs u
                lda 2,s
-               jsr JOGO_PINTAR_TESOURO             ; painter compiled shared with the game
+               jsr $4003             ; painter compiled shared with the game
                puls u
                puls a,b,x
                inca
                decb
-               bne kid_menu_tesouro
+               bne kid_menu_treasure
                rts
 
 ; Delivers a keyboard step to the same path used by the actual input.
 ; C indicates end of table. A = maintained, B = newly pressed.
-kid_proximo_comando:
-               lda <kid_demo_modo
+kid_next_command:
+               lda <kid_demo_mode
                cmpa #2
-               beq kid_demo_externo
-               ldd ppm_restam
-               beq kid_demo_esgotada
+               beq kid_demo_external
+               ldd ppm_remaining
+               beq kid_demo_exhausted
                subd #1
-               std ppm_restam
-               jsr ppm_proximo
-               bra kid_demo_botoes
-kid_demo_externo:
+               std ppm_remaining
+               jsr ppm_next
+               bra kid_demo_buttons
+kid_demo_external:
                ldx <kid_demo_cursor
                lda ,x
-kid_demo_botoes:
+kid_demo_buttons:
                tfr a,b
-               eorb <kid_demo_teclas
-               sta <kid_demo_teclas
-               andb <kid_demo_teclas
+               eorb <kid_demo_keys
+               sta <kid_demo_keys
+               andb <kid_demo_keys
                andcc #$FE
                rts
-kid_demo_esgotada:
+kid_demo_exhausted:
                orcc #1
                rts
 
-kid_controles_replay:
+kid_controls_replay:
                fcb 0,1,2,3,4,5,8
 
 ; New cardinal directions; diagonals are ignored without losing the prefix.
-kid_codigo_completo:
-               tst <kid_demo_modo
-               bne kid_replay_ignorar
+kid_code_complete:
+               tst <kid_demo_mode
+               bne kid_replay_ignore
                bita #1
-               beq kid_replay_direcao
+               beq kid_replay_direction
                lda #1             ; Accept Space/button, even with maintained direction
                bra kid_replay_cardinal
-kid_replay_direcao:
+kid_replay_direction:
                anda #31
-               beq kid_replay_neutro
+               beq kid_replay_neutral
                tfr a,b
                decb
                pshs a
                andb ,s+
-               bne kid_replay_ignorar
+               bne kid_replay_ignore
 kid_replay_cardinal:
-               cmpa <kid_replay_tecla
-               beq kid_replay_ignorar
-               sta <kid_replay_tecla
-               ldb <kid_codigo_replay
-               ldx #kid_sequencia_replay
+               cmpa <kid_replay_key
+               beq kid_replay_ignore
+               sta <kid_replay_key
+               ldb <kid_code_replay
+               ldx #kid_sequence_replay
                cmpa b,x
-               bne kid_replay_errado
-               inc <kid_codigo_replay
-               ldb <kid_codigo_replay
+               bne kid_replay_wrong
+               inc <kid_code_replay
+               ldb <kid_code_replay
                cmpb #9
-               bne kid_replay_ignorar
+               bne kid_replay_ignore
                lda #4
-               sta <kid_demo_modo
-               ldx #kid_replay_dados
-               ldd #kid_replay_dados_fim
-               jsr kid_demo_iniciar
+               sta <kid_demo_mode
+               ldx #kid_replay_data
+               ldd #kid_replay_data_end
+               jsr kid_demo_start
                lda #2             ; grab the vine
-               bra kid_confirmar_codigo
-kid_replay_neutro:
-               clr <kid_replay_tecla
-kid_replay_ignorar:
+               bra kid_confirm_code
+kid_replay_neutral:
+               clr <kid_replay_key
+kid_replay_ignore:
                rts
-kid_replay_errado:
-               clr <kid_codigo_replay
+kid_replay_wrong:
+               clr <kid_code_replay
                cmpa #16
-               bne kid_replay_ignorar
-               inc <kid_codigo_replay
+               bne kid_replay_ignore
+               inc <kid_code_replay
                rts
-kid_sequencia_replay:
+kid_sequence_replay:
                fcb 16,4,8,2,16,4,8,2,1
 
 ; Play the full effect before resuming the song or starting the demo.
-kid_confirmar_codigo:
+kid_confirm_code:
                pshs a,b,x,y,u
-               jsr som_pausar
-               jsr efeitos_inicio
+               jsr sound_pause
+               jsr effects_start
                lda ,s
-               jsr efeito_disparar
-kid_confirmar_campo:
-               jsr kid_menu_campo
-               jsr efeitos_campo
-               ldd <efeito_a
-               bne kid_confirmar_campo
-               jsr efeitos_parar
-               jsr som_continuar
+               jsr effect_trigger
+kid_confirm_field:
+               jsr kid_menu_field
+               jsr effects_field
+               ldd <effect_a
+               bne kid_confirm_field
+               jsr effects_stop
+               jsr sound_continue
                puls a,b,x,y,u,pc
 
-kid_pontos_demo:
-               lda <kid_demo_modo
+kid_points_demo:
+               lda <kid_demo_mode
                cmpa #4
-               bne kid_pontos_demo_pronto
-               ldu #kid_nome_replay
+               bne kid_points_demo_ready
+               ldu #kid_name_replay
                ldb #7
-kid_pontos_demo_pronto:
+kid_points_demo_ready:
                rts
-kid_nome_replay:
+kid_name_replay:
                fcb 13,21,18,9,12,15,17
 
 ; --- kid_menu_lz.inc ---
 ; 1 KiB LZSS window, used only in instructions. During the game,
 ; $2000–$23FF again stores the saved creature backgrounds for page A.
-menu_lz_origem equ $0307
-menu_lz_escrita equ $0309
-menu_lz_leitura equ $030B
-menu_lz_restam equ $030D
-menu_lz_controle equ $030E
+menu_lz_origin equ $0307
+menu_lz_write equ $0309
+menu_lz_input_read equ $030B
+menu_lz_remaining equ $030D
+menu_lz_control equ $030E
 menu_lz_bits equ $030F
 
 ; Returns A and Z as LDA ,X+, preserving B/Y/U.
 kid_menu_byte:
                pshs b,y
-               ldx menu_lz_leitura
-               cmpx menu_lz_escrita
-               bne kid_menu_byte_pronto
+               ldx menu_lz_input_read
+               cmpx menu_lz_write
+               bne kid_menu_byte_ready
                bsr kid_menu_token
-               ldx menu_lz_leitura
-kid_menu_byte_pronto:
+               ldx menu_lz_input_read
+kid_menu_byte_ready:
                lda ,x+
                cmpx #$2400
-               bne kid_menu_byte_salvar
+               bne kid_menu_byte_save
                ldx #$2000
-kid_menu_byte_salvar:
-               stx menu_lz_leitura
+kid_menu_byte_save:
+               stx menu_lz_input_read
                tsta
                puls b,y,pc
 
 kid_menu_token:
-               ldx menu_lz_origem
+               ldx menu_lz_origin
                tst menu_lz_bits
-               bne kid_menu_token_pronto
+               bne kid_menu_token_ready
                lda ,x+
-               sta menu_lz_controle
+               sta menu_lz_control
                lda #8
                sta menu_lz_bits
-kid_menu_token_pronto:
+kid_menu_token_ready:
                dec menu_lz_bits
-               lsr menu_lz_controle
-               bcs kid_menu_referencia
+               lsr menu_lz_control
+               bcs kid_menu_reference
                lda ,x+
-               stx menu_lz_origem
-               ldx menu_lz_escrita
+               stx menu_lz_origin
+               ldx menu_lz_write
                sta ,x+
                cmpx #$2400
-               bne kid_menu_token_salvar
+               bne kid_menu_token_save
                ldx #$2000
-kid_menu_token_salvar:
-               stx menu_lz_escrita
+kid_menu_token_save:
+               stx menu_lz_write
                rts
-kid_menu_referencia:
+kid_menu_reference:
                ldd ,x++
-               stx menu_lz_origem
+               stx menu_lz_origin
                pshs a
                lsra
                lsra
                lsra
                adda #3
-               sta menu_lz_restam
+               sta menu_lz_remaining
                puls a
                anda #3
-               addd menu_lz_escrita
+               addd menu_lz_write
                cmpa #$24
-               bcs kid_menu_ref_pronta
+               bcs kid_menu_ref_ready
                suba #4
-kid_menu_ref_pronta:
+kid_menu_ref_ready:
                tfr d,y
-               ldx menu_lz_escrita
-kid_menu_copiar_ref:
+               ldx menu_lz_write
+kid_menu_copy_ref:
                lda ,y+
                cmpy #$2400
-               bne kid_menu_ref_gravar
+               bne kid_menu_ref_write
                ldy #$2000
-kid_menu_ref_gravar:
+kid_menu_ref_write:
                sta ,x+
                cmpx #$2400
-               bne kid_menu_ref_contar
+               bne kid_menu_ref_count
                ldx #$2000
-kid_menu_ref_contar:
-               dec menu_lz_restam
-               bne kid_menu_copiar_ref
-               bra kid_menu_token_salvar
+kid_menu_ref_count:
+               dec menu_lz_remaining
+               bne kid_menu_copy_ref
+               bra kid_menu_token_save
 ; --- kid_fps.asm ---
 ; VSYNC counts all fields, including during drawing, and capture
 ; In the asynchronous build, HSYNC only fires during the PCM blast.
-kid_fps_decorridos equ $03C3
-kid_fps_pendente equ $03C4
-kid_fps_inicio:
-               clr kid_fps_campos
-               clr kid_fps_quadros
-               clr kid_fps_valor
-               lda <limite_tempo  ; 6 NTSC, 5 PAL, set by som_inicio
+kid_fps_elapsed equ $03C3
+kid_fps_pending equ $03C4
+kid_fps_start:
+               clr kid_fps_fields
+               clr kid_fps_frames
+               clr kid_fps_value
+               lda <limit_time  ; 6 NTSC, 5 PAL, set by sound_start
                ldb #10
                mul
                stb kid_fps_hz
-               inc kid_fps_ativo
-               clr <kid_fps_decorridos
-               clr <kid_fps_pendente
-               clr kid_teclado_anterior
-               clr kid_teclado_pendente
-               clr kid_ritmo_comecou
+               inc kid_fps_active
+               clr <kid_fps_elapsed
+               clr <kid_fps_pending
+               clr kid_keyboard_previous
+               clr kid_keyboard_pending
+               clr kid_pacing_started
                ldd #0
-               std kid_ritmo_fracao
-               std kid_ritmo_saldo
-               lda <limite_tempo
+               std kid_pacing_fraction
+               std kid_pacing_balance
+               lda <limit_time
                cmpa #6
-               beq kid_ritmo_frac_ntsc
+               beq kid_pacing_frac_ntsc
                ldd #54110        ; PAL: about 5,826 fields per page
-               bra kid_ritmo_frac_pronta
-kid_ritmo_frac_ntsc:
+               bra kid_pacing_frac_ready
+kid_pacing_frac_ntsc:
                ldd #61434        ; NTSC: about 6,937 fields per page
-kid_ritmo_frac_pronta:
-               std kid_ritmo_incremento
-               ; SELF-MODIFYING: redirects both IRQ JMPs and the
-               ; CPU vector to the game video and effects handler.
+kid_pacing_frac_ready:
+               std kid_pacing_increment
                ldd #kid_fps_irq
                std $FEF8
                std $010D
@@ -9990,298 +9662,295 @@ kid_ritmo_frac_pronta:
 
 kid_fps_irq:
                tst PIA_FIELD
-               bmi kid_fps_irq_campo
-               jmp efeito_irq_linha
-kid_fps_irq_campo:
-               inc <kid_fps_decorridos
-               inc kid_fps_campos
+               bmi kid_fps_irq_field
+               jmp effect_irq_scanline
+kid_fps_irq_field:
+               inc <kid_fps_elapsed
+               inc kid_fps_fields
                lda #1
-               sta <kid_fps_pendente
+               sta <kid_fps_pending
                lda PIA_COLUMNS    ; recognition FS independently of rendering
-               tst kid_ritmo_comecou
-               beq kid_ritmo_contou
-               ldd kid_ritmo_saldo
+               tst kid_pacing_started
+               beq kid_pacing_counted
+               ldd kid_pacing_balance
                subd #1
-               std kid_ritmo_saldo
-kid_ritmo_contou:
-               tst kid_demo_modo  ; independent of the embedded replay's inputs
-               bne kid_fps_irq_contar
-               jsr JOGO_TECLADO          ; scan the keyboard, without touching the DAC
+               std kid_pacing_balance
+kid_pacing_counted:
+               tst kid_demo_mode  ; independent of the embedded replay's inputs
+               bne kid_fps_irq_count
+               jsr $4009          ; scan the keyboard, without touching the DAC
                tfr a,b
-               eora kid_teclado_anterior
-               stb kid_teclado_anterior
-               anda kid_teclado_anterior
-               ora kid_teclado_pendente
-               sta kid_teclado_pendente
-kid_fps_irq_contar:
-               lda kid_fps_campos
+               eora kid_keyboard_previous
+               stb kid_keyboard_previous
+               anda kid_keyboard_previous
+               ora kid_keyboard_pending
+               sta kid_keyboard_pending
+kid_fps_irq_count:
+               lda kid_fps_fields
                cmpa kid_fps_hz
-               bcs kid_fps_irq_fim
-               clr kid_fps_campos
-               lda kid_fps_quadros
-               sta kid_fps_valor
-               clr kid_fps_quadros
-kid_fps_irq_fim:
+               bcs kid_fps_irq_end
+               clr kid_fps_fields
+               lda kid_fps_frames
+               sta kid_fps_value
+               clr kid_fps_frames
+kid_fps_irq_end:
                rti
 
 ; Called with stops masked. A held direction takes priority over a
 ; latched direction if the player changed sides within the logical step.
-kid_teclado_jogo:
-               jsr JOGO_TECLADO
-               ldb kid_teclado_pendente
-               clr kid_teclado_pendente
+kid_keyboard_game:
+               jsr $4009
+               ldb kid_keyboard_pending
+               clr kid_keyboard_pending
                bita #6
-               beq kid_teclado_juntar
+               beq kid_keyboard_merge
                andb #$F9
-kid_teclado_juntar:
+kid_keyboard_merge:
                pshs b
                ora ,s+
                rts
-kid_teclado_anterior:
+kid_keyboard_previous:
                fcb 0
-kid_teclado_pendente:
+kid_keyboard_pending:
                fcb 0
 
-kid_fps_esperar:
-               tst kid_fps_ativo
-               beq kid_fps_esperar_hardware
-kid_fps_esperar_irq:
-               tst <kid_fps_pendente
-               beq kid_fps_esperar_irq
-               clr <kid_fps_pendente
-               jmp efeitos_campo
-kid_fps_esperar_hardware:
+kid_fps_wait:
+               tst kid_fps_active
+               beq kid_fps_wait_hardware
+kid_fps_wait_irq:
+               tst <kid_fps_pending
+               beq kid_fps_wait_irq
+               clr <kid_fps_pending
+               jmp effects_field
+kid_fps_wait_hardware:
                tst PIA_FIELD
-               bpl kid_fps_esperar_hardware
+               bpl kid_fps_wait_hardware
                lda PIA_COLUMNS
-               jmp efeitos_campo
+               jmp effects_field
 
-kid_fps_parar:
+kid_fps_stop:
                orcc #$10
-               clr kid_fps_ativo
+               clr kid_fps_active
                lda #$36
-               clr efeito_irq_restantes
+               clr effect_irq_remaining
                sta PIA_LINE
                sta PIA_FIELD
-               ; IRQ masked. Restores the destinations for menu music.
-               ldd #som_irq
+               ldd #sound_irq
                std $FEF8
                std $010D
                std $FFF8
                rts
 
-kid_fps_quadro:
+kid_fps_frame:
                pshs cc,a,b,x,u
-               lda kid_demo_modo
+               lda kid_demo_mode
                cmpa #4
-               bne kid_ritmo_quadro_pronto
+               bne kid_pacing_frame_ready
                orcc #$10
-               sta kid_ritmo_comecou
-               ldd kid_ritmo_fracao
-               addd kid_ritmo_incremento
-               std kid_ritmo_fracao
-               ldd kid_ritmo_saldo
-               adcb <limite_tempo
+               sta kid_pacing_started
+               ldd kid_pacing_fraction
+               addd kid_pacing_increment
+               std kid_pacing_fraction
+               ldd kid_pacing_balance
+               adcb <limit_time
                adca #0
-               std kid_ritmo_saldo
-kid_ritmo_quadro_pronto:
-               inc kid_fps_quadros
-               clr <kid_fps_decorridos
+               std kid_pacing_balance
+kid_pacing_frame_ready:
+               inc kid_fps_frames
+               clr <kid_fps_elapsed
                puls cc,a,b,x,u,pc
-kid_fps_ativo:
+kid_fps_active:
                fcb 0
-kid_fps_campos:
+kid_fps_fields:
                fcb 0
-kid_fps_quadros:
+kid_fps_frames:
                fcb 0
-kid_fps_valor:
+kid_fps_value:
                fcb 0
 kid_fps_hz:
                fcb 60
-kid_fps_pausado:
+kid_fps_paused:
                rts
 
 ; The long demo uses a cumulative deadline from the first page displayed.
 ; The VSync watch absorbs the cost of transitions and heavy rooms in
 ; Later steps. The cadence of the manual game remains at 100 ms.
-kid_cadencia_zx81:
-               lda kid_demo_modo
+kid_cadence_zx81:
+               lda kid_demo_mode
                cmpa #4
-               bne kid_ritmo_minimo
+               bne kid_pacing_minimum
                pshs cc,b
                orcc #$10
-               ldd kid_ritmo_saldo
-               addb <kid_fps_decorridos
+               ldd kid_pacing_balance
+               addb <kid_fps_elapsed
                adca #0
-               bmi kid_ritmo_saldo_negativo
-               bne kid_ritmo_teto
-               cmpb <limite_tempo
-               bcs kid_ritmo_saldo_negativo
+               bmi kid_pacing_balance_negative
+               bne kid_pacing_ceiling
+               cmpb <limit_time
+               bcs kid_pacing_balance_negative
                cmpb #9
-               bcc kid_ritmo_teto
+               bcc kid_pacing_ceiling
                tfr b,a
                puls cc,b,pc
-kid_ritmo_teto:
+kid_pacing_ceiling:
                lda #9
                puls cc,b,pc
-kid_ritmo_saldo_negativo:
+kid_pacing_balance_negative:
                puls cc,b
-kid_ritmo_minimo:
-               lda <limite_tempo
+kid_pacing_minimum:
+               lda <limit_time
                rts
-kid_ritmo_comecou:
+kid_pacing_started:
                fcb 0
-kid_ritmo_saldo:
+kid_pacing_balance:
                fdb 0
-kid_ritmo_fracao:
+kid_pacing_fraction:
                fdb 0
-kid_ritmo_incremento:
+kid_pacing_increment:
                fdb 0
 ; --- kid_corda_zx.asm ---
 ; Keeps the original tip at each step. SG24 interpolates
 ; the curve to this end from the anchor fixed in the center of the screen.
-kid_corda_zx_delta equ $037E
-kid_corda_zx_sinal equ $037F
-kid_corda_zx_buffer equ $0380
+kid_vine_zx_delta equ $037E
+kid_vine_zx_sign equ $037F
+kid_vine_zx_buffer equ $0380
 
-kid_zx_relogio_iniciar:
+kid_zx_clock_start:
                ; Status after setting up room 001 and prepare the first step.
                lda #2
-               sta <kid_corda_zx_fase
+               sta <kid_vine_zx_phase
                deca
-               sta <kid_jacare_zx_fase
-               bra inimigos_invalidar
+               sta <kid_crocodile_zx_phase
+               bra enemies_invalidate
 
-kid_corda_zx_avancar:
-               inc <kid_corda_zx_fase
-               lda <kid_corda_zx_fase
+kid_vine_zx_advance:
+               inc <kid_vine_zx_phase
+               lda <kid_vine_zx_phase
                cmpa #44
-               bcs kid_corda_zx_fase_pronta
-               clr <kid_corda_zx_fase
-kid_corda_zx_fase_pronta:
-               inc <kid_jacare_zx_fase
-               lda <kid_jacare_zx_fase
+               bcs kid_vine_zx_phase_ready
+               clr <kid_vine_zx_phase
+kid_vine_zx_phase_ready:
+               inc <kid_crocodile_zx_phase
+               lda <kid_crocodile_zx_phase
                cmpa #34
-               bcs kid_jacare_zx_fase_pronta
-               clr <kid_jacare_zx_fase
-kid_jacare_zx_fase_pronta:
+               bcs kid_crocodile_zx_phase_ready
+               clr <kid_crocodile_zx_phase
+kid_crocodile_zx_phase_ready:
                rts
 
-kid_jacare_zx_quadro:
-               lda <kid_jacare_zx_fase
+kid_crocodile_zx_frame:
+               lda <kid_crocodile_zx_phase
                cmpa #17
-               bcs kid_jacare_zx_fechado
+               bcs kid_crocodile_zx_closed
                lda #4
                rts
-kid_jacare_zx_fechado:
+kid_crocodile_zx_closed:
                clra
                rts
 
-kid_corda_zx_forma:
-               ldx #kid_corda_zx_pontas
-               lda <kid_corda_zx_fase
+kid_vine_zx_shape:
+               ldx #kid_vine_zx_tips
+               lda <kid_vine_zx_phase
                lda a,x
                lsla
                suba #31
-               sta <kid_corda_zx_sinal
-               bpl kid_corda_zx_amplitude
+               sta <kid_vine_zx_sign
+               bpl kid_vine_zx_amplitude
                nega
-kid_corda_zx_amplitude:
-               sta <kid_corda_zx_delta
-               ldy #kid_corda_zx_curva
+kid_vine_zx_amplitude:
+               sta <kid_vine_zx_delta
+               ldy #kid_vine_zx_curve
                ldx #64
-               ldu #kid_corda_zx_buffer
+               ldu #kid_vine_zx_buffer
                ldd #$1F00
                std ,u++
-kid_corda_zx_linha:
+kid_vine_zx_line:
                lda ,y+
-               ldb <kid_corda_zx_delta
+               ldb <kid_vine_zx_delta
                mul
                addd #128
-               tst <kid_corda_zx_sinal
-               bpl kid_corda_zx_mesclar
+               tst <kid_vine_zx_sign
+               bpl kid_vine_zx_blend
                nega
-kid_corda_zx_mesclar:
+kid_vine_zx_blend:
                adda #31
                cmpa -2,u
-               beq kid_corda_zx_alongar
+               beq kid_vine_zx_extend
                sta ,u+
                clr ,u+
-kid_corda_zx_alongar:
+kid_vine_zx_extend:
                inc -1,u
                leax -1,x
-               bne kid_corda_zx_linha
+               bne kid_vine_zx_line
                lda #$FF
                sta ,u
-               ldu #kid_corda_zx_buffer
+               ldu #kid_vine_zx_buffer
                rts
 ; --- kid_inimigos.asm ---
 ; Four creature slots. Each slot holds frame, column, baseline.
 ; Both tracks share their motion pointers, as in the ZX81.
 ; Page A reuses the opening window after the game is loaded.
 ; Each drawing routine initializes its flags before the first restore.
-inimigos_fundo_a equ $2000
+enemies_background_a equ $2000
 
 ; DP = $03. Transient design status and pair/impare palettes.
 ; The restorer loads the X/Y position as a word.
-inimigos_cor              equ $03D3
-inimigos_x                equ $03D4
-inimigos_y                equ $03D5
-inimigos_y_metade         equ $03D6
-inimigos_pixels           equ $03D7
-inimigos_repeticoes       equ $03D8
-inimigos_cor_acima        equ $03D9
-inimigos_cor_abaixo       equ $03DB
-inimigos_paleta           equ $03DD
-inimigos_faixa_segunda    equ $03DE
-inimigos_faixa_primeira   equ $03DF
-KID_RESTAURAR_4X32_JOGO    equ $4012
+enemies_color              equ $03D3
+enemies_x                equ $03D4
+enemies_y                equ $03D5
+enemies_y_half         equ $03D6
+enemies_pixels           equ $03D7
+enemies_repeats       equ $03D8
+enemies_color_above        equ $03D9
+enemies_color_below       equ $03DB
+enemies_palette           equ $03DD
+enemies_band_second    equ $03DE
+enemies_band_first   equ $03DF
+KID_RESTORE_4X32_GAME    equ $4012
 
-inimigos_invalidar:
-              clr cenario_fase
-              clr esmagadoras_fase
-              clr inimigos_prontos
-              clr inimigos_aranha_fase
+enemies_invalidate:
+              clr scenery_phase
+              clr crushers_phase
+              clr enemies_ready
+              clr enemies_spider_phase
               rts
 
-
-; --- Decode and initialize slots for the room ---
 ; D = room. U points to the record of the room and is preserved.
-inimigos_preparar:
-              tst inimigos_prontos
-              bne inimigos_preparados
+enemies_prepare:
+              tst enemies_ready
+              bne enemies_prepared
               pshs a,b,u
               lda 2,u
               lsra
               lsra
               lsra
               anda #30
-              ldx #inimigos_movimentos
+              ldx #enemies_movements
               ldy a,x
-              sty inimigos_mov_superior
+              sty enemies_move_upper
               puls a,b
               cmpd #89
-              bne inimigos_mov_inferior_original
+              bne enemies_move_lower_original
               lda 5,u
               bita #3
-              bne inimigos_mov_inferior_original
-              ldy #inimigo_mov_peixe_liberto
-              bra inimigos_mov_inferior_pronto
-inimigos_mov_inferior_original:
+              bne enemies_move_lower_original
+              ldy #enemy_move_fish_freed
+              bra enemies_move_lower_ready
+enemies_move_lower_original:
               lda 2,u
               anda #15
               lsla
               ldy a,x
-inimigos_mov_inferior_pronto:
-              sty inimigos_mov_inferior
-              ldx #inimigos_slots
-              ldy #inimigos_indices
-inimigos_criar_slot:
+enemies_move_lower_ready:
+              sty enemies_move_lower
+              ldx #enemies_slots
+              ldy #enemies_indices
+enemies_create_slot:
               ldb ,y+
               lda b,u
               tfr a,b
               andb #15
-              beq inimigos_slot_vazio
+              beq enemies_slot_empty
               lsra
               lsra
               lsra
@@ -10290,69 +9959,67 @@ inimigos_criar_slot:
               lda ,y+
               sta 2,x
               pshs y
-              ldy #inimigos_primeiros
+              ldy #enemies_first
               decb
               lda b,y
               puls y
-              bra inimigos_gravar_slot
-inimigos_slot_vazio:
+              bra enemies_write_slot
+enemies_slot_empty:
               leay 1,y
               lda #$FF
-inimigos_gravar_slot:
+enemies_write_slot:
               sta ,x
               leax 3,x
-              cmpx #inimigos_slots_fim
-              bne inimigos_criar_slot
-              inc inimigos_prontos
-              bsr inimigos_avancar
-              ldx #inimigos_deltas
-inimigos_zerar_deltas:
+              cmpx #enemies_slots_end
+              bne enemies_create_slot
+              inc enemies_ready
+              bsr enemies_advance
+              ldx #enemies_deltas
+enemies_zero_deltas:
               clr ,x+
-              cmpx #inimigos_deltas_fim
-              bne inimigos_zerar_deltas
+              cmpx #enemies_deltas_end
+              bne enemies_zero_deltas
               puls u
-inimigos_preparados:
+enemies_prepared:
               rts
 
-
-; --- Enemy movement per simulation step ---
-inimigos_avancar:
-              tst inimigos_prontos
-              beq inimigos_preparados
-              inc cenario_fase
-              inc esmagadoras_fase
-              lda esmagadoras_fase
+enemies_advance:
+              tst enemies_ready
+              beq enemies_prepared
+              inc scenery_phase
+              inc crushers_phase
+              lda crushers_phase
               cmpa #22
-              bcs esmagadoras_avanco_pronto
-              clr esmagadoras_fase
-esmagadoras_avanco_pronto:
-              inc inimigos_aranha_fase
-              lda inimigos_aranha_fase
-              cmpa #inimigos_aranha_curso_fim-inimigos_aranha_curso
-              bcs inimigos_aranha_fase_pronta
-              clr inimigos_aranha_fase
-inimigos_aranha_fase_pronta:
-              ldx #inimigos_slots
-              ldu #inimigos_mov_superior
-inimigos_faixa:
+              bcs crushers_advance_ready
+              clr crushers_phase
+crushers_advance_ready:
+              inc enemies_spider_phase
+              lda enemies_spider_phase
+              cmpa #enemies_spider_travel_end-enemies_spider_travel
+              bcs enemies_spider_phase_ready
+              clr enemies_spider_phase
+enemies_spider_phase_ready:
+              ldx #enemies_slots
+              ldu #enemies_move_upper
+enemies_band:
               ldy ,u
               ldb ,y+
               tst ,y
-              bpl inimigos_guardar_mov
+              bpl enemies_store_move
               ldy 1,y
-inimigos_guardar_mov:
+enemies_store_move:
               sty ,u++
-              ldy #inimigos_passos
+              ldy #enemies_steps
               leay b,y
-              bsr inimigos_mover_slot
-              bsr inimigos_mover_slot
-              cmpx #inimigos_slots_fim
-              bne inimigos_faixa
+              bsr enemies_move_slot
+              bsr enemies_move_slot
+              cmpx #enemies_slots_end
+              bne enemies_band
               rts
 
-inimigos_mover_slot:
+enemies_move_slot:
               tst ,x
-              bmi inimigos_proximo_slot
+              bmi enemies_next_slot
               lda ,y
               sta 12,x
               adda 1,x
@@ -10364,435 +10031,426 @@ inimigos_mover_slot:
               sta 2,x
               pshs u
               lda ,x
-              bsr inimigos_descritor
+              bsr enemies_descriptor
               ldb 2,y
               lda b,u
               sta ,x
               puls u
-inimigos_proximo_slot:
+enemies_next_slot:
               leax 3,x
               rts
 
 ; A = table index. U = descriptor, D is destroyed.
-inimigos_descritor_tamanho equ 8
-inimigos_descritor:
-              ldb #inimigos_descritor_tamanho
+enemies_descriptor_size equ 8
+enemies_descriptor:
+              ldb #enemies_descriptor_size
               mul
-              ldu #inimigos_quadros
+              ldu #enemy_frames
               leau d,u
               rts
 
 ; X = base of page. Y = routine of the game that counts a pending VSYNC.
 ; The background is stored in the drawing order and recovered in reverse order.
-inimigos_pagina:
-              stx inimigos_base
-              sty inimigos_contar_campo
-              ldu #inimigos_fundo_a
+enemies_page:
+              stx enemies_base
+              sty enemies_count_field
+              ldu #enemies_background_a
               cmpx #$0400
-              beq inimigos_pagina_pronta
-              ldu #inimigos_fundo_b
-inimigos_pagina_pronta:
+              beq enemies_page_ready
+              ldu #enemies_background_b
+enemies_page_ready:
               rts
 
-
-; --- Enemy compositing and saved backgrounds ---
-; X = SG24 base, Y = field synchronization service, A = subframe.
-; Each active slot saves the page background before drawing its sprite.
-inimigos_desenhar:
-              sta inimigos_meio
-              bsr inimigos_pagina
-              ldx #inimigos_slots
-inimigos_desenhar_slot:
+enemies_draw:
+              sta enemies_half
+              bsr enemies_page
+              ldx #enemies_slots
+enemies_draw_slot:
               pshs x,u
               lda ,x
-              bpl inimigos_desenhar_ativo
-              jmp inimigos_desenhar_vazio
-inimigos_desenhar_ativo:
+              bpl enemies_draw_active
+              jmp enemies_draw_empty
+enemies_draw_active:
               ldd 1,x
-              sta <inimigos_x
+              sta <enemies_x
               subb #3
               lslb
               lslb
               lslb
-              jsr inimigos_posicao_visual
-              stb <inimigos_y
+              jsr enemies_position_visual
+              stb <enemies_y
               addb #16
-              stb <inimigos_y_metade
+              stb <enemies_y_half
               subb #16
               std ,u++
-              stu inimigos_fundo_cursor
+              stu enemies_background_cursor
               lda ,x
-              bsr inimigos_descritor
+              bsr enemies_descriptor
               lda 7,u
               anda #$7F
-inimigos_paleta_pronta:
-              sta <inimigos_paleta
+enemies_palette_ready:
+              sta <enemies_palette
               cmpa #4
-              bne inimigos_faixa_pronta
-              dec <inimigos_y_metade ; eye y=12.14 in both poses; track since y=15
-inimigos_faixa_pronta:
-              jsr inimigos_preparar_cor
-              jsr inimigos_preparar_borda
+              bne enemies_band_ready
+              dec <enemies_y_half ; eye y=12.14 in both poses; track since y=15
+enemies_band_ready:
+              jsr enemies_prepare_color
+              jsr enemies_prepare_edge
               ldu ,u
-              lda <inimigos_y
-              jsr inimigos_endereco_linha
-; Decode a run of identical scanlines and select a drawing path.
-; A compiled scanline requires byte alignment. Color variants
-; depend on the descriptor and position. Otherwise, use the SG24 data.
-inimigos_grupo:
+              lda <enemies_y
+              jsr enemies_address_line
+enemies_group:
               lda ,u+
-              lbeq inimigos_desenhar_proximo
-              sta <inimigos_repeticoes
+              lbeq enemies_draw_next
+              sta <enemies_repeats
               clra
               ldb ,u+
-              std inimigos_indice_linha
-              clr inimigos_linha_rapida
-              clr inimigos_linha_rapida+1
-              lda <inimigos_paleta
-              bne inimigos_grupo_jacare
-              cmpb #(inimigos_linhas_compiladas_cor-inimigos_linhas_compiladas)/2
-              bcc inimigos_grupo_dados
-inimigos_grupo_compilado:
-              tst inimigos_meia_coluna
-              bne inimigos_grupo_dados
+              std enemies_index_line
+              clr enemies_line_fast
+              clr enemies_line_fast+1
+              lda <enemies_palette
+              bne enemies_group_crocodile
+              cmpb #(enemy_scanlines_compiled_color-enemy_scanlines_compiled)/2
+              bcc enemies_group_data
+enemies_group_compiled:
+              tst enemies_half_column
+              bne enemies_group_data
               lslb
-              ldy #inimigos_linhas_compiladas
+              ldy #enemy_scanlines_compiled
               ldy b,y
-              sty inimigos_linha_rapida
-              bra inimigos_grupo_dados
-inimigos_grupo_jacare:
+              sty enemies_line_fast
+              bra enemies_group_data
+enemies_group_crocodile:
               cmpa #4
-              bne inimigos_grupo_cor
-              tst inimigos_meia_coluna
-              bne inimigos_grupo_dados
-              lda <inimigos_x
+              bne enemies_group_color
+              tst enemies_half_column
+              bne enemies_group_data
+              lda <enemies_x
               cmpa #28
-              bcc inimigos_grupo_dados
+              bcc enemies_group_data
               ; The coloured seat covers the contiguous lines without displacement.
-              ldd inimigos_indice_linha
+              ldd enemies_index_line
               lslb
               rola
-              ldy #inimigos_jacares_coloridos
+              ldy #enemies_crocodiles_colored
               ldy d,y
-              sty inimigos_linha_rapida
-              bra inimigos_grupo_pronto
-inimigos_grupo_cor:
+              sty enemies_line_fast
+              bra enemies_group_ready
+enemies_group_color:
               tstb
-              beq inimigos_grupo_compilado ; the empty line serves for any palette
-              cmpb #(inimigos_linhas_compiladas_cor-inimigos_linhas_compiladas)/2
-              bcs inimigos_grupo_dados
-              cmpb #(inimigos_linhas_compiladas_fim-inimigos_linhas_compiladas)/2
-              bcs inimigos_grupo_compilado
-inimigos_grupo_dados:
-              ldd inimigos_indice_linha
+              beq enemies_group_compiled ; the empty line serves for any palette
+              cmpb #(enemy_scanlines_compiled_color-enemy_scanlines_compiled)/2
+              bcs enemies_group_data
+              cmpb #(enemy_scanlines_compiled_end-enemy_scanlines_compiled)/2
+              bcs enemies_group_compiled
+enemies_group_data:
+              ldd enemies_index_line
               lslb
               rola
               lslb
               rola
-              ldy #inimigos_linhas
+              ldy #enemy_scanlines
               leay d,y
-              tst inimigos_meia_coluna
-              beq inimigos_grupo_pronto
+              tst enemies_half_column
+              beq enemies_group_ready
               ldb #4
-              jsr inimigos_deslocar_linha
-inimigos_grupo_pronto:
+              jsr enemies_shift_line
+enemies_group_ready:
               pshs u
-              ldu inimigos_fundo_cursor
-inimigos_desenhar_linha:
-              lda <inimigos_paleta
-              beq inimigos_desenhar_sem_paleta
+              ldu enemies_background_cursor
+enemies_draw_line:
+              lda <enemies_palette
+              beq enemies_draw_without_palette
               cmpa #4
-              bne inimigos_recolorir_linha
-              ldd inimigos_linha_rapida
-              bne inimigos_desenhar_sem_paleta
-inimigos_recolorir_linha:
-              jsr inimigos_cor_linha
-inimigos_desenhar_sem_paleta:
-              lda <inimigos_y
+              bne enemies_recolor_line
+              ldd enemies_line_fast
+              bne enemies_draw_without_palette
+enemies_recolor_line:
+              jsr enemies_color_line
+enemies_draw_without_palette:
+              lda <enemies_y
               cmpa #176
-              bcs inimigos_desenhar_visivel
-              jmp inimigos_desenhar_recorte
-inimigos_desenhar_visivel:
+              bcs enemies_draw_visible
+              jmp enemies_draw_clip
+enemies_draw_visible:
               pshs x,y
-              ldb <inimigos_faixa_primeira
-              beq inimigos_desenhar_contiguo
-              lda <inimigos_faixa_segunda
+              ldb <enemies_band_first
+              beq enemies_draw_contiguous
+              lda <enemies_band_second
               pshs a
-; At the edge, clip the strip before writing so the 32-byte scanline
-; stride remains intact and writes cannot spill into the adjacent line.
-inimigos_desenhar_borda_faixa:
-              tst <inimigos_paleta
-              beq inimigos_desenhar_borda_original
-inimigos_desenhar_borda_cor:
+enemies_draw_edge_band:
+              tst <enemies_palette
+              beq enemies_draw_edge_original
+enemies_draw_edge_color:
               lda ,x
               sta ,u+
               lda ,y+
-              beq inimigos_desenhar_borda_sem_cor
+              beq enemies_draw_edge_without_color
               bita #15
-              beq inimigos_desenhar_borda_gravar_cor
+              beq enemies_draw_edge_write_color
               anda #15
-              ora <inimigos_cor
-inimigos_desenhar_borda_gravar_cor:
+              ora <enemies_color
+enemies_draw_edge_write_color:
               sta ,x
-inimigos_desenhar_borda_sem_cor:
+enemies_draw_edge_without_color:
               leax 1,x
               decb
-              bne inimigos_desenhar_borda_cor
-              bra inimigos_desenhar_borda_fim_faixa
-inimigos_desenhar_borda_original:
+              bne enemies_draw_edge_color
+              bra enemies_draw_edge_end_band
+enemies_draw_edge_original:
               lda ,x
               sta ,u+
               lda ,y+
-              beq inimigos_desenhar_borda_original_proximo
+              beq enemies_draw_edge_original_next
               sta ,x
-inimigos_desenhar_borda_original_proximo:
+enemies_draw_edge_original_next:
               leax 1,x
               decb
-              bne inimigos_desenhar_borda_original
-inimigos_desenhar_borda_fim_faixa:
+              bne enemies_draw_edge_original
+enemies_draw_edge_end_band:
               ldb ,s
-              beq inimigos_desenhar_borda_pronto
+              beq enemies_draw_edge_ready
               clr ,s
               leax -32,x
-              bra inimigos_desenhar_borda_faixa
-inimigos_desenhar_borda_pronto:
+              bra enemies_draw_edge_band
+enemies_draw_edge_ready:
               leas 1,s
-              bra inimigos_desenhar_pixels_prontos
-inimigos_desenhar_contiguo:
+              bra enemies_draw_pixels_ready
+enemies_draw_contiguous:
               ldd ,x
               std ,u++
               ldd 2,x
               std ,u++
-              ldd inimigos_linha_rapida
-              beq inimigos_desenhar_largura
+              ldd enemies_line_fast
+              beq enemies_draw_width
               tfr d,y
-              lda <inimigos_paleta
+              lda <enemies_palette
               cmpa #4
-              beq inimigos_desenhar_jacare
+              beq enemies_draw_crocodile
               jsr ,y
-              bra inimigos_desenhar_pixels_prontos
-inimigos_desenhar_jacare:
-              lda <inimigos_y
+              bra enemies_draw_pixels_ready
+enemies_draw_crocodile:
+              lda <enemies_y
               bita #1
-              beq inimigos_jacare_gravar
-              cmpa <inimigos_y_metade
-              bcc inimigos_jacare_amarelo
+              beq enemies_crocodile_write
+              cmpa <enemies_y_half
+              bcc enemies_crocodile_yellow
               leay 4,y
-              bra inimigos_jacare_gravar
-inimigos_jacare_amarelo:
+              bra enemies_crocodile_write
+enemies_crocodile_yellow:
               leay 8,y
-inimigos_jacare_gravar:
+enemies_crocodile_write:
               lda ,y
-              beq inimigos_jacare_celula1
+              beq enemies_crocodile_celula1
               sta ,x
-inimigos_jacare_celula1:
+enemies_crocodile_celula1:
               lda 1,y
-              beq inimigos_jacare_celula2
+              beq enemies_crocodile_celula2
               sta 1,x
-inimigos_jacare_celula2:
+enemies_crocodile_celula2:
               lda 2,y
-              beq inimigos_jacare_celula3
+              beq enemies_crocodile_celula3
               sta 2,x
-inimigos_jacare_celula3:
+enemies_crocodile_celula3:
               lda 3,y
-              beq inimigos_desenhar_pixels_prontos
+              beq enemies_draw_pixels_ready
               sta 3,x
-              bra inimigos_desenhar_pixels_prontos
-inimigos_desenhar_largura:
-              ldb inimigos_largura
+              bra enemies_draw_pixels_ready
+enemies_draw_width:
+              ldb enemies_width
               cmpb #5
-              bne inimigos_desenhar_escolher_laco
+              bne enemies_draw_choose_loop
               lda 4,x
               sta ,u+
-inimigos_desenhar_escolher_laco:
-              tst <inimigos_paleta
-              beq inimigos_desenhar_original
-inimigos_desenhar_cor:
+enemies_draw_choose_loop:
+              tst <enemies_palette
+              beq enemies_draw_original
+enemies_draw_color:
               lda ,y+
-              beq inimigos_desenhar_sem_cor
+              beq enemies_draw_without_color
               bita #15
-              beq inimigos_desenhar_gravar_cor
+              beq enemies_draw_write_color
               anda #15
-              ora <inimigos_cor
-inimigos_desenhar_gravar_cor:
+              ora <enemies_color
+enemies_draw_write_color:
               sta ,x
-inimigos_desenhar_sem_cor:
+enemies_draw_without_color:
               leax 1,x
               decb
-              bne inimigos_desenhar_cor
-              bra inimigos_desenhar_pixels_prontos
-inimigos_desenhar_original:
+              bne enemies_draw_color
+              bra enemies_draw_pixels_ready
+enemies_draw_original:
               lda ,y+
-              beq inimigos_desenhar_original_proximo
+              beq enemies_draw_original_next
               sta ,x
-inimigos_desenhar_original_proximo:
+enemies_draw_original_next:
               leax 1,x
               decb
-              bne inimigos_desenhar_original
-inimigos_desenhar_pixels_prontos:
+              bne enemies_draw_original
+enemies_draw_pixels_ready:
               puls x,y
-              bra inimigos_desenhar_linha_pronta
-inimigos_desenhar_recorte:
-              ldb inimigos_largura
+              bra enemies_draw_line_ready
+enemies_draw_clip:
+              ldb enemies_width
               leau b,u
-inimigos_desenhar_linha_pronta:
+enemies_draw_line_ready:
               leax 32,x
-              inc <inimigos_y
-              bne inimigos_desenhar_sem_wrap_y
-              ldx inimigos_base
-              ldb <inimigos_x
+              inc <enemies_y
+              bne enemies_draw_without_wrap_y
+              ldx enemies_base
+              ldb <enemies_x
               abx
-inimigos_desenhar_sem_wrap_y:
-              dec <inimigos_repeticoes
-              lbne inimigos_desenhar_linha
-              stu inimigos_fundo_cursor
+enemies_draw_without_wrap_y:
+              dec <enemies_repeats
+              lbne enemies_draw_line
+              stu enemies_background_cursor
               puls u
-              lbra inimigos_grupo
-inimigos_desenhar_vazio:
+              lbra enemies_group
+enemies_draw_empty:
               sta ,u
-inimigos_desenhar_proximo:
+enemies_draw_next:
               puls x,u
-              jsr inimigos_servir_campo
+              jsr enemies_service_field
               leau 162,u
               leax 3,x
-              cmpx #inimigos_slots_fim
-              lbne inimigos_desenhar_slot
+              cmpx #enemies_slots_end
+              lbne enemies_draw_slot
               rts
 
 ; The adjoining paths use zero as the marker for the first track.
-inimigos_preparar_borda:
-              ldb <inimigos_x
+enemies_prepare_edge:
+              ldb <enemies_x
               cmpb #28
-              bcc inimigos_preparar_borda_largura
-              clr <inimigos_faixa_primeira
+              bcc enemies_prepare_edge_width
+              clr <enemies_band_first
               rts
-inimigos_preparar_borda_largura:
-              lda inimigos_largura
+enemies_prepare_edge_width:
+              lda enemies_width
 ; A = width, B = initial column. Save the two counts for the whole sprite.
-inimigos_dividir_faixa:
+enemies_divide_band:
               negb
               addb #32
-              stb <inimigos_faixa_primeira
-              suba <inimigos_faixa_primeira
-              bcc inimigos_dividir_faixa_fim
-              adda <inimigos_faixa_primeira
-              sta <inimigos_faixa_primeira
+              stb <enemies_band_first
+              suba <enemies_band_first
+              bcc enemies_divide_band_end
+              adda <enemies_band_first
+              sta <enemies_band_first
               clra
-inimigos_dividir_faixa_fim:
-              sta <inimigos_faixa_segunda
+enemies_divide_band_end:
+              sta <enemies_band_second
               rts
 
-inimigos_restaurar:
-              jsr inimigos_pagina
+enemies_restore:
+              jsr enemies_page
               leau 486,u
               ldy #4
-inimigos_restaurar_slot:
+enemies_restore_slot:
               pshs y,u            ; Y turns given from line; counter saved by slot
               ldd ,u++
-              bmi inimigos_restaurar_proximo
+              bmi enemies_restore_next
               ; Bit 5 indicates width of five bytes. From y=145
               ; Some line of sprite is out of the game range.
               cmpa #28
-              bhi inimigos_restaurar_recortado
+              bhi enemies_restore_clipped
               cmpb #144
-              bhi inimigos_restaurar_recortado
-              sta <inimigos_x
+              bhi enemies_restore_clipped
+              sta <enemies_x
               tfr b,a
-              jsr inimigos_endereco_linha
-              jsr KID_RESTAURAR_4X32_JOGO
-              bra inimigos_restaurar_proximo
-inimigos_restaurar_recortado:
+              jsr enemies_address_line
+              jsr KID_RESTORE_4X32_GAME
+              bra enemies_restore_next
+enemies_restore_clipped:
               pshs b
               ldb #4
               bita #32
-              beq inimigos_restaurar_largura
+              beq enemies_restore_width
               incb
-inimigos_restaurar_largura:
-              stb inimigos_largura
+enemies_restore_width:
+              stb enemies_width
               anda #31
               puls b
-              std <inimigos_x
-              bsr inimigos_preparar_borda
+              std <enemies_x
+              bsr enemies_prepare_edge
               lda #32
-              sta <inimigos_repeticoes
-              lda <inimigos_y
-              bsr inimigos_endereco_linha
-inimigos_restaurar_linha:
-              lda <inimigos_y
+              sta <enemies_repeats
+              lda <enemies_y
+              bsr enemies_address_line
+enemies_restore_line:
+              lda <enemies_y
               cmpa #176
-              bcc inimigos_restaurar_recorte
-              ldb <inimigos_faixa_primeira
-              bne inimigos_restaurar_borda
+              bcc enemies_restore_clip
+              ldb <enemies_band_first
+              bne enemies_restore_edge
               pulu d,y            ; S remains available for audio IRQs
               std ,x
               sty 2,x
-              lda inimigos_largura
+              lda enemies_width
               cmpa #5
-              bne inimigos_restaurar_linha_pronta
+              bne enemies_restore_line_ready
               lda ,u+
               sta 4,x
-              bra inimigos_restaurar_linha_pronta
-inimigos_restaurar_recorte:
-              ldb inimigos_largura
+              bra enemies_restore_line_ready
+enemies_restore_clip:
+              ldb enemies_width
               leau b,u
-inimigos_restaurar_linha_pronta:
+enemies_restore_line_ready:
               leax 32,x
-              inc <inimigos_y
-              bne inimigos_restaurar_sem_wrap_y
-              ldx inimigos_base
-              ldb <inimigos_x
+              inc <enemies_y
+              bne enemies_restore_without_wrap_y
+              ldx enemies_base
+              ldb <enemies_x
               abx
-inimigos_restaurar_sem_wrap_y:
-              dec <inimigos_repeticoes
-              bne inimigos_restaurar_linha
-inimigos_restaurar_proximo:
+enemies_restore_without_wrap_y:
+              dec <enemies_repeats
+              bne enemies_restore_line
+enemies_restore_next:
               puls y,u
-              bsr inimigos_servir_campo
+              bsr enemies_service_field
               leau -162,u
               leay -1,y
-              bne inimigos_restaurar_slot
+              bne enemies_restore_slot
               rts
 
-inimigos_restaurar_borda:
-              lda <inimigos_faixa_segunda
+enemies_restore_edge:
+              lda <enemies_band_second
               pshs a,x
-inimigos_restaurar_borda_faixa:
+enemies_restore_edge_band:
               lda ,u+
               sta ,x+
               decb
-              bne inimigos_restaurar_borda_faixa
+              bne enemies_restore_edge_band
               ldb ,s
-              beq inimigos_restaurar_borda_pronto
+              beq enemies_restore_edge_ready
               clr ,s
               leax -32,x
-              bra inimigos_restaurar_borda_faixa
-inimigos_restaurar_borda_pronto:
+              bra enemies_restore_edge_band
+enemies_restore_edge_ready:
               puls a,x
-              bra inimigos_restaurar_linha_pronta
+              bra enemies_restore_line_ready
 
-inimigos_servir_campo:
+enemies_service_field:
               pshs a,b,x,y,u
-              ldx inimigos_contar_campo
+              ldx enemies_count_field
               jsr ,x
               puls a,b,x,y,u,pc
 
-inimigos_endereco_linha:
+enemies_address_line:
               ldb #32
               mul
-              ldx inimigos_base
+              ldx enemies_base
               leax d,x
-              ldb <inimigos_x
+              ldb <enemies_x
               abx
               rts
 
 ; A = final column, B = final line. Logical deltas remain intact.
-inimigos_posicao_visual:
-              clr inimigos_meia_coluna
+enemies_position_visual:
+              clr enemies_half_column
               pshs a
               lda #4
-              sta inimigos_largura
-              tst inimigos_meio
-              beq inimigos_posicao_normal
+              sta enemies_width
+              tst enemies_half
+              beq enemies_position_normal
               ; The line uses the delta of four pixels, including in diagonals.
               lda 13,x
               lsla
@@ -10801,392 +10459,388 @@ inimigos_posicao_visual:
               pshs a
               addb ,s+
               tst 12,x
-              beq inimigos_posicao_normal
-              inc inimigos_meia_coluna
-              inc inimigos_largura
+              beq enemies_position_normal
+              inc enemies_half_column
+              inc enemies_width
               puls a
               tst 12,x
-              bmi inimigos_posicao_esquerda
+              bmi enemies_position_left
               deca
-inimigos_posicao_esquerda:
+enemies_position_left:
               anda #31
-              sta <inimigos_x
+              sta <enemies_x
               ora #32
               rts
-inimigos_posicao_normal:
+enemies_position_normal:
               puls a,pc
 
 ; It turns the SG24 line of the compiled pose into five cells.
 ; two colors find the same cell, prevails the right half.
-inimigos_deslocar_linha:
+enemies_shift_line:
               pshs u
-              ldu #inimigos_linha_meio
-              stb inimigos_deslocar_restam
-              clr inimigos_metade_anterior
-inimigos_deslocar_celula:
+              ldu #enemies_line_half
+              stb enemies_shift_remaining
+              clr enemies_half_previous
+enemies_shift_cell:
               ldb ,y+
-              lda inimigos_metade_anterior
+              lda enemies_half_previous
               bitb #$0A
-              beq inimigos_deslocar_guardar
+              beq enemies_shift_store
               anda #$0A
               pshs a
               tfr b,a
               anda #$F0
               ora ,s+
               ora #$05
-inimigos_deslocar_guardar:
+enemies_shift_store:
               sta ,u+
-              clr inimigos_metade_anterior
+              clr enemies_half_previous
               bitb #5
-              beq inimigos_deslocar_proxima
+              beq enemies_shift_next
               andb #$F0
               orb #$0A
-              stb inimigos_metade_anterior
-inimigos_deslocar_proxima:
-              dec inimigos_deslocar_restam
-              bne inimigos_deslocar_celula
-              lda inimigos_metade_anterior
+              stb enemies_half_previous
+enemies_shift_next:
+              dec enemies_shift_remaining
+              bne enemies_shift_cell
+              lda enemies_half_previous
               sta ,u
-              ldy #inimigos_linha_meio
+              ldy #enemies_line_half
               puls u,pc
 
 ; X points to x, y, direction and pose of the Kid. A indicates if it is on the rope.
 ; Compares ZX81 cells, such as $4FA2–$4FA8. C = collision.
 ; In case of collision, X points to the slot found.
-inimigos_chegada_teste equ $036E    ; kid_entrada_teste in the game module
-
-; --- ZX81 cell-based collision ---
-; X points to Kid's state. A indicates whether Kid is on the vine.
-; If C=1, X points to the slot hit. C=0 means no collision was detected.
-inimigos_colisao:
-              stx esmagadoras_kid
+enemies_arrival_test equ $036E    ; kid_entry_test in the game module
+enemies_collision:
+              stx crushers_kid
               tsta
-              bne inimigos_colisao_corda
+              bne enemies_collision_vine
               lda 3,x
-              bra inimigos_colisao_direcao
-inimigos_colisao_corda:
+              bra enemies_collision_direction
+enemies_collision_vine:
               lda #3
-inimigos_colisao_direcao:
+enemies_collision_direction:
               tst 2,x
-              beq inimigos_colisao_pose
+              beq enemies_collision_pose
               adda #4
-inimigos_colisao_pose:
+enemies_collision_pose:
               ldb #12
               mul
-              ldy #inimigos_kid_glifos
+              ldy #enemies_kid_glyphs
               leay d,y
-              sty inimigos_kid_pose
+              sty enemies_kid_pose
               ldd ,x
               deca
               decb
               lsrb
               lsrb
               lsrb
-              std inimigos_kid_x
-              ldx #inimigos_slots
-inimigos_colisao_slot:
+              std enemies_kid_x
+              ldx #enemies_slots
+enemies_collision_slot:
               lda ,x
-              bmi inimigos_colisao_proximo
-              lda inimigos_kid_y
+              bmi enemies_collision_next
+              lda enemies_kid_y
               suba 2,x
               adda #3
               cmpa #7
-              bcc inimigos_colisao_proximo
+              bcc enemies_collision_next
               suba #3
-              sta inimigos_linha_relativa
-              lda inimigos_kid_x
+              sta enemies_line_relative
+              lda enemies_kid_x
               suba 1,x
               adda #2
               anda #31
               cmpa #6
-              bcc inimigos_colisao_proximo
+              bcc enemies_collision_next
               suba #2
-              sta inimigos_coluna_relativa
+              sta enemies_column_relative
               lda ,x
-              jsr inimigos_descritor
+              jsr enemies_descriptor
               ldu 2,u
-              ldy inimigos_kid_pose
+              ldy enemies_kid_pose
               lda #4
-              sta <inimigos_repeticoes
-inimigos_colisao_linha:
-              lda inimigos_linha_relativa
+              sta <enemies_repeats
+enemies_collision_line:
+              lda enemies_line_relative
               cmpa #4
-              bcc inimigos_colisao_pular_linha
+              bcc enemies_collision_jump_line
               lsla
               lsla
-              sta inimigos_indice
-              lda inimigos_coluna_relativa
-              sta inimigos_coluna
+              sta enemies_index
+              lda enemies_column_relative
+              sta enemies_column
               ldb #3
-              stb <inimigos_pixels
-inimigos_colisao_pixel:
+              stb <enemies_pixels
+enemies_collision_pixel:
               ldb ,y+
-              beq inimigos_colisao_pixel_pronto
-              lda inimigos_coluna
+              beq enemies_collision_pixel_ready
+              lda enemies_column
               cmpa #4
-              bcc inimigos_colisao_pixel_pronto
-              adda inimigos_indice
+              bcc enemies_collision_pixel_ready
+              adda enemies_index
               lda a,u
-              beq inimigos_colisao_pixel_pronto
-              tst inimigos_chegada_teste
-              bne inimigos_tocou
+              beq enemies_collision_pixel_ready
+              tst enemies_arrival_test
+              bne enemies_touched
               pshs b
               cmpa ,s+
-              bne inimigos_tocou
-inimigos_colisao_pixel_pronto:
-              inc inimigos_coluna
-              dec <inimigos_pixels
-              bne inimigos_colisao_pixel
-              bra inimigos_colisao_linha_pronta
-inimigos_colisao_pular_linha:
+              bne enemies_touched
+enemies_collision_pixel_ready:
+              inc enemies_column
+              dec <enemies_pixels
+              bne enemies_collision_pixel
+              bra enemies_collision_line_ready
+enemies_collision_jump_line:
               leay 3,y
-inimigos_colisao_linha_pronta:
-              inc inimigos_linha_relativa
-              dec <inimigos_repeticoes
-              bne inimigos_colisao_linha
-inimigos_colisao_proximo:
+enemies_collision_line_ready:
+              inc enemies_line_relative
+              dec <enemies_repeats
+              bne enemies_collision_line
+enemies_collision_next:
               leax 3,x
-              cmpx #inimigos_slots_fim
-              lbne inimigos_colisao_slot
+              cmpx #enemies_slots_end
+              lbne enemies_collision_slot
               andcc #$FE
               rts
-inimigos_tocou:
+enemies_touched:
               orcc #1
               rts
 
-inimigos_aranha_passo:
+enemies_spider_step:
               pshs b,u
-              lda inimigos_aranha_fase
-              ldu #inimigos_aranha_curso
+              lda enemies_spider_phase
+              ldu #enemies_spider_travel
               tstb
-              beq inimigos_aranha_integral
+              beq enemies_spider_full
               tfr a,b
               tsta
-              beq inimigos_aranha_volta
+              beq enemies_spider_wrap
               decb
-              bra inimigos_aranha_metade
-inimigos_aranha_volta:
-              ldb #inimigos_aranha_curso_fim-inimigos_aranha_curso
+              bra enemies_spider_half
+enemies_spider_wrap:
+              ldb #enemies_spider_travel_end-enemies_spider_travel
               decb
-inimigos_aranha_metade:
+enemies_spider_half:
               lda a,u
               adda b,u
               lsra
               puls b,u,pc
-inimigos_aranha_integral:
+enemies_spider_full:
               lda a,u
               puls b,u,pc
 
 ; Calculate the pair/impare pairs and the band once per creature.
 ; The hot line only consults height and parity.
-inimigos_preparar_cor:
+enemies_prepare_color:
               pshs y
-              ldb <inimigos_paleta
+              ldb <enemies_palette
               lslb
-              ldy #inimigos_cores
+              ldy #enemies_colors
               ldd b,y
-              std <inimigos_cor_acima
-              std <inimigos_cor_abaixo
-              ldb <inimigos_paleta
+              std <enemies_color_above
+              std <enemies_color_below
+              ldb <enemies_palette
               cmpb #3
-              bne inimigos_preparar_invasor
+              bne enemies_prepare_invader
               ldd #$B0B0
-              std <inimigos_cor_abaixo
-inimigos_preparar_invasor:
+              std <enemies_color_below
+enemies_prepare_invader:
               cmpb #5
-              bne inimigos_preparar_jacare
+              bne enemies_prepare_crocodile
               ldd #$E0E0
-              std <inimigos_cor_acima
-inimigos_preparar_jacare:
+              std <enemies_color_above
+enemies_prepare_crocodile:
               cmpb #4
-              bne inimigos_preparar_cor_fim
+              bne enemies_prepare_color_end
               lda #$90
-              sta <inimigos_cor_abaixo+1
-inimigos_preparar_cor_fim:
+              sta <enemies_color_below+1
+enemies_prepare_color_end:
               puls y,pc
-inimigos_cor_linha:
-              ldb <inimigos_y
-              cmpb <inimigos_y_metade
-              bcc inimigos_cor_linha_abaixo
+enemies_color_line:
+              ldb <enemies_y
+              cmpb <enemies_y_half
+              bcc enemies_color_line_below
               lsrb
-              bcs inimigos_cor_linha_impar
-              lda <inimigos_cor_acima
-              bra inimigos_cor_pronta
-inimigos_cor_linha_impar:
-              lda <inimigos_cor_acima+1
-              bra inimigos_cor_pronta
-inimigos_cor_linha_abaixo:
+              bcs enemies_color_line_odd
+              lda <enemies_color_above
+              bra enemies_color_ready
+enemies_color_line_odd:
+              lda <enemies_color_above+1
+              bra enemies_color_ready
+enemies_color_line_below:
               lsrb
-              bcs inimigos_cor_linha_abaixo_impar
-              lda <inimigos_cor_abaixo
-              bra inimigos_cor_pronta
-inimigos_cor_linha_abaixo_impar:
-              lda <inimigos_cor_abaixo+1
-inimigos_cor_pronta:
-              sta <inimigos_cor
+              bcs enemies_color_line_below_odd
+              lda <enemies_color_below
+              bra enemies_color_ready
+enemies_color_line_below_odd:
+              lda <enemies_color_below+1
+enemies_color_ready:
+              sta <enemies_color
               rts
 ; X = page, U = record, A = phase of the room, B = half step.
-inimigos_carapeba:
-              stb inimigos_meio
-              stx inimigos_base
+enemies_mojarra:
+              stb enemies_half
+              stx enemies_base
               ldb 7,u
               bitb #8
-              lbeq inimigos_carapeba_fim
+              lbeq enemies_mojarra_end
               ldb 3,u
-              lbpl inimigos_carapeba_fim
-              stx inimigos_base
+              lbpl enemies_mojarra_end
+              stx enemies_base
               nega
               adda #22
               anda #31
-              sta <inimigos_x
+              sta <enemies_x
               lda #128
               bitb #$20
-              beq inimigos_carapeba_y
+              beq enemies_mojarra_y
               lda #144
-inimigos_carapeba_y:
-              sta <inimigos_y
+enemies_mojarra_y:
+              sta <enemies_y
               lda #8
-              sta <inimigos_paleta
-              ldu #inimigo_carapeba_cinza
+              sta <enemies_palette
+              ldu #enemy_mojarra_on_cyan
               bitb #$40
-              bne inimigos_carapeba_azul
-              tst inimigos_meio
-              beq inimigos_carapeba_cor
-              inc inimigos_meio     ; 2: Half step with cyan contour
-              ldu #inimigo_carapeba_ciano_meio
-              bra inimigos_carapeba_cor
-inimigos_carapeba_azul:
-              dec <inimigos_paleta
-              ldu #inimigo_carapeba_preto
-inimigos_carapeba_cor:
-              jsr inimigos_preparar_cor
+              bne enemies_mojarra_blue
+              tst enemies_half
+              beq enemies_mojarra_color
+              inc enemies_half     ; 2: Half step with cyan contour
+              ldu #enemy_mojarra_cyan_half
+              bra enemies_mojarra_color
+enemies_mojarra_blue:
+              dec <enemies_palette
+              ldu #enemy_mojarra_black
+enemies_mojarra_color:
+              jsr enemies_prepare_color
               lda #9
-              tst inimigos_meio
-              beq inimigos_carapeba_largura
+              tst enemies_half
+              beq enemies_mojarra_width
               inca                  ; half cell displacement requires a tenth byte
-inimigos_carapeba_largura:
-              ldb <inimigos_x
-              jsr inimigos_dividir_faixa
+enemies_mojarra_width:
+              ldb <enemies_x
+              jsr enemies_divide_band
               ldy #32
-inimigos_carapeba_linha:
-              bsr inimigos_cor_linha
-              lda <inimigos_y
-              jsr inimigos_endereco_linha
-              lda inimigos_meio
-              beq inimigos_carapeba_colunas
+enemies_mojarra_line:
+              bsr enemies_color_line
+              lda <enemies_y
+              jsr enemies_address_line
+              lda enemies_half
+              beq enemies_mojarra_columns
               pshs u,y
               deca
-              bne inimigos_carapeba_linha_ciana
+              bne enemies_mojarra_line_cyan
               tfr u,y
               ldb #9
-              jsr inimigos_deslocar_linha
+              jsr enemies_shift_line
               tfr y,u
-              bra inimigos_carapeba_colunas
-inimigos_carapeba_linha_ciana:
+              bra enemies_mojarra_columns
+enemies_mojarra_line_cyan:
               ldu ,u
-inimigos_carapeba_colunas:
-              ldd <inimigos_faixa_segunda
+enemies_mojarra_columns:
+              ldd <enemies_band_second
               pshs a
-inimigos_carapeba_pixel:
+enemies_mojarra_pixel:
               lda ,u+
               anda #$0F            ; $80 in the pose, $00 after shifting half a cell
-              beq inimigos_carapeba_transparente
-              ora <inimigos_cor
+              beq enemies_mojarra_transparent
+              ora <enemies_color
               sta ,x
-inimigos_carapeba_transparente:
+enemies_mojarra_transparent:
               leax 1,x
               decb
-              bne inimigos_carapeba_pixel
+              bne enemies_mojarra_pixel
               ldb ,s
-              beq inimigos_carapeba_fim_faixa
+              beq enemies_mojarra_end_band
               clr ,s
               leax -32,x
-              bra inimigos_carapeba_pixel
-inimigos_carapeba_fim_faixa:
+              bra enemies_mojarra_pixel
+enemies_mojarra_end_band:
               leas 1,s
-              lda inimigos_meio
-              beq inimigos_carapeba_proxima
+              lda enemies_half
+              beq enemies_mojarra_next
               puls u,y
               deca
-              bne inimigos_carapeba_tabela
+              bne enemies_mojarra_table
               leau 9,u
-              bra inimigos_carapeba_proxima
-inimigos_carapeba_tabela:
+              bra enemies_mojarra_next
+enemies_mojarra_table:
               leau 2,u
-inimigos_carapeba_proxima:
-              inc <inimigos_y
+enemies_mojarra_next:
+              inc <enemies_y
               leay -1,y
-              bne inimigos_carapeba_linha
-inimigos_carapeba_fim:
+              bne enemies_mojarra_line
+enemies_mojarra_end:
               rts
 
-inimigos_cores:
+enemies_colors:
               fcb 0,0,$80,$D0,$F0,$90,$F0,$B0,$80,$D0
               fcb $E0,$80,$C0,$C0,$F0,$B0,$A0,$E0
 
 ; The complete water band is repainted before this sprite on each page.
 ; No previous fish pixels or cached fish background survive the next frame.
 
-inimigos_indices:
+enemies_indices:
               fcb 0,12,1,12,8,21,9,21
-inimigos_prontos:
+enemies_ready:
               fcb 0
-inimigos_slots:
+enemies_slots:
               fcb $FF,0,0,$FF,0,0,$FF,0,0,$FF,0,0
-inimigos_slots_fim:
-inimigos_deltas:
+enemies_slots_end:
+enemies_deltas:
               fcb 0,0,0,0,0,0,0,0,0,0,0,0
-inimigos_deltas_fim:
-inimigos_mov_superior:
+enemies_deltas_end:
+enemies_move_upper:
               fdb 0
-inimigos_mov_inferior:
+enemies_move_lower:
               fdb 0
-inimigos_aranha_fase:
+enemies_spider_phase:
               fcb 0
-inimigos_base:
+enemies_base:
               fdb 0
-inimigos_contar_campo:
+enemies_count_field:
               fdb 0
-inimigos_fundo_cursor:
+enemies_background_cursor:
               fdb 0
-inimigos_kid_pose:
+enemies_kid_pose:
               fdb 0
-inimigos_kid_x:
+enemies_kid_x:
               fcb 0
-inimigos_kid_y:
+enemies_kid_y:
               fcb 0
-inimigos_linha_relativa:
+enemies_line_relative:
               fcb 0
-inimigos_coluna_relativa:
+enemies_column_relative:
               fcb 0
-inimigos_coluna:
+enemies_column:
               fcb 0
-inimigos_indice:
+enemies_index:
               fcb 0
-inimigos_meio:
+enemies_half:
               fcb 0
-inimigos_meia_coluna:
+enemies_half_column:
               fcb 0
-inimigos_largura:
+enemies_width:
               fcb 4
-inimigos_metade_anterior:
+enemies_half_previous:
               fcb 0
-inimigos_linha_meio:
+enemies_line_half:
               fcb 0,0,0,0,0,0,0,0,0,0
-inimigos_deslocar_restam:
+enemies_shift_remaining:
               fcb 0
-inimigos_indice_linha:
+enemies_index_line:
               fdb 0
-inimigos_linha_rapida:
+enemies_line_fast:
               fdb 0
 ; --- kid_animais_desenho.asm ---
 ; X = video address, U = pose. Select parity at the beginning
 ; from each group, then switch between the lines already colored.
-kid_animais_desenhar:
+kid_animals_draw:
               pshs y
-kid_animais_grupo:
+kid_animals_group:
               lda ,u+
-              beq kid_animais_desenho_fim
+              beq kid_animals_drawing_end
               pshs a
               clra
               ldb ,u+
@@ -11194,64 +10848,59 @@ kid_animais_grupo:
               rola
               lslb
               rola
-              ldy #animais_linhas_compiladas
+              ldy #compiled_animal_scanlines
               leay d,y
               tfr x,d
               bitb #32
-              bne kid_animais_linha_impar
-kid_animais_linha_par:
+              bne kid_animals_line_odd
+kid_animals_line_even:
               jsr [,y]
               leax 32,x
               dec ,s
-              beq kid_animais_grupo_fim
-kid_animais_linha_impar:
+              beq kid_animals_group_end
+kid_animals_line_odd:
               jsr [2,y]
               leax 32,x
               dec ,s
-              bne kid_animais_linha_par
-kid_animais_grupo_fim:
+              bne kid_animals_line_even
+kid_animals_group_end:
               leas 1,s
-              bra kid_animais_grupo
-kid_animais_desenho_fim:
+              bra kid_animals_group
+kid_animals_drawing_end:
               puls y,pc
 
 ; B = wire height, greater than zero. X returns in the body line.
-kid_aranha_desenhar_fio:
+kid_spider_draw_thread:
               lda #$C5
-kid_aranha_fio_linha:
+kid_spider_thread_line:
               sta ,x
               leax 32,x
               decb
-              bne kid_aranha_fio_linha
+              bne kid_spider_thread_line
               rts
 
 ; --- animais_linhas_compiladas.inc ---
-; --- Compiled scanlines for the lake crocodile and giant spider ---
-; FDB table indexed by the pose. Each routine draws one SG24 scanline at X.
-; The routine may modify A/B and flags. X stays on the same scanline.
-; Repeated labels point to shared code.
-animais_linhas_compiladas:
-    fdb animais_linhas_compiladas_0,animais_linhas_compiladas_0,animais_linhas_compiladas_2,animais_linhas_compiladas_3,animais_linhas_compiladas_4,animais_linhas_compiladas_5,animais_linhas_compiladas_6,animais_linhas_compiladas_7,animais_linhas_compiladas_8,animais_linhas_compiladas_9,animais_linhas_compiladas_10,animais_linhas_compiladas_11,animais_linhas_compiladas_12,animais_linhas_compiladas_13,animais_linhas_compiladas_14,animais_linhas_compiladas_15,animais_linhas_compiladas_16,animais_linhas_compiladas_17,animais_linhas_compiladas_18,animais_linhas_compiladas_19,animais_linhas_compiladas_20,animais_linhas_compiladas_21,animais_linhas_compiladas_22,animais_linhas_compiladas_23,animais_linhas_compiladas_24,animais_linhas_compiladas_25,animais_linhas_compiladas_26,animais_linhas_compiladas_27,animais_linhas_compiladas_28,animais_linhas_compiladas_29,animais_linhas_compiladas_30,animais_linhas_compiladas_31,animais_linhas_compiladas_32,animais_linhas_compiladas_33,animais_linhas_compiladas_34,animais_linhas_compiladas_35,animais_linhas_compiladas_4,animais_linhas_compiladas_37,animais_linhas_compiladas_38,animais_linhas_compiladas_39,animais_linhas_compiladas_32,animais_linhas_compiladas_41,animais_linhas_compiladas_30,animais_linhas_compiladas_43,animais_linhas_compiladas_28,animais_linhas_compiladas_45,animais_linhas_compiladas_26,animais_linhas_compiladas_47,animais_linhas_compiladas_24,animais_linhas_compiladas_49,animais_linhas_compiladas_50,animais_linhas_compiladas_50,animais_linhas_compiladas_52,animais_linhas_compiladas_53,animais_linhas_compiladas_54,animais_linhas_compiladas_55,animais_linhas_compiladas_56,animais_linhas_compiladas_57,animais_linhas_compiladas_58,animais_linhas_compiladas_59,animais_linhas_compiladas_60,animais_linhas_compiladas_61,animais_linhas_compiladas_62,animais_linhas_compiladas_63,animais_linhas_compiladas_64,animais_linhas_compiladas_65,animais_linhas_compiladas_66,animais_linhas_compiladas_67,animais_linhas_compiladas_68,animais_linhas_compiladas_69,animais_linhas_compiladas_70,animais_linhas_compiladas_71,animais_linhas_compiladas_72,animais_linhas_compiladas_73,animais_linhas_compiladas_74,animais_linhas_compiladas_75,animais_linhas_compiladas_76,animais_linhas_compiladas_77,animais_linhas_compiladas_78,animais_linhas_compiladas_79,animais_linhas_compiladas_80,animais_linhas_compiladas_81,animais_linhas_compiladas_82,animais_linhas_compiladas_83,animais_linhas_compiladas_84,animais_linhas_compiladas_85,animais_linhas_compiladas_86,animais_linhas_compiladas_87,animais_linhas_compiladas_88,animais_linhas_compiladas_89,animais_linhas_compiladas_90,animais_linhas_compiladas_91,animais_linhas_compiladas_92,animais_linhas_compiladas_93,animais_linhas_compiladas_94,animais_linhas_compiladas_95
-; @sprites-compilados inicio animais_linhas_compiladas
-animais_linhas_compiladas_0:
+compiled_animal_scanlines:
+    fdb compiled_animal_scanlines_0,compiled_animal_scanlines_0,compiled_animal_scanlines_2,compiled_animal_scanlines_3,compiled_animal_scanlines_4,compiled_animal_scanlines_5,compiled_animal_scanlines_6,compiled_animal_scanlines_7,compiled_animal_scanlines_8,compiled_animal_scanlines_9,compiled_animal_scanlines_10,compiled_animal_scanlines_11,compiled_animal_scanlines_12,compiled_animal_scanlines_13,compiled_animal_scanlines_14,compiled_animal_scanlines_15,compiled_animal_scanlines_16,compiled_animal_scanlines_17,compiled_animal_scanlines_18,compiled_animal_scanlines_19,compiled_animal_scanlines_20,compiled_animal_scanlines_21,compiled_animal_scanlines_22,compiled_animal_scanlines_23,compiled_animal_scanlines_24,compiled_animal_scanlines_25,compiled_animal_scanlines_26,compiled_animal_scanlines_27,compiled_animal_scanlines_28,compiled_animal_scanlines_29,compiled_animal_scanlines_30,compiled_animal_scanlines_31,compiled_animal_scanlines_32,compiled_animal_scanlines_33,compiled_animal_scanlines_34,compiled_animal_scanlines_35,compiled_animal_scanlines_4,compiled_animal_scanlines_37,compiled_animal_scanlines_38,compiled_animal_scanlines_39,compiled_animal_scanlines_32,compiled_animal_scanlines_41,compiled_animal_scanlines_30,compiled_animal_scanlines_43,compiled_animal_scanlines_28,compiled_animal_scanlines_45,compiled_animal_scanlines_26,compiled_animal_scanlines_47,compiled_animal_scanlines_24,compiled_animal_scanlines_49,compiled_animal_scanlines_50,compiled_animal_scanlines_50,compiled_animal_scanlines_52,compiled_animal_scanlines_53,compiled_animal_scanlines_54,compiled_animal_scanlines_55,compiled_animal_scanlines_56,compiled_animal_scanlines_57,compiled_animal_scanlines_58,compiled_animal_scanlines_59,compiled_animal_scanlines_60,compiled_animal_scanlines_61,compiled_animal_scanlines_62,compiled_animal_scanlines_63,compiled_animal_scanlines_64,compiled_animal_scanlines_65,compiled_animal_scanlines_66,compiled_animal_scanlines_67,compiled_animal_scanlines_68,compiled_animal_scanlines_69,compiled_animal_scanlines_70,compiled_animal_scanlines_71,compiled_animal_scanlines_72,compiled_animal_scanlines_73,compiled_animal_scanlines_74,compiled_animal_scanlines_75,compiled_animal_scanlines_76,compiled_animal_scanlines_77,compiled_animal_scanlines_78,compiled_animal_scanlines_79,compiled_animal_scanlines_80,compiled_animal_scanlines_81,compiled_animal_scanlines_82,compiled_animal_scanlines_83,compiled_animal_scanlines_84,compiled_animal_scanlines_85,compiled_animal_scanlines_86,compiled_animal_scanlines_87,compiled_animal_scanlines_88,compiled_animal_scanlines_89,compiled_animal_scanlines_90,compiled_animal_scanlines_91,compiled_animal_scanlines_92,compiled_animal_scanlines_93,compiled_animal_scanlines_94,compiled_animal_scanlines_95
+compiled_animal_scanlines_0:
     rts
-animais_linhas_compiladas_2:
+compiled_animal_scanlines_2:
     lda #$8A
     sta 4,x
     rts
-animais_linhas_compiladas_3:
+compiled_animal_scanlines_3:
     lda #$DA
     sta 4,x
     rts
-animais_linhas_compiladas_4:
+compiled_animal_scanlines_4:
     ldd #$858F
     std 3,x
     rts
-animais_linhas_compiladas_5:
+compiled_animal_scanlines_5:
     ldd #$D5DF
     std 3,x
     rts
-animais_linhas_compiladas_6:
+compiled_animal_scanlines_6:
     ldd #$858F
     std ,x
     ldd #$8F8F
@@ -11259,7 +10908,7 @@ animais_linhas_compiladas_6:
     lda #$85
     sta 4,x
     rts
-animais_linhas_compiladas_7:
+compiled_animal_scanlines_7:
     ldd #$D5DF
     std ,x
     ldd #$DFDF
@@ -11267,147 +10916,147 @@ animais_linhas_compiladas_7:
     lda #$D5
     sta 4,x
     rts
-animais_linhas_compiladas_8:
+compiled_animal_scanlines_8:
     ldd #$8F8F
     std ,x
     std 2,x
     lda #$85
     sta 4,x
     rts
-animais_linhas_compiladas_9:
+compiled_animal_scanlines_9:
     ldd #$DFDF
     std ,x
     std 2,x
     lda #$D5
     sta 4,x
     rts
-animais_linhas_compiladas_10:
+compiled_animal_scanlines_10:
     ldd #$8F8F
     std ,x
     std 2,x
     sta 4,x
     rts
-animais_linhas_compiladas_11:
+compiled_animal_scanlines_11:
     ldd #$9F9F
     std ,x
     std 2,x
     sta 4,x
     rts
-animais_linhas_compiladas_12:
+compiled_animal_scanlines_12:
     ldd #$8A8A
     std ,x
     std 2,x
     lda #$8F
     sta 4,x
     rts
-animais_linhas_compiladas_13:
+compiled_animal_scanlines_13:
     ldd #$9A9A
     std ,x
     std 2,x
     lda #$9F
     sta 4,x
     rts
-animais_linhas_compiladas_14:
+compiled_animal_scanlines_14:
     ldd #$8585
     std ,x
     std 2,x
     lda #$8F
     sta 4,x
     rts
-animais_linhas_compiladas_15:
+compiled_animal_scanlines_15:
     ldd #$9595
     std ,x
     std 2,x
     lda #$9F
     sta 4,x
     rts
-animais_linhas_compiladas_16:
+compiled_animal_scanlines_16:
     ldd #$8585
     std ,x
     std 2,x
     lda #$8A
     sta 4,x
     rts
-animais_linhas_compiladas_17:
+compiled_animal_scanlines_17:
     ldd #$9595
     std ,x
     std 2,x
     lda #$9A
     sta 4,x
     rts
-animais_linhas_compiladas_18:
+compiled_animal_scanlines_18:
     ldd #$858F
     std ,x
     ldd #$8F8F
     std 2,x
     rts
-animais_linhas_compiladas_19:
+compiled_animal_scanlines_19:
     ldd #$959F
     std ,x
     ldd #$9F9F
     std 2,x
     rts
-animais_linhas_compiladas_20:
+compiled_animal_scanlines_20:
     ldd #$8F8F
     std ,x
     std 2,x
     rts
-animais_linhas_compiladas_21:
+compiled_animal_scanlines_21:
     ldd #$9F9F
     std ,x
     std 2,x
     rts
-animais_linhas_compiladas_22:
+compiled_animal_scanlines_22:
     ldd #$858F
     std ,x
     ldd #$8F8A
     std 2,x
     rts
-animais_linhas_compiladas_23:
+compiled_animal_scanlines_23:
     ldd #$959F
     std ,x
     ldd #$9F9A
     std 2,x
     rts
-animais_linhas_compiladas_24:
+compiled_animal_scanlines_24:
     ldd #$858F
     std ,x
     lda #$8F
     sta 2,x
     rts
-animais_linhas_compiladas_25:
+compiled_animal_scanlines_25:
     ldd #$D5DF
     std ,x
     lda #$DF
     sta 2,x
     rts
-animais_linhas_compiladas_26:
+compiled_animal_scanlines_26:
     ldd #$8F8F
     std ,x
     ldd #$8F8A
     std 2,x
     rts
-animais_linhas_compiladas_27:
+compiled_animal_scanlines_27:
     ldd #$DFDF
     std ,x
     ldd #$DFDA
     std 2,x
     rts
-animais_linhas_compiladas_28:
+compiled_animal_scanlines_28:
     ldd #$8A8A
     std ,x
     ldd #$8A8F
     std 2,x
     sta 4,x
     rts
-animais_linhas_compiladas_29:
+compiled_animal_scanlines_29:
     ldd #$DADA
     std ,x
     ldd #$DADF
     std 2,x
     sta 4,x
     rts
-animais_linhas_compiladas_30:
+compiled_animal_scanlines_30:
     ldd #$8A8A
     std ,x
     ldd #$8A8F
@@ -11415,7 +11064,7 @@ animais_linhas_compiladas_30:
     lda #$8F
     sta 4,x
     rts
-animais_linhas_compiladas_31:
+compiled_animal_scanlines_31:
     ldd #$DADA
     std ,x
     ldd #$DADF
@@ -11423,7 +11072,7 @@ animais_linhas_compiladas_31:
     lda #$DF
     sta 4,x
     rts
-animais_linhas_compiladas_32:
+compiled_animal_scanlines_32:
     ldd #$8A8A
     std ,x
     ldd #$8A85
@@ -11431,7 +11080,7 @@ animais_linhas_compiladas_32:
     lda #$8F
     sta 4,x
     rts
-animais_linhas_compiladas_33:
+compiled_animal_scanlines_33:
     ldd #$DADA
     std ,x
     ldd #$DAD5
@@ -11439,27 +11088,27 @@ animais_linhas_compiladas_33:
     lda #$DF
     sta 4,x
     rts
-animais_linhas_compiladas_34:
+compiled_animal_scanlines_34:
     ldd #$8585
     std 3,x
     rts
-animais_linhas_compiladas_35:
+compiled_animal_scanlines_35:
     ldd #$D5D5
     std 3,x
     rts
-animais_linhas_compiladas_37:
+compiled_animal_scanlines_37:
     ldd #$959F
     std 3,x
     rts
-animais_linhas_compiladas_38:
+compiled_animal_scanlines_38:
     lda #$8F
     sta 4,x
     rts
-animais_linhas_compiladas_39:
+compiled_animal_scanlines_39:
     lda #$9F
     sta 4,x
     rts
-animais_linhas_compiladas_41:
+compiled_animal_scanlines_41:
     ldd #$9A9A
     std ,x
     ldd #$9A95
@@ -11467,7 +11116,7 @@ animais_linhas_compiladas_41:
     lda #$9F
     sta 4,x
     rts
-animais_linhas_compiladas_43:
+compiled_animal_scanlines_43:
     ldd #$9A9A
     std ,x
     ldd #$9A9F
@@ -11475,30 +11124,30 @@ animais_linhas_compiladas_43:
     lda #$9F
     sta 4,x
     rts
-animais_linhas_compiladas_45:
+compiled_animal_scanlines_45:
     ldd #$9A9A
     std ,x
     ldd #$9A9F
     std 2,x
     sta 4,x
     rts
-animais_linhas_compiladas_47:
+compiled_animal_scanlines_47:
     ldd #$9F9F
     std ,x
     ldd #$9F9A
     std 2,x
     rts
-animais_linhas_compiladas_49:
+compiled_animal_scanlines_49:
     ldd #$959F
     std ,x
     lda #$9F
     sta 2,x
     rts
-animais_linhas_compiladas_50:
+compiled_animal_scanlines_50:
     lda #$C5
     sta 3,x
     rts
-animais_linhas_compiladas_52:
+compiled_animal_scanlines_52:
     lda #$85
     sta 1,x
     lda #$C5
@@ -11506,7 +11155,7 @@ animais_linhas_compiladas_52:
     lda #$85
     sta 5,x
     rts
-animais_linhas_compiladas_53:
+compiled_animal_scanlines_53:
     lda #$95
     sta 1,x
     lda #$C5
@@ -11514,7 +11163,7 @@ animais_linhas_compiladas_53:
     lda #$95
     sta 5,x
     rts
-animais_linhas_compiladas_54:
+compiled_animal_scanlines_54:
     ldd #$8585
     std ,x
     lda #$C5
@@ -11522,7 +11171,7 @@ animais_linhas_compiladas_54:
     ldd #$8585
     std 5,x
     rts
-animais_linhas_compiladas_55:
+compiled_animal_scanlines_55:
     ldd #$9595
     std ,x
     lda #$C5
@@ -11530,7 +11179,7 @@ animais_linhas_compiladas_55:
     ldd #$9595
     std 5,x
     rts
-animais_linhas_compiladas_56:
+compiled_animal_scanlines_56:
     ldd #$8585
     std ,x
     ldd #$8AC5
@@ -11538,7 +11187,7 @@ animais_linhas_compiladas_56:
     ldd #$8F85
     std 5,x
     rts
-animais_linhas_compiladas_57:
+compiled_animal_scanlines_57:
     ldd #$9595
     std ,x
     ldd #$9AC5
@@ -11546,7 +11195,7 @@ animais_linhas_compiladas_57:
     ldd #$9F95
     std 5,x
     rts
-animais_linhas_compiladas_58:
+compiled_animal_scanlines_58:
     lda #$85
     sta ,x
     ldd #$8AC5
@@ -11554,7 +11203,7 @@ animais_linhas_compiladas_58:
     ldd #$8A85
     std 5,x
     rts
-animais_linhas_compiladas_59:
+compiled_animal_scanlines_59:
     lda #$95
     sta ,x
     ldd #$9AC5
@@ -11562,7 +11211,7 @@ animais_linhas_compiladas_59:
     ldd #$9A95
     std 5,x
     rts
-animais_linhas_compiladas_60:
+compiled_animal_scanlines_60:
     lda #$85
     sta ,x
     ldd #$8FC5
@@ -11571,7 +11220,7 @@ animais_linhas_compiladas_60:
     std 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_61:
+compiled_animal_scanlines_61:
     lda #$95
     sta ,x
     ldd #$9FC5
@@ -11580,7 +11229,7 @@ animais_linhas_compiladas_61:
     std 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_62:
+compiled_animal_scanlines_62:
     lda #$85
     sta ,x
     ldd #$85C5
@@ -11588,7 +11237,7 @@ animais_linhas_compiladas_62:
     sta 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_63:
+compiled_animal_scanlines_63:
     lda #$95
     sta ,x
     ldd #$95C5
@@ -11596,7 +11245,7 @@ animais_linhas_compiladas_63:
     sta 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_64:
+compiled_animal_scanlines_64:
     lda #$85
     sta ,x
     ldd #$858F
@@ -11606,7 +11255,7 @@ animais_linhas_compiladas_64:
     lda #$85
     sta 6,x
     rts
-animais_linhas_compiladas_65:
+compiled_animal_scanlines_65:
     lda #$95
     sta ,x
     ldd #$959F
@@ -11616,7 +11265,7 @@ animais_linhas_compiladas_65:
     lda #$95
     sta 6,x
     rts
-animais_linhas_compiladas_66:
+compiled_animal_scanlines_66:
     ldd #$858A
     std ,x
     ldd #$858F
@@ -11625,7 +11274,7 @@ animais_linhas_compiladas_66:
     sta 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_67:
+compiled_animal_scanlines_67:
     ldd #$959A
     std ,x
     ldd #$959F
@@ -11634,7 +11283,7 @@ animais_linhas_compiladas_67:
     sta 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_68:
+compiled_animal_scanlines_68:
     ldd #$8A85
     std 1,x
     ldd #$8F8F
@@ -11642,7 +11291,7 @@ animais_linhas_compiladas_68:
     lda #$8A
     sta 6,x
     rts
-animais_linhas_compiladas_69:
+compiled_animal_scanlines_69:
     ldd #$9A95
     std 1,x
     ldd #$9F9F
@@ -11650,47 +11299,47 @@ animais_linhas_compiladas_69:
     lda #$9A
     sta 6,x
     rts
-animais_linhas_compiladas_70:
+compiled_animal_scanlines_70:
     ldd #$8F8F
     std 1,x
     std 3,x
     ldd #$8F8A
     std 5,x
     rts
-animais_linhas_compiladas_71:
+compiled_animal_scanlines_71:
     ldd #$9F9F
     std 1,x
     std 3,x
     ldd #$9F9A
     std 5,x
     rts
-animais_linhas_compiladas_72:
+compiled_animal_scanlines_72:
     ldd #$858F
     std 1,x
     ldd #$8F8F
     std 3,x
     sta 5,x
     rts
-animais_linhas_compiladas_73:
+compiled_animal_scanlines_73:
     ldd #$959F
     std 1,x
     ldd #$9F9F
     std 3,x
     sta 5,x
     rts
-animais_linhas_compiladas_74:
+compiled_animal_scanlines_74:
     ldd #$858F
     std 2,x
     lda #$8F
     sta 4,x
     rts
-animais_linhas_compiladas_75:
+compiled_animal_scanlines_75:
     ldd #$959F
     std 2,x
     lda #$9F
     sta 4,x
     rts
-animais_linhas_compiladas_76:
+compiled_animal_scanlines_76:
     ldd #$858F
     std 1,x
     ldd #$8585
@@ -11698,7 +11347,7 @@ animais_linhas_compiladas_76:
     lda #$8F
     sta 5,x
     rts
-animais_linhas_compiladas_77:
+compiled_animal_scanlines_77:
     ldd #$959F
     std 1,x
     ldd #$9595
@@ -11706,7 +11355,7 @@ animais_linhas_compiladas_77:
     lda #$9F
     sta 5,x
     rts
-animais_linhas_compiladas_78:
+compiled_animal_scanlines_78:
     ldd #$8F8F
     std 1,x
     ldd #$8585
@@ -11714,7 +11363,7 @@ animais_linhas_compiladas_78:
     ldd #$8F8A
     std 5,x
     rts
-animais_linhas_compiladas_79:
+compiled_animal_scanlines_79:
     ldd #$9F9F
     std 1,x
     ldd #$9595
@@ -11722,21 +11371,21 @@ animais_linhas_compiladas_79:
     ldd #$9F9A
     std 5,x
     rts
-animais_linhas_compiladas_80:
+compiled_animal_scanlines_80:
     lda #$85
     sta ,x
     sta 2,x
     sta 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_81:
+compiled_animal_scanlines_81:
     lda #$95
     sta ,x
     sta 2,x
     sta 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_82:
+compiled_animal_scanlines_82:
     lda #$85
     sta ,x
     lda #$8F
@@ -11745,7 +11394,7 @@ animais_linhas_compiladas_82:
     std 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_83:
+compiled_animal_scanlines_83:
     lda #$95
     sta ,x
     lda #$9F
@@ -11754,7 +11403,7 @@ animais_linhas_compiladas_83:
     std 4,x
     sta 6,x
     rts
-animais_linhas_compiladas_84:
+compiled_animal_scanlines_84:
     lda #$85
     sta ,x
     lda #$8A
@@ -11762,7 +11411,7 @@ animais_linhas_compiladas_84:
     ldd #$8A85
     std 5,x
     rts
-animais_linhas_compiladas_85:
+compiled_animal_scanlines_85:
     lda #$95
     sta ,x
     lda #$9A
@@ -11770,29 +11419,29 @@ animais_linhas_compiladas_85:
     ldd #$9A95
     std 5,x
     rts
-animais_linhas_compiladas_86:
+compiled_animal_scanlines_86:
     lda #$8A
     sta 2,x
     sta 5,x
     rts
-animais_linhas_compiladas_87:
+compiled_animal_scanlines_87:
     lda #$9A
     sta 2,x
     sta 5,x
     rts
-animais_linhas_compiladas_88:
+compiled_animal_scanlines_88:
     lda #$8F
     sta 2,x
     ldd #$858A
     std 4,x
     rts
-animais_linhas_compiladas_89:
+compiled_animal_scanlines_89:
     lda #$9F
     sta 2,x
     ldd #$959A
     std 4,x
     rts
-animais_linhas_compiladas_90:
+compiled_animal_scanlines_90:
     ldd #$8585
     std ,x
     lda #$8A
@@ -11800,7 +11449,7 @@ animais_linhas_compiladas_90:
     ldd #$8F85
     std 5,x
     rts
-animais_linhas_compiladas_91:
+compiled_animal_scanlines_91:
     ldd #$9595
     std ,x
     lda #$9A
@@ -11808,30 +11457,29 @@ animais_linhas_compiladas_91:
     ldd #$9F95
     std 5,x
     rts
-animais_linhas_compiladas_92:
+compiled_animal_scanlines_92:
     ldd #$8585
     std ,x
     std 5,x
     rts
-animais_linhas_compiladas_93:
+compiled_animal_scanlines_93:
     ldd #$9595
     std ,x
     std 5,x
     rts
-animais_linhas_compiladas_94:
+compiled_animal_scanlines_94:
     lda #$85
     sta 1,x
     sta 5,x
     rts
-animais_linhas_compiladas_95:
+compiled_animal_scanlines_95:
     lda #$95
     sta 1,x
     sta 5,x
     rts
-; @sprites-compilados fim animais_linhas_compiladas
 ; --- kid_cenario.asm ---
 ; Scenery shares the creation clock: one step per original ZX81 command.
-cenario_piso_coluna:
+scenery_floor_column:
               sta ,x
               sta 32,x
               sta 64,x
@@ -11839,110 +11487,110 @@ cenario_piso_coluna:
               rts
 
 ; B = width in bytes. Y is temporary and the caller restores X, Y and U.
-cenario_copiar_texto:
+scenery_copy_text:
               clra
               lsrb
               tfr d,y
-              bcc cenario_texto_pares
+              bcc scenery_text_pairs
               lda ,u+
               sta ,x+
-cenario_texto_pares:
+scenery_text_pairs:
               leay ,y
-              beq cenario_texto_fim
-cenario_texto_palavra:
+              beq scenery_text_end
+scenery_text_word:
               ldd ,u++
               std ,x++
               leay -1,y
-              bne cenario_texto_palavra
-cenario_texto_fim:
+              bne scenery_text_word
+scenery_text_end:
               rts
 
 ; X = page, U = room, Y = existing SG24 sky renderer.
-cenario_desenhar:
+scenery_draw:
               pshs b,x,y,u
               lda 4,u
               bita #$C0
-              lbeq cenario_sem_nuvens
+              lbeq scenery_without_clouds
               anda #$C0
               cmpa #$40
-              bne cenario_movel
+              bne scenery_moving
               tst ,s
-              bne cenario_retornar
+              bne scenery_return
               lda 4,u
               jsr ,y
-              bra cenario_retornar
-cenario_movel:
-              ldb cenario_fase
+              bra scenery_return
+scenery_moving:
+              ldb scenery_phase
               andb #31
               cmpa #$80
-              beq cenario_sentido
+              beq scenery_direction
               negb
               andb #31
-cenario_sentido:
-              ldu #cenario_fase_a
+scenery_direction:
+              ldu #scenery_phase_a
               cmpx #$0400
-              beq cenario_pagina
+              beq scenery_page
               leau 1,u
-cenario_pagina:
+scenery_page:
               tfr b,a
               suba ,u
               stb ,u
               tst ,s
-              bne cenario_delta
+              bne scenery_delta
               pshs b
               ldu 6,s
               lda 4,u
               jsr ,y
               puls a
               ldx 1,s
-cenario_delta:
+scenery_delta:
               anda #31
-              beq cenario_retornar
+              beq scenery_return
               cmpa #1
-              beq cenario_esquerda
+              beq scenery_left
               cmpa #31
-              beq cenario_direita
+              beq scenery_right
               cmpa #2
-              lbeq cenario_esquerda_dupla
+              lbeq scenery_left_double
               cmpa #30
-              lbeq cenario_direita_dupla
+              lbeq scenery_right_double
               tfr a,b
-              bsr cenario_scroll
-cenario_retornar:
+              bsr scenery_scroll
+scenery_return:
               puls b,x,y,u,pc
-cenario_esquerda:
+scenery_left:
               ldu #40
-cenario_esquerda_linha:
+scenery_left_line:
               lda ,x
               pshs a
               ldb #15
-              stb cenario_repeticoes
-cenario_esquerda_par:
+              stb scenery_repeats
+scenery_left_even:
               ldd 1,x
               std ,x++
-              dec cenario_repeticoes
-              bne cenario_esquerda_par
+              dec scenery_repeats
+              bne scenery_left_even
               ldb 1,x
               stb ,x+
               puls a
               sta ,x+
               leau -1,u
               cmpu #0
-              bne cenario_esquerda_linha
-              bra cenario_retornar
-cenario_direita:
+              bne scenery_left_line
+              bra scenery_return
+scenery_right:
               ldu #40
-cenario_direita_linha:
+scenery_right_line:
               lda 31,x
               pshs a
               leax 32,x
               ldb #15
-              stb cenario_repeticoes
-cenario_direita_par:
+              stb scenery_repeats
+scenery_right_even:
               ldd -3,x
               std ,--x
-              dec cenario_repeticoes
-              bne cenario_direita_par
+              dec scenery_repeats
+              bne scenery_right_even
               lda -2,x
               sta ,-x
               puls a
@@ -11950,47 +11598,47 @@ cenario_direita_par:
               leax 32,x
               leau -1,u
               cmpu #0
-              bne cenario_direita_linha
-              bra cenario_retornar
-cenario_scroll:
-              stb cenario_deslocamento
+              bne scenery_right_line
+              bra scenery_return
+scenery_scroll:
+              stb scenery_offset
               ldu #40
-cenario_scroll_linha:
+scenery_scroll_line:
               pshs x
-              ldy #cenario_linha
-              ldb cenario_deslocamento
-cenario_scroll_copiar:
+              ldy #scenery_line
+              ldb scenery_offset
+scenery_scroll_copy:
               lda ,x+
               sta ,y+
               decb
-              bne cenario_scroll_copiar
+              bne scenery_scroll_copy
               puls y
               ldb #32
-              subb cenario_deslocamento
-cenario_scroll_mover:
+              subb scenery_offset
+scenery_scroll_move:
               lda ,x+
               sta ,y+
               decb
-              bne cenario_scroll_mover
+              bne scenery_scroll_move
               pshs x
-              ldx #cenario_linha
-              ldb cenario_deslocamento
-cenario_scroll_pixel:
+              ldx #scenery_line
+              ldb scenery_offset
+scenery_scroll_pixel:
               lda ,x+
               sta ,y+
               decb
-              bne cenario_scroll_pixel
+              bne scenery_scroll_pixel
               puls x
               leau -1,u
               cmpu #0
-              bne cenario_scroll_linha
-cenario_fim:
+              bne scenery_scroll_line
+scenery_end:
               rts
 ; The alternate page was two steps without updating. Turn the whole line
 ; with words, no buffer or byte ties. S remains the IRQ stack.
-cenario_esquerda_dupla:
+scenery_left_double:
               ldy #40
-cenario_esquerda_dupla_linha:
+scenery_left_double_line:
               ldd ,x
               pshs a,b
               ldd 2,x
@@ -12026,11 +11674,11 @@ cenario_esquerda_dupla_linha:
               puls a,b
               std ,x++
               leay -1,y
-              bne cenario_esquerda_dupla_linha
-              jmp cenario_retornar
-cenario_direita_dupla:
+              bne scenery_left_double_line
+              jmp scenery_return
+scenery_right_double:
               ldy #40
-cenario_direita_dupla_linha:
+scenery_right_double_line:
               ldd 30,x
               pshs a,b
               leax 32,x
@@ -12068,264 +11716,264 @@ cenario_direita_dupla_linha:
               std ,--x
               leax 32,x
               leay -1,y
-              bne cenario_direita_dupla_linha
-              jmp cenario_retornar
-cenario_sem_nuvens:
+              bne scenery_right_double_line
+              jmp scenery_return
+scenery_without_clouds:
               puls b,x,y,u
-              jsr esmagadoras_tipo
-              lbne cenario_fim
-              stx inimigos_base
+              jsr crushers_kind
+              lbne scenery_end
+              stx enemies_base
               lda #16
               bitb #1
-              beq esmagadoras_base
+              beq crushers_base
               lda #88
-esmagadoras_base:
-              sta esmagadoras_teto
-              sta esmagadoras_linhas
+crushers_base:
+              sta crushers_ceiling
+              sta crushers_lines
               lda #$BF
-esmagadoras_ceu:
+crushers_sky:
               ldb #32
-esmagadoras_ceu_linha:
+crushers_sky_line:
               sta ,x+
               decb
-              bne esmagadoras_ceu_linha
-              dec esmagadoras_linhas
-              bne esmagadoras_ceu
-              clr esmagadoras_coluna
-              lda esmagadoras_fase
-esmagadoras_modulo:
+              bne crushers_sky_line
+              dec crushers_lines
+              bne crushers_sky
+              clr crushers_column
+              lda crushers_phase
+crushers_module:
               cmpa #22
-              bcs esmagadoras_fase_pronta
+              bcs crushers_phase_ready
               suba #22
-              bra esmagadoras_modulo
-esmagadoras_fase_pronta:
+              bra crushers_module
+crushers_phase_ready:
               cmpa #12
-              bcs esmagadoras_altura_pronta
+              bcs crushers_height_ready
               nega
               adda #22
-esmagadoras_altura_pronta:
-              sta esmagadoras_altura
-esmagadoras_faixa:
-              ldb esmagadoras_coluna
+crushers_height_ready:
+              sta crushers_height
+crushers_band:
+              ldb crushers_column
               lsrb
-              bcs esmagadoras_primeiro
+              bcs crushers_first
               lda #11
-              suba esmagadoras_altura
-              bra esmagadoras_extrusao
-esmagadoras_primeiro:
-              lda esmagadoras_altura
-esmagadoras_extrusao:
+              suba crushers_height
+              bra crushers_extrusion
+crushers_first:
+              lda crushers_height
+crushers_extrusion:
               lsla
               lsla
               lsla
-              sta esmagadoras_linhas
-              lda esmagadoras_teto
+              sta crushers_lines
+              lda crushers_ceiling
               ldb #32
               mul
-              ldx inimigos_base
+              ldx enemies_base
               leax d,x
-              ldb esmagadoras_coluna
+              ldb crushers_column
               lslb
               lslb
               addb #6
               abx
               ldy #88
-esmagadoras_faixa_linha:
+crushers_band_line:
               lda #$80
-              tst esmagadoras_linhas
-              beq esmagadoras_pintar
-              dec esmagadoras_linhas
+              tst crushers_lines
+              beq crushers_paint
+              dec crushers_lines
               lda #$BF
-esmagadoras_pintar:
+crushers_paint:
               sta ,x
               sta 1,x
               sta 2,x
               sta 3,x
               leax 32,x
               leay -1,y
-              bne esmagadoras_faixa_linha
-              inc esmagadoras_coluna
-              lda esmagadoras_coluna
+              bne crushers_band_line
+              inc crushers_column
+              lda crushers_column
               cmpa #5
-              bne esmagadoras_faixa
+              bne crushers_band
               rts
 
 ; Preserve the terrain caller's coordinates and registers; return C=solid.
-esmagadoras_colisao:
+crushers_collision:
               pshs a,b,x,y,u
-              ldx esmagadoras_kid
-              lbeq esmagadoras_livre
+              ldx crushers_kid
+              lbeq crushers_free
               cmpb ,x               ; prospective edge checks before the move
-              lbne esmagadoras_livre
-              jsr esmagadoras_tipo
-              lbne esmagadoras_livre
+              lbne crushers_free
+              jsr crushers_kind
+              lbne crushers_free
               lda #2
               bitb #1
-              beq esmagadoras_col_base
+              beq crushers_col_base
               lda #11
-esmagadoras_col_base:
-              sta esmagadoras_teto
+crushers_col_base:
+              sta crushers_ceiling
               lda 4,u
               anda #32
-              beq esmagadoras_col_cinza
+              beq crushers_col_gray
               lda #$80
-              bra esmagadoras_col_cor
-esmagadoras_col_cinza:
+              bra crushers_col_color
+crushers_col_gray:
               lda #8
-esmagadoras_col_cor:
-              sta esmagadoras_codigo
-              lda esmagadoras_fase
+crushers_col_color:
+              sta crushers_code
+              lda crushers_phase
               cmpa #12
-              bcs esmagadoras_col_fase
+              bcs crushers_col_phase
               nega
               adda #22
-esmagadoras_col_fase:
-              sta esmagadoras_altura
+crushers_col_phase:
+              sta crushers_height
               ldd ,x
               deca
-              sta esmagadoras_x
+              sta crushers_x
               decb
               lsrb
               lsrb
               lsrb
               subb #3
-              stb esmagadoras_y
+              stb crushers_y
               lda 3,x
               tst 9,x
-              beq esmagadoras_col_direcao
+              beq crushers_col_direction
               lda #3
-esmagadoras_col_direcao:
+crushers_col_direction:
               tst 2,x
-              beq esmagadoras_col_pose
+              beq crushers_col_pose
               adda #4
-esmagadoras_col_pose:
+crushers_col_pose:
               ldb #12
               mul
-              ldy #inimigos_kid_glifos
+              ldy #enemies_kid_glyphs
               leay d,y
               lda #4
-              sta esmagadoras_linhas
-esmagadoras_col_linha:
-              clr esmagadoras_coluna
-esmagadoras_col_celula:
+              sta crushers_lines
+crushers_col_line:
+              clr crushers_column
+crushers_col_cell:
               lda ,y+
-              beq esmagadoras_col_proxima
-              cmpa esmagadoras_codigo
-              beq esmagadoras_col_proxima ; original same-glyph collection rule
-              ldb esmagadoras_x
-              addb esmagadoras_coluna
+              beq crushers_col_next
+              cmpa crushers_code
+              beq crushers_col_next ; original same-glyph collection rule
+              ldb crushers_x
+              addb crushers_column
               andb #31
-              lda esmagadoras_teto
+              lda crushers_ceiling
               subb #6
               cmpb #20
-              bcc esmagadoras_col_testar
+              bcc crushers_col_test
               lsrb
               lsrb
               bitb #1
-              bne esmagadoras_col_impar
+              bne crushers_col_odd
               adda #11
-              suba esmagadoras_altura
-              bra esmagadoras_col_testar
-esmagadoras_col_impar:
-              adda esmagadoras_altura
-esmagadoras_col_testar:
-              cmpa esmagadoras_y
-              bhi esmagadoras_atingiu
-esmagadoras_col_proxima:
-              inc esmagadoras_coluna
-              lda esmagadoras_coluna
+              suba crushers_height
+              bra crushers_col_test
+crushers_col_odd:
+              adda crushers_height
+crushers_col_test:
+              cmpa crushers_y
+              bhi crushers_reached
+crushers_col_next:
+              inc crushers_column
+              lda crushers_column
               cmpa #3
-              bne esmagadoras_col_celula
-              inc esmagadoras_y
-              dec esmagadoras_linhas
-              bne esmagadoras_col_linha
-esmagadoras_livre:
+              bne crushers_col_cell
+              inc crushers_y
+              dec crushers_lines
+              bne crushers_col_line
+crushers_free:
               puls a,b,x,y,u
               andcc #$FE
               rts
-esmagadoras_atingiu:
+crushers_reached:
               puls a,b,x,y,u
               orcc #1
               rts
-esmagadoras_tipo:
+crushers_kind:
               ldb 4,u
               andb #$DF
               cmpb #4
-              beq esmagadoras_tipo_fim
+              beq crushers_kind_end
               cmpb #5
-esmagadoras_tipo_fim:
+crushers_kind_end:
               rts
-cenario_fase:
+scenery_phase:
               fcb 0
-esmagadoras_fase:
+crushers_phase:
               fcb 0
-cenario_fase_a:
+scenery_phase_a:
               fcb 0,0
-cenario_repeticoes:
+scenery_repeats:
               fcb 0
-cenario_deslocamento:
+scenery_offset:
               fcb 0
-esmagadoras_teto:
+crushers_ceiling:
               fcb 0
-esmagadoras_linhas:
+crushers_lines:
               fcb 0
-esmagadoras_coluna:
+crushers_column:
               fcb 0
-esmagadoras_altura:
+crushers_height:
               fcb 0
-cenario_linha:
+scenery_line:
               fcb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
-esmagadoras_kid:
+crushers_kid:
               fdb 0
-esmagadoras_x:
+crushers_x:
               fcb 0
-esmagadoras_y:
+crushers_y:
               fcb 0
-esmagadoras_codigo:
+crushers_code:
               fcb 0
 
 ; Recompose all water below fish/spiders, then replace floor and walls.
 ; U is the room record. A/Z reports when a full redraw is needed.
-cenario_lago_inteiro:
+scenery_lake_integer:
               lda 7,u
               anda #8
-              bne cenario_lago_fim
+              bne scenery_lake_end
               lda 4,u
               bita #$C0
-              beq cenario_lago_aranhas
+              beq scenery_lake_spiders
               clra
               rts
-cenario_lago_aranhas:
+scenery_lake_spiders:
               anda #$18
-cenario_lago_fim:
+scenery_lake_end:
               rts
 ; --- kid_ppm.asm ---
 ; Adaptive order-1 PPM, escape to uniform order -1, rANS state >= 256.
 ; Counts rescale at 128. The byte stream is never expanded into RAM.
-ppm_iniciar:
+ppm_start:
               ldd ,x++
-              std ppm_restam
+              std ppm_remaining
               ldd ,x++
-              std ppm_estado
+              std ppm_state
               stx <kid_demo_cursor
               lda #7
-              sta ppm_contexto
-              ldx #ppm_contagens
+              sta ppm_context
+              ldx #ppm_counts
               ldb #56
-ppm_zerar:
+ppm_zero:
               clr ,x+
               decb
-              bne ppm_zerar
+              bne ppm_zero
               rts
 
-ppm_proximo:
-              lda ppm_contexto
+ppm_next:
+              lda ppm_context
               ldb #7
               mul
-              ldx #ppm_contagens
+              ldx #ppm_counts
               leax d,x
-              stx ppm_linha
+              stx ppm_line
               ldb #7
               clra
 ppm_total:
@@ -12334,15 +11982,15 @@ ppm_total:
               bne ppm_total
               inca
               sta ppm_divisor+1
-              ldx ppm_linha
-              ldy #ppm_limites
-              clr ppm_soma
+              ldx ppm_line
+              ldy #ppm_limits
+              clr ppm_sum
               ldb #7
               pshs b
-ppm_modelo:
+ppm_template:
               lda ,x+
-              adda ppm_soma
-              sta ppm_soma
+              adda ppm_sum
+              sta ppm_sum
               ldb #255
               mul
               ; Cumulative < divider <= 128, hence A < divider and the
@@ -12350,216 +11998,216 @@ ppm_modelo:
               ; 254 restored subtractions, with exactly the same CDF.
               pshs x
               ldx #8
-ppm_dividir:
+ppm_divide:
               lslb
               rola
               cmpa ppm_divisor+1
-              bcs ppm_dividir_bit_pronto
+              bcs ppm_divide_bit_ready
               suba ppm_divisor+1
               incb
-ppm_dividir_bit_pronto:
+ppm_divide_bit_ready:
               leax -1,x
-              bne ppm_dividir
+              bne ppm_divide
               tfr b,a
               puls x
               sta ,y+
               dec ,s
-              bne ppm_modelo
+              bne ppm_template
               leas 1,s
-              ldx #ppm_limites
-              clr ppm_inferior
+              ldx #ppm_limits
+              clr ppm_lower
               clrb
-              lda ppm_estado+1
-ppm_escolher:
+              lda ppm_state+1
+ppm_choose:
               cmpa ,x
-              bcs ppm_encontrado
+              bcs ppm_found
               pshs a
               lda ,x+
-              sta ppm_inferior
+              sta ppm_lower
               puls a
               incb
               cmpb #7
-              bne ppm_escolher
+              bne ppm_choose
               clra                  ; escape upper bound = 256
-              bra ppm_frequencia
-ppm_encontrado:
+              bra ppm_frequency
+ppm_found:
               lda ,x
-ppm_frequencia:
-              suba ppm_inferior
-              stb ppm_simbolo
-              sta ppm_frequencia_valor
-              beq ppm_evento_pronto  ; initial escape has frequency 256
-              lda ppm_estado+1
-              suba ppm_inferior
-              sta ppm_resto
-              bsr ppm_evento
-ppm_evento_pronto:
-              lda ppm_simbolo
+ppm_frequency:
+              suba ppm_lower
+              stb ppm_symbol
+              sta ppm_frequency_value
+              beq ppm_event_ready  ; initial escape has frequency 256
+              lda ppm_state+1
+              suba ppm_lower
+              sta ppm_remainder
+              bsr ppm_event
+ppm_event_ready:
+              lda ppm_symbol
               cmpa #7
-              bne ppm_atualizar
-              lda ppm_estado+1
+              bne ppm_update
+              lda ppm_state+1
               tfr a,b
               andb #31
-              stb ppm_resto
+              stb ppm_remainder
               lsra
               lsra
               lsra
               lsra
               lsra
-              sta ppm_simbolo
+              sta ppm_symbol
               lda #32
-              sta ppm_frequencia_valor
-              bsr ppm_evento
-ppm_atualizar:
-              ldx ppm_linha
-              ldb ppm_simbolo
+              sta ppm_frequency_value
+              bsr ppm_event
+ppm_update:
+              ldx ppm_line
+              ldb ppm_symbol
               inc b,x
-              stb ppm_contexto
+              stb ppm_context
               lda ppm_divisor+1
               cmpa #128
-              bcs ppm_controle
+              bcs ppm_control
               ldb #7
-ppm_reduzir:
+ppm_reduce:
               lda ,x
               inca
               lsra
               sta ,x+
               decb
-              bne ppm_reduzir
-ppm_controle:
-              ldb ppm_simbolo
-              ldx #kid_controles_replay
+              bne ppm_reduce
+ppm_control:
+              ldb ppm_symbol
+              ldx #kid_controls_replay
               lda b,x
               rts
 
-ppm_evento:
-              lda ppm_estado
-              ldb ppm_frequencia_valor
+ppm_event:
+              lda ppm_state
+              ldb ppm_frequency_value
               mul
-              addb ppm_resto
+              addb ppm_remainder
               adca #0
               tsta
-              bne ppm_normalizado
+              bne ppm_normalized
               tfr b,a
               ldx <kid_demo_cursor
               ldb ,x+
               stx <kid_demo_cursor
-ppm_normalizado:
-              std ppm_estado
+ppm_normalized:
+              std ppm_state
               rts
-ppm_estado:
+ppm_state:
               fdb 256
-ppm_restam:
+ppm_remaining:
               fdb 0
 ppm_divisor:
               fdb 1
-ppm_linha:
+ppm_line:
               fdb 0
-ppm_contexto:
+ppm_context:
               fcb 7
-ppm_soma:
+ppm_sum:
               fcb 0
-ppm_quociente:
+ppm_quotient:
               fcb 0
-ppm_inferior:
+ppm_lower:
               fcb 0
-ppm_simbolo:
+ppm_symbol:
               fcb 0
-ppm_frequencia_valor:
+ppm_frequency_value:
               fcb 0
-ppm_resto:
+ppm_remainder:
               fcb 0
-ppm_limites:
+ppm_limits:
               fcb 0,0,0,0,0,0,0
-ppm_contagens:
+ppm_counts:
               fcb 0,0,0,0,0,0,0,0,0,0,0,0,0,0
               fcb 0,0,0,0,0,0,0,0,0,0,0,0,0,0
               fcb 0,0,0,0,0,0,0,0,0,0,0,0,0,0
               fcb 0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ; --- kid_nado.asm ---
-kid_nado_cabeca_bytes equ 10*4
-kid_nado_corpo_bytes equ 11*4
-kid_nado_eixo_bytes equ 44*3
+kid_swim_head_bytes equ 10*4
+kid_swim_body_bytes equ 11*4
+kid_swim_axis_bytes equ 44*3
 
 ; X = Kid's rectangle, A = phase, B = direction * 2 + half column.
 ; Head shared between the three poses, with two hair lines.
-kid_desenhar_nado:
+kid_draw_swim:
               pshs b
               lsra
               anda #3
               cmpa #3
-              bne kid_nado_quadro
+              bne kid_swim_frame
               lda #1
-kid_nado_quadro:
-              ldb #kid_nado_corpo_bytes
+kid_swim_frame:
+              ldb #kid_swim_body_bytes
               mul
-              ldu #kid_nado_corpos
+              ldu #kid_swim_bodies
               leau d,u
               puls a
               pshs a
-              ldb #kid_nado_eixo_bytes
+              ldb #kid_swim_axis_bytes
               mul
               leau d,u
               pshs u
               lda 2,s
-              ldb #kid_nado_cabeca_bytes
+              ldb #kid_swim_head_bytes
               mul
-              ldu #kid_nado_cabecas
+              ldu #kid_swim_heads
               leau d,u
               leax 192,x
               ldy #10
-              bsr kid_nado_linhas
+              bsr kid_swim_lines
               puls u
               leas 1,s
               ldy #11
-              bsr kid_nado_linhas
+              bsr kid_swim_lines
               leau -4,u
               ldy #3
-kid_nado_bota:
-              bsr kid_nado_linha
+kid_swim_boot:
+              bsr kid_swim_line
               leau -4,u
               leay -1,y
-              bne kid_nado_bota
+              bne kid_swim_boot
               rts
-kid_nado_linhas:
-              bsr kid_nado_linha
+kid_swim_lines:
+              bsr kid_swim_line
               leay -1,y
-              bne kid_nado_linhas
+              bne kid_swim_lines
               rts
-kid_nado_linha:
+kid_swim_line:
               ldb #4
-kid_nado_celula:
+kid_swim_cell:
               lda ,u+
-              beq kid_nado_transparente
+              beq kid_swim_transparent
               sta ,x
-kid_nado_transparente:
+kid_swim_transparent:
               leax 1,x
               decb
-              bne kid_nado_celula
+              bne kid_swim_cell
               leax 28,x
               rts
 ; The visual phase advances a character of the ZX81 by logical step.
 ; A = phase, U = record, X = source mask. Returns the mask in X.
 ; The opening area is free during the game. Drawing and collision
 ; use the same address, updated before drawing each page.
-piso_girado    equ $0358
-kid_girar_piso:
+floor_rotated    equ $0358
+kid_rotate_floor:
                ldb 5,u
-               bmi kid_girar_esquerda
+               bmi kid_rotate_left
                bitb #$40
-               beq kid_girar_fim
+               beq kid_rotate_end
                nega
-kid_girar_esquerda:
+kid_rotate_left:
                anda #31
-               beq kid_girar_fim
+               beq kid_rotate_end
                pshs a
                ldd ,x
-               std <piso_girado
+               std <floor_rotated
                ldd 2,x
-               std <piso_girado+2
-               ldx #piso_girado
+               std <floor_rotated+2
+               ldx #floor_rotated
                ldb ,s+
-kid_girar_coluna:
+kid_rotate_column:
                lda ,x
                lsla
                rol 3,x
@@ -12567,33 +12215,28 @@ kid_girar_coluna:
                rol 1,x
                rol ,x
                decb
-               bne kid_girar_coluna
-kid_girar_fim:
+               bne kid_rotate_column
+kid_rotate_end:
                rts
 ; A = phase displayed, B = vertical displacement (zero at start jump).
 ; C indicates current support to jump or after upgrading the floor to gravity.
-kid_proxima_fase_piscante:
+kid_next_phase_flashing:
                tstb
-               beq kid_piso_piscante_comparar
+               beq kid_flashing_floor_compare
                inca
                cmpa #9
-               bcs kid_piso_piscante_comparar
+               bcs kid_flashing_floor_compare
                clra
-kid_piso_piscante_comparar:
+kid_flashing_floor_compare:
                cmpa #6
                rts
-; --- Generated score, samples, game data, and work buffers ---
 ; --- port_dados.inc ---
-; --- Four-voice score ---
-; Source: MIDI converted by midi_sg24.py.
-; The first two FDB entries for each melodic voice point to writable IRQ
-; operands (phase and step). The third points to the note stream.
-tabela_vozes:
-    fdb fase_a_instr+1,passo_a_instr+1,voz_dados_0
-    fdb fase_b_instr+1,passo_b_instr+1,voz_dados_1
-    fdb fase_c_instr+1,passo_c_instr+1,voz_dados_2
-    fdb fase_percussao,perc_mask,voz_dados_3
-tabela_alturas:
+voice_table:
+    fdb phase_a_instructions+1,step_a_instructions+1,voice_data_0
+    fdb phase_b_instructions+1,step_b_instructions+1,voice_data_1
+    fdb phase_c_instructions+1,step_c_instructions+1,voice_data_2
+    fdb phase_percussion,perc_mask,voice_data_3
+table_heights:
     fcb $00,$00,$03,$55,$02,$F8,$04,$FE,$05,$49,$04,$72,$03,$F6,$03,$BD
     fcb $02,$A5,$02,$7F,$01,$FB,$01,$AA,$03,$56,$03,$53,$03,$F7,$03,$F4
     fcb $03,$F8,$03,$F3,$05,$00,$04,$FB,$05,$02,$04,$FA,$04,$74,$04,$70
@@ -12614,7 +12257,7 @@ tabela_alturas:
     fcb $39,$08,$7F,$FF,$52,$B3,$55,$8D,$4D,$87,$4B,$2E,$24,$7C,$22,$F1
     fcb $22,$75,$1B,$1D,$1A,$41,$29,$02,$27,$12,$20,$38,$1F,$03,$34,$3B
     fcb $37,$22,$33,$B0,$3E,$06,$00,$01,$00,$02
-tabela_comandos_musicais:
+table_commands_musical:
     fcb $02,$9B,$01,$4E,$06,$00,$01,$2D,$05,$00,$01,$5B,$01,$5A,$01,$30
     fcb $01,$81,$01,$24,$01,$23,$01,$3A,$01,$2E,$01,$35,$0C,$00,$01,$25
     fcb $01,$3F,$01,$44,$01,$82,$07,$00,$01,$26,$01,$27,$01,$28,$01,$29
@@ -12631,7 +12274,7 @@ tabela_comandos_musicais:
     fcb $0B,$30,$0B,$3A,$0B,$4B,$01,$75,$0B,$2E,$09,$00,$15,$05,$0E,$09
     fcb $02,$01,$02,$06,$01,$03,$02,$05,$02,$04,$02,$1D,$02,$1E,$02,$22
     fcb $02,$35,$02,$3A,$01,$40,$02,$3F,$02,$43,$02,$44,$02,$48,$0D,$00
-voz_dados_0:
+voice_data_0:
     fcb $01,$FF,$00,$01,$C1,$00,$01,$12,$01,$10,$01,$12,$01,$10,$01,$12
     fcb $01,$10,$46,$01,$3C,$02,$01,$18,$00,$01,$12,$03,$10,$01,$12,$04
     fcb $10,$01,$12,$04,$10,$01,$12,$04,$10,$01,$2A,$04,$01,$0E,$05,$01
@@ -12707,7 +12350,7 @@ voz_dados_0:
     fcb $01,$01,$21,$F4,$01,$01,$22,$F4,$4A,$6C,$6E,$6C,$01,$02,$20,$F4
     fcb $4A,$F4,$6E,$F4,$4A,$F4,$6E,$F4,$4A,$F4,$6E,$F4,$4A,$F4,$01,$70
     fcb $01,$01,$70,$00,$00
-voz_dados_1:
+voice_data_1:
     fcb $94,$92,$9E,$01,$12,$00,$94,$92,$9E,$DC,$94,$92,$9E,$FC,$94,$92
     fcb $9E,$C8,$94,$92,$9E,$C8,$94,$92,$9E,$C8,$94,$92,$9E,$DC,$94,$92
     fcb $9E,$DC,$94,$92,$9E,$C8,$94,$92,$9E,$C8,$94,$92,$9E,$C8,$94,$92
@@ -12880,7 +12523,7 @@ voz_dados_1:
     fcb $98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE
     fcb $98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE,$98,$CE
     fcb $98,$CE,$98,$01,$48,$00,$00
-voz_dados_2:
+voice_data_2:
     fcb $01,$FF,$00,$01,$C1,$00,$8E,$B8,$50,$CA,$0C,$CA,$8E,$CC,$0E,$CC
     fcb $8E,$CA,$0C,$CA,$8E,$CC,$0E,$CC,$8E,$7E,$96,$82,$01,$05,$3A,$A0
     fcb $BE,$01,$05,$3F,$8E,$B8,$50,$CA,$0C,$CA,$8E,$CC,$0E,$CC,$8E,$CA
@@ -13146,7 +12789,7 @@ voz_dados_2:
     fcb $01,$53,$00,$96,$A0,$8E,$82,$96,$A0,$8E,$82,$96,$A0,$8E,$82,$96
     fcb $74,$0C,$C0,$96,$01,$01,$41,$0E,$C6,$96,$74,$0C,$C0,$96,$01,$01
     fcb $41,$0E,$C6,$96,$01,$53,$00,$00
-voz_dados_3:
+voice_data_3:
     fcb $01,$03,$00,$80,$01,$13,$00,$80,$02,$80,$CE,$80,$04,$80,$5A,$80
     fcb $CE,$80,$5A,$80,$CE,$80,$9C,$80,$88,$80,$02,$80,$CE,$80,$9C,$80
     fcb $5A,$80,$CE,$80,$9C,$80,$88,$80,$02,$80,$CE,$80,$5A,$80,$CE,$80
@@ -13212,10 +12855,9 @@ voz_dados_3:
     fcb $00,$01,$FF,$00,$01,$FF,$00,$01,$F9,$00,$36,$02,$36,$02,$36,$02
     fcb $36,$02,$36,$02,$36,$02,$36,$02,$36,$02,$36,$02,$36,$02,$36,$02
     fcb $36,$02,$36,$01,$3C,$00,$00
-; PCM percussion sample bank generated by musica_avaliacao.py.
-som_pcm_tabelas:
- fdb som_pcm_silencio+128,som_pcm_fechado+128,som_pcm_aberto+128
-som_pcm_silencio:
+sound_pcm_tables:
+ fdb sound_pcm_silence+128,sound_pcm_closed+128,sound_pcm_open+128
+sound_pcm_silence:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -13232,7 +12874,7 @@ som_pcm_silencio:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-som_pcm_fechado:
+sound_pcm_closed:
     fcb $08,$0C,$0C,$0C,$1C,$10,$10,$00,$0C,$18,$10,$00,$18,$00,$14,$0C
     fcb $0C,$00,$14,$0C,$0C,$0C,$0C,$00,$10,$00,$08,$10,$08,$00,$10,$08
     fcb $00,$04,$0C,$00,$04,$0C,$00,$0C,$00,$04,$0C,$00,$04,$04,$04,$08
@@ -13249,7 +12891,7 @@ som_pcm_fechado:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-som_pcm_aberto:
+sound_pcm_open:
     fcb $08,$0C,$0C,$0C,$20,$14,$10,$00,$0C,$1C,$10,$00,$1C,$00,$1C,$10
     fcb $10,$00,$1C,$10,$10,$10,$10,$00,$18,$00,$0C,$18,$10,$00,$18,$10
     fcb $00,$08,$18,$00,$08,$18,$00,$18,$00,$08,$18,$00,$08,$08,$08,$14
@@ -13266,7 +12908,7 @@ som_pcm_aberto:
     fcb $04,$04,$00,$04,$04,$00,$04,$04,$00,$04,$04,$04,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-som_onda_quadrada:
+sound_wave_square:
     fcb $40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
     fcb $40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
     fcb $40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
@@ -13283,7 +12925,7 @@ som_onda_quadrada:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-som_onda_triangular:
+sound_wave_triangular:
     fcb $40,$40,$40,$40,$3C,$3C,$3C,$3C,$3C,$3C,$3C,$3C,$38,$38,$38,$38
     fcb $38,$38,$38,$38,$34,$34,$34,$34,$34,$34,$34,$34,$30,$30,$30,$30
     fcb $30,$30,$30,$30,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$28,$28,$28,$28
@@ -13300,27 +12942,24 @@ som_onda_triangular:
     fcb $28,$28,$28,$28,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$30,$30,$30,$30
     fcb $30,$30,$30,$30,$34,$34,$34,$34,$34,$34,$34,$34,$38,$38,$38,$38
     fcb $38,$38,$38,$38,$3C,$3C,$3C,$3C,$3C,$3C,$3C,$3C,$40,$40,$40,$40
-; --- PCM sound effects bank ---
-; AYFX bursts converted to PCM by efeitos_sg24.py.
-; Pointer pairs: inclusive start and exclusive end for each effect.
-tabela_efeitos:
-    fdb efeito_1,efeito_1_fim
-    fdb efeito_2,efeito_2_fim
-    fdb efeito_3,efeito_3_fim
-    fdb efeito_4,efeito_4_fim
-    fdb efeito_5,efeito_5_fim
-    fdb efeito_6,efeito_6_fim
-    fdb efeito_7,efeito_7_fim
-    fdb efeito_8,efeito_8_fim
-    fdb efeito_9,efeito_9_fim
-    fdb efeito_10,efeito_10_fim
-    fdb efeito_11,efeito_11_fim
-    fdb efeito_12,efeito_12_fim
-efeito_1:
+effect_table:
+    fdb effect_1,effect_1_end
+    fdb effect_2,effect_2_end
+    fdb effect_3,effect_3_end
+    fdb effect_4,effect_4_end
+    fdb effect_5,effect_5_end
+    fdb effect_6,effect_6_end
+    fdb effect_7,effect_7_end
+    fdb effect_8,effect_8_end
+    fdb effect_9,effect_9_end
+    fdb effect_10,effect_10_end
+    fdb effect_11,effect_11_end
+    fdb effect_12,effect_12_end
+effect_1:
     fcb $54,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$10,$01,$00,$00,$00
-efeito_1_fim:
-efeito_2:
+effect_1_end:
+effect_2:
     fcb $84,$06,$60,$48,$02,$82,$08,$40,$66,$04,$80,$28,$20,$84,$05,$50
     fcb $47,$02,$72,$07,$40,$55,$04,$70,$27,$20,$74,$05,$80,$06,$82,$06
     fcb $82,$06,$84,$00,$88,$00,$88,$20,$68,$20,$27,$70,$07,$70,$07,$70
@@ -13352,8 +12991,8 @@ efeito_2:
     fcb $00,$10,$10,$01,$00,$10,$10,$00,$10,$10,$01,$00,$10,$11,$00,$10
     fcb $11,$01,$00,$10,$01,$00,$10,$01,$01,$00,$10,$01,$00,$10,$01,$01
     fcb $00,$10,$01,$22,$22,$22,$42,$24,$22,$22
-efeito_2_fim:
-efeito_3:
+effect_2_end:
+effect_3:
     fcb $84,$06,$60,$48,$02,$82,$08,$40,$66,$04,$80,$28,$20,$84,$04,$40
     fcb $25,$01,$51,$05,$20,$44,$02,$50,$15,$10,$52,$04,$80,$06,$82,$06
     fcb $82,$06,$84,$00,$88,$00,$88,$20,$68,$20,$15,$50,$05,$50,$05,$50
@@ -13374,8 +13013,8 @@ efeito_3:
     fcb $01,$10,$01,$01,$10,$10,$01,$00,$10,$01,$00,$10,$10,$01,$00,$10
     fcb $01,$00,$10,$10,$01,$00,$10,$01,$00,$10,$11,$01,$00,$22,$22,$22
     fcb $21,$22,$12,$24
-efeito_3_fim:
-efeito_4:
+effect_3_end:
+effect_4:
     fcb $AA,$AA,$AA,$AA,$AA,$AA,$AA,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$99,$99,$99,$99,$20,$00,$00,$99,$99,$99,$99
     fcb $99,$20,$00,$94,$00,$00,$00,$00,$00,$00,$00,$00,$29,$99,$99,$99
@@ -13387,8 +13026,8 @@ efeito_4:
     fcb $30,$00,$00,$00,$00,$44,$41,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$13,$33,$33,$33,$22,$22,$21,$00,$00,$00
     fcb $00,$22,$22,$22,$22,$22,$22,$00,$00,$00,$01,$00,$10,$00,$00
-efeito_4_fim:
-efeito_5:
+effect_4_end:
+effect_5:
     fcb $FF,$FF,$FF,$F8,$00,$00,$00,$80,$00,$00,$00,$FF,$FF,$FF,$8F,$FF
     fcb $40,$00,$FF,$FB,$00,$0B,$FF,$F0,$00,$4F,$FF,$80,$00,$00,$03,$DD
     fcb $DD,$DD,$DD,$00,$00,$00,$AD,$DD,$DD,$DD,$00,$00,$6D,$DD,$DD,$DD
@@ -13416,8 +13055,8 @@ efeito_5:
     fcb $01,$00,$00,$00,$11,$11,$11,$10,$11,$11,$11,$00,$00,$00,$00,$00
     fcb $00,$00,$01,$11,$11,$11,$11,$11,$11,$10,$00,$00,$00,$10,$00,$00
     fcb $00,$11,$11,$11,$01,$11,$11,$11,$10,$00,$00
-efeito_5_fim:
-efeito_6:
+effect_5_end:
+effect_6:
     fcb $55,$55,$20,$00,$04,$55,$54,$27,$77,$74,$00,$00,$57,$77,$00,$00
     fcb $57,$77,$72,$00,$00,$07,$77,$75,$00,$00,$27,$77,$77,$77,$70,$00
     fcb $02,$77,$77,$04,$77,$77,$40,$00,$04,$77,$40,$00,$04,$77,$77,$40
@@ -13438,8 +13077,8 @@ efeito_6:
     fcb $00,$00,$00,$00,$01,$11,$11,$11,$00,$11,$11,$11,$10,$00,$00,$11
     fcb $11,$10,$00,$00,$00,$01,$11,$10,$00,$00,$00,$01,$11,$11,$10,$00
     fcb $00,$00,$01,$11,$11,$11,$00,$00,$00,$00,$01
-efeito_6_fim:
-efeito_7:
+effect_6_end:
+effect_7:
     fcb $F0,$00,$00,$00,$00,$00,$00,$0F,$00,$00,$00,$00,$00,$0F,$00,$B4
     fcb $00,$04,$B0,$00,$00,$00,$00,$88,$04,$00,$04,$FF,$00,$00,$8B,$00
     fcb $00,$00,$B4,$B0,$00,$4B,$00,$00,$00,$00,$00,$00,$40,$0F,$80,$00
@@ -13484,13 +13123,13 @@ efeito_7:
     fcb $00,$00,$00,$00,$00,$00,$00,$01,$44,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$01,$43,$00,$00,$03,$42,$00,$13,$00,$40,$41,$23,$22
     fcb $21,$20,$03,$03,$10
-efeito_7_fim:
-efeito_8:
+effect_7_end:
+effect_8:
     fcb $FB,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$F4,$00,$00,$0B,$80,$0F,$40,$00,$00,$00,$00
     fcb $00,$00,$00
-efeito_8_fim:
-efeito_9:
+effect_8_end:
+effect_9:
     fcb $88,$88,$88,$88,$88,$88,$88,$00,$00,$00,$00,$00,$00,$00,$AA,$AA
     fcb $AA,$AA,$AA,$AA,$AA,$88,$88,$88,$88,$88,$88,$88,$00,$00,$00,$00
     fcb $00,$00,$00,$99,$99,$94,$00,$00,$00,$00,$CC,$CC,$CC,$CC,$CC,$CC
@@ -13520,8 +13159,8 @@ efeito_9:
     fcb $CC,$90,$00,$00,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$33,$33,$33,$33,$33,$33,$33
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-efeito_9_fim:
-efeito_10:
+effect_9_end:
+effect_10:
     fcb $11,$00,$00,$00,$00,$00,$00,$10,$00,$00,$11,$00,$00,$00,$00,$00
     fcb $01,$10,$00,$00,$11,$00,$11,$11,$11,$10,$01,$11,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$22,$22
@@ -13539,8 +13178,8 @@ efeito_10:
     fcb $00,$00,$00,$00,$13,$12,$22,$21,$10,$00,$00,$00,$00,$02,$00,$00
     fcb $00,$00,$01,$22,$20,$10,$00,$00,$00,$21,$21,$22,$00,$00,$00,$20
     fcb $11,$10,$00,$01,$01,$10,$00,$00,$00,$00
-efeito_10_fim:
-efeito_11:
+effect_10_end:
+effect_11:
     fcb $00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$01,$00,$00,$01
     fcb $01,$11,$00,$00,$00,$00,$01,$01,$01,$00,$00,$00,$02,$22,$11,$22
     fcb $00,$00,$00,$00,$11,$12,$00,$01,$00,$00,$00,$00,$02,$00,$22,$20
@@ -13558,96 +13197,92 @@ efeito_11:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$33
     fcb $33,$20,$00,$00,$02,$23,$33,$31,$01,$33,$33,$33,$22,$22,$22,$22
     fcb $22,$21,$00,$00,$00,$00,$00,$00,$00,$00
-efeito_11_fim:
-efeito_12:
+effect_11_end:
+effect_12:
     fcb $77,$77,$77,$77,$77,$77,$77,$54,$74,$52,$55,$24,$72,$72,$00,$00
     fcb $00,$00,$00,$00,$00,$24,$52,$42,$42,$44,$44,$55
-efeito_12_fim:
-efeitos_da_demo:
+effect_12_end:
+effects_of_demo:
     fcb $00,$00
-; Menu page 1, compressed with LZSS.
-kid_menu_dados_1:
-    fcb $02,$60,$0F,$FF,$45,$4D,$60,$42,$55,$53,$00,$43,$41,$60,$44,$4F
-    fcb $53,$60,$54,$60,$45,$53,$4F,$55,$52,$07,$F7,$17,$FF,$20,$01,$2F
-    fcb $FF,$05,$13,$11,$2F,$04,$09,$12,$00,$3A,$20,$01,$0E,$04,$01,$12
-    fcb $20,$01,$5F,$FF,$02,$01,$09,$18,$0F,$3A,$20,$10,$13,$0F,$0C,$14
-    fcb $07,$E4,$03,$0F,$12,$34,$04,$01,$27,$E6,$80,$FF,$FF,$07,$FF,$0D
-    fcb $0F,$02,$05,$07,$CE,$04,$05,$20,$10,$12,$01,$06,$14,$2F,$C5,$47
-    fcb $C0,$31,$30,$30,$30,$20,$50,$10,$14,$13,$20,$77,$FF,$00,$1F,$DF
-    fcb $CF,$FF,$17,$FA,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3
-    fcb $FF,$F3,$7F,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$D7,$F3,$FF,$FF,$0F
-    fcb $FF,$13,$08,$01,$03,$0F,$0E,$01,$04,$09,$0E,$08,$D0,$05,$09,$12
-    fcb $0F,$6E,$00,$32,$FE,$00,$FF,$6C,$FF,$FF,$F3,$FF,$F3,$FF,$F3,$FF
-    fcb $F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$1F,$FF,$F3,$FF,$F3,$FE,$00
-    fcb $FF,$FF,$07,$FF,$02,$01,$15,$61,$0E,$01,$0A,$0F,$09,$01,$66,$1C
-    fcb $1F,$E0,$33,$23,$B6,$00,$07,$FF,$05,$13,$10,$05,$C1,$2F,$02,$00
-    fcb $0F,$14,$01,$0F,$2F,$13,$08,$09,$00,$06,$14,$3A,$20,$10,$15,$0C
-    fcb $01,$02,$12,$0F,$E3,$60,$60,$44,$7A,$60,$44,$10,$45,$4D,$4F,$60
-    fcb $9F,$FF
-; Menu page 2, compressed with LZSS.
-kid_menu_dados_2:
-    fcb $06,$80,$FF,$FF,$07,$FF,$0D,$0F,$05,$04,$01,$00,$20,$04,$05,$20
-    fcb $0F,$15,$12,$0F,$06,$20,$4F,$FF,$1F,$E0,$34,$30,$30,$30,$20,$50
-    fcb $10,$14,$13,$20,$77,$FF,$00,$1F,$DF,$CF,$FF,$17,$FA,$FF,$F3,$FF
-    fcb $F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$FF,$F3,$FF,$F3
-    fcb $FF,$F3,$FF,$F3,$D7,$F3,$FF,$FF,$16,$00,$06,$01,$10,$0C,$08,$01
-    fcb $0F,$0D,$FD,$02,$12,$09,$A1,$07,$F5,$0E,$14,$05,$13,$3E,$00,$35
-    fcb $FE,$00,$FF,$FF,$6C,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF
-    fcb $F3,$FF,$F3,$3F,$FF,$F3,$FF,$F3,$FF,$F3,$FE,$00,$FF,$FF,$07,$FF
-    fcb $03,$05,$00,$04,$15,$0C,$01,$20,$16,$01,$0C,$D0,$09,$0F,$13,$01
-    fcb $7C,$00,$36,$FE,$00,$FF,$6C,$FF,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3
-    fcb $FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$0F,$FF,$F3,$FF,$F3,$FE,$00,$17
-    fcb $FF,$01,$12,$03,$01,$60,$20,$10,$12,$05,$03,$6E,$21,$26,$20,$37
-    fcb $03,$B6,$20,$1F,$E0,$09,$20,$0E,$0F,$20,$06,$00,$09,$0D,$3A,$20
-    fcb $09,$0E,$13,$14,$60,$12,$15,$03,$0F,$05,$27,$D4,$ED,$A6
-kid_menu_dados_creditos:
+kid_menu_data_1:
+    fcb $02,$60,$2F,$FF,$54,$52,$45,$41,$53,$55,$00,$52,$45,$60,$51,$55
+    fcb $45,$53,$54,$05,$37,$E9,$20,$27,$FF,$0C,$05,$06,$14,$2F,$00,$12
+    fcb $09,$07,$08,$14,$3A,$20,$0D,$10,$0F,$16,$05,$20,$5F,$FF,$04,$0F
+    fcb $17,$00,$0E,$3A,$20,$12,$05,$0C,$05,$01,$40,$13,$05,$20,$16,$09
+    fcb $0E,$2F,$DF,$80,$03,$FF,$FF,$07,$FF,$13,$09,$0C,$16,$05,$12,$60
+    fcb $20,$03,$0F,$09,$0E,$67,$A7,$1F,$E0,$31,$00,$30,$30,$30,$20,$10
+    fcb $14,$13,$20,$F5,$77,$FF,$00,$1F,$DF,$CF,$17,$FA,$FF,$F3,$FF,$F3
+    fcb $FF,$F3,$FF,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF
+    fcb $F3,$FF,$F3,$07,$D7,$F3,$FF,$FF,$0F,$FF,$0D,$0F,$0E,$05,$19,$B0
+    fcb $20,$02,$01,$07,$76,$20,$1F,$E0,$32,$FE,$00,$FF,$FF,$6C,$FF,$F3
+    fcb $FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$3F,$FF,$F3,$FF
+    fcb $F3,$FF,$F3,$FE,$00,$FF,$FF,$07,$FF,$0A,$05,$00,$17,$05,$0C,$20
+    fcb $03,$08,$05,$13,$1A,$14,$96,$00,$33,$B6,$00,$0F,$FF,$13,$10,$01
+    fcb $00,$03,$05,$2F,$02,$15,$14,$14,$0F,$00,$0E,$2F,$13,$08,$09,$06
+    fcb $14,$3A,$20,$20,$0A,$15,$0D,$10,$0F,$E4,$60,$60,$00,$44,$7A,$60
+    fcb $44,$45,$4D,$4F,$60,$01,$9F,$FF
+kid_menu_data_2:
+    fcb $06,$80,$FF,$FF,$07,$FF,$07,$0F,$0C,$04,$20,$60,$03,$0F,$09,$0E
+    fcb $20,$6F,$FF,$1F,$E0,$34,$80,$30,$30,$30,$20,$10,$14,$13,$77,$E1
+    fcb $F4,$20,$00,$1F,$DF,$CF,$17,$FA,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$FF
+    fcb $F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$07
+    fcb $D7,$F3,$FF,$FF,$0F,$FF,$04,$09,$01,$0D,$0F,$00,$0E,$04,$20,$0D
+    fcb $05,$04,$01,$0C,$D0,$0C,$09,$0F,$0E,$66,$00,$35,$FE,$00,$FF,$6C
+    fcb $FF,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF
+    fcb $F3,$1F,$FF,$F3,$FF,$F3,$FE,$00,$FF,$FF,$07,$FF,$16,$01,$0C,$00
+    fcb $15,$01,$02,$0C,$05,$20,$02,$01,$40,$0E,$0B,$0E,$0F,$14,$05,$66
+    fcb $00,$36,$FF,$FE,$00,$FF,$6C,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FF
+    fcb $F3,$FF,$F3,$3F,$FF,$F3,$FF,$F3,$FF,$F3,$FF,$F3,$FE,$00,$17,$FF
+    fcb $10,$12,$00,$05,$03,$09,$0F,$15,$13,$20,$03,$B0,$08,$05,$13,$14
+    fcb $4E,$40,$1F,$E0,$37,$B6,$20,$01,$1F,$E0,$09,$20,$01,$14,$20,$05
+    fcb $0E,$00,$04,$3A,$20,$09,$0E,$13,$14,$12,$C0,$15,$03,$14,$09,$0F
+    fcb $0E,$17,$D2,$ED,$A6
+kid_menu_data_credits:
     fcb $60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$43,$52,$45,$44
-    fcb $49,$54,$4F,$53,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60
+    fcb $49,$54,$53,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60,$60
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-    fcb $20,$20,$20,$20,$01,$15,$14,$0F,$12,$20,$05,$20,$04,$05,$13,$09
-    fcb $07,$0E,$20,$0F,$12,$09,$07,$09,$0E,$01,$0C,$20,$20,$20,$20,$20
+    fcb $20,$20,$20,$0F,$12,$09,$07,$09,$0E,$01,$0C,$20,$01,$15,$14,$08
+    fcb $0F,$12,$20,$01,$0E,$04,$20,$04,$05,$13,$09,$07,$0E,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$14,$01,$04,$05,$15,$20,$03,$15,$12,$09,$0E
     fcb $07,$01,$20,$04,$01,$20,$13,$09,$0C,$16,$01,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-    fcb $20,$20,$16,$05,$12,$13,$01,$0F,$20,$14,$01,$0E,$04,$19,$20,$03
-    fcb $0F,$0C,$0F,$12,$20,$03,$0F,$0D,$10,$15,$14,$05,$12,$20,$20,$20
+    fcb $20,$20,$20,$14,$01,$0E,$04,$19,$20,$03,$0F,$0C,$0F,$12,$20,$03
+    fcb $0F,$0D,$10,$15,$14,$05,$12,$20,$10,$0F,$12,$14,$20,$20,$20,$20
     fcb $20,$20,$20,$0D,$15,$12,$09,$0C,$0F,$20,$13,$01,$12,$01,$09,$16
     fcb $01,$20,$04,$05,$20,$11,$15,$05,$09,$12,$0F,$1A,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$0D,$15,$13
-    fcb $09,$03,$01,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+    fcb $09,$03,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$10,$05,$04,$12,$0F,$20,$10
     fcb $09,$0D,$05,$0E,$14,$01,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-    fcb $20,$20,$20,$20,$20,$20,$20,$20,$01,$12,$14,$05,$20,$04,$05,$20
-    fcb $01,$02,$05,$12,$14,$15,$12,$01,$20,$20,$20,$20,$20,$20,$20,$20
+    fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$03,$0F,$16,$05,$12
+    fcb $20,$01,$12,$14,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$02,$09,$14,$0E
     fcb $01,$0D,$09,$03,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-    fcb $20,$20,$20,$20,$20,$17,$0F,$02,$02,$0C,$05,$0D,$0F,$04,$05,$20
-    fcb $04,$01,$20,$01,$02,$05,$12,$14,$15,$12,$01,$20,$20,$20,$20,$20
+    fcb $20,$20,$20,$20,$20,$20,$20,$20,$03,$0F,$16,$05,$12,$20,$17,$0F
+    fcb $02,$02,$0C,$05,$0D,$0F,$04,$05,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$13,$09,$0D,$0F,$0E,$20,$0A
     fcb $0F,$0E,$01,$13,$13,$05,$0E,$20,$20,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$26,$20,$0A,$0F,$08,$0E,$20,$03,$08
     fcb $12,$09,$13,$14,$0F,$10,$08,$05,$12,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$04,$3A,$20,$04,$05,$0D,$0F,$20,$20,$20,$20,$20,$20,$20
     fcb $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-kid_menu_tesouros_1:
+kid_menu_treasures_1:
     fcb 1,3
     fdb 1153,2689,4225
-kid_menu_tesouros_2:
+kid_menu_treasures_2:
     fcb 4,4
     fdb 1,1537,3073,4609
-; Original demo input stream in PPM/rANS.
-kid_demo_dados:
+kid_demo_data:
     fcb $02,$B9,$2C,$92,$54,$A6,$1F,$07,$78,$0D,$2D,$4E,$7A,$83,$77,$1D
     fcb $A7,$08,$48,$AC,$0E,$C7,$02,$12,$97,$65,$44,$07,$47,$D9,$3B,$B2
     fcb $AB,$3C,$AF,$D3,$44,$CE,$E5,$3C,$C2,$A8,$46,$76,$8A,$51,$CB,$EC
     fcb $D6,$D7,$79,$9C,$60
-kid_demo_dados_fim:
-; Inputs through room 313, from replay_313.json.
-kid_replay_dados:
+kid_demo_data_end:
+kid_replay_data:
     fcb $32,$A3,$04,$91,$92,$8E,$9D,$4E,$90,$DC,$2B,$89,$65,$2F,$A6,$05
     fcb $6C,$97,$2D,$A6,$02,$D4,$0A,$F7,$D1,$2F,$56,$98,$04,$41,$6E,$67
     fcb $66,$48,$9A,$68,$B2,$A4,$C9,$71,$62,$F5,$45,$19,$04,$5B,$AC,$DB
@@ -13722,537 +13357,403 @@ kid_replay_dados:
     fcb $15,$7C,$AD,$00,$A3,$B7,$9B,$DC,$2B,$BD,$DA,$F3,$F8,$F3,$B6,$49
     fcb $E6,$87,$4C,$F2,$F8,$15,$3A,$C4,$75,$C1,$CC,$2D,$93,$C3,$DC,$23
     fcb $95,$D6
-kid_replay_dados_fim:
-kid_corda_zx_pontas:
+kid_replay_data_end:
+kid_vine_zx_tips:
     fcb $05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
     fcb $15,$16,$17,$18,$19,$1A,$1B,$1A,$19,$18,$17,$16,$15,$14,$13,$12
     fcb $11,$10,$0F,$0E,$0D,$0C,$0B,$0A,$09,$08,$07,$06
-kid_corda_zx_curva:
+kid_vine_zx_curve:
     fcb $00,$00,$01,$01,$02,$02,$03,$04,$05,$06,$08,$09,$0B,$0C,$0E,$10
     fcb $12,$14,$16,$19,$1B,$1E,$21,$24,$27,$2A,$2D,$31,$34,$38,$3C,$40
     fcb $44,$48,$4C,$51,$55,$5A,$5F,$64,$69,$6E,$73,$79,$7E,$84,$8A,$8F
     fcb $95,$9C,$A2,$A8,$AF,$B6,$BC,$C3,$CA,$D1,$D9,$E0,$E8,$EF,$F7,$FF
-; Descriptors, sprites, and masks generated by gerar_inimigos.py and gerar_nado.py.
-; --- Creature and frame index ---
-; inimigos_primeiros maps a creature number to its first descriptor.
-inimigos_primeiros:
+enemies_first:
     fcb $00,$04,$08,$0C,$10,$14,$18,$1E,$22,$24,$28,$2A,$2E,$2F,$33
-; Each eight-byte descriptor points to an SG24 pose and collision glyphs.
-; Three transition indices (−1, 0, +1) and the palette byte follow.
-inimigos_quadros:
-; Creature 01 · Rolling Stone
-; Frame 01 · descriptor 00 · ZX81 0x5FFF
-    fdb inimigo_pose_0,inimigo_glifos_0
+enemy_frames:
+    fdb enemy_pose_0,enemy_glyphs_0
     fcb $01,$01,$01,$00
-; Frame 02 · descriptor 01 · ZX81 0x600B
-    fdb inimigo_pose_1,inimigo_glifos_1
+    fdb enemy_pose_1,enemy_glyphs_1
     fcb $02,$02,$02,$00
-; Frame 03 · descriptor 02 · ZX81 0x6017
-    fdb inimigo_pose_2,inimigo_glifos_2
+    fdb enemy_pose_2,enemy_glyphs_2
     fcb $03,$03,$03,$00
-; Frame 04 · descriptor 03 · ZX81 0x6023
-    fdb inimigo_pose_3,inimigo_glifos_3
+    fdb enemy_pose_3,enemy_glyphs_3
     fcb $00,$00,$00,$00
-; Creature 02 · Giant Rolling Stone
-; Frame 01 · descriptor 04 · ZX81 0x6032
-    fdb inimigo_pose_4,inimigo_glifos_4
+    fdb enemy_pose_4,enemy_glyphs_4
     fcb $05,$05,$05,$00
-; Frame 02 · descriptor 05 · ZX81 0x6045
-    fdb inimigo_pose_5,inimigo_glifos_5
+    fdb enemy_pose_5,enemy_glyphs_5
     fcb $06,$06,$06,$00
-; Frame 03 · descriptor 06 · ZX81 0x6058
-    fdb inimigo_pose_6,inimigo_glifos_6
+    fdb enemy_pose_6,enemy_glyphs_6
     fcb $07,$07,$07,$00
-; Frame 04 · descriptor 07 · ZX81 0x606B
-    fdb inimigo_pose_7,inimigo_glifos_7
+    fdb enemy_pose_7,enemy_glyphs_7
     fcb $04,$04,$04,$00
-; Creature 03 · Fire
-; Frame 01 · descriptor 08 · ZX81 0x6081
-    fdb inimigo_pose_8,inimigo_glifos_8
+    fdb enemy_pose_8,enemy_glyphs_8
     fcb $09,$09,$09,$00
-; Frame 02 · descriptor 09 · ZX81 0x6090
-    fdb inimigo_pose_9,inimigo_glifos_9
+    fdb enemy_pose_9,enemy_glyphs_9
     fcb $0A,$0A,$0A,$00
-; Frame 03 · descriptor 10 · ZX81 0x609F
-    fdb inimigo_pose_10,inimigo_glifos_10
+    fdb enemy_pose_10,enemy_glyphs_10
     fcb $0B,$0B,$0B,$00
-; Frame 04 · descriptor 11 · ZX81 0x60AE
-    fdb inimigo_pose_11,inimigo_glifos_11
+    fdb enemy_pose_11,enemy_glyphs_11
     fcb $08,$08,$08,$00
-; Creature 04 · Jumping Snake
-; Frame 01 · descriptor 12 · ZX81 0x60C0
-    fdb inimigo_pose_12,inimigo_glifos_12
+    fdb enemy_pose_12,enemy_glyphs_12
     fcb $0D,$0D,$0F,$01
-; Frame 02 · descriptor 13 · ZX81 0x60CB
-    fdb inimigo_pose_13,inimigo_glifos_13
+    fdb enemy_pose_13,enemy_glyphs_13
     fcb $0C,$0C,$0E,$01
-; Frame 03 · descriptor 14 · ZX81 0x60D8
-    fdb inimigo_pose_14,inimigo_glifos_14
+    fdb enemy_pose_14,enemy_glyphs_14
     fcb $0D,$0F,$0F,$01
-; Frame 04 · descriptor 15 · ZX81 0x60E3
-    fdb inimigo_pose_15,inimigo_glifos_15
+    fdb enemy_pose_15,enemy_glyphs_15
     fcb $0C,$0E,$0E,$01
-; Creature 05 · Scorpion Pinel
-; Frame 01 · descriptor 16 · ZX81 0x60F1
-    fdb inimigo_pose_16,inimigo_glifos_16
+    fdb enemy_pose_16,enemy_glyphs_16
     fcb $11,$11,$13,$02
-; Frame 02 · descriptor 17 · ZX81 0x6104
-    fdb inimigo_pose_17,inimigo_glifos_17
+    fdb enemy_pose_17,enemy_glyphs_17
     fcb $10,$10,$12,$02
-; Frame 03 · descriptor 18 · ZX81 0x6119
-    fdb inimigo_pose_18,inimigo_glifos_18
+    fdb enemy_pose_18,enemy_glyphs_18
     fcb $11,$13,$13,$02
-; Frame 04 · descriptor 19 · ZX81 0x612C
-    fdb inimigo_pose_19,inimigo_glifos_19
+    fdb enemy_pose_19,enemy_glyphs_19
     fcb $10,$12,$12,$02
-; Creature 06 · Alligator Skull fossil
-; Frame 01 · descriptor 20 · ZX81 0x6142
-    fdb inimigo_pose_20,inimigo_glifos_20
+    fdb enemy_pose_20,enemy_glyphs_20
     fcb $15,$15,$15,$00
-; Frame 02 · descriptor 21 · ZX81 0x614E
-    fdb inimigo_pose_21,inimigo_glifos_21
+    fdb enemy_pose_21,enemy_glyphs_21
     fcb $16,$16,$16,$00
-; Frame 03 · descriptor 22 · ZX81 0x615A
-    fdb inimigo_pose_22,inimigo_glifos_22
+    fdb enemy_pose_22,enemy_glyphs_22
     fcb $17,$17,$17,$00
-; Frame 04 · descriptor 23 · ZX81 0x6166
-    fdb inimigo_pose_23,inimigo_glifos_23
+    fdb enemy_pose_23,enemy_glyphs_23
     fcb $14,$14,$14,$00
-; Creature 07 · Kanibal K. Beção
-; Frame 01 · descriptor 24 · ZX81 0x6175
-    fdb inimigo_pose_24,inimigo_glifos_24
+    fdb enemy_pose_24,enemy_glyphs_24
     fcb $19,$19,$1C,$03
-; Frame 02 · descriptor 25 · ZX81 0x6184
-    fdb inimigo_pose_25,inimigo_glifos_25
+    fdb enemy_pose_25,enemy_glyphs_25
     fcb $1A,$1A,$1D,$03
-; Frame 03 · descriptor 26 · ZX81 0x6193
-    fdb inimigo_pose_26,inimigo_glifos_26
+    fdb enemy_pose_26,enemy_glyphs_26
     fcb $18,$18,$1B,$03
-; Frame 04 · descriptor 27 · ZX81 0x61A4
-    fdb inimigo_pose_27,inimigo_glifos_27
+    fdb enemy_pose_27,enemy_glyphs_27
     fcb $19,$1C,$1C,$03
-; Frame 05 · descriptor 28 · ZX81 0x61B3
-    fdb inimigo_pose_28,inimigo_glifos_28
+    fdb enemy_pose_28,enemy_glyphs_28
     fcb $1A,$1D,$1D,$03
-; Frame 06 · descriptor 29 · ZX81 0x61C2
-    fdb inimigo_pose_29,inimigo_glifos_29
+    fdb enemy_pose_29,enemy_glyphs_29
     fcb $18,$1B,$1B,$03
-; Creature 08 · Alligator
-; Frame 01 · descriptor 30 · ZX81 0x61D4
-    fdb inimigo_pose_30,inimigo_glifos_30
+    fdb enemy_pose_30,enemy_glyphs_30
     fcb $1F,$1F,$21,$04
-; Frame 02 · descriptor 31 · ZX81 0x61E7
-    fdb inimigo_pose_31,inimigo_glifos_31
+    fdb enemy_pose_31,enemy_glyphs_31
     fcb $1E,$1E,$20,$84
-; Frame 03 · descriptor 32 · ZX81 0x61FC
-    fdb inimigo_pose_32,inimigo_glifos_32
+    fdb enemy_pose_32,enemy_glyphs_32
     fcb $1F,$21,$21,$04
-; Frame 04 · descriptor 33 · ZX81 0x620F
-    fdb inimigo_pose_33,inimigo_glifos_33
+    fdb enemy_pose_33,enemy_glyphs_33
     fcb $1E,$20,$20,$84
-; Creature 09 · Space Slayer Invader
-; Frame 01 · descriptor 34 · ZX81 0x6225
-    fdb inimigo_pose_34,inimigo_glifos_34
+    fdb enemy_pose_34,enemy_glyphs_34
     fcb $23,$23,$23,$05
-; Frame 02 · descriptor 35 · ZX81 0x6234
-    fdb inimigo_pose_35,inimigo_glifos_35
+    fdb enemy_pose_35,enemy_glyphs_35
     fcb $22,$22,$22,$05
-; Creature 10 · Crawling Fish
-; Frame 01 · descriptor 36 · ZX81 0x6246
-    fdb inimigo_pose_36,inimigo_glifos_36
+    fdb enemy_pose_36,enemy_glyphs_36
     fcb $25,$25,$27,$06
-; Frame 02 · descriptor 37 · ZX81 0x6259
-    fdb inimigo_pose_37,inimigo_glifos_37
+    fdb enemy_pose_37,enemy_glyphs_37
     fcb $24,$24,$26,$06
-; Frame 03 · descriptor 38 · ZX81 0x626E
-    fdb inimigo_pose_38,inimigo_glifos_38
+    fdb enemy_pose_38,enemy_glyphs_38
     fcb $25,$27,$27,$06
-; Frame 04 · descriptor 39 · ZX81 0x6281
-    fdb inimigo_pose_39,inimigo_glifos_39
+    fdb enemy_pose_39,enemy_glyphs_39
     fcb $24,$26,$26,$06
-; Creature 11 · Mystery Alien
-; Frame 01 · descriptor 40 · ZX81 0x6297
-    fdb inimigo_pose_40,inimigo_glifos_40
+    fdb enemy_pose_40,enemy_glyphs_40
     fcb $29,$29,$29,$00
-; Frame 02 · descriptor 41 · ZX81 0x62A3
-    fdb inimigo_pose_41,inimigo_glifos_41
+    fdb enemy_pose_41,enemy_glyphs_41
     fcb $28,$28,$28,$00
-; Creature 12 · Celluloid
-; Frame 01 · descriptor 42 · ZX81 0x62B2
-    fdb inimigo_pose_42,inimigo_glifos_42
+    fdb enemy_pose_42,enemy_glyphs_42
     fcb $2B,$2B,$2B,$00
-; Frame 02 · descriptor 43 · ZX81 0x62BE
-    fdb inimigo_pose_43,inimigo_glifos_43
+    fdb enemy_pose_43,enemy_glyphs_43
     fcb $2C,$2C,$2C,$00
-; Frame 03 · descriptor 44 · ZX81 0x62CA
-    fdb inimigo_pose_44,inimigo_glifos_44
+    fdb enemy_pose_44,enemy_glyphs_44
     fcb $2D,$2D,$2D,$00
-; Frame 04 · descriptor 45 · ZX81 0x62D6
-    fdb inimigo_pose_45,inimigo_glifos_45
+    fdb enemy_pose_45,enemy_glyphs_45
     fcb $2A,$2A,$2A,$00
-; Creature 13 · Flying Pine
-; Frame 01 · descriptor 46 · ZX81 0x62E5
-    fdb inimigo_pose_46,inimigo_glifos_46
+    fdb enemy_pose_46,enemy_glyphs_46
     fcb $2E,$2E,$2E,$00
-; Creature 14 · Mystic Swivel Mask
-; Frame 01 · descriptor 47 · ZX81 0x62FB
-    fdb inimigo_pose_47,inimigo_glifos_47
+    fdb enemy_pose_47,enemy_glyphs_47
     fcb $30,$30,$30,$00
-; Frame 02 · descriptor 48 · ZX81 0x6307
-    fdb inimigo_pose_48,inimigo_glifos_48
+    fdb enemy_pose_48,enemy_glyphs_48
     fcb $31,$31,$31,$00
-; Frame 03 · descriptor 49 · ZX81 0x6313
-    fdb inimigo_pose_49,inimigo_glifos_49
+    fdb enemy_pose_49,enemy_glyphs_49
     fcb $32,$32,$32,$00
-; Frame 04 · descriptor 50 · ZX81 0x631F
-    fdb inimigo_pose_50,inimigo_glifos_50
+    fdb enemy_pose_50,enemy_glyphs_50
     fcb $2F,$2F,$2F,$00
-; Creature 15 · Venomous tick
-; Frame 01 · descriptor 51 · ZX81 0x632E
-    fdb inimigo_pose_51,inimigo_glifos_51
+    fdb enemy_pose_51,enemy_glyphs_51
     fcb $34,$34,$34,$00
-; Frame 02 · descriptor 52 · ZX81 0x633A
-    fdb inimigo_pose_52,inimigo_glifos_52
+    fdb enemy_pose_52,enemy_glyphs_52
     fcb $33,$33,$33,$00
-; --- SG24 poses and descriptor collision masks ---
-; The pose lists (repeat count, scanline index) pairs and ends with zero.
-; Low indices have compiled routines when alignment and palette allow.
-; Each collision mask occupies four by four ZX81 glyphs.
-; Descriptor 00 · indices in inimigos_linhas: 0x00, 0x11, 0x07, 0x12, 0x13, 0x14, 0x15, 0x16
-inimigo_pose_0:
+enemy_pose_0:
     fcb $08,$00,$01,$11,$03,$07,$01,$12,$03,$13,$04,$14,$04,$15,$03,$16
     fcb $04,$07,$01,$11,$00
-inimigo_glifos_0:
+enemy_glyphs_0:
     fcb $00,$00,$00,$00,$81,$07,$82,$00,$07,$81,$80,$00,$84,$80,$07,$00
-; Descriptor 01 · indices in inimigos_linhas: 0x00, 0x11, 0x07, 0x16, 0x15, 0x14, 0x13, 0x12
-inimigo_pose_1:
+enemy_pose_1:
     fcb $08,$00,$01,$11,$04,$07,$03,$16,$04,$15,$04,$14,$03,$13,$01,$12
     fcb $03,$07,$01,$11,$00
-inimigo_glifos_1:
+enemy_glyphs_1:
     fcb $00,$00,$00,$00,$81,$80,$82,$00,$82,$84,$80,$00,$84,$82,$07,$00
-; Descriptor 02 · indices in inimigos_linhas: 0x00, 0x11, 0x07, 0x16, 0x17, 0x13, 0x14, 0x18
-inimigo_pose_2:
+enemy_pose_2:
     fcb $08,$00,$01,$11,$04,$07,$03,$16,$04,$17,$04,$13,$03,$14,$01,$18
     fcb $03,$07,$01,$11,$00
-inimigo_glifos_2:
+enemy_glyphs_2:
     fcb $00,$00,$00,$00,$81,$80,$82,$00,$80,$07,$81,$00,$84,$81,$07,$00
-; Descriptor 03 · indices in inimigos_linhas: 0x00, 0x11, 0x07, 0x18, 0x14, 0x13, 0x17, 0x16
-inimigo_pose_3:
+enemy_pose_3:
     fcb $08,$00,$01,$11,$03,$07,$01,$18,$03,$14,$04,$13,$04,$17,$03,$16
     fcb $04,$07,$01,$11,$00
-inimigo_glifos_3:
+enemy_glyphs_3:
     fcb $00,$00,$00,$00,$81,$84,$82,$00,$80,$82,$84,$00,$84,$80,$07,$00
-; Descriptor 04 · indices in inimigos_linhas: 0x19, 0x01, 0x02, 0x1A, 0x06, 0x05, 0x1B, 0x09
-inimigo_pose_4:
+enemy_pose_4:
     fcb $01,$19,$04,$01,$03,$02,$01,$1A,$03,$06,$04,$05,$04,$1B,$03,$09
     fcb $04,$02,$04,$01,$01,$19,$00
-inimigo_glifos_4:
+enemy_glyphs_4:
     fcb $87,$80,$80,$04,$80,$07,$81,$80,$80,$81,$80,$80,$02,$80,$80,$01
-; Descriptor 05 · indices in inimigos_linhas: 0x19, 0x01, 0x02, 0x09, 0x1B, 0x05, 0x06, 0x1A
-inimigo_pose_5:
+enemy_pose_5:
     fcb $01,$19,$04,$01,$04,$02,$03,$09,$04,$1B,$04,$05,$03,$06,$01,$1A
     fcb $03,$02,$04,$01,$01,$19,$00
-inimigo_glifos_5:
+enemy_glyphs_5:
     fcb $87,$80,$80,$04,$80,$84,$80,$80,$80,$82,$84,$80,$02,$80,$80,$01
-; Descriptor 06 · indices in inimigos_linhas: 0x19, 0x01, 0x02, 0x09, 0x1C, 0x06, 0x05, 0x1D
-inimigo_pose_6:
+enemy_pose_6:
     fcb $01,$19,$04,$01,$04,$02,$03,$09,$04,$1C,$04,$06,$03,$05,$01,$1D
     fcb $03,$02,$04,$01,$01,$19,$00
-inimigo_glifos_6:
+enemy_glyphs_6:
     fcb $87,$80,$80,$04,$80,$80,$07,$80,$80,$07,$81,$80,$02,$80,$80,$01
-; Descriptor 07 · indices in inimigos_linhas: 0x19, 0x01, 0x02, 0x1D, 0x05, 0x06, 0x1C, 0x09
-inimigo_pose_7:
+enemy_pose_7:
     fcb $01,$19,$04,$01,$03,$02,$01,$1D,$03,$05,$04,$06,$04,$1C,$03,$09
     fcb $04,$02,$04,$01,$01,$19,$00
-inimigo_glifos_7:
+enemy_glyphs_7:
     fcb $87,$80,$80,$04,$80,$82,$84,$80,$80,$80,$82,$80,$02,$80,$80,$01
-; Descriptor 08 · indices in inimigos_linhas: 0x1E, 0x1F, 0x20, 0x00, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x03, 0x2A, 0x2B
-inimigo_pose_8:
+enemy_pose_8:
     fcb $01,$1E,$01,$1F,$01,$20,$01,$1E,$04,$00,$01,$21,$01,$22,$01,$23
     fcb $01,$21,$01,$1E,$01,$1F,$01,$20,$01,$1E,$01,$24,$01,$25,$01,$26
     fcb $01,$24,$01,$27,$01,$28,$01,$29,$01,$27,$04,$03,$01,$2A,$02,$2B
     fcb $01,$2A,$00
-inimigo_glifos_8:
+enemy_glyphs_8:
     fcb $00,$01,$00,$00,$01,$06,$02,$00,$86,$00,$06,$00,$09,$08,$09,$00
-; Descriptor 09 · indices in inimigos_linhas: 0x2C, 0x2D, 0x2E, 0x1F, 0x20, 0x1E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38
-; Descriptor 09 · indices in inimigos_linhas: 0x39, 0x3A, 0x03, 0x2A, 0x2B
-inimigo_pose_9:
+enemy_pose_9:
     fcb $01,$2C,$01,$2D,$01,$2E,$01,$2C,$01,$1F,$01,$20,$01,$1E,$01,$1F
     fcb $01,$2F,$01,$30,$01,$31,$01,$2F,$01,$32,$01,$33,$01,$34,$01,$32
     fcb $01,$35,$01,$36,$01,$37,$01,$35,$01,$38,$01,$39,$01,$3A,$01,$38
     fcb $01,$2E,$03,$03,$01,$2A,$02,$2B,$01,$2A,$00
-inimigo_glifos_9:
+enemy_glyphs_9:
     fcb $00,$06,$00,$00,$87,$00,$01,$00,$04,$01,$06,$00,$09,$08,$09,$00
-; Descriptor 10 · indices in inimigos_linhas: 0x2C, 0x2D, 0x2E, 0x00, 0x20, 0x1E, 0x1F, 0x22, 0x23, 0x21, 0x27, 0x28, 0x29, 0x03, 0x2A, 0x2B
-inimigo_pose_10:
+enemy_pose_10:
     fcb $01,$2C,$01,$2D,$01,$2E,$01,$2C,$04,$00,$01,$20,$01,$1E,$01,$1F
     fcb $01,$20,$01,$22,$01,$23,$01,$21,$01,$22,$04,$00,$01,$27,$01,$28
     fcb $01,$29,$01,$27,$04,$03,$01,$2A,$02,$2B,$01,$2A,$00
-inimigo_glifos_10:
+enemy_glyphs_10:
     fcb $00,$02,$00,$00,$04,$86,$87,$00,$87,$00,$04,$00,$09,$08,$09,$00
-; Descriptor 11 · indices in inimigos_linhas: 0x1E, 0x1F, 0x20, 0x2D, 0x2E, 0x2C, 0x3B, 0x3C, 0x3D, 0x39, 0x3A, 0x38, 0x27, 0x28, 0x29, 0x03
-; Descriptor 11 · indices in inimigos_linhas: 0x2A, 0x2B
-inimigo_pose_11:
+enemy_pose_11:
     fcb $01,$1E,$01,$1F,$01,$20,$01,$1E,$01,$2D,$01,$2E,$01,$2C,$01,$2D
     fcb $01,$3B,$01,$3C,$01,$3D,$01,$3B,$01,$39,$01,$3A,$01,$38,$01,$39
     fcb $01,$1F,$01,$20,$01,$1E,$01,$1F,$01,$27,$01,$28,$01,$29,$01,$27
     fcb $04,$03,$01,$2A,$02,$2B,$01,$2A,$00
-inimigo_glifos_11:
+enemy_glyphs_11:
     fcb $00,$86,$00,$00,$06,$00,$06,$00,$87,$01,$04,$00,$09,$08,$09,$00
-; Descriptor 12 · indices in inimigos_linhas: 0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x0C, 0x0F, 0x10, 0x44, 0x00
-inimigo_pose_12:
+enemy_pose_12:
     fcb $01,$3E,$02,$3F,$02,$3E,$02,$40,$01,$41,$01,$42,$02,$43,$05,$0C
     fcb $01,$0F,$02,$10,$01,$40,$04,$44,$01,$40,$02,$10,$01,$41,$04,$00
     fcb $00
-inimigo_glifos_12:
+enemy_glyphs_12:
     fcb $8B,$04,$00,$00,$00,$84,$00,$00,$07,$03,$00,$00,$03,$03,$00,$00
-; Descriptor 13 · indices in inimigos_linhas: 0x00, 0x3E, 0x3F, 0x40, 0x10, 0x0F, 0x0C, 0x44, 0x41
-inimigo_pose_13:
+enemy_pose_13:
     fcb $08,$00,$01,$3E,$02,$3F,$01,$3E,$01,$40,$02,$10,$01,$0F,$04,$0C
     fcb $01,$0F,$02,$10,$01,$40,$04,$44,$01,$40,$02,$10,$01,$41,$00
-inimigo_glifos_13:
+enemy_glyphs_13:
     fcb $00,$00,$00,$00,$8B,$83,$00,$00,$83,$81,$00,$00,$82,$83,$00,$00
-; Descriptor 14 · indices in inimigos_linhas: 0x43, 0x42, 0x0F, 0x41, 0x3F, 0x3E, 0x44, 0x40, 0x10, 0x0C, 0x00
-inimigo_pose_14:
+enemy_pose_14:
     fcb $01,$43,$02,$42,$02,$43,$02,$0F,$01,$41,$01,$3F,$02,$3E,$05,$44
     fcb $01,$40,$02,$10,$01,$0F,$04,$0C,$01,$0F,$02,$10,$01,$41,$04,$00
     fcb $00
-inimigo_glifos_14:
+enemy_glyphs_14:
     fcb $87,$8B,$00,$00,$07,$00,$00,$00,$03,$84,$00,$00,$03,$03,$00,$00
-; Descriptor 15 · indices in inimigos_linhas: 0x00, 0x43, 0x42, 0x0F, 0x10, 0x40, 0x44, 0x0C, 0x41
-inimigo_pose_15:
+enemy_pose_15:
     fcb $08,$00,$01,$43,$02,$42,$01,$43,$01,$0F,$02,$10,$01,$40,$04,$44
     fcb $01,$40,$02,$10,$01,$0F,$04,$0C,$01,$0F,$02,$10,$01,$41,$00
-inimigo_glifos_15:
+enemy_glyphs_15:
     fcb $00,$00,$00,$00,$83,$8B,$00,$00,$82,$83,$00,$00,$83,$81,$00,$00
-; Descriptor 16 · indices in inimigos_linhas: 0x00, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50
-inimigo_pose_16:
+enemy_pose_16:
     fcb $04,$00,$01,$45,$03,$46,$04,$47,$01,$48,$02,$49,$01,$4A,$03,$4B
     fcb $01,$4C,$01,$4D,$01,$4C,$02,$4D,$01,$4E,$02,$4F,$05,$50,$00
-inimigo_glifos_16:
+enemy_glyphs_16:
     fcb $00,$00,$83,$04,$83,$00,$01,$05,$85,$94,$80,$01,$03,$85,$85,$00
-; Descriptor 17 · indices in inimigos_linhas: 0x45, 0x46, 0x51, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x00
-inimigo_pose_17:
+enemy_pose_17:
     fcb $01,$45,$02,$46,$01,$51,$01,$48,$02,$49,$01,$4A,$03,$4B,$01,$4C
     fcb $01,$4D,$01,$4C,$02,$4D,$01,$4E,$02,$4F,$05,$50,$08,$00,$00
-inimigo_glifos_17:
+enemy_glyphs_17:
     fcb $83,$00,$03,$05,$85,$94,$80,$01,$03,$85,$85,$00,$00,$00,$00,$00
-; Descriptor 18 · indices in inimigos_linhas: 0x00, 0x42, 0x0F, 0x0D, 0x3F, 0x52, 0x4A, 0x4B, 0x53, 0x54, 0x55, 0x56, 0x57
-inimigo_pose_18:
+enemy_pose_18:
     fcb $04,$00,$01,$42,$03,$0F,$04,$0D,$01,$3F,$02,$52,$01,$4A,$03,$4B
     fcb $01,$53,$01,$54,$01,$53,$02,$54,$01,$55,$02,$56,$05,$57,$00
-inimigo_glifos_18:
+enemy_glyphs_18:
     fcb $87,$83,$00,$00,$85,$02,$00,$83,$02,$80,$94,$05,$00,$05,$05,$03
-; Descriptor 19 · indices in inimigos_linhas: 0x42, 0x0F, 0x41, 0x3F, 0x52, 0x4A, 0x4B, 0x53, 0x54, 0x55, 0x56, 0x57, 0x00
-inimigo_pose_19:
+enemy_pose_19:
     fcb $01,$42,$02,$0F,$01,$41,$01,$3F,$02,$52,$01,$4A,$03,$4B,$01,$53
     fcb $01,$54,$01,$53,$02,$54,$01,$55,$02,$56,$05,$57,$08,$00,$00
-inimigo_glifos_19:
+enemy_glyphs_19:
     fcb $85,$03,$00,$83,$02,$80,$94,$05,$00,$05,$05,$03,$00,$00,$00,$00
-; Descriptor 20 · indices in inimigos_linhas: 0x00, 0x58, 0x59, 0x5A, 0x5B, 0x5C, 0x5D
-inimigo_pose_20:
+enemy_pose_20:
     fcb $08,$00,$01,$58,$03,$59,$01,$5A,$03,$5B,$03,$5C,$03,$5D,$02,$5C
     fcb $03,$5B,$01,$5A,$03,$59,$01,$58,$00
-inimigo_glifos_20:
+enemy_glyphs_20:
     fcb $00,$00,$00,$00,$07,$07,$82,$00,$00,$00,$95,$00,$82,$82,$07,$00
-; Descriptor 21 · indices in inimigos_linhas: 0x00, 0x5E, 0x5F, 0x60, 0x61, 0x62, 0x63, 0x64
-inimigo_pose_21:
+enemy_pose_21:
     fcb $08,$00,$01,$5E,$02,$5F,$02,$60,$01,$61,$02,$62,$05,$63,$02,$64
     fcb $06,$63,$02,$64,$01,$00,$00
-inimigo_glifos_21:
+enemy_glyphs_21:
     fcb $00,$00,$00,$00,$81,$95,$82,$00,$82,$00,$81,$00,$82,$00,$81,$00
-; Descriptor 22 · indices in inimigos_linhas: 0x00, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A
-inimigo_pose_22:
+enemy_pose_22:
     fcb $08,$00,$01,$65,$03,$66,$01,$67,$03,$68,$03,$69,$03,$6A,$02,$69
     fcb $03,$68,$01,$67,$03,$66,$01,$65,$00
-inimigo_glifos_22:
+enemy_glyphs_22:
     fcb $00,$00,$00,$00,$81,$84,$84,$00,$95,$00,$00,$00,$84,$81,$81,$00
-; Descriptor 23 · indices in inimigos_linhas: 0x00, 0x64, 0x63, 0x62, 0x6B, 0x5F, 0x5E
-inimigo_pose_23:
+enemy_pose_23:
     fcb $09,$00,$02,$64,$06,$63,$02,$64,$05,$63,$03,$62,$03,$6B,$01,$5F
     fcb $01,$5E,$00
-inimigo_glifos_23:
+enemy_glyphs_23:
     fcb $00,$00,$00,$00,$07,$00,$84,$00,$07,$00,$84,$00,$84,$95,$07,$00
-; Descriptor 24 · indices in inimigos_linhas: 0x6C, 0x6D, 0x6E, 0x6F, 0x0A, 0x70, 0x71, 0x43, 0x0C, 0x00
-inimigo_pose_24:
+enemy_pose_24:
     fcb $01,$6C,$01,$6D,$02,$6E,$03,$6F,$04,$0A,$01,$70,$01,$6C,$02,$71
     fcb $01,$43,$0D,$0C,$02,$43,$01,$00,$00
-inimigo_glifos_24:
+enemy_glyphs_24:
     fcb $00,$8B,$80,$00,$87,$81,$07,$00,$00,$85,$00,$00,$00,$81,$00,$00
-; Descriptor 25 · indices in inimigos_linhas: 0x6C, 0x6D, 0x6E, 0x6F, 0x0A, 0x70, 0x71, 0x43, 0x0C, 0x57, 0x72, 0x73, 0x45
-inimigo_pose_25:
+enemy_pose_25:
     fcb $01,$6C,$01,$6D,$02,$6E,$03,$6F,$04,$0A,$01,$70,$01,$6C,$02,$71
     fcb $01,$43,$05,$0C,$03,$6C,$01,$57,$02,$6E,$02,$72,$02,$73,$01,$45
     fcb $00
-inimigo_glifos_25:
+enemy_glyphs_25:
     fcb $00,$8B,$80,$00,$87,$81,$07,$00,$00,$81,$04,$00,$87,$05,$84,$00
-; Descriptor 26 · indices in inimigos_linhas: 0x6C, 0x6D, 0x6E, 0x6F, 0x0A, 0x70, 0x71, 0x43, 0x0C, 0x74, 0x0E, 0x75, 0x4D, 0x45
-inimigo_pose_26:
+enemy_pose_26:
     fcb $01,$6C,$01,$6D,$02,$6E,$03,$6F,$04,$0A,$01,$70,$01,$6C,$02,$71
     fcb $01,$43,$04,$0C,$04,$74,$01,$0E,$02,$75,$01,$4D,$04,$45,$00
-inimigo_glifos_26:
+enemy_glyphs_26:
     fcb $00,$8B,$80,$00,$87,$81,$07,$00,$04,$85,$00,$00,$03,$03,$84,$00
-; Descriptor 27 · indices in inimigos_linhas: 0x0F, 0x76, 0x77, 0x10, 0x40, 0x41, 0x71, 0x43, 0x42, 0x00
-inimigo_pose_27:
+enemy_pose_27:
     fcb $01,$0F,$01,$76,$02,$77,$03,$10,$04,$40,$01,$41,$01,$0F,$02,$71
     fcb $01,$43,$0D,$42,$02,$43,$01,$00,$00
-inimigo_glifos_27:
+enemy_glyphs_27:
     fcb $80,$8B,$00,$00,$84,$82,$04,$00,$00,$05,$00,$00,$00,$82,$00,$00
-; Descriptor 28 · indices in inimigos_linhas: 0x0F, 0x76, 0x77, 0x10, 0x40, 0x41, 0x71, 0x43, 0x42, 0x0D, 0x74, 0x78, 0x44
-inimigo_pose_28:
+enemy_pose_28:
     fcb $01,$0F,$01,$76,$02,$77,$03,$10,$04,$40,$01,$41,$01,$0F,$02,$71
     fcb $01,$43,$05,$42,$03,$0F,$01,$0D,$02,$77,$02,$74,$02,$78,$01,$44
     fcb $00
-inimigo_glifos_28:
+enemy_glyphs_28:
     fcb $80,$8B,$00,$00,$84,$82,$04,$00,$87,$82,$00,$00,$07,$85,$04,$00
-; Descriptor 29 · indices in inimigos_linhas: 0x0F, 0x76, 0x77, 0x10, 0x40, 0x41, 0x71, 0x43, 0x42, 0x72, 0x4D, 0x75, 0x0E, 0x44
-inimigo_pose_29:
+enemy_pose_29:
     fcb $01,$0F,$01,$76,$02,$77,$03,$10,$04,$40,$01,$41,$01,$0F,$02,$71
     fcb $01,$43,$04,$42,$04,$72,$01,$4D,$02,$75,$01,$0E,$04,$44,$00
-inimigo_glifos_29:
+enemy_glyphs_29:
     fcb $80,$8B,$00,$00,$84,$82,$04,$00,$00,$05,$87,$00,$07,$03,$03,$00
-; Descriptor 30 · indices in inimigos_linhas: 0x00, 0x0F, 0x0E, 0x79, 0x7A, 0x7B, 0x7C, 0x7D, 0x7E
-inimigo_pose_30:
+enemy_pose_30:
     fcb $04,$00,$01,$0F,$03,$0E,$01,$79,$02,$7A,$01,$7B,$03,$7C,$01,$7D
     fcb $04,$7E,$01,$7B,$02,$7A,$01,$79,$03,$0E,$01,$0F,$04,$00,$00
-inimigo_glifos_30:
+enemy_glyphs_30:
     fcb $83,$83,$04,$00,$01,$01,$84,$9B,$04,$04,$83,$80,$03,$03,$01,$00
-; Descriptor 31 · indices in inimigos_linhas: 0x00, 0x48, 0x7D, 0x7F, 0x80, 0x81, 0x82, 0x83, 0x84, 0x4D, 0x75, 0x71
-inimigo_pose_31:
+enemy_pose_31:
     fcb $08,$00,$01,$48,$03,$7D,$01,$7F,$02,$80,$01,$81,$04,$82,$03,$83
     fcb $01,$84,$01,$4D,$02,$75,$01,$71,$04,$00,$00
-inimigo_glifos_31:
+enemy_glyphs_31:
     fcb $00,$00,$00,$00,$83,$83,$81,$9B,$86,$86,$86,$80,$03,$03,$03,$00
-; Descriptor 32 · indices in inimigos_linhas: 0x00, 0x46, 0x85, 0x86, 0x87, 0x88, 0x89, 0x40, 0x3E
-inimigo_pose_32:
+enemy_pose_32:
     fcb $04,$00,$01,$46,$03,$85,$01,$86,$02,$87,$01,$88,$03,$89,$01,$40
     fcb $04,$3E,$01,$88,$02,$87,$01,$86,$03,$85,$01,$46,$04,$00,$00
-inimigo_glifos_32:
+enemy_glyphs_32:
     fcb $00,$87,$83,$83,$9B,$07,$02,$02,$80,$83,$87,$87,$00,$02,$03,$03
-; Descriptor 33 · indices in inimigos_linhas: 0x00, 0x3F, 0x40, 0x8A, 0x8B, 0x81, 0x8C, 0x8D, 0x8E, 0x54, 0x8F, 0x90
-inimigo_pose_33:
+enemy_pose_33:
     fcb $08,$00,$01,$3F,$03,$40,$01,$8A,$02,$8B,$01,$81,$04,$8C,$03,$8D
     fcb $01,$8E,$01,$54,$02,$8F,$01,$90,$04,$00,$00
-inimigo_glifos_33:
+enemy_glyphs_33:
     fcb $00,$00,$00,$00,$9B,$82,$83,$83,$80,$06,$06,$06,$00,$03,$03,$03
-; Descriptor 34 · indices in inimigos_linhas: 0x42, 0x0F, 0x0E, 0x91, 0x92, 0x0D, 0x93, 0x3F, 0x3E, 0x00
-inimigo_pose_34:
+enemy_pose_34:
     fcb $01,$42,$04,$0F,$03,$0E,$01,$91,$03,$92,$03,$0E,$01,$0F,$09,$0D
     fcb $02,$93,$02,$3F,$02,$3E,$01,$00,$00
-inimigo_glifos_34:
+enemy_glyphs_34:
     fcb $81,$80,$04,$00,$82,$82,$05,$00,$85,$85,$00,$00,$81,$02,$01,$00
-; Descriptor 35 · indices in inimigos_linhas: 0x42, 0x0F, 0x0E, 0x91, 0x92, 0x0D, 0x77, 0x0C, 0x70, 0x00
-inimigo_pose_35:
+enemy_pose_35:
     fcb $01,$42,$04,$0F,$03,$0E,$01,$91,$03,$92,$03,$0E,$01,$0F,$09,$0D
     fcb $02,$77,$02,$0C,$02,$70,$01,$00,$00
-inimigo_glifos_35:
+enemy_glyphs_35:
     fcb $81,$80,$04,$00,$82,$82,$05,$00,$85,$85,$00,$00,$03,$85,$04,$00
-; Descriptor 36 · indices in inimigos_linhas: 0x00, 0x94, 0x95, 0x96, 0x97, 0x46, 0x98, 0x99
-inimigo_pose_36:
+enemy_pose_36:
     fcb $04,$00,$04,$94,$01,$95,$03,$96,$04,$97,$04,$46,$04,$98,$04,$97
     fcb $04,$99,$00
-inimigo_glifos_36:
+enemy_glyphs_36:
     fcb $00,$83,$00,$83,$81,$8B,$04,$05,$04,$04,$07,$05,$84,$80,$01,$82
-; Descriptor 37 · indices in inimigos_linhas: 0x00, 0x43, 0x99, 0x9A, 0x97, 0x79, 0x47, 0x9B, 0x0F
-inimigo_pose_37:
+enemy_pose_37:
     fcb $04,$00,$04,$43,$01,$99,$03,$9A,$04,$97,$04,$79,$04,$47,$04,$9B
     fcb $04,$0F,$00
-inimigo_glifos_37:
+enemy_glyphs_37:
     fcb $00,$83,$00,$00,$81,$8B,$04,$07,$01,$01,$07,$05,$84,$80,$01,$03
-; Descriptor 38 · indices in inimigos_linhas: 0x00, 0x9C, 0x9D, 0x9E, 0x9F, 0x0F, 0xA0, 0xA1
-inimigo_pose_38:
+enemy_pose_38:
     fcb $04,$00,$04,$9C,$01,$9D,$03,$9E,$04,$9F,$04,$0F,$04,$A0,$04,$9F
     fcb $04,$A1,$00
-inimigo_glifos_38:
+enemy_glyphs_38:
     fcb $83,$00,$83,$00,$85,$87,$8B,$82,$85,$84,$87,$87,$81,$02,$80,$07
-; Descriptor 39 · indices in inimigos_linhas: 0x00, 0xA2, 0xA1, 0xA3, 0x9F, 0x86, 0x0D, 0xA4, 0x46
-inimigo_pose_39:
+enemy_pose_39:
     fcb $04,$00,$04,$A2,$01,$A1,$03,$A3,$04,$9F,$04,$86,$04,$0D,$04,$A4
     fcb $04,$46,$00
-inimigo_glifos_39:
+enemy_glyphs_39:
     fcb $00,$00,$83,$00,$84,$87,$8B,$82,$85,$84,$02,$02,$03,$02,$80,$07
-; Descriptor 40 · indices in inimigos_linhas: 0x00, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xB0
-inimigo_pose_40:
+enemy_pose_40:
     fcb $08,$00,$01,$A5,$02,$A6,$01,$A7,$01,$A8,$03,$A9,$04,$AA,$04,$AB
     fcb $03,$AC,$01,$AD,$01,$AE,$02,$AF,$01,$B0,$00
-inimigo_glifos_40:
+enemy_glyphs_40:
     fcb $00,$00,$00,$00,$00,$03,$82,$00,$05,$06,$85,$00,$84,$83,$00,$00
-; Descriptor 41 · indices in inimigos_linhas: 0x00, 0xB0, 0xAF, 0xAE, 0xAD, 0xAC, 0xAB, 0xAA, 0xA9, 0xA8, 0xA7, 0xA6, 0xA5
-inimigo_pose_41:
+enemy_pose_41:
     fcb $08,$00,$01,$B0,$02,$AF,$01,$AE,$01,$AD,$03,$AC,$04,$AB,$04,$AA
     fcb $03,$A9,$01,$A8,$01,$A7,$02,$A6,$01,$A5,$00
-inimigo_glifos_41:
+enemy_glyphs_41:
     fcb $00,$00,$00,$00,$81,$03,$00,$00,$05,$86,$85,$00,$00,$83,$07,$00
-; Descriptor 42 · indices in inimigos_linhas: 0x00, 0x03, 0xB1, 0x25
-inimigo_pose_42:
+enemy_pose_42:
     fcb $0D,$00,$03,$03,$07,$B1,$01,$25,$05,$00,$02,$03,$01,$00,$00
-inimigo_glifos_42:
+enemy_glyphs_42:
     fcb $00,$00,$00,$00,$00,$83,$00,$00,$05,$08,$85,$00,$00,$83,$00,$00
-; Descriptor 43 · indices in inimigos_linhas: 0x00, 0x03, 0xB2, 0xB3
-inimigo_pose_43:
+enemy_pose_43:
     fcb $09,$00,$02,$03,$05,$00,$01,$B2,$06,$B3,$01,$B2,$05,$00,$02,$03
     fcb $01,$00,$00
-inimigo_glifos_43:
+enemy_glyphs_43:
     fcb $00,$00,$00,$00,$00,$03,$00,$00,$85,$08,$85,$00,$00,$83,$00,$00
-; Descriptor 44 · indices in inimigos_linhas: 0x00, 0x03, 0x25, 0xB1
-inimigo_pose_44:
+enemy_pose_44:
     fcb $09,$00,$02,$03,$05,$00,$01,$25,$07,$B1,$03,$03,$05,$00,$00
-inimigo_glifos_44:
+enemy_glyphs_44:
     fcb $00,$00,$00,$00,$00,$03,$00,$00,$05,$08,$85,$00,$00,$03,$00,$00
-; Descriptor 45 · indices in inimigos_linhas: 0x00, 0x03, 0xB4, 0xB5
-inimigo_pose_45:
+enemy_pose_45:
     fcb $09,$00,$02,$03,$05,$00,$01,$B4,$06,$B5,$01,$B4,$05,$00,$02,$03
     fcb $01,$00,$00
-inimigo_glifos_45:
+enemy_glyphs_45:
     fcb $00,$00,$00,$00,$00,$03,$00,$00,$05,$08,$05,$00,$00,$83,$00,$00
-; Descriptor 46 · indices in inimigos_linhas: 0x08, 0x04, 0x0A, 0x0B, 0x54, 0xB6, 0xB7, 0xB8, 0x31, 0x30
-inimigo_pose_46:
+enemy_pose_46:
     fcb $01,$08,$01,$04,$01,$08,$01,$04,$01,$08,$01,$04,$01,$08,$01,$04
     fcb $01,$08,$01,$04,$01,$0A,$01,$0B,$01,$0A,$01,$0B,$01,$0A,$01,$04
     fcb $01,$0A,$01,$0B,$01,$54,$01,$B6,$01,$54,$01,$B6,$01,$54,$01,$0B
     fcb $01,$54,$01,$B7,$01,$B8,$01,$B6,$01,$31,$01,$30,$01,$31,$01,$30
     fcb $00
-inimigo_glifos_46:
+enemy_glyphs_46:
     fcb $00,$00,$05,$00,$00,$85,$80,$00,$00,$80,$80,$05,$02,$03,$07,$03
-; Descriptor 47 · indices in inimigos_linhas: 0x00, 0xB9, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE
-inimigo_pose_47:
+enemy_pose_47:
     fcb $08,$00,$01,$B9,$04,$BA,$03,$BB,$04,$BC,$04,$BB,$03,$BD,$01,$BE
     fcb $03,$BA,$01,$B9,$00
-inimigo_glifos_47:
+enemy_glyphs_47:
     fcb $00,$00,$00,$00,$81,$80,$82,$00,$82,$82,$80,$00,$84,$83,$07,$00
-; Descriptor 48 · indices in inimigos_linhas: 0x00, 0xB9, 0xBA, 0xBB, 0xBF, 0xC0, 0xC1, 0xC2
-inimigo_pose_48:
+enemy_pose_48:
     fcb $08,$00,$01,$B9,$04,$BA,$03,$BB,$04,$BF,$04,$C0,$03,$C1,$01,$C2
     fcb $03,$BA,$01,$B9,$00
-inimigo_glifos_48:
+enemy_glyphs_48:
     fcb $00,$00,$00,$00,$81,$80,$82,$00,$80,$81,$85,$00,$84,$81,$07,$00
-; Descriptor 49 · indices in inimigos_linhas: 0x00, 0xB9, 0xBA, 0xBE, 0xBD, 0xBB, 0xBF
-inimigo_pose_49:
+enemy_pose_49:
     fcb $08,$00,$01,$B9,$03,$BA,$01,$BE,$03,$BD,$04,$BB,$04,$BF,$03,$BB
     fcb $04,$BA,$01,$B9,$00
-inimigo_glifos_49:
+enemy_glyphs_49:
     fcb $00,$00,$00,$00,$81,$03,$82,$00,$80,$84,$84,$00,$84,$80,$07,$00
-; Descriptor 50 · indices in inimigos_linhas: 0x00, 0xB9, 0xBA, 0xC3, 0xC4, 0xC5, 0xBC, 0xBB
-inimigo_pose_50:
+enemy_pose_50:
     fcb $08,$00,$01,$B9,$03,$BA,$01,$C3,$03,$C4,$04,$C5,$04,$BC,$03,$BB
     fcb $04,$BA,$01,$B9,$00
-inimigo_glifos_50:
+enemy_glyphs_50:
     fcb $00,$00,$00,$00,$81,$07,$82,$00,$05,$07,$80,$00,$84,$80,$07,$00
-; Descriptor 51 · indices in inimigos_linhas: 0x00, 0x45, 0xC6, 0x6C, 0x71, 0xC7, 0xC8, 0xC9, 0xCA, 0x0F, 0xCB, 0x44
-inimigo_pose_51:
+enemy_pose_51:
     fcb $08,$00,$01,$45,$03,$C6,$01,$6C,$03,$71,$01,$C7,$03,$C8,$03,$C9
     fcb $01,$CA,$03,$71,$01,$0F,$03,$CB,$01,$44,$00
-inimigo_glifos_51:
+enemy_glyphs_51:
     fcb $00,$00,$00,$00,$87,$80,$06,$00,$80,$06,$80,$00,$06,$80,$01,$00
-; Descriptor 52 · indices in inimigos_linhas: 0x00, 0x44, 0xCB, 0x0F, 0x71, 0xCA, 0xC9, 0xC8, 0xC7, 0x6C, 0xC6, 0x45
-inimigo_pose_52:
+enemy_pose_52:
     fcb $08,$00,$01,$44,$03,$CB,$01,$0F,$03,$71,$01,$CA,$03,$C9,$03,$C8
     fcb $01,$C7,$03,$71,$01,$6C,$03,$C6,$01,$45,$00
-inimigo_glifos_52:
+enemy_glyphs_52:
     fcb $00,$00,$00,$00,$86,$80,$04,$00,$80,$86,$80,$00,$02,$80,$86,$00
-; --- Creature SG24 scanline dictionary ---
-; Four bytes per index. The renderer also uses this data for clipping and alignment.
-inimigos_linhas:
+enemy_scanlines:
     fcb $00,$00,$00,$00,$00,$BF,$BF,$00,$B5,$BF,$BF,$BA,$00,$9F,$00,$00
     fcb $00,$00,$DA,$00,$BF,$BA,$BF,$BF,$BF,$BF,$B5,$BF,$F5,$FF,$FA,$00
     fcb $00,$00,$8A,$00,$BF,$BF,$BF,$BF,$00,$85,$8F,$00,$00,$D5,$DF,$00
@@ -14304,309 +13805,296 @@ inimigos_linhas:
     fcb $EF,$EF,$E5,$00,$EF,$E5,$EF,$00,$E5,$E5,$EA,$00,$E5,$EA,$EA,$00
     fcb $EF,$EA,$EF,$00,$EA,$EF,$EF,$00,$00,$8F,$85,$00,$85,$D5,$8A,$00
     fcb $8F,$D5,$8F,$00,$8F,$DA,$8F,$00,$85,$DA,$8A,$00,$8A,$8F,$00,$00
-; --- Compiled creature scanline vectors ---
-; The first bank uses fixed colors. The second reads the color from <inimigos_cor.
-; X points to the destination scanline. The routines preserve X.
-inimigos_linhas_compiladas:
-    fdb inimigo_linha_compilada_0,inimigo_linha_compilada_1,inimigo_linha_compilada_2,inimigo_linha_compilada_3,inimigo_linha_compilada_4,inimigo_linha_compilada_5,inimigo_linha_compilada_6,inimigo_linha_compilada_7,inimigo_linha_compilada_8,inimigo_linha_compilada_9,inimigo_linha_compilada_10,inimigo_linha_compilada_11
-inimigos_linhas_compiladas_cor:
-    fdb inimigo_linha_compilada_cor_0,inimigo_linha_compilada_cor_1,inimigo_linha_compilada_cor_2,inimigo_linha_compilada_cor_3,inimigo_linha_compilada_cor_4
-inimigos_linhas_compiladas_fim:
-; --- Fixed-color scanline routines ---
-; @sprites-compilados inicio inimigos_linhas_compiladas
-inimigo_linha_compilada_0:
+enemy_scanlines_compiled:
+    fdb enemy_line_compiled_0,enemy_line_compiled_1,enemy_line_compiled_2,enemy_line_compiled_3,enemy_line_compiled_4,enemy_line_compiled_5,enemy_line_compiled_6,enemy_line_compiled_7,enemy_line_compiled_8,enemy_line_compiled_9,enemy_line_compiled_10,enemy_line_compiled_11
+enemy_scanlines_compiled_color:
+    fdb enemy_line_compiled_color_0,enemy_line_compiled_color_1,enemy_line_compiled_color_2,enemy_line_compiled_color_3,enemy_line_compiled_color_4
+enemy_scanlines_compiled_end:
+enemy_line_compiled_0:
     rts
-inimigo_linha_compilada_1:
+enemy_line_compiled_1:
     ldd #$BFBF
     std 1,x
     rts
-inimigo_linha_compilada_2:
+enemy_line_compiled_2:
     ldd #$B5BF
     std ,x
     ldd #$BFBA
     std 2,x
     rts
-inimigo_linha_compilada_3:
+enemy_line_compiled_3:
     lda #$9F
     sta 1,x
     rts
-inimigo_linha_compilada_4:
+enemy_line_compiled_4:
     lda #$DA
     sta 2,x
     rts
-inimigo_linha_compilada_5:
+enemy_line_compiled_5:
     ldd #$BFBA
     std ,x
     ldd #$BFBF
     std 2,x
     rts
-inimigo_linha_compilada_6:
+enemy_line_compiled_6:
     ldd #$BFBF
     std ,x
     ldd #$B5BF
     std 2,x
     rts
-inimigo_linha_compilada_7:
+enemy_line_compiled_7:
     ldd #$F5FF
     std ,x
     lda #$FA
     sta 2,x
     rts
-inimigo_linha_compilada_8:
+enemy_line_compiled_8:
     lda #$8A
     sta 2,x
     rts
-inimigo_linha_compilada_9:
+enemy_line_compiled_9:
     ldd #$BFBF
     std ,x
     std 2,x
     rts
-inimigo_linha_compilada_10:
+enemy_line_compiled_10:
     ldd #$858F
     std 1,x
     rts
-inimigo_linha_compilada_11:
+enemy_line_compiled_11:
     ldd #$D5DF
     std 1,x
     rts
-; @sprites-compilados fim inimigos_linhas_compiladas
-; --- Scanline routines with renderer-selected color ---
-; @sprites-compilados inicio inimigos_linhas_compiladas_cor
-inimigo_linha_compilada_cor_0:
-    lda <inimigos_cor
+enemy_line_compiled_color_0:
+    lda <enemies_color
     ora #$05
     sta 1,x
     rts
-inimigo_linha_compilada_cor_1:
-    lda <inimigos_cor
+enemy_line_compiled_color_1:
+    lda <enemies_color
     ora #$05
     sta ,x
     sta 1,x
     rts
-inimigo_linha_compilada_cor_2:
-    lda <inimigos_cor
+enemy_line_compiled_color_2:
+    lda <enemies_color
     ora #$0F
     sta ,x
     sta 1,x
-    lda <inimigos_cor
+    lda <enemies_color
     ora #$0A
     sta 2,x
     rts
-inimigo_linha_compilada_cor_3:
-    lda <inimigos_cor
+enemy_line_compiled_color_3:
+    lda <enemies_color
     ora #$05
     sta ,x
-    lda <inimigos_cor
+    lda <enemies_color
     ora #$0F
     sta 1,x
     rts
-inimigo_linha_compilada_cor_4:
-    lda <inimigos_cor
+enemy_line_compiled_color_4:
+    lda <enemies_color
     ora #$0F
     sta ,x
     sta 1,x
     rts
-; @sprites-compilados fim inimigos_linhas_compiladas_cor
-; --- Crocodile: precomputed colored scanline data ---
-; FDB table indexed like inimigos_linhas. Zero indicates no entry.
-; Each populated entry has three versions of the scanline: green, cyan, and yellow.
-inimigos_jacares_coloridos:
-    fdb inimigo_jacare_linha_0,0,0,0,0,0,0,0
-    fdb 0,0,0,0,0,0,inimigo_jacare_linha_14,inimigo_jacare_linha_15
+enemies_crocodiles_colored:
+    fdb enemy_crocodile_line_0,0,0,0,0,0,0,0
+    fdb 0,0,0,0,0,0,enemy_crocodile_line_14,enemy_crocodile_line_15
     fdb 0,0,0,0,0,0,0,0
     fdb 0,0,0,0,0,0,0,0
     fdb 0,0,0,0,0,0,0,0
     fdb 0,0,0,0,0,0,0,0
     fdb 0,0,0,0,0,0,0,0
-    fdb 0,0,0,0,0,0,inimigo_jacare_linha_62,inimigo_jacare_linha_63
-    fdb inimigo_jacare_linha_64,0,0,0,0,0,inimigo_jacare_linha_70,0
-    fdb inimigo_jacare_linha_72,0,0,0,0,inimigo_jacare_linha_77,0,0
-    fdb 0,0,0,0,inimigo_jacare_linha_84,0,0,0
+    fdb 0,0,0,0,0,0,enemy_crocodile_line_62,enemy_crocodile_line_63
+    fdb enemy_crocodile_line_64,0,0,0,0,0,enemy_crocodile_line_70,0
+    fdb enemy_crocodile_line_72,0,0,0,0,enemy_crocodile_line_77,0,0
+    fdb 0,0,0,0,enemy_crocodile_line_84,0,0,0
     fdb 0,0,0,0,0,0,0,0
     fdb 0,0,0,0,0,0,0,0
     fdb 0,0,0,0,0,0,0,0
-    fdb 0,inimigo_jacare_linha_113,0,0,0,inimigo_jacare_linha_117,0,0
-    fdb 0,inimigo_jacare_linha_121,inimigo_jacare_linha_122,inimigo_jacare_linha_123,inimigo_jacare_linha_124,inimigo_jacare_linha_125,inimigo_jacare_linha_126,inimigo_jacare_linha_127
-    fdb inimigo_jacare_linha_128,inimigo_jacare_linha_129,inimigo_jacare_linha_130,inimigo_jacare_linha_131,inimigo_jacare_linha_132,inimigo_jacare_linha_133,inimigo_jacare_linha_134,inimigo_jacare_linha_135
-    fdb inimigo_jacare_linha_136,inimigo_jacare_linha_137,inimigo_jacare_linha_138,inimigo_jacare_linha_139,inimigo_jacare_linha_140,inimigo_jacare_linha_141,inimigo_jacare_linha_142,inimigo_jacare_linha_143
-    fdb inimigo_jacare_linha_144
-inimigo_jacare_linha_0:
+    fdb 0,enemy_crocodile_line_113,0,0,0,enemy_crocodile_line_117,0,0
+    fdb 0,enemy_crocodile_line_121,enemy_crocodile_line_122,enemy_crocodile_line_123,enemy_crocodile_line_124,enemy_crocodile_line_125,enemy_crocodile_line_126,enemy_crocodile_line_127
+    fdb enemy_crocodile_line_128,enemy_crocodile_line_129,enemy_crocodile_line_130,enemy_crocodile_line_131,enemy_crocodile_line_132,enemy_crocodile_line_133,enemy_crocodile_line_134,enemy_crocodile_line_135
+    fdb enemy_crocodile_line_136,enemy_crocodile_line_137,enemy_crocodile_line_138,enemy_crocodile_line_139,enemy_crocodile_line_140,enemy_crocodile_line_141,enemy_crocodile_line_142,enemy_crocodile_line_143
+    fdb enemy_crocodile_line_144
+enemy_crocodile_line_0:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-inimigo_jacare_linha_14:
+enemy_crocodile_line_14:
     fcb $8F,$8F,$8A,$00,$DF,$DF,$DA,$00,$9F,$9F,$9A,$00
-inimigo_jacare_linha_15:
+enemy_crocodile_line_15:
     fcb $85,$8F,$00,$00,$D5,$DF,$00,$00,$95,$9F,$00,$00
-inimigo_jacare_linha_62:
+enemy_crocodile_line_62:
     fcb $8F,$00,$00,$00,$DF,$00,$00,$00,$9F,$00,$00,$00
-inimigo_jacare_linha_63:
+enemy_crocodile_line_63:
     fcb $85,$00,$00,$00,$D5,$00,$00,$00,$95,$00,$00,$00
-inimigo_jacare_linha_64:
+enemy_crocodile_line_64:
     fcb $8F,$8A,$00,$00,$DF,$DA,$00,$00,$9F,$9A,$00,$00
-inimigo_jacare_linha_70:
+enemy_crocodile_line_70:
     fcb $00,$00,$8F,$8A,$00,$00,$DF,$DA,$00,$00,$9F,$9A
-inimigo_jacare_linha_72:
+enemy_crocodile_line_72:
     fcb $00,$00,$00,$8A,$00,$00,$00,$DA,$00,$00,$00,$9A
-inimigo_jacare_linha_77:
+enemy_crocodile_line_77:
     fcb $85,$8F,$8F,$00,$D5,$DF,$DF,$00,$95,$9F,$9F,$00
-inimigo_jacare_linha_84:
+enemy_crocodile_line_84:
     fcb $00,$8F,$8F,$8A,$00,$DF,$DF,$DA,$00,$9F,$9F,$9A
-inimigo_jacare_linha_113:
+enemy_crocodile_line_113:
     fcb $85,$8F,$8A,$00,$D5,$DF,$DA,$00,$95,$9F,$9A,$00
-inimigo_jacare_linha_117:
+enemy_crocodile_line_117:
     fcb $8F,$8F,$8F,$00,$DF,$DF,$DF,$00,$9F,$9F,$9F,$00
-inimigo_jacare_linha_121:
+enemy_crocodile_line_121:
     fcb $8A,$8A,$8F,$8A,$DA,$DA,$DF,$DA,$9A,$9A,$9F,$9A
-inimigo_jacare_linha_122:
+enemy_crocodile_line_122:
     fcb $8A,$8A,$8F,$8F,$DA,$DA,$DF,$DF,$9A,$9A,$9F,$9F
-inimigo_jacare_linha_123:
+enemy_crocodile_line_123:
     fcb $8A,$8A,$85,$8F,$DA,$DA,$D5,$DF,$9A,$9A,$95,$9F
-inimigo_jacare_linha_124:
+enemy_crocodile_line_124:
     fcb $00,$00,$85,$85,$00,$00,$D5,$D5,$00,$00,$95,$95
-inimigo_jacare_linha_125:
+enemy_crocodile_line_125:
     fcb $00,$00,$85,$8F,$00,$00,$D5,$DF,$00,$00,$95,$9F
-inimigo_jacare_linha_126:
+enemy_crocodile_line_126:
     fcb $00,$00,$00,$8F,$00,$00,$00,$DF,$00,$00,$00,$9F
-inimigo_jacare_linha_127:
+enemy_crocodile_line_127:
     fcb $85,$8F,$8F,$85,$D5,$DF,$DF,$D5,$95,$9F,$9F,$95
-inimigo_jacare_linha_128:
+enemy_crocodile_line_128:
     fcb $8F,$8F,$8F,$85,$DF,$DF,$DF,$D5,$9F,$9F,$9F,$95
-inimigo_jacare_linha_129:
+enemy_crocodile_line_129:
     fcb $8F,$8F,$8F,$8F,$DF,$DF,$DF,$DF,$9F,$9F,$9F,$9F
-inimigo_jacare_linha_130:
+enemy_crocodile_line_130:
     fcb $8A,$8A,$8A,$8F,$DA,$DA,$DA,$DF,$9A,$9A,$9A,$9F
-inimigo_jacare_linha_131:
+enemy_crocodile_line_131:
     fcb $85,$85,$85,$8F,$D5,$D5,$D5,$DF,$95,$95,$95,$9F
-inimigo_jacare_linha_132:
+enemy_crocodile_line_132:
     fcb $85,$85,$85,$8A,$D5,$D5,$D5,$DA,$95,$95,$95,$9A
-inimigo_jacare_linha_133:
+enemy_crocodile_line_133:
     fcb $00,$85,$8F,$8F,$00,$D5,$DF,$DF,$00,$95,$9F,$9F
-inimigo_jacare_linha_134:
+enemy_crocodile_line_134:
     fcb $85,$8F,$85,$85,$D5,$DF,$D5,$D5,$95,$9F,$95,$95
-inimigo_jacare_linha_135:
+enemy_crocodile_line_135:
     fcb $8F,$8F,$85,$85,$DF,$DF,$D5,$D5,$9F,$9F,$95,$95
-inimigo_jacare_linha_136:
+enemy_crocodile_line_136:
     fcb $8F,$8A,$85,$85,$DF,$DA,$D5,$D5,$9F,$9A,$95,$95
-inimigo_jacare_linha_137:
+enemy_crocodile_line_137:
     fcb $8A,$8A,$00,$00,$DA,$DA,$00,$00,$9A,$9A,$00,$00
-inimigo_jacare_linha_138:
+enemy_crocodile_line_138:
     fcb $8A,$8F,$8F,$8A,$DA,$DF,$DF,$DA,$9A,$9F,$9F,$9A
-inimigo_jacare_linha_139:
+enemy_crocodile_line_139:
     fcb $8A,$8F,$8F,$8F,$DA,$DF,$DF,$DF,$9A,$9F,$9F,$9F
-inimigo_jacare_linha_140:
+enemy_crocodile_line_140:
     fcb $8F,$85,$85,$85,$DF,$D5,$D5,$D5,$9F,$95,$95,$95
-inimigo_jacare_linha_141:
+enemy_crocodile_line_141:
     fcb $8F,$8A,$8A,$8A,$DF,$DA,$DA,$DA,$9F,$9A,$9A,$9A
-inimigo_jacare_linha_142:
+enemy_crocodile_line_142:
     fcb $85,$8A,$8A,$8A,$D5,$DA,$DA,$DA,$95,$9A,$9A,$9A
-inimigo_jacare_linha_143:
+enemy_crocodile_line_143:
     fcb $00,$8F,$8F,$8F,$00,$DF,$DF,$DF,$00,$9F,$9F,$9F
-inimigo_jacare_linha_144:
+enemy_crocodile_line_144:
     fcb $00,$85,$8F,$8A,$00,$D5,$DF,$DA,$00,$95,$9F,$9A
-inimigos_passos:
+enemies_steps:
     fcb $FF,$FF,$04,$FF,$00,$04,$FF,$01,$04,$00,$FF,$05,$00,$00,$05,$00
     fcb $01,$05,$01,$FF,$06,$01,$00,$06,$01,$01,$06
-inimigos_movimentos:
-    fdb inimigo_mov_0,inimigo_mov_1,inimigo_mov_2,inimigo_mov_3,inimigo_mov_4,inimigo_mov_5,inimigo_mov_6,inimigo_mov_7,inimigo_mov_8,inimigo_mov_9,inimigo_mov_10,inimigo_mov_11,inimigo_mov_12,inimigo_mov_13,inimigo_mov_14,inimigo_mov_15
-inimigo_mov_0:
-inimigo_repetir_0:
+enemies_movements:
+    fdb enemy_move_0,enemy_move_1,enemy_move_2,enemy_move_3,enemy_move_4,enemy_move_5,enemy_move_6,enemy_move_7,enemy_move_8,enemy_move_9,enemy_move_10,enemy_move_11,enemy_move_12,enemy_move_13,enemy_move_14,enemy_move_15
+enemy_move_0:
+enemy_repeat_0:
     fcb $0C,$FF
-    fdb inimigo_repetir_0
-inimigo_mov_1:
-inimigo_repetir_1:
+    fdb enemy_repeat_0
+enemy_move_1:
+enemy_repeat_1:
     fcb $03,$FF
-    fdb inimigo_repetir_1
-inimigo_mov_2:
-inimigo_repetir_2:
+    fdb enemy_repeat_1
+enemy_move_2:
+enemy_repeat_2:
     fcb $15,$FF
-    fdb inimigo_repetir_2
-inimigo_mov_3:
-inimigo_repetir_3:
+    fdb enemy_repeat_2
+enemy_move_3:
+enemy_repeat_3:
     fcb $09,$09,$09,$09,$0C,$0C,$0C,$0C,$0C,$0C,$0F,$0F,$0F,$0F,$FF
-    fdb inimigo_repetir_3
-inimigo_mov_4:
-inimigo_repetir_4:
+    fdb enemy_repeat_3
+enemy_move_4:
+enemy_repeat_4:
     fcb $00,$00,$00,$00,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     fcb $06,$06,$06,$06,$FF
-    fdb inimigo_repetir_4
-inimigo_mov_5:
-inimigo_repetir_5:
+    fdb enemy_repeat_4
+enemy_move_5:
+enemy_repeat_5:
     fcb $12,$12,$12,$12,$18,$18,$18,$18,$FF
-    fdb inimigo_repetir_5
-inimigo_mov_6:
+    fdb enemy_repeat_5
+enemy_move_6:
     fcb $12,$12,$12
-inimigo_repetir_6:
+enemy_repeat_6:
     fcb $15,$FF
-    fdb inimigo_repetir_6
-inimigo_mov_7:
+    fdb enemy_repeat_6
+enemy_move_7:
     fcb $00,$00,$00,$00
-inimigo_repetir_7:
+enemy_repeat_7:
     fcb $03,$FF
-    fdb inimigo_repetir_7
-inimigo_mov_8:
-inimigo_repetir_8:
+    fdb enemy_repeat_7
+enemy_move_8:
+enemy_repeat_8:
     fcb $09,$09,$09,$09,$15,$15,$15,$15,$15,$15,$15,$0F,$0F,$0F,$0F,$15
     fcb $15,$15,$15,$15,$15,$15,$FF
-    fdb inimigo_repetir_8
-inimigo_mov_9:
-inimigo_repetir_9:
+    fdb enemy_repeat_8
+enemy_move_9:
+enemy_repeat_9:
     fcb $09,$09,$09,$09,$03,$03,$03,$03,$03,$03,$03,$0F,$0F,$0F,$0F,$03
     fcb $03,$03,$03,$03,$03,$03,$FF
-    fdb inimigo_repetir_9
-inimigo_mov_10:
-inimigo_repetir_10:
+    fdb enemy_repeat_9
+enemy_move_10:
+enemy_repeat_10:
     fcb $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     fcb $15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15
     fcb $FF
-    fdb inimigo_repetir_10
-inimigo_mov_11:
-inimigo_repetir_11:
+    fdb enemy_repeat_10
+enemy_move_11:
+enemy_repeat_11:
     fcb $09,$09,$09,$09,$0F,$0F,$0F,$0F,$15,$15,$15,$15,$15,$15,$15,$15
     fcb $15,$15,$15,$15,$FF
-    fdb inimigo_repetir_11
-inimigo_mov_12:
-inimigo_repetir_12:
+    fdb enemy_repeat_11
+enemy_move_12:
+enemy_repeat_12:
     fcb $09,$09,$09,$09,$0F,$0F,$0F,$0F,$03,$03,$03,$03,$03,$03,$03,$03
     fcb $03,$03,$03,$03,$FF
-    fdb inimigo_repetir_12
-inimigo_mov_13:
-inimigo_repetir_13:
+    fdb enemy_repeat_12
+enemy_move_13:
+enemy_repeat_13:
     fcb $15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15
     fcb $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     fcb $FF
-    fdb inimigo_repetir_13
-inimigo_mov_14:
-inimigo_repetir_14:
+    fdb enemy_repeat_13
+enemy_move_14:
+enemy_repeat_14:
     fcb $09,$09,$09,$09,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15,$15
     fcb $15,$15,$15,$15,$0F,$0F,$0F,$0F,$03,$03,$03,$03,$03,$03,$03,$03
     fcb $03,$03,$03,$03,$03,$03,$03,$03,$FF
-    fdb inimigo_repetir_14
-inimigo_mov_15:
-inimigo_repetir_15:
+    fdb enemy_repeat_14
+enemy_move_15:
+enemy_repeat_15:
     fcb $09,$09,$09,$09,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     fcb $03,$03,$03,$03,$0F,$0F,$0F,$0F,$15,$15,$15,$15,$15,$15,$15,$15
     fcb $15,$15,$15,$15,$15,$15,$15,$15,$FF
-    fdb inimigo_repetir_15
-inimigo_mov_peixe_liberto:
+    fdb enemy_repeat_15
+enemy_move_fish_freed:
     fcb $09
-inimigo_repetir_peixe_liberto:
+enemy_repeat_fish_freed:
     fcb $15,$15,$15,$12,$15,$15,$12,$15,$15,$12,$15,$15,$12,$15,$15,$15
     fcb $03,$03,$03,$06,$03,$03,$06,$03,$03,$06,$03,$03,$06,$03,$03,$03
     fcb $FF
-    fdb inimigo_repetir_peixe_liberto
-inimigos_kid_glifos:
+    fdb enemy_repeat_fish_freed
+enemies_kid_glyphs:
     fcb $85,$9B,$00,$02,$82,$04,$00,$05,$00,$00,$82,$00,$85,$9B,$00,$02
     fcb $82,$04,$87,$82,$00,$07,$85,$04,$85,$9B,$00,$02,$82,$04,$00,$05
     fcb $87,$07,$03,$03,$85,$9B,$00,$02,$82,$81,$00,$82,$04,$00,$00,$82
     fcb $00,$9B,$05,$87,$81,$01,$00,$85,$00,$00,$81,$00,$00,$9B,$05,$87
     fcb $81,$01,$00,$81,$04,$87,$05,$84,$00,$9B,$05,$87,$81,$01,$04,$85
     fcb $00,$03,$03,$84,$00,$9B,$05,$82,$81,$01,$87,$81,$00,$81,$00,$00
-inimigos_aranha_curso:
+enemies_spider_travel:
     fcb $28,$28,$28,$20,$18,$10,$08,$00,$00,$00,$00,$00,$00,$00,$08,$10
     fcb $18,$20
-inimigos_aranha_curso_fim:
-; --- Carapeba: poses for cyan and blue lakes ---
-inimigo_carapeba_cinza:
-inimigo_carapeba_preto:
+enemies_spider_travel_end:
+enemy_mojarra_on_cyan:
+enemy_mojarra_black:
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
     fcb $80,$80,$80,$80,$80,$80,$CF,$80,$80,$80,$80,$80,$80,$80,$80,$CF
@@ -14625,43 +14113,42 @@ inimigo_carapeba_preto:
     fcb $80,$CF,$CF,$80,$CF,$CF,$80,$80,$80,$80,$CF,$CF,$80,$80,$80,$80
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
-; --- Carapeba: intermediate pose data for cyan water ---
-inimigo_carapeba_ciano_meio:
-    fdb carapeba_ciano_linha_0,carapeba_ciano_linha_0,carapeba_ciano_linha_0,carapeba_ciano_linha_0,carapeba_ciano_linha_1,carapeba_ciano_linha_2,carapeba_ciano_linha_1,carapeba_ciano_linha_2
-    fdb carapeba_ciano_linha_3,carapeba_ciano_linha_4,carapeba_ciano_linha_3,carapeba_ciano_linha_4,carapeba_ciano_linha_5,carapeba_ciano_linha_6,carapeba_ciano_linha_7,carapeba_ciano_linha_8
-    fdb carapeba_ciano_linha_9,carapeba_ciano_linha_10,carapeba_ciano_linha_9,carapeba_ciano_linha_10,carapeba_ciano_linha_11,carapeba_ciano_linha_12,carapeba_ciano_linha_11,carapeba_ciano_linha_12
-    fdb carapeba_ciano_linha_13,carapeba_ciano_linha_14,carapeba_ciano_linha_13,carapeba_ciano_linha_14,carapeba_ciano_linha_0,carapeba_ciano_linha_0,carapeba_ciano_linha_0,carapeba_ciano_linha_0
-carapeba_ciano_linha_0:
+enemy_mojarra_cyan_half:
+    fdb mojarra_cyan_line_0,mojarra_cyan_line_0,mojarra_cyan_line_0,mojarra_cyan_line_0,mojarra_cyan_line_1,mojarra_cyan_line_2,mojarra_cyan_line_1,mojarra_cyan_line_2
+    fdb mojarra_cyan_line_3,mojarra_cyan_line_4,mojarra_cyan_line_3,mojarra_cyan_line_4,mojarra_cyan_line_5,mojarra_cyan_line_6,mojarra_cyan_line_7,mojarra_cyan_line_8
+    fdb mojarra_cyan_line_9,mojarra_cyan_line_10,mojarra_cyan_line_9,mojarra_cyan_line_10,mojarra_cyan_line_11,mojarra_cyan_line_12,mojarra_cyan_line_11,mojarra_cyan_line_12
+    fdb mojarra_cyan_line_13,mojarra_cyan_line_14,mojarra_cyan_line_13,mojarra_cyan_line_14,mojarra_cyan_line_0,mojarra_cyan_line_0,mojarra_cyan_line_0,mojarra_cyan_line_0
+mojarra_cyan_line_0:
     fcb $80,$80,$80,$80,$80,$80,$80,$80,$80,$80
-carapeba_ciano_linha_1:
+mojarra_cyan_line_1:
     fcb $80,$80,$80,$CF,$80,$80,$80,$80,$80,$80
-carapeba_ciano_linha_2:
+mojarra_cyan_line_2:
     fcb $80,$80,$CF,$80,$80,$80,$80,$80,$80,$80
-carapeba_ciano_linha_3:
+mojarra_cyan_line_3:
     fcb $80,$80,$CF,$CF,$CF,$80,$80,$80,$CF,$CF
-carapeba_ciano_linha_4:
+mojarra_cyan_line_4:
     fcb $80,$CF,$CF,$CF,$80,$80,$80,$CF,$CF,$80
-carapeba_ciano_linha_5:
+mojarra_cyan_line_5:
     fcb $80,$CF,$CF,$CF,$CF,$CF,$80,$CF,$CF,$80
-carapeba_ciano_linha_6:
+mojarra_cyan_line_6:
     fcb $CF,$CF,$CA,$CF,$CF,$80,$CF,$CF,$80,$80
-carapeba_ciano_linha_7:
+mojarra_cyan_line_7:
     fcb $80,$CF,$CA,$CF,$CF,$CF,$80,$CF,$CF,$80
-carapeba_ciano_linha_8:
+mojarra_cyan_line_8:
     fcb $CF,$CF,$CF,$CF,$CF,$80,$CF,$CF,$80,$80
-carapeba_ciano_linha_9:
+mojarra_cyan_line_9:
     fcb $80,$80,$80,$CF,$CF,$CF,$CF,$CF,$80,$80
-carapeba_ciano_linha_10:
+mojarra_cyan_line_10:
     fcb $80,$80,$CF,$CF,$CF,$CF,$CF,$80,$80,$80
-carapeba_ciano_linha_11:
+mojarra_cyan_line_11:
     fcb $80,$CF,$CF,$CF,$CF,$80,$80,$CF,$CF,$80
-carapeba_ciano_linha_12:
+mojarra_cyan_line_12:
     fcb $CF,$CF,$CF,$CF,$80,$80,$CF,$CF,$80,$80
-carapeba_ciano_linha_13:
+mojarra_cyan_line_13:
     fcb $80,$80,$CF,$CF,$80,$80,$80,$80,$CF,$CF
-carapeba_ciano_linha_14:
+mojarra_cyan_line_14:
     fcb $80,$CF,$CF,$80,$80,$80,$80,$CF,$CF,$80
-inimigos_fundo_b:
+enemies_background_b:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -14703,10 +14190,7 @@ inimigos_fundo_b:
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00
-; --- Swimming Kid pose data ---
-; Right and left, each with two horizontal alignments.
-; In each alignment, the head is shared by all three body frames.
-kid_nado_cabecas:
+kid_swim_heads:
     fcb $00,$F5,$FF,$00,$00,$F5,$FF,$00,$00,$C5,$C5,$00,$00,$C5,$C5,$00
     fcb $00,$C5,$CF,$00,$00,$C5,$CF,$00,$00,$C5,$CF,$00,$00,$C5,$CF,$00
     fcb $00,$C5,$CA,$00,$00,$C5,$CA,$00,$00,$00,$FF,$FA,$00,$00,$FF,$FA
@@ -14717,7 +14201,7 @@ kid_nado_cabecas:
     fcb $00,$CF,$00,$00,$00,$CF,$00,$00,$00,$FF,$FA,$00,$00,$FF,$FA,$00
     fcb $00,$CA,$CA,$00,$00,$CA,$CA,$00,$00,$CF,$CA,$00,$00,$CF,$CA,$00
     fcb $00,$CF,$CA,$00,$00,$CF,$CA,$00,$00,$C5,$CA,$00,$00,$C5,$CA,$00
-kid_nado_corpos:
+kid_swim_bodies:
     fcb $BA,$00,$8F,$8A,$BF,$BF,$8F,$8A,$BF,$BF,$8F,$8A,$BF,$BF,$8F,$8A
     fcb $BF,$BF,$8A,$00,$BA,$00,$00,$00,$BA,$00,$00,$00,$BA,$00,$00,$00
     fcb $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$BF,$BF,$8F,$8A
