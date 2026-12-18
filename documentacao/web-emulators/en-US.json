@@ -1,4 +1,13 @@
 {
+  "Dezembro de 2026": "December 2026",
+  "Agradecemos a BrancoRP2000, do site Old Players, por lembrar desse desafio.": "Thanks to BrancoRP2000 from Old Players for the reminder.",
+  "O desafio das paredes esmagadoras": "The crushing walls challenge",
+  "Em uma das cartas, Tadeu Curinga menciona um bug sem dar detalhes. Deixou a descoberta como desafio.": "In one of his letters, Tadeu Curinga mentions a bug without giving away any details. He challenged the reader to find it.",
+  "Há um bug nas paredes esmagadoras. Se você ainda não descobriu como é, fica aqui a sugestão e o desafio de descobri-lo. Será divertido.": "There’s a bug in the crushing walls. If you haven’t figured out what it is yet, here’s a hint and a challenge to find it. It’ll be fun.",
+  "Trecho da carta de Tadeu Curinga, maio de 2006.": "Excerpt from Tadeu Curinga’s letter, May 2006.",
+  "A IA que Murilo Queiroz desenvolveu para terminar o jogo automaticamente acabou descobrindo o bug. Nas salas com paredes esmagadoras, como a": "The AI that Murilo Queiroz built to play the game to the end discovered the bug. In rooms with crushing walls, such as",
+  "tela 039": "room 039",
+  ", Kid só morria se fosse esmagado entre elas. A IA escapava saltando em direção a uma das paredes e atravessando-a como se fosse transparente. Murilo corrigiu o bug nas versões para ZX81 e CoCo 1/2.": ", Kid would only die if he was crushed between them. The AI escaped by jumping toward one of the walls and passing right through it. Murilo fixed the bug in the ZX81 and CoCo 1/2 versions.",
   "Montar a fita jogável": "Build the playable tape",
   "Execute o comando abaixo na raiz do repositório para consultar as opções do gerador da edição jogável.": "Run this command from the repository root to see the playable tape build options.",
   "O gerador grava a fita em": "The generator writes the tape to",

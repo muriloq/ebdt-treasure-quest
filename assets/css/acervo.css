@@ -41,6 +41,10 @@
     max-width: 30rem;
 }
 
+.carta-acervo {
+    max-width: 50rem;
+}
+
 .foto-acervo img {
     display: block;
     width: 100%;
